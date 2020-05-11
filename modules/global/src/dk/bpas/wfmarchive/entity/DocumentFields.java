@@ -1,0 +1,62 @@
+package dk.bpas.wfmarchive.entity;
+
+import com.haulmont.chile.core.annotations.NamePattern;
+import com.haulmont.cuba.core.entity.StandardEntity;
+
+import javax.persistence.*;
+import javax.validation.constraints.NotNull;
+
+@NamePattern("%s|name")
+@Table(name = "WFMARCHIVE_DOCUMENT_FIELDS")
+@Entity(name = "wfmarchive_DocumentFields")
+public class DocumentFields extends StandardEntity {
+    private static final long serialVersionUID = 2061643087028653576L;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "DOCUMENTTYPE_ID")
+    protected DocumentType documenttype;
+
+    @NotNull
+    @Column(name = "NAME", nullable = false)
+    protected String name;
+
+    @NotNull
+    @Column(name = "FIELDTYPE", nullable = false)
+    protected String fieldtype;
+
+    @Column(name = "REQUIRED")
+    protected Boolean required;
+
+    public Boolean getRequired() {
+        return required;
+    }
+
+    public void setRequired(Boolean required) {
+        this.required = required;
+    }
+
+    public FieldType getFieldtype() {
+        return fieldtype == null ? null : FieldType.fromId(fieldtype);
+    }
+
+    public void setFieldtype(FieldType fieldtype) {
+        this.fieldtype = fieldtype == null ? null : fieldtype.getId();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public DocumentType getDocumenttype() {
+        return documenttype;
+    }
+
+    public void setDocumenttype(DocumentType documenttype) {
+        this.documenttype = documenttype;
+    }
+}

@@ -1,0 +1,17 @@
+package dk.bpas.wfmarchive.service
+
+import dk.bpas.wfmarchive.entity.Foldertype
+
+public interface MongoService {
+    String NAME = "wfmarchive_MongoService"
+
+    def getFieldsFromKey(String name)
+
+    Foldertype getFolderTypeFromKey(String keyName)
+    def getMongoData(String database, LinkedHashMap filterMap)
+    def getTempFilePathFromMongo(String database, String id)
+    def restructureFolders(String database, String topFolderName, String folderFieldName)
+    def copyInternalField(String database, String internalFieldName, String folderFieldName)
+    def copyDocumentsMultiple(String fromDatabaseList, String toDatabase, String nDocuments)
+    def copyDocuments(String fromDatabase, String toDatabase, String nDocuments)
+}

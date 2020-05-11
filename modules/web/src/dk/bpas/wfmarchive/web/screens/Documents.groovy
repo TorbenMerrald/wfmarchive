@@ -1,0 +1,307 @@
+package dk.bpas.wfmarchive.web.screens
+
+import com.haulmont.cuba.core.entity.KeyValueEntity
+import com.haulmont.cuba.gui.Notifications
+import com.haulmont.cuba.gui.components.BrowserFrame
+import com.haulmont.cuba.gui.components.DataGrid
+import com.haulmont.cuba.gui.components.GroupBoxLayout
+import com.haulmont.cuba.gui.components.StreamResource
+import com.haulmont.cuba.gui.components.TextField
+import com.haulmont.cuba.gui.components.TextInputField
+import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
+import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
+import com.haulmont.cuba.gui.screen.MessageBundle
+import com.haulmont.cuba.gui.screen.Screen
+import com.haulmont.cuba.gui.screen.Subscribe
+import com.haulmont.cuba.gui.screen.UiController
+import com.haulmont.cuba.gui.screen.UiDescriptor
+import dk.bpas.wfmarchive.config.MongoConfig
+import dk.bpas.wfmarchive.entity.FolderTypeFields
+import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.helpers.MongoDocument
+import dk.bpas.wfmarchive.service.MongoService
+import groovy.json.JsonSlurper
+
+import javax.inject.Inject
+
+@UiController("wfmarchive_Documents")
+@UiDescriptor("Documents.xml")
+
+class Documents extends Screen {
+
+
+    @Inject
+    BrowserFrame image
+
+    @Inject
+    KeyValueCollectionContainer documentsDc
+
+
+    @Inject
+    DataGrid documentsDataGrid
+
+    @Inject
+    MongoService mongoService
+
+    @Inject
+    TextField<String> databaseParam
+    @Inject
+    TextField<String> filterParam
+    @Inject
+    TextField<String> keyParam
+    @Inject
+    TextField<String> searchParam
+
+    @Inject
+    Notifications notifications
+
+    LinkedHashMap filterObject
+
+
+    @Inject
+    MongoConfig mongoConfig
+    @Inject
+    MessageBundle messageBundle
+    @Inject
+    GroupBoxLayout documentGroupBox
+
+    @Subscribe("searchParam")
+    void onSearchParamTextChange(TextInputField.TextChangeEvent event) {
+        fillGridWithData(event.getText())
+    }
+
+
+    @Subscribe
+    void onUrlParamsChanged(UrlParamsChangedEvent event) {
+
+        try {
+
+            String jsonEncoded = event.getParams().get("json")
+
+            if (jsonEncoded) {
+
+                String jsonTextDecoded = new String(Base64.getUrlDecoder().decode(jsonEncoded))
+
+                log.debug(jsonTextDecoded)
+
+                JsonSlurper jsonSlurper = new JsonSlurper()
+
+                def json = jsonSlurper.parseText(jsonTextDecoded)
+
+                log.debug(json.dump())
+
+                def database = json.database
+                def key = json.key
+                def filter = json.filter
+
+                databaseParam.setValue(database.toString())
+                keyParam.setValue(key.toString())
+                filterParam.setValue(filter.toMapString())
+                searchParam.setValue("")
+
+                log.info("Database ${database} - Key ${key} - Filter - ${filterObject.toMapString()}")
+
+                filterObject = filter
+
+            } else {
+
+                log.debug('******')
+                log.debug(event.dump())
+
+                def database = event.getParams().get("database")
+                def key = event.getParams().get("key")
+
+                log.debug("Database: ${database}, Key: ${key}")
+
+                def filter = [:]
+                event.getParams().each { param ->
+                    if (!(param.key in ['database', 'key'])) {
+                        filter.put(param.key.replace('_','.'), param.value)
+                    }
+                }
+
+                log.debug("Filter: ${filter.toMapString()}")
+
+                databaseParam.setValue(database)
+                keyParam.setValue(key)
+                filterParam.setValue(filter.toMapString())
+                searchParam.setValue("")
+
+                filterObject = filter
+
+                log.info("Database ${database} - Key ${key} - Filter - ${filterObject.toMapString()}")
+
+            }
+
+
+        } catch (RuntimeException ex) {
+
+            notifications.create().withCaption("Error").withDescription(ex.getMessage()).show()
+
+        }
+
+
+    }
+
+
+    @Subscribe
+    void onAfterShow(AfterShowEvent event) {
+
+        try {
+
+
+            Foldertype folderType = mongoService.getFolderTypeFromKey(keyParam.getValue())
+
+            String sortField = ""
+
+
+            // Undersøg hvilke felter der skal vises på skærmen
+
+            int fieldNo
+            fieldNo = 0
+
+
+            mongoService.getFieldsFromKey(keyParam.getValue()).each { FolderTypeFields key ->
+
+                fieldNo = fieldNo + 1
+
+                documentGroupBox.setCaption(folderType.description)
+
+                // Id skal defineres udfra en keyParam i url, således at der kan være forskellige opsætninger
+                documentsDataGrid.setId(keyParam.getValue())
+
+                def fieldname = key.fieldname.toUpperCase()
+
+                switch (key.fieldtype) {
+                    case FieldType.TEXT:
+                        documentsDc.addProperty(fieldname, String.class)
+                        documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
+                        documentsDataGrid.getColumn(fieldname).setCaption(key.text)
+                        break
+                    case FieldType.DOUBLE:
+                        documentsDc.addProperty(fieldname, Double.class)
+                        documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
+                        documentsDataGrid.getColumn(fieldname).setCaption(key.text)
+                        //    documentsDataGrid.getColumn(fieldname).setRenderer(new WebNumberRenderer())
+                        break
+                    case FieldType.DATE:
+                        documentsDc.addProperty(fieldname, Date.class)
+                        documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname))
+                        documentsDataGrid.getColumn(fieldname).setCaption(key.text)
+                        //   documentsDataGrid.getColumn(fieldname).setRenderer(new WebDateRenderer(mongoConfig.getDateFormat()))
+                        break
+                }
+
+                if (fieldNo == 1) {
+                    sortField = fieldname
+                }
+
+            }
+
+
+            fillGridWithData("")
+
+
+        } catch (RuntimeException ex) {
+
+            notifications.create().withDescription(ex.getMessage()).show()
+
+        }
+
+
+    }
+
+    @Subscribe("documentsDataGrid")
+    void onDocumentsDataGridSelection(DataGrid.SelectionEvent event) {
+
+        KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+
+
+        if (keyValueEntity) {
+
+            String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+
+            File oFile = new File(tempFile)
+
+            // Write to screen
+            StreamResource resource = image.createResource(StreamResource.class)
+            resource.setStreamSupplier() { ->
+                new FileInputStream(oFile)
+            }
+
+            resource.setMimeType(keyValueEntity.getValue("mimetype").toString())
+
+            image.setSource(resource)
+
+        }
+
+
+    }
+
+
+    def fillGridWithData(String searchFor) {
+
+        try {
+
+
+            documentsDc.items = null
+
+            def mongoDocuments = mongoService.getMongoData(databaseParam.getValue(), filterObject)
+
+            mongoDocuments.each { MongoDocument mongoDocument ->
+
+                // create KeyValueEntity instances
+                KeyValueEntity entity = new KeyValueEntity()
+
+                entity.setValue("ID", mongoDocument.id)
+                entity.setValue("mimetype", mongoDocument.mimetype)
+
+                boolean searchHit = false
+
+                mongoDocument.mongoFields.each { field ->
+
+                    if (searchFor.trim() != "") {
+
+                        // We need to filter
+                        if (!searchHit) {
+
+                            if (field.getValue().toString().toUpperCase().contains(searchFor.toUpperCase())) {
+                                searchHit = true
+                            }
+
+                        }
+
+                    } else {
+                        searchHit = true
+                    }
+
+
+                    entity.setValue(field.key.toString(), field.value)
+                }
+
+                if (searchHit) {
+                    documentsDc.getMutableItems().add(entity)
+                }
+
+            }
+
+            //   documentsDataGrid.sort(sortField, DataGrid.SortDirection.ASCENDING)
+
+            // Load first displayed record in grid
+            if (documentsDc.items.size() > 0) {
+                documentsDataGrid.setSelected(documentsDc.getItems().first())
+            } else {
+                notifications.create().withDescription(messageBundle.getMessage("nodocuments")).show()
+            }
+
+
+        } catch (RuntimeException ex) {
+
+            notifications.create().withDescription(ex.getMessage()).show()
+
+        }
+
+
+    }
+
+}

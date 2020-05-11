@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://editorCaption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.folderpolling">
+    <data>
+        <instance id="folderPollingDc"
+                  class="dk.bpas.wfmarchive.entity.FolderPolling"
+                  view="folderPolling-view">
+            <loader/>
+        </instance>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="folderPollingDc">
+            <column width="250px">
+                <textField id="nameField" property="name"/>
+                <checkBox id="enabledField" property="enabled"/>
+                <lookupField id="pollingtype" property="pollingtype"/>
+                <textField id="fromFolderField" property="fromFolder"/>
+                <textField id="toFolderField" property="toFolder"/>
+                <textField id="schedule" property="schedule" contextHelpText="msg://schedule"/>
+                <textField id="cleanupschedule" property="cleanupschedule" contextHelpText="msg://schedule"/>
+                <textField id="cleanupDays" property="cleanupDays" contextHelpText="msg://cleanupDays"/>
+            </column>
+        </form>
+        <hbox id="editActions" spacing="true">
+            <button action="windowCommitAndClose"/>
+            <button action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

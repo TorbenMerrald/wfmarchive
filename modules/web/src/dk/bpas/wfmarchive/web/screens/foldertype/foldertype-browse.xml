@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        caption="msg://browseCaption"
+        focusComponent="foldertypesTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.foldertype">
+    <data readOnly="true">
+        <collection id="foldertypesDc"
+                    class="dk.bpas.wfmarchive.entity.Foldertype"
+                    view="foldertype-view">
+            <loader id="foldertypesDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_Foldertype e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="foldertypesTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="foldertypesTable"
+                dataLoader="foldertypesDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="foldertypesTable"
+                    width="100%"
+                    dataContainer="foldertypesDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+            </actions>
+            <columns>
+                <column id="name"/>
+                <column id="description"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="foldertypesTable.create"/>
+                <button id="editBtn" action="foldertypesTable.edit"/>
+                <button id="removeBtn" action="foldertypesTable.remove"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

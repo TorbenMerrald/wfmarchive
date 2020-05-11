@@ -1,0 +1,485 @@
+package dk.bpas.wfmarchive.service
+
+import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.GlobalConfig
+import com.mongodb.BasicDBObject
+import com.mongodb.DBObject
+import com.mongodb.MongoClient
+import com.mongodb.MongoClientURI
+import com.mongodb.client.MongoCollection
+import com.mongodb.client.MongoCursor
+import com.mongodb.client.MongoDatabase
+import com.mongodb.client.gridfs.GridFSBucket
+import com.mongodb.client.gridfs.GridFSBuckets
+import dk.bpas.wfmarchive.config.MongoConfig
+import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.helpers.MongoDocument
+import groovy.util.logging.Slf4j
+import org.bson.Document
+import org.bson.types.ObjectId
+import org.springframework.stereotype.Service
+
+import javax.inject.Inject
+
+import static com.mongodb.client.model.Filters.*
+import static com.mongodb.client.model.Updates.combine
+import static com.mongodb.client.model.Updates.set
+
+@Service(MongoService.NAME)
+@Slf4j
+public class MongoServiceBean implements MongoService {
+
+    @Inject
+    private MongoConfig mongoConfig;
+
+    protected MongoClient mongoClient_From
+    protected MongoClientURI mongoClientURI_From
+
+
+    protected MongoClient mongoClient_To
+    protected MongoClientURI mongoClientURI_To
+
+
+    @Inject
+    DataManager dataManager
+    @Inject
+    GlobalConfig globalConfig
+
+
+    @Override
+    def getFieldsFromKey(String keyName) {
+
+
+        log.info("Retrieving fields for key: ${keyName}")
+
+        try {
+
+            def foldertype = dataManager.load(Foldertype).view("foldertype-view")
+                    .query("select e from vendormails_Foldertype e where e.name = :name")
+                    .parameter("name", keyName)
+                    .one()
+
+            if (foldertype) {
+                def foldertypefields = dataManager.load(FolderTypeFields).view("folderTypeFields-view")
+                        .query("select e from vendormails_FolderTypeFields e where e.foldertype.id = :id order by e.sortorder asc")
+                        .parameter("id", foldertype.id)
+                        .list()
+
+                if (foldertypefields.size() > 0) {
+                    return foldertypefields
+                } else {
+
+                    throw new RuntimeException("You have not defined any fields for key: ${keyName}")
+
+                }
+
+
+            }
+
+        } catch (RuntimeException ex) {
+
+            throw ex
+
+        }
+
+
+    }
+
+    @Override
+    Foldertype getFolderTypeFromKey(String keyName) {
+
+        log.info("Retrieving fields for key: ${keyName}")
+
+        try {
+
+            Foldertype foldertype = dataManager.load(Foldertype).view("foldertype-view")
+                    .query("select e from vendormails_Foldertype e where e.name = :name")
+                    .parameter("name", keyName)
+                    .one()
+
+            if (foldertype) {
+                return foldertype
+            }
+
+
+        } catch (RuntimeException ex) {
+
+            throw new RuntimeException("The key: ${keyName} is not defined. Goto Applikation/Foldertyper")
+        }
+
+
+    }
+
+
+    def getTempFilePathFromMongo(String database, String id) {
+
+        try {
+
+            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri_From()))) {
+                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri_From()}")
+                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri_From())
+                mongoClient_From = new MongoClient(mongoClientURI_From)
+            }
+
+            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database)
+
+            GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase)
+
+            File tempFile = File.createTempFile("mongo", ".pdf", new File(globalConfig.tempDir))
+
+            log.debug(tempFile.toString())
+
+            FileOutputStream fos = new FileOutputStream(tempFile)
+            gridFSBucket.downloadToStream(new ObjectId(id), fos)
+
+            return tempFile.absolutePath
+
+
+        } catch (RuntimeException e) {
+
+            mongoClient_From = null
+            throw new RuntimeException(e.getMessage())
+
+        }
+    }
+
+    def getMongoData(String database, LinkedHashMap jsonFilter) {
+
+        def mongoDocuments = []
+
+        try {
+
+            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri_From()))) {
+                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri_From()}")
+                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri_From())
+                mongoClient_From = new MongoClient(mongoClientURI_From)
+            }
+
+
+            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+
+
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+
+            BasicDBObject basicDBObject = new BasicDBObject()
+
+            // Opbygning af søgekriteriet
+            jsonFilter.each { entry ->
+                basicDBObject.put(entry.key.toString(), entry.value)
+            }
+
+            // Implicit er der tale om en AND søgning
+            DBObject query = new BasicDBObject(basicDBObject)
+
+            log.debug(query.toMapString())
+
+            MongoCursor<Document> iterator = mongoCollection.find(query).iterator()
+
+            // Hent alle dokumenterne der er fundet
+            while (iterator.hasNext()) {
+
+                // Klasse som temporært opbevarer feltværdierne
+                MongoDocument mongoDocument = new MongoDocument()
+
+                Document doc = iterator.next()
+
+                // We only care for fields in the metadata part
+                Document metadata = (Document) doc.get("metadata")
+
+                mongoDocument.id = doc.getObjectId("_id").toString()
+
+                mongoDocument.mimetype = doc.getString("contentType")
+
+                // log.debug(metadata.toJson())
+
+                def keys = metadata.keySet()
+                Iterator it = keys.iterator()
+
+                // Undersøg hvert felt
+                it.each { field ->
+
+                    // log.debug(field)
+
+                    def object = metadata.get(field)
+                    String fieldtype = object.getClass().getSimpleName()
+
+                    // log.debug(fieldtype)
+
+                    // Hvilken felttype
+                    switch (fieldtype) {
+                        case "String":
+                            String value = (String) object
+                            // log.debug(value)
+                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
+                            break
+                        case "Double":
+                            Double value = (Double) object
+                            // log.debug(value.toString())
+                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
+                            break
+                        case "integer":
+                            Integer value = (Integer) object
+                            // log.debug(value.toString())
+                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
+                            break
+                        case "Date":
+                            Date value = (Date) object
+                            // log.debug(value.toString())
+                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
+                            break
+                        case "Currency":
+                            BigDecimal value = (BigDecimal) object
+                            // log.debug(value.toString())
+                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
+                            break
+                    }
+
+                }
+
+                mongoDocuments.add(mongoDocument)
+
+            }
+
+            return mongoDocuments
+
+
+        } catch (RuntimeException e) {
+            mongoClient_From = null
+            throw new RuntimeException(e.getMessage())
+        }
+
+    }
+
+    def restructureFolders(String database, String topFolderName, String folderFieldName) {
+
+        try {
+
+            log.info("Running restructureFolders for ${database}, ${topFolderName}")
+
+            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri_From()))) {
+                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri_From()}")
+                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri_From())
+                mongoClient_From = new MongoClient(mongoClientURI_From)
+            }
+
+
+            def countDocuments = 0
+
+            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+            MongoCollection mongoFolderCollection = mongoDatabase.getCollection("fs.folders")
+            MongoCollection mongoDocumentCollection = mongoDatabase.getCollection("fs.files")
+
+            // Slet de eksisterende folderNames felter, men kun hvis der er tale om et gammelt dokument
+            // mongoDocumentCollection.updateMany(and(exists(folderFieldName), ne('convertedFromFolderStructure', true)), new Document('$unset', new Document(folderFieldName, '')))
+
+            // Vi ønsker at finde den øverste folder
+            def iterator = mongoFolderCollection.find(eq("name", topFolderName)).iterator()
+
+            while (iterator.hasNext()) {
+
+                Document folderDoc = iterator.next()
+                def topFolderId = folderDoc.getObjectId("_id")
+
+                log.info("The top folder '${topFolderName}' was found with ID: ${topFolderId}")
+
+                MongoCursor<Document> subIterator = mongoFolderCollection.find(eq("parent", topFolderId)).iterator()
+
+                while (subIterator.hasNext()) {
+
+                    Document subFolderDoc = subIterator.next()
+                    def subFolderId = subFolderDoc.getObjectId("_id")
+                    def subFolderName = subFolderDoc.getString("name")
+
+                    log.info("The subfolder '${subFolderName}' was found with ID: ${subFolderId}")
+
+                    MongoCursor<Document> docIterator = mongoDocumentCollection.find(eq("folders", subFolderId)).iterator()
+
+                    while (docIterator.hasNext()) {
+
+                        Document doc = docIterator.next()
+
+                        if (!doc.getBoolean('convertedFromFolderStructure')) {
+
+                            mongoDocumentCollection.updateOne(doc, set("convertedFromFolderStructure", true))
+
+                            Document docFields = new Document()
+                            docFields.append(folderFieldName, subFolderName)
+
+                            mongoDocumentCollection.updateOne(doc, new Document('$push', docFields))
+
+                            countDocuments = countDocuments + 1
+
+                        }
+
+
+                    }
+                }
+
+            }
+
+            return "Updated folders on ${countDocuments.toString()} documents"
+
+
+        } catch (RuntimeException e) {
+            mongoClient_From = null
+            throw new RuntimeException(e.getMessage())
+        }
+    }
+
+    def copyInternalField(String database, String internalFieldName, String folderFieldName) {
+
+        try {
+
+            log.info("Copy internal field from ${internalFieldName} to ${folderFieldName}")
+
+            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri_From()))) {
+                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri_From()}")
+                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri_From())
+                mongoClient_From = new MongoClient(mongoClientURI_From)
+            }
+
+            def countDocuments = 0
+
+            String fieldName = internalFieldName.replace('metadata.','')
+            internalFieldName = fieldName
+
+            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+            MongoCollection mongoDocumentCollection = mongoDatabase.getCollection("fs.files")
+
+            def docIterator = mongoDocumentCollection.find(and(exists('metadata.' + fieldName), ne('copyFromInternalToExternal', true))).iterator()
+
+            while (docIterator.hasNext()) {
+
+                Document doc = docIterator.next()
+
+                Document docMetadata = doc.get('metadata', Document.class)
+
+                if (docMetadata.getString(fieldName)) {
+
+                    mongoDocumentCollection.updateOne(doc, set("copyFromInternalToExternal", true))
+
+                    Document docFields = new Document()
+                    docFields.append(folderFieldName, docMetadata.getString(fieldName))
+
+                    mongoDocumentCollection.updateOne(doc, new Document('$push', docFields))
+
+                    countDocuments = countDocuments + 1
+
+                }
+
+
+            }
+
+            log.info("Updated on ${countDocuments.toString()} documents")
+
+            return "Updated on ${countDocuments.toString()} documents"
+
+        } catch (RuntimeException e) {
+            mongoClient_From = null
+            throw new RuntimeException(e.getMessage())
+        }
+    }
+
+    def copyDocumentsMultiple(String FromDatabaseList, String ToDatabase, String nDocuments) {
+
+        def FromDatabase = FromDatabaseList.tokenize(',[]')
+
+        FromDatabase.each { String fromDataBase ->
+            copyDocuments(fromDataBase, ToDatabase, nDocuments)
+        }
+
+    }
+
+    @Override
+    def copyDocuments(String FromDatabase, String ToDatabase, String nDocuments) {
+
+
+        log.info("Running copy documents from ${FromDatabase}, ${ToDatabase}")
+
+        if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri_From()))) {
+            log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri_From()}")
+            mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri_From())
+            mongoClient_From = new MongoClient(mongoClientURI_From)
+        }
+
+        if (mongoClient_To == null || (!mongoClientURI_To.getURI().equalsIgnoreCase(mongoConfig.getMongoUri_To()))) {
+            log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri_To()}")
+            mongoClientURI_To = new MongoClientURI(mongoConfig.getMongoUri_To())
+            mongoClient_To = new MongoClient(mongoClientURI_To)
+        }
+
+        int nMaxDocuments = nDocuments.toInteger()
+        int nCount = 0
+
+        def iterator = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.files").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).iterator()
+
+        def dbTo = mongoClient_To.getDatabase(ToDatabase)
+        def dbFrom = mongoClient_From.getDatabase(FromDatabase)
+
+        def collTo = dbTo.getCollection("fs.files")
+        def collFrom = dbFrom.getCollection("fs.files")
+
+        while (iterator.hasNext()) {
+            Document doc = iterator.next()
+
+            def id = doc.getObjectId("_id")
+
+            collTo.insertOne(new Document(doc));
+            collTo.updateOne(eq("_id", id), combine(set("domainName", FromDatabase), set("convertedFrom", FromDatabase)));
+
+            collFrom.updateOne(doc, new Document('$push', new Document("MovedToNewHost", true)))
+
+            nCount = nCount + 1
+        }
+
+        def iteratorFolder = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.chunks").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).iterator()
+
+        def collChunksTo = dbTo.getCollection("fs.chunks")
+        def collChunksFrom = dbFrom.getCollection("fs.chunks")
+
+
+        while (iteratorFolder.hasNext()) {
+            Document doc = iteratorFolder.next()
+
+            def id = doc.getObjectId("_id")
+
+            collChunksTo.insertOne(new Document(doc));
+            collChunksTo.updateOne(eq("_id", id), combine(set("domainName", FromDatabase), set("convertedFrom", FromDatabase)))
+
+            collChunksFrom.updateOne(doc, new Document('$push', new Document("MovedToNewHost", true)))
+
+            nCount = nCount + 1
+        }
+
+
+        log.info("Starting to count after copying")
+
+        def nRecordsToConvert = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.files").count()
+
+        log.info("Records to convert: ${nRecordsToConvert}")
+
+        //     nRecordsToConvert = nRecordsToConvert + mongoClient_From.getDatabase(FromDatabase).getCollection("fs.chunks").count()
+
+        log.info("Records to convert: ${nRecordsToConvert}")
+
+        def nRecordsConverted = mongoClient_To.getDatabase(ToDatabase).getCollection("fs.files").count(eq("convertedFrom", FromDatabase))
+
+        log.info("Records converted: ${nRecordsConverted}")
+
+        //     nRecordsConverted = nRecordsConverted + mongoClient_To.getDatabase(ToDatabase).getCollection("fs.chunks").count(eq("convertedFrom", FromDatabase))
+
+        log.info("Records converted: ${nRecordsConverted}")
+
+        def message
+        if (nRecordsToConvert == nRecordsConverted) {
+            message = "Copied ${nCount.toString()} documents from ${FromDatabase} to ${ToDatabase} - ${nRecordsConverted} out of ${nRecordsToConvert} - FINISHED copying"
+        } else {
+            message = "Copied ${nCount.toString()} documents from ${FromDatabase} to ${ToDatabase} - ${nRecordsConverted} out of ${nRecordsToConvert}"
+        }
+
+
+        return message
+
+
+    }
+}

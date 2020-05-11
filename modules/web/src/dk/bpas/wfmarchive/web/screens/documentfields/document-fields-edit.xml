@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://editorCaption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.documentfields">
+    <data>
+        <instance id="documentFieldsDc"
+                  class="dk.bpas.wfmarchive.entity.DocumentFields"
+                  view="documentFields-view">
+            <loader/>
+        </instance>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="documentFieldsDc">
+            <column width="250px">
+                <pickerField id="documenttypeField" property="documenttype">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+                <textField id="nameField" property="name"/>
+                <lookupField id="fieldtypeField" property="fieldtype"/>
+                <checkBox id="requiredField" property="required"/>
+            </column>
+        </form>
+        <hbox id="editActions" spacing="true">
+            <button action="windowCommitAndClose"/>
+            <button action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://caption"
+        messagesPack="dk.bpas.vendormails.web.screens">
+    <data readOnly="true">
+        <keyValueCollection id="documentsDc">
+            <loader id="documentsDl" firstResult="0"/>
+            <properties/>
+        </keyValueCollection>
+    </data>
+    <layout expand="documentGroupBox" margin="true">
+        <groupBox id="documentGroupBox" orientation="horizontal" spacing="true" caption="Folder" expand="mainSplit">
+            <hbox spacing="true" visible="false">
+                <textField id="filterParam"/>
+                <textField id="keyParam"/>
+                <textField id="databaseParam"/>
+            </hbox>
+            <split id="mainSplit"
+                   orientation="horizontal"
+                   pos="30"
+                   stylename="large"
+                   width="100%">
+                <vbox expand="documentsDataGrid"
+                      height="100%"
+                      margin="true">
+                    <textField id="searchParam" inputPrompt="Search..."/>
+                    <dataGrid id="documentsDataGrid" height="100%" width="100%" dataContainer="documentsDc">
+                        <columns/>
+                        <rowsCount/>
+                    </dataGrid>
+                </vbox>
+                <vbox expand="image"
+                      height="100%"
+                      margin="true">
+
+                    <browserFrame id="image" height="100%" width="100%">
+                    </browserFrame>
+                </vbox>
+            </split>
+        </groupBox>
+
+    </layout>
+</window>

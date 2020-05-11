@@ -1,0 +1,6 @@
+@import "bpas-defaults";
+@import "bpas";
+
+.bpas {
+  @include bpas;
+}

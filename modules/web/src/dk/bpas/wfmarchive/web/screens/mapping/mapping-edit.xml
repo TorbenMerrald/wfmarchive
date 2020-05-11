@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://editorCaption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.mapping">
+    <data>
+        <instance id="mappingDc"
+                  class="dk.bpas.wfmarchive.entity.Mapping"
+                  view="mapping-view">
+            <loader/>
+            <collection id="mappingfieldsDc" property="mappingfields"/>
+        </instance>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="mappingDc">
+            <column width="250px">
+                <textField id="nameField" property="name"/>
+                <pickerField id="xmlField" property="xml">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+                <pickerField id="documenttypeField" property="documenttype">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+            </column>
+        </form>
+        <groupBox id="mappingfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Mapping.mappingfields">
+            <table id="mappingfieldsTable" dataContainer="mappingfieldsDc" width="100%" height="200px">
+                <actions>
+                    <action id="create" type="create"/>
+                    <action id="edit" type="edit"/>
+                    <action id="remove" type="remove"/>
+                </actions>
+                <columns>
+                    <column id="xmltag"/>
+                    <column id="fixed"/>
+                    <column id="documentfield"/>
+                </columns>
+                <buttonsPanel>
+                    <button action="mappingfieldsTable.create"/>
+                    <button action="mappingfieldsTable.edit"/>
+                    <button action="mappingfieldsTable.remove"/>
+                </buttonsPanel>
+            </table>
+        </groupBox>
+        <hbox id="editActions" spacing="true">
+            <button action="windowCommitAndClose"/>
+            <button action="windowCommit"/>
+            <button action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

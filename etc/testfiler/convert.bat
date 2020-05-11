@@ -1,0 +1,2 @@
+chcp 65001
+"C:\Program Files\CoolUtils\TotalImageConverter\ImageConverter32.exe" %1 %2 -logmode o -threads 1 -c TIF -ext TIF -cimt none -bkgnd black -cl true -pclm gray -tc G4FAX -tiffpi wz -dpi 200 -tjq 80 -TM 0,3 -LM 0,3 -BM 0,3 -RM 0,3 -po Portrait -ps A4 -jq 80 -jsc ycbcr -autosize True -fitpage -pc Maximum -pvm normal -PDFAuthor Softplicity -PDFProducer Softplicity -pdfzoom default -pdflimit 0 -pci LZW -ocr Fast -wmf [Tahoma,8,black] -wmh Left -wmv Top -wmm [10,10,10,10]

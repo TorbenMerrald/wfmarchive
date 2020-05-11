@@ -1,0 +1,67 @@
+package dk.bpas.wfmarchive.entity;
+
+import com.haulmont.chile.core.annotations.Composition;
+import com.haulmont.chile.core.annotations.NamePattern;
+import com.haulmont.cuba.core.entity.FileDescriptor;
+import com.haulmont.cuba.core.entity.StandardEntity;
+import com.haulmont.cuba.core.entity.annotation.OnDelete;
+import com.haulmont.cuba.core.global.DeletePolicy;
+
+import javax.persistence.*;
+import javax.validation.constraints.NotNull;
+import java.util.List;
+
+@NamePattern("%s|name")
+@Table(name = "WFMARCHIVE_XML")
+@Entity(name = "wfmarchive_Xml")
+public class Xml extends StandardEntity {
+    private static final long serialVersionUID = -5702082290207112770L;
+
+    @NotNull
+    @Column(name = "NAME", nullable = false)
+    protected String name;
+
+    @Column(name = "DESCRIPTION")
+    protected String description;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "xml")
+    protected List<XmlTags> xmltags;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "FILE_ID")
+    protected FileDescriptor file;
+
+    public FileDescriptor getFile() {
+        return file;
+    }
+
+    public void setFile(FileDescriptor file) {
+        this.file = file;
+    }
+
+    public List<XmlTags> getXmltags() {
+        return xmltags;
+    }
+
+    public void setXmltags(List<XmlTags> xmltags) {
+        this.xmltags = xmltags;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+}

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://editorCaption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.archivingevents">
+    <data>
+        <instance id="archivingEventsDc"
+                  class="dk.bpas.wfmarchive.entity.ArchivingEvents"
+                  view="archivingEvents-view">
+            <loader/>
+        </instance>
+        <collection id="documentTypeFieldsDc" class="dk.bpas.wfmarchive.entity.DocumentFields">
+
+            <loader id="documentFieldsDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_DocumentFields e ]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="archivingEventsDc">
+            <column width="250px">
+                <pickerField id="documenttypeField" property="documenttype">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+                <pickerField id="cabinetField" property="cabinet">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+                <pickerField id="keyfieldField" property="keyfield">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+                <pickerField id="descfieldField" property="descfield">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+            </column>
+        </form>
+        <hbox id="editActions" spacing="true">
+            <button action="windowCommitAndClose"/>
+            <button action="windowCommit"/>
+            <button action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

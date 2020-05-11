@@ -1,0 +1,24 @@
+@import "../hover/hover";
+
+@mixin bpas {
+  @include hover;
+  .v-menubar-menuitem-caption {
+    font-weight: bolder;
+  }
+
+  // Add top border for all menu roots
+  .c-sidemenu-item-header {
+    border-top: valo-border($color: $valo-menu-background-color, $strength: 0.5, $border: first-number($v-border) solid v-tone);
+  }
+
+  // Remove top border for nested menu roots, i.e. for sub menus
+  .c-sidemenu-submenu-open .c-sidemenu-item-header {
+    border-top: none;
+  }
+
+  // Add padding for sub menus
+  .c-sidemenu-submenu-open {
+    padding-left: 20px;
+    margin-left: 5px;
+  }
+}

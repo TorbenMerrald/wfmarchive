@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://editorCaption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.documenttype">
+    <data>
+        <instance id="documentTypeDc"
+                  class="dk.bpas.wfmarchive.entity.DocumentType"
+                  view="documentType-view">
+            <loader/>
+            <collection id="documentfieldsDc" property="documentfields"/>
+            <collection id="archivingeventsDc" property="archivingevents"/>
+        </instance>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="documentTypeDc">
+            <column width="250px">
+                <textField id="nameField" property="name"/>
+                <textField id="descriptionField" property="description"/>
+            </column>
+        </form>
+        <groupBox id="documentfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.documentfields">
+            <table id="documentfieldsTable" dataContainer="documentfieldsDc" width="100%" height="200px">
+                <actions>
+                    <action id="create" type="create"/>
+                    <action id="edit" type="edit"/>
+                    <action id="remove" type="remove"/>
+                </actions>
+                <columns>
+                    <column id="name"/>
+                    <column id="fieldtype"/>
+                    <column id="required"/>
+                </columns>
+                <buttonsPanel>
+                    <button action="documentfieldsTable.create"/>
+                    <button action="documentfieldsTable.edit"/>
+                    <button action="documentfieldsTable.remove"/>
+                </buttonsPanel>
+            </table>
+        </groupBox>
+        <groupBox id="archivingeventsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.archivingevents">
+            <table id="archivingeventsTable" dataContainer="archivingeventsDc" width="100%" height="200px">
+                <actions>
+                    <action id="create" type="create"/>
+                    <action id="edit" type="edit"/>
+                    <action id="remove" type="remove"/>
+                </actions>
+                <columns>
+                    <column id="cabinet"/>
+                    <column id="keyfield"/>
+                    <column id="descfield"/>
+                </columns>
+                <buttonsPanel>
+                    <button action="archivingeventsTable.create"/>
+                    <button action="archivingeventsTable.edit"/>
+                    <button action="archivingeventsTable.remove"/>
+                </buttonsPanel>
+            </table>
+        </groupBox>
+        <hbox id="editActions" spacing="true">
+            <button action="windowCommitAndClose"/>
+            <button action="windowCommit"/>
+            <button action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        caption="msg://browseCaption"
+        focusComponent="archivingEventsTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.archivingevents">
+    <data readOnly="true">
+        <collection id="archivingEventsCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.ArchivingEvents"
+                    view="archivingEvents-view">
+            <loader id="archivingEventsCollectionDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_ArchivingEvents e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="archivingEventsTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="archivingEventsTable"
+                dataLoader="archivingEventsCollectionDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="archivingEventsTable"
+                    width="100%"
+                    dataContainer="archivingEventsCollectionDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+            </actions>
+            <columns>
+                <column id="documenttype"/>
+                <column id="cabinet"/>
+                <column id="keyfield"/>
+                <column id="descfield"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="archivingEventsTable.create"/>
+                <button id="editBtn" action="archivingEventsTable.edit"/>
+                <button id="removeBtn" action="archivingEventsTable.remove"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

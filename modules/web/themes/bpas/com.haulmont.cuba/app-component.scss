@@ -1,0 +1,5 @@
+@import "../bpas";
+
+@mixin com_haulmont_cuba {
+  @include bpas;
+}

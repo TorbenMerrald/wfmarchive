@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<persistence xmlns="http://java.sun.com/xml/ns/persistence" version="2.0">
+    <persistence-unit name="wfmarchive" transaction-type="RESOURCE_LOCAL">
+
+        <class>dk.bpas.wfmarchive.entity.FieldType</class>
+        <class>dk.bpas.wfmarchive.entity.Foldertype</class>
+        <class>dk.bpas.wfmarchive.entity.FolderTypeFields</class>
+        <class>dk.bpas.wfmarchive.entity.Foldertype</class>
+        <class>dk.bpas.wfmarchive.entity.FolderPolling</class>
+        <class>dk.bpas.wfmarchive.entity.DocumentType</class>
+        <class>dk.bpas.wfmarchive.entity.DocumentFields</class>
+        <class>dk.bpas.wfmarchive.entity.Xml</class>
+        <class>dk.bpas.wfmarchive.entity.XmlTags</class>
+        <class>dk.bpas.wfmarchive.entity.Domain</class>
+        <class>dk.bpas.wfmarchive.entity.Mapping</class>
+        <class>dk.bpas.wfmarchive.entity.MappingFields</class>
+        <class>dk.bpas.wfmarchive.entity.Cabinet</class>
+        <class>dk.bpas.wfmarchive.entity.ArchivingEvents</class>
+    </persistence-unit>
+</persistence>

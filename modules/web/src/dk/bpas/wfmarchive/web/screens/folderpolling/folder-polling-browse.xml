@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        caption="msg://browseCaption"
+        focusComponent="folderPollingsTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.folderpolling">
+    <data readOnly="true">
+        <collection id="folderPollingsDc"
+                    class="dk.bpas.wfmarchive.entity.FolderPolling"
+                    view="folderPolling-view">
+            <loader id="folderPollingsDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_FolderPolling e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="folderPollingsTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="folderPollingsTable"
+                dataLoader="folderPollingsDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="folderPollingsTable"
+                    width="100%"
+                    dataContainer="folderPollingsDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+                <action id="stop"/>
+                <action id="start"/>
+            </actions>
+            <columns>
+                <column id="name"/>
+                <column id="enabled"/>
+                <column id="pollingtype"/>
+                <column id="fromFolder"/>
+                <column id="toFolder"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="folderPollingsTable.create"/>
+                <button id="editBtn" action="folderPollingsTable.edit"/>
+                <button id="removeBtn" action="folderPollingsTable.remove"/>
+                <button id="folderPollingsTableStopBtn" action="folderPollingsTable.stop" caption="msg://Stop_Routes"/>
+                <button id="folderPollingsTableStartBtn" action="folderPollingsTable.start" caption="msg://Start_Routes"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>
