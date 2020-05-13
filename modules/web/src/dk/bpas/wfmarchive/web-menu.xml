@@ -3,14 +3,16 @@
     <menu id="application-wfmarchive" insertBefore="administration">
         <item screen="wfmarchive_Foldertype.browse"/>
         <item screen="wfmarchive_Documents"/>
+        <item screen="wfmarchive_Database.browse"/>
+
     </menu>
     <menu id="configuration" insertBefore="administration">
-        <item screen="wfmarchive_Domain.browse"/>
+
+        <item screen="wfmarchive_DocumentType.browse"/>
         <item screen="wfmarchive_Cabinet.browse"/>
         <separator/>
         <item screen="wfmarchive_Xml.browse"/>
         <item screen="wfmarchive_Mapping.browse"/>
         <item screen="wfmarchive_FolderPolling.browse"/>
-        <item screen="wfmarchive_DocumentType.browse"/>
     </menu>
 </menu-config>

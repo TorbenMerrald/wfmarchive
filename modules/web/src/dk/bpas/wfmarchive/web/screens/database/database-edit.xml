@@ -2,18 +2,18 @@
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         caption="msg://editorCaption"
         focusComponent="form"
-        messagesPack="dk.bpas.wfmarchive.web.screens.domain">
+        messagesPack="dk.bpas.wfmarchive.web.screens.database">
     <data>
-        <instance id="domainDc"
-                  class="dk.bpas.wfmarchive.entity.Domain"
-                  view="domain-view">
+        <instance id="databaseDc"
+                  class="dk.bpas.wfmarchive.entity.Database"
+                  view="database-view">
             <loader/>
         </instance>
     </data>
     <dialogMode height="600"
                 width="800"/>
     <layout expand="editActions" spacing="true">
-        <form id="form" dataContainer="domainDc">
+        <form id="form" dataContainer="databaseDc">
             <column width="250px">
                 <textField id="nameField" property="name"/>
                 <textField id="descriptionField" property="description"/>

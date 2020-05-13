@@ -9,13 +9,13 @@ import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 
 @NamePattern("%s|name")
-@Table(name = "WFMARCHIVE_DOMAIN")
-@Entity(name = "wfmarchive_Domain")
-public class Domain extends StandardEntity {
-    private static final long serialVersionUID = -160615444480092556L;
+@Table(name = "WFMARCHIVE_DATABASE")
+@Entity(name = "wfmarchive_Database")
+public class Database extends StandardEntity {
+    private static final long serialVersionUID = 4995696540059631554L;
 
     @NotNull
-    @Column(name = "NAME", nullable = false)
+    @Column(name = "NAME", nullable = false, unique = true)
     protected String name;
 
     @Column(name = "DESCRIPTION")

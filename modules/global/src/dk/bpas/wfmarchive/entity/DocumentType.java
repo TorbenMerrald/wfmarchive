@@ -6,10 +6,7 @@ import com.haulmont.cuba.core.entity.StandardEntity;
 import com.haulmont.cuba.core.entity.annotation.OnDelete;
 import com.haulmont.cuba.core.global.DeletePolicy;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
+import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
@@ -19,9 +16,15 @@ import java.util.List;
 public class DocumentType extends StandardEntity {
     private static final long serialVersionUID = 8811934885315874230L;
 
+
     @NotNull
     @Column(name = "NAME", nullable = false)
     protected String name;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "DATABASE_ID")
+    protected Database database;
 
     @Column(name = "DESCRIPTION")
     protected String description;
@@ -35,6 +38,15 @@ public class DocumentType extends StandardEntity {
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "documenttype")
     protected List<ArchivingEvents> archivingevents;
+
+    public Database getDatabase() {
+        return database;
+    }
+
+    public void setDatabase(Database database) {
+        this.database = database;
+    }
+
 
     public List<ArchivingEvents> getArchivingevents() {
         return archivingevents;

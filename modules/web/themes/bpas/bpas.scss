@@ -11,6 +11,10 @@
     border-top: valo-border($color: $valo-menu-background-color, $strength: 0.5, $border: first-number($v-border) solid v-tone);
   }
 
+  .c-sidemenu-title {
+    font-size: 130%;
+  }
+
   // Remove top border for nested menu roots, i.e. for sub menus
   .c-sidemenu-submenu-open .c-sidemenu-item-header {
     border-top: none;

@@ -1,0 +1,11 @@
+package dk.bpas.wfmarchive.web.screens.database
+
+import com.haulmont.cuba.gui.screen.*
+import dk.bpas.wfmarchive.entity.Database
+
+@UiController("wfmarchive_Database.edit")
+@UiDescriptor("database-edit.xml")
+@EditedEntityContainer("databaseDc")
+@LoadDataBeforeShow
+class DatabaseEdit extends StandardEditor<Database> {
+}

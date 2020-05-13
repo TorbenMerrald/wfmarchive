@@ -2,31 +2,31 @@
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
         caption="msg://browseCaption"
-        focusComponent="cabinetsTable"
-        messagesPack="dk.bpas.wfmarchive.web.screens.cabinet">
+        focusComponent="databaseTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.database">
     <data readOnly="true">
-        <collection id="cabinetsDc"
-                    class="dk.bpas.wfmarchive.entity.Cabinet"
-                    view="cabinet-view">
-            <loader id="cabinetsDl">
+        <collection id="databaseCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.Database"
+                    view="database-view">
+            <loader id="databaseCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Cabinet e]]>
+                    <![CDATA[select e from wfmarchive_Database e]]>
                 </query>
             </loader>
         </collection>
     </data>
     <dialogMode height="600"
                 width="800"/>
-    <layout expand="cabinetsTable"
+    <layout expand="databaseTable"
             spacing="true">
         <filter id="filter"
-                applyTo="cabinetsTable"
-                dataLoader="cabinetsDl">
+                applyTo="databaseTable"
+                dataLoader="databaseCollectionDl">
             <properties include=".*"/>
         </filter>
-        <groupTable id="cabinetsTable"
+        <groupTable id="databaseTable"
                     width="100%"
-                    dataContainer="cabinetsDc">
+                    dataContainer="databaseCollectionDc">
             <actions>
                 <action id="create" type="create"/>
                 <action id="edit" type="edit"/>
@@ -34,13 +34,14 @@
             </actions>
             <columns>
                 <column id="name"/>
+                <column id="description"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"
                           alwaysVisible="true">
-                <button id="createBtn" action="cabinetsTable.create"/>
-                <button id="editBtn" action="cabinetsTable.edit"/>
-                <button id="removeBtn" action="cabinetsTable.remove"/>
+                <button id="createBtn" action="databaseTable.create"/>
+                <button id="editBtn" action="databaseTable.edit"/>
+                <button id="removeBtn" action="databaseTable.remove"/>
             </buttonsPanel>
         </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">

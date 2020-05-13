@@ -10,12 +10,21 @@
             <loader/>
             <collection id="foldertypefieldsDc" property="foldertypefields"/>
         </instance>
+        <collection id="databaseCol" class="dk.bpas.wfmarchive.entity.Database" view="database-view">
+            <loader id="databaseDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_Database e ]]>
+                </query>
+            </loader>
+        </collection>
     </data>
     <dialogMode height="600"
                 width="800"/>
     <layout expand="editActions" spacing="true">
         <form id="form" dataContainer="foldertypeDc">
             <column width="250px">
+                <lookupField optionsContainer="databaseCol" dataContainer="foldertypeDc" property="database"
+                             enable="false" editable="false" visible="false"/>
                 <textField id="nameField" property="name"/>
                 <textField id="descriptionField" property="description"/>
             </column>

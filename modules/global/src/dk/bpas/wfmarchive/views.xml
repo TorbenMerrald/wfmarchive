@@ -5,6 +5,7 @@
         <property name="foldertype" view="_minimal"/>
     </view>
     <view entity="wfmarchive_Foldertype" name="foldertype-view" extends="_local">
+        <property name="database" view="_minimal"/>
         <property name="foldertypefields" view="_minimal">
             <property name="text"/>
             <property name="fieldname"/>
@@ -14,12 +15,12 @@
     </view>
     <view entity="wfmarchive_FolderPolling" name="folderPolling-view" extends="_local"/>
     <view entity="wfmarchive_DocumentType" name="documentType-view" extends="_local">
+        <property name="database" view="_minimal"/>
         <property name="documentfields" view="_minimal">
             <property name="fieldtype"/>
             <property name="required"/>
         </property>
         <property name="archivingevents" view="_minimal">
-            <property name="cabinet" view="_minimal"/>
             <property name="keyfield" view="_minimal"/>
             <property name="descfield" view="_minimal"/>
         </property>
@@ -37,7 +38,6 @@
     <view entity="wfmarchive_XmlTags" name="xmlTags-view" extends="_local">
         <property name="xml" view="_minimal"/>
     </view>
-    <view entity="wfmarchive_Domain" name="domain-view" extends="_local"/>
     <view entity="wfmarchive_Mapping" name="mapping-view" extends="_local">
         <property name="xml" view="_minimal"/>
         <property name="documenttype" view="_minimal"/>
@@ -47,15 +47,17 @@
         </property>
     </view>
     <view entity="wfmarchive_MappingFields" name="mappingFields-view" extends="_local">
-        <property name="mapping" view="_minimal"/>
+        <property name="mapping" view="_minimal">
+            <property name="documenttype" view="_minimal"/>
+        </property>
         <property name="xmltag" view="_minimal"/>
         <property name="documentfield" view="_minimal"/>
     </view>
-    <view entity="wfmarchive_Cabinet" name="cabinet-view" extends="_local"/>
     <view entity="wfmarchive_ArchivingEvents" name="archivingEvents-view" extends="_local">
         <property name="documenttype" view="_minimal"/>
         <property name="cabinet" view="_minimal"/>
         <property name="keyfield" view="_minimal"/>
         <property name="descfield" view="_minimal"/>
     </view>
+    <view entity="wfmarchive_Database" name="database-view" extends="_local"/>
 </views>

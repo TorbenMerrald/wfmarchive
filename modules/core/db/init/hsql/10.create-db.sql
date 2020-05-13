@@ -30,6 +30,7 @@ create table WFMARCHIVE_FOLDERTYPE (
     DELETED_BY varchar(50),
     --
     NAME varchar(255) not null,
+    DATABASE_ID varchar(36) not null,
     DESCRIPTION varchar(255),
     --
     primary key (ID)
@@ -91,6 +92,7 @@ create table WFMARCHIVE_DOCUMENT_TYPE (
     DELETED_BY varchar(50),
     --
     NAME varchar(255) not null,
+    DATABASE_ID varchar(36) not null,
     DESCRIPTION varchar(255),
     --
     primary key (ID)
@@ -132,23 +134,7 @@ create table WFMARCHIVE_XML_TAGS (
     primary key (ID)
 )^
 -- end WFMARCHIVE_XML_TAGS
--- begin WFMARCHIVE_DOMAIN
-create table WFMARCHIVE_DOMAIN (
-    ID varchar(36) not null,
-    VERSION integer not null,
-    CREATE_TS timestamp,
-    CREATED_BY varchar(50),
-    UPDATE_TS timestamp,
-    UPDATED_BY varchar(50),
-    DELETE_TS timestamp,
-    DELETED_BY varchar(50),
-    --
-    NAME varchar(255) not null,
-    DESCRIPTION varchar(255),
-    --
-    primary key (ID)
-)^
--- end WFMARCHIVE_DOMAIN
+
 -- begin WFMARCHIVE_MAPPING_FIELDS
 create table WFMARCHIVE_MAPPING_FIELDS (
     ID varchar(36) not null,
@@ -221,3 +207,20 @@ create table WFMARCHIVE_ARCHIVING_EVENTS (
     primary key (ID)
 )^
 -- end WFMARCHIVE_ARCHIVING_EVENTS
+-- begin WFMARCHIVE_DATABASE
+create table WFMARCHIVE_DATABASE (
+    ID varchar(36) not null,
+    VERSION integer not null,
+    CREATE_TS timestamp,
+    CREATED_BY varchar(50),
+    UPDATE_TS timestamp,
+    UPDATED_BY varchar(50),
+    DELETE_TS timestamp,
+    DELETED_BY varchar(50),
+    --
+    NAME varchar(255) not null,
+    DESCRIPTION varchar(255),
+    --
+    primary key (ID)
+)^
+-- end WFMARCHIVE_DATABASE

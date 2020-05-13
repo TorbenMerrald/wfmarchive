@@ -1,12 +1,10 @@
 package dk.bpas.wfmarchive.entity;
 
-import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.StandardEntity;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
-@NamePattern("%s|cabinet")
 @Table(name = "WFMARCHIVE_ARCHIVING_EVENTS")
 @Entity(name = "wfmarchive_ArchivingEvents")
 public class ArchivingEvents extends StandardEntity {
@@ -16,11 +14,6 @@ public class ArchivingEvents extends StandardEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "DOCUMENTTYPE_ID")
     protected DocumentType documenttype;
-
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "CABINET_ID")
-    protected Cabinet cabinet;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -46,14 +39,6 @@ public class ArchivingEvents extends StandardEntity {
 
     public void setKeyfield(DocumentFields keyfield) {
         this.keyfield = keyfield;
-    }
-
-    public Cabinet getCabinet() {
-        return cabinet;
-    }
-
-    public void setCabinet(Cabinet cabinet) {
-        this.cabinet = cabinet;
     }
 
     public DocumentType getDocumenttype() {

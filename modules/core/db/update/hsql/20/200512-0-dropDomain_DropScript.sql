@@ -1,0 +1,1 @@
+drop table WFMARCHIVE_DOMAIN__U64885 if exists cascade ;

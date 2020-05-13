@@ -11,10 +11,9 @@
         <class>dk.bpas.wfmarchive.entity.DocumentFields</class>
         <class>dk.bpas.wfmarchive.entity.Xml</class>
         <class>dk.bpas.wfmarchive.entity.XmlTags</class>
-        <class>dk.bpas.wfmarchive.entity.Domain</class>
         <class>dk.bpas.wfmarchive.entity.Mapping</class>
         <class>dk.bpas.wfmarchive.entity.MappingFields</class>
-        <class>dk.bpas.wfmarchive.entity.Cabinet</class>
         <class>dk.bpas.wfmarchive.entity.ArchivingEvents</class>
+        <class>dk.bpas.wfmarchive.entity.Database</class>
     </persistence-unit>
 </persistence>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
         caption="msg://editorCaption"
         focusComponent="form"
         messagesPack="dk.bpas.wfmarchive.web.screens.mappingfields">
@@ -9,6 +10,20 @@
                   view="mappingFields-view">
             <loader/>
         </instance>
+<collection id="documentTypeCol" class="dk.bpas.wfmarchive.entity.DocumentType" view="_local">
+    <loader id="documentTypeDl">
+        <query>
+            <![CDATA[select e from wfmarchive_DocumentType e ]]>
+            <condition>
+                <c:jpql>
+                    <c:where>e.id = :documenttype</c:where>
+                </c:jpql>
+            </condition>
+        </query>
+        
+    </loader>
+</collection>
+
     </data>
     <dialogMode height="600"
                 width="800"/>

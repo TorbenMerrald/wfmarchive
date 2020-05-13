@@ -6,10 +6,7 @@ import com.haulmont.cuba.core.entity.StandardEntity;
 import com.haulmont.cuba.core.entity.annotation.OnDelete;
 import com.haulmont.cuba.core.global.DeletePolicy;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
+import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
@@ -23,6 +20,11 @@ public class Foldertype extends StandardEntity {
     @Column(name = "NAME", nullable = false, unique = true)
     protected String name;
 
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "DATABASE_ID")
+    protected Database database;
+
     @Column(name = "DESCRIPTION")
     protected String description;
 
@@ -30,6 +32,14 @@ public class Foldertype extends StandardEntity {
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "foldertype")
     protected List<FolderTypeFields> foldertypefields;
+
+    public Database getDatabase() {
+        return database;
+    }
+
+    public void setDatabase(Database database) {
+        this.database = database;
+    }
 
     public List<FolderTypeFields> getFoldertypefields() {
         return foldertypefields;
