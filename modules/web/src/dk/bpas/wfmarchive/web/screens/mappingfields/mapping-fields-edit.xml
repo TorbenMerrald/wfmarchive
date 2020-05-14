@@ -10,19 +10,7 @@
                   view="mappingFields-view">
             <loader/>
         </instance>
-<collection id="documentTypeCol" class="dk.bpas.wfmarchive.entity.DocumentType" view="_local">
-    <loader id="documentTypeDl">
-        <query>
-            <![CDATA[select e from wfmarchive_DocumentType e ]]>
-            <condition>
-                <c:jpql>
-                    <c:where>e.id = :documenttype</c:where>
-                </c:jpql>
-            </condition>
-        </query>
-        
-    </loader>
-</collection>
+        <collection id=""
 
     </data>
     <dialogMode height="600"
@@ -30,24 +18,17 @@
     <layout expand="editActions" spacing="true">
         <form id="form" dataContainer="mappingFieldsDc">
             <column width="250px">
-                <suggestionPickerField id="mappingField" property="mapping">
+                <suggestionPickerField id="mappingField" property="mapping" visible="false">
                     <actions>
                         <action id="lookup" type="picker_lookup"/>
                         <action id="clear" type="picker_clear"/>
                     </actions>
                 </suggestionPickerField>
-                <suggestionPickerField id="xmltagField" property="xmltag">
-                    <actions>
-                        <action id="lookup" type="picker_lookup"/>
-                        <action id="clear" type="picker_clear"/>
-                    </actions>
-                </suggestionPickerField>
-                <pickerField id="documentfieldField" property="documentfield">
-                    <actions>
-                        <action id="lookup" type="picker_lookup"/>
-                        <action id="clear" type="picker_clear"/>
-                    </actions>
-                </pickerField>
+                <lookupPickerField id="xmltagField" property="xmltag" dataContainer="mappingFieldsDc"
+                                   optionsContainer="xmlTagsDc" nullOptionVisible="false">
+                </lookupPickerField>
+                <lookupPickerField id="documentfieldField" property="documentfield" dataContainer="mappingFieldsDc">
+                </lookupPickerField>
                 <textField id="fixedField" property="fixed"></textField>
             </column>
         </form>

@@ -17,6 +17,11 @@ public class Mapping extends StandardEntity {
     private static final long serialVersionUID = 1032012013443152851L;
 
     @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "DATABASE_ID")
+    protected Database database;
+
+    @NotNull
     @Column(name = "NAME", nullable = false)
     protected String name;
 
@@ -34,6 +39,14 @@ public class Mapping extends StandardEntity {
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "mapping")
     protected List<MappingFields> mappingfields;
+
+    public Database getDatabase() {
+        return database;
+    }
+
+    public void setDatabase(Database database) {
+        this.database = database;
+    }
 
     public List<MappingFields> getMappingfields() {
         return mappingfields;

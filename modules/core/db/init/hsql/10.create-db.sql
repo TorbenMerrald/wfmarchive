@@ -47,6 +47,7 @@ create table WFMARCHIVE_FOLDER_POLLING (
     DELETE_TS timestamp,
     DELETED_BY varchar(50),
     --
+    DATABASE_ID varchar(36) not null,
     NAME varchar(255),
     SCHEDULE varchar(255),
     CLEANUPSCHEDULE varchar(255),
@@ -109,6 +110,7 @@ create table WFMARCHIVE_XML (
     DELETE_TS timestamp,
     DELETED_BY varchar(50),
     --
+    DATABASE_ID varchar(36) not null,
     NAME varchar(255) not null,
     DESCRIPTION varchar(255),
     FILE_ID varchar(36),
@@ -165,6 +167,7 @@ create table WFMARCHIVE_MAPPING (
     DELETE_TS timestamp,
     DELETED_BY varchar(50),
     --
+    DATABASE_ID varchar(36) not null,
     NAME varchar(255) not null,
     XML_ID varchar(36) not null,
     DOCUMENTTYPE_ID varchar(36) not null,
@@ -172,22 +175,7 @@ create table WFMARCHIVE_MAPPING (
     primary key (ID)
 )^
 -- end WFMARCHIVE_MAPPING
--- begin WFMARCHIVE_CABINET
-create table WFMARCHIVE_CABINET (
-    ID varchar(36) not null,
-    VERSION integer not null,
-    CREATE_TS timestamp,
-    CREATED_BY varchar(50),
-    UPDATE_TS timestamp,
-    UPDATED_BY varchar(50),
-    DELETE_TS timestamp,
-    DELETED_BY varchar(50),
-    --
-    NAME varchar(255) not null,
-    --
-    primary key (ID)
-)^
--- end WFMARCHIVE_CABINET
+
 -- begin WFMARCHIVE_ARCHIVING_EVENTS
 create table WFMARCHIVE_ARCHIVING_EVENTS (
     ID varchar(36) not null,
@@ -200,7 +188,6 @@ create table WFMARCHIVE_ARCHIVING_EVENTS (
     DELETED_BY varchar(50),
     --
     DOCUMENTTYPE_ID varchar(36) not null,
-    CABINET_ID varchar(36) not null,
     KEYFIELD_ID varchar(36) not null,
     DESCFIELD_ID varchar(36) not null,
     --

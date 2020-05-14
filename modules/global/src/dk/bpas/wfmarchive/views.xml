@@ -13,7 +13,9 @@
             <property name="fieldtype"/>
         </property>
     </view>
-    <view entity="wfmarchive_FolderPolling" name="folderPolling-view" extends="_local"/>
+    <view entity="wfmarchive_FolderPolling" name="folderPolling-view" extends="_local">
+        <property name="database" view="_minimal"/>
+    </view>
     <view entity="wfmarchive_DocumentType" name="documentType-view" extends="_local">
         <property name="database" view="_minimal"/>
         <property name="documentfields" view="_minimal">
@@ -29,9 +31,9 @@
         <property name="documenttype" view="_minimal"/>
     </view>
     <view entity="wfmarchive_Xml" name="xml-view" extends="_local">
+        <property name="database" view="_minimal"/>
         <property name="xmltags" view="_minimal">
             <property name="testvalue"/>
-            <property name="tag"/>
         </property>
         <property name="file" view="_minimal"/>
     </view>
@@ -39,6 +41,7 @@
         <property name="xml" view="_minimal"/>
     </view>
     <view entity="wfmarchive_Mapping" name="mapping-view" extends="_local">
+        <property name="database" view="_minimal"/>
         <property name="xml" view="_minimal"/>
         <property name="documenttype" view="_minimal"/>
         <property name="mappingfields" view="_minimal">
@@ -55,7 +58,6 @@
     </view>
     <view entity="wfmarchive_ArchivingEvents" name="archivingEvents-view" extends="_local">
         <property name="documenttype" view="_minimal"/>
-        <property name="cabinet" view="_minimal"/>
         <property name="keyfield" view="_minimal"/>
         <property name="descfield" view="_minimal"/>
     </view>

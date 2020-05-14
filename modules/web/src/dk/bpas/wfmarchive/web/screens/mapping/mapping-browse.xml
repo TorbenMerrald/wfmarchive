@@ -10,7 +10,7 @@
                     view="mapping-view">
             <loader id="mappingsDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Mapping e]]>
+                    <![CDATA[select e from wfmarchive_Mapping e where e.database = :database]]>
                 </query>
             </loader>
         </collection>
@@ -21,7 +21,7 @@
             spacing="true">
         <filter id="filter"
                 applyTo="mappingsTable"
-                dataLoader="mappingsDl">
+                dataLoader="mappingsDl" visible="false">
             <properties include=".*"/>
         </filter>
         <groupTable id="mappingsTable"

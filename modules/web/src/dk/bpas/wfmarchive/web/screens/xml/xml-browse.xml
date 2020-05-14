@@ -10,7 +10,7 @@
                     view="xml-view">
             <loader id="xmlsDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Xml e]]>
+                    <![CDATA[select e from wfmarchive_Xml e where e.database = :database]]>
                 </query>
             </loader>
         </collection>
@@ -21,7 +21,7 @@
             spacing="true">
         <filter id="filter"
                 applyTo="xmlsTable"
-                dataLoader="xmlsDl">
+                dataLoader="xmlsDl" visible="false">
             <properties include=".*"/>
         </filter>
         <groupTable id="xmlsTable"

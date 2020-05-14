@@ -10,7 +10,7 @@
                     view="folderPolling-view">
             <loader id="folderPollingsDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_FolderPolling e]]>
+                    <![CDATA[select e from wfmarchive_FolderPolling e where e.database = :database]]>
                 </query>
             </loader>
         </collection>
@@ -21,7 +21,7 @@
             spacing="true">
         <filter id="filter"
                 applyTo="folderPollingsTable"
-                dataLoader="folderPollingsDl">
+                dataLoader="folderPollingsDl" visible="false">
             <properties include=".*"/>
         </filter>
         <groupTable id="folderPollingsTable"

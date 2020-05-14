@@ -10,6 +10,20 @@
             <loader/>
             <collection id="mappingfieldsDc" property="mappingfields"/>
         </instance>
+        <collection id="xmlDc" class="dk.bpas.wfmarchive.entity.Xml" view="xml-view">
+            <loader id="xmlDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_Xml e where e.database = :database ]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="documenttypeDc" class="dk.bpas.wfmarchive.entity.DocumentType" view="documentType-view">
+            <loader id="documentTypeDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_DocumentType e where e.database = :database]]>
+                </query>
+            </loader>
+        </collection>
     </data>
     <dialogMode height="600"
                 width="800"/>
@@ -17,18 +31,13 @@
         <form id="form" dataContainer="mappingDc">
             <column width="250px">
                 <textField id="nameField" property="name"/>
-                <pickerField id="xmlField" property="xml">
-                    <actions>
-                        <action id="lookup" type="picker_lookup"/>
-                        <action id="clear" type="picker_clear"/>
-                    </actions>
-                </pickerField>
-                <pickerField id="documenttypeField" property="documenttype">
-                    <actions>
-                        <action id="lookup" type="picker_lookup"/>
-                        <action id="clear" type="picker_clear"/>
-                    </actions>
-                </pickerField>
+                <lookupPickerField id="xmlField" property="xml" optionsContainer="xmlDc" nullOptionVisible="false"
+                                   dataContainer="mappingDc"/>
+                <lookupPickerField id="documenttypeField" property="documenttype" optionsContainer="documenttypeDc"
+                                   nullOptionVisible="false"
+                                   dataContainer="mappingDc">
+                </lookupPickerField>
+
             </column>
         </form>
         <groupBox id="mappingfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Mapping.mappingfields">

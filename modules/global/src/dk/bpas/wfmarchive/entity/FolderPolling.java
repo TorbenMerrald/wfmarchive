@@ -12,6 +12,11 @@ import javax.validation.constraints.NotNull;
 public class FolderPolling extends StandardEntity {
     private static final long serialVersionUID = 1314079490588589362L;
 
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "DATABASE_ID")
+    protected Database database;
+
     @Column(name = "NAME")
     protected String name;
 
@@ -46,6 +51,14 @@ public class FolderPolling extends StandardEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "DOCUMENTTYPE_ID")
     protected DocumentType documenttype;
+
+    public Database getDatabase() {
+        return database;
+    }
+
+    public void setDatabase(Database database) {
+        this.database = database;
+    }
 
     public DocumentType getDocumenttype() {
         return documenttype;

@@ -21,7 +21,7 @@
             spacing="true">
         <filter id="filter"
                 applyTo="foldertypesTable"
-                dataLoader="foldertypesDl">
+                dataLoader="foldertypesDl" visible="false">
             <properties include=".*"/>
         </filter>
         <groupTable id="foldertypesTable"

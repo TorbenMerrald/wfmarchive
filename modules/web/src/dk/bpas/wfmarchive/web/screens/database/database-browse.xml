@@ -21,7 +21,7 @@
             spacing="true">
         <filter id="filter"
                 applyTo="databaseTable"
-                dataLoader="databaseCollectionDl">
+                dataLoader="databaseCollectionDl" visible="false">
             <properties include=".*"/>
         </filter>
         <groupTable id="databaseTable"

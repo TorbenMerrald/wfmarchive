@@ -1,0 +1,1 @@
+drop table WFMARCHIVE_CABINET__U73313 if exists cascade ;

@@ -6,8 +6,10 @@ import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.components.FileUploadField
 import com.haulmont.cuba.gui.model.InstanceContainer
 import com.haulmont.cuba.gui.screen.*
+import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.Xml
 import dk.bpas.wfmarchive.entity.XmlTags
+import dk.bpas.wfmarchive.service.DatabaseService
 import groovy.util.logging.Slf4j
 import org.slf4j.Logger
 
@@ -31,7 +33,10 @@ class XmlEdit extends StandardEditor<Xml> {
     @Inject
     DataManager dataManager
 
-    public void onPopulateClick ( ) {
+    @Inject
+    DatabaseService databaseService
+
+    public void onPopulateClick() {
 
         Xml xml = xmlDc.getItem()
 
@@ -49,4 +54,13 @@ class XmlEdit extends StandardEditor<Xml> {
             log.info("${field.name()} - ${field.text()}")
         }
 
-    } }
+    }
+
+
+    @Subscribe
+    void onInitEntity(InitEntityEvent<DocumentType> event) {
+        event.getEntity().database = databaseService.getCurrentDatabase()
+    }
+
+
+}

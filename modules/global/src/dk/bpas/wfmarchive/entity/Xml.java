@@ -18,6 +18,11 @@ public class Xml extends StandardEntity {
     private static final long serialVersionUID = -5702082290207112770L;
 
     @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "DATABASE_ID")
+    protected Database database;
+
+    @NotNull
     @Column(name = "NAME", nullable = false)
     protected String name;
 
@@ -32,6 +37,14 @@ public class Xml extends StandardEntity {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "FILE_ID")
     protected FileDescriptor file;
+
+    public Database getDatabase() {
+        return database;
+    }
+
+    public void setDatabase(Database database) {
+        this.database = database;
+    }
 
     public FileDescriptor getFile() {
         return file;
