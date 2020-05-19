@@ -10,7 +10,14 @@
                     view="xmlTags-view">
             <loader id="xmlTagsesDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_XmlTags e]]>
+                    <![CDATA[select e from wfmarchive_XmlTags e order by e.tag]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.xml = :xml</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
                 </query>
             </loader>
         </collection>
@@ -33,9 +40,8 @@
                 <action id="remove" type="remove"/>
             </actions>
             <columns>
-                <column id="xml"/>
-                <column id="testvalue"/>
                 <column id="tag"/>
+                <column id="testvalue"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

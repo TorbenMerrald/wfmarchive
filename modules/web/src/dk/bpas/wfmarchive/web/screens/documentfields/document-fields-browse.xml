@@ -10,7 +10,14 @@
                     view="documentFields-view">
             <loader id="documentFieldsesDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_DocumentFields e]]>
+                    <![CDATA[select e from wfmarchive_DocumentFields e order by e.name]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.documenttype = :documenttype</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
                 </query>
             </loader>
         </collection>
@@ -33,7 +40,6 @@
                 <action id="remove" type="remove"/>
             </actions>
             <columns>
-                <column id="documenttype"/>
                 <column id="name"/>
                 <column id="fieldtype"/>
                 <column id="required"/>

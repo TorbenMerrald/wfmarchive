@@ -11,7 +11,8 @@ create table WFMARCHIVE_FOLDER_TYPE_FIELDS (
     --
     TEXT varchar(255) not null,
     FIELDNAME varchar(255) not null,
-    SORTORDER integer not null,
+    COLUMNORDER integer not null,
+    SORTORDER integer,
     FIELDTYPE varchar(50) not null,
     FOLDERTYPE_ID varchar(36),
     --
@@ -30,8 +31,10 @@ create table WFMARCHIVE_FOLDERTYPE (
     DELETED_BY varchar(50),
     --
     NAME varchar(255) not null,
+    SORTTYPE varchar(50) not null,
     DATABASE_ID varchar(36) not null,
     DESCRIPTION varchar(255),
+    URLSEARCH longvarchar,
     --
     primary key (ID)
 )^
@@ -49,15 +52,9 @@ create table WFMARCHIVE_FOLDER_POLLING (
     --
     DATABASE_ID varchar(36) not null,
     NAME varchar(255),
-    SCHEDULE varchar(255),
-    CLEANUPSCHEDULE varchar(255),
-    CLEANUP_DAYS integer,
-    POLLINGTYPE varchar(50) not null,
+    MAPPING_ID varchar(36) not null,
     ENABLED boolean not null,
     FROM_FOLDER varchar(255) not null,
-    TO_FOLDER varchar(255) not null,
-    TO_DOMAIN varchar(255),
-    DOCUMENTTYPE_ID varchar(36),
     --
     primary key (ID)
 )^
@@ -188,6 +185,7 @@ create table WFMARCHIVE_ARCHIVING_EVENTS (
     DELETED_BY varchar(50),
     --
     DOCUMENTTYPE_ID varchar(36) not null,
+    FOLDERTYPE_ID varchar(36) not null,
     KEYFIELD_ID varchar(36) not null,
     DESCFIELD_ID varchar(36) not null,
     --
@@ -211,3 +209,59 @@ create table WFMARCHIVE_DATABASE (
     primary key (ID)
 )^
 -- end WFMARCHIVE_DATABASE
+-- begin WFMARCHIVE_PROCESS_STEPS
+create table WFMARCHIVE_PROCESS_STEPS (
+    ID varchar(36) not null,
+    VERSION integer not null,
+    CREATE_TS timestamp,
+    CREATED_BY varchar(50),
+    UPDATE_TS timestamp,
+    UPDATED_BY varchar(50),
+    DELETE_TS timestamp,
+    DELETED_BY varchar(50),
+    --
+    PROCESS_ID varchar(36) not null,
+    ORDER_ integer not null,
+    NAME varchar(255) not null,
+    --
+    primary key (ID)
+)^
+-- end WFMARCHIVE_PROCESS_STEPS
+-- begin WFMARCHIVE_PROCESS_INSTANCE
+create table WFMARCHIVE_PROCESS_INSTANCE (
+    ID varchar(36) not null,
+    VERSION integer not null,
+    CREATE_TS timestamp,
+    CREATED_BY varchar(50),
+    UPDATE_TS timestamp,
+    UPDATED_BY varchar(50),
+    DELETE_TS timestamp,
+    DELETED_BY varchar(50),
+    --
+    DATABASE_ID varchar(36) not null,
+    OBJECTID varchar(255) not null,
+    PROCESS_ID varchar(36),
+    PROCESSSTEP_ID varchar(36),
+    LASTCALL longvarchar,
+    LASTRESULT longvarchar,
+    --
+    primary key (ID)
+)^
+-- end WFMARCHIVE_PROCESS_INSTANCE
+-- begin WFMARCHIVE_PROCESS
+create table WFMARCHIVE_PROCESS (
+    ID varchar(36) not null,
+    VERSION integer not null,
+    CREATE_TS timestamp,
+    CREATED_BY varchar(50),
+    UPDATE_TS timestamp,
+    UPDATED_BY varchar(50),
+    DELETE_TS timestamp,
+    DELETED_BY varchar(50),
+    --
+    DATABASE_ID varchar(36) not null,
+    NAME varchar(255) not null,
+    --
+    primary key (ID)
+)^
+-- end WFMARCHIVE_PROCESS

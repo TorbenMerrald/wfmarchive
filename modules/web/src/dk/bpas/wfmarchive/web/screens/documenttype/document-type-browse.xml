@@ -10,7 +10,7 @@
                     view="documentType-view">
             <loader id="documentTypeCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_DocumentType e where e.database = :database]]>
+                    <![CDATA[select e from wfmarchive_DocumentType e]]>
                 </query>
             </loader>
         </collection>
@@ -21,7 +21,7 @@
             spacing="true">
         <filter id="filter"
                 applyTo="documentTypeTable"
-                dataLoader="documentTypeCollectionDl" visible="false">
+                dataLoader="documentTypeCollectionDl">
             <properties include=".*"/>
         </filter>
         <groupTable id="documentTypeTable"
@@ -34,6 +34,7 @@
             </actions>
             <columns>
                 <column id="name"/>
+                <column id="database"/>
                 <column id="description"/>
             </columns>
             <rowsCount/>

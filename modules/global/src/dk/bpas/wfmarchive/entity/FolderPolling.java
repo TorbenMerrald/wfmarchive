@@ -20,18 +20,10 @@ public class FolderPolling extends StandardEntity {
     @Column(name = "NAME")
     protected String name;
 
-    @Column(name = "SCHEDULE")
-    protected String schedule;
-
-    @Column(name = "CLEANUPSCHEDULE")
-    protected String cleanupschedule;
-
-    @Column(name = "CLEANUP_DAYS")
-    protected Integer cleanupDays;
-
     @NotNull
-    @Column(name = "POLLINGTYPE", nullable = false)
-    protected String pollingtype;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "MAPPING_ID")
+    protected Mapping mapping;
 
     @NotNull
     @Column(name = "ENABLED", nullable = false)
@@ -41,16 +33,13 @@ public class FolderPolling extends StandardEntity {
     @Column(name = "FROM_FOLDER", nullable = false)
     protected String fromFolder;
 
-    @NotNull
-    @Column(name = "TO_FOLDER", nullable = false)
-    protected String toFolder;
+    public Mapping getMapping() {
+        return mapping;
+    }
 
-    @Column(name = "TO_DOMAIN")
-    protected String toDomain;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "DOCUMENTTYPE_ID")
-    protected DocumentType documenttype;
+    public void setMapping(Mapping mapping) {
+        this.mapping = mapping;
+    }
 
     public Database getDatabase() {
         return database;
@@ -58,54 +47,6 @@ public class FolderPolling extends StandardEntity {
 
     public void setDatabase(Database database) {
         this.database = database;
-    }
-
-    public DocumentType getDocumenttype() {
-        return documenttype;
-    }
-
-    public void setDocumenttype(DocumentType documenttype) {
-        this.documenttype = documenttype;
-    }
-
-    public String getToDomain() {
-        return toDomain;
-    }
-
-    public void setToDomain(String toDomain) {
-        this.toDomain = toDomain;
-    }
-
-    public Integer getCleanupDays() {
-        return cleanupDays;
-    }
-
-    public void setCleanupDays(Integer cleanupDays) {
-        this.cleanupDays = cleanupDays;
-    }
-
-    public String getCleanupschedule() {
-        return cleanupschedule;
-    }
-
-    public void setCleanupschedule(String cleanupschedule) {
-        this.cleanupschedule = cleanupschedule;
-    }
-
-    public String getSchedule() {
-        return schedule;
-    }
-
-    public void setSchedule(String schedule) {
-        this.schedule = schedule;
-    }
-
-    public PollingTypeEnum getPollingtype() {
-        return pollingtype == null ? null : PollingTypeEnum.fromId(pollingtype);
-    }
-
-    public void setPollingtype(PollingTypeEnum pollingtype) {
-        this.pollingtype = pollingtype == null ? null : pollingtype.getId();
     }
 
     public Boolean getEnabled() {
@@ -122,14 +63,6 @@ public class FolderPolling extends StandardEntity {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getToFolder() {
-        return toFolder;
-    }
-
-    public void setToFolder(String toFolder) {
-        this.toFolder = toFolder;
     }
 
     public String getFromFolder() {

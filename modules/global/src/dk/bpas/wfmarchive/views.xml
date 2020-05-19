@@ -9,12 +9,15 @@
         <property name="foldertypefields" view="_minimal">
             <property name="text"/>
             <property name="fieldname"/>
-            <property name="sortorder"/>
+            <property name="columnorder"/>
             <property name="fieldtype"/>
         </property>
     </view>
     <view entity="wfmarchive_FolderPolling" name="folderPolling-view" extends="_local">
         <property name="database" view="_minimal"/>
+        <property name="mapping" view="_minimal">
+            <property name="documenttype" view="_minimal"/>
+        </property>
     </view>
     <view entity="wfmarchive_DocumentType" name="documentType-view" extends="_local">
         <property name="database" view="_minimal"/>
@@ -51,6 +54,7 @@
     </view>
     <view entity="wfmarchive_MappingFields" name="mappingFields-view" extends="_local">
         <property name="mapping" view="_minimal">
+            <property name="xml" view="_minimal"/>
             <property name="documenttype" view="_minimal"/>
         </property>
         <property name="xmltag" view="_minimal"/>
@@ -58,8 +62,35 @@
     </view>
     <view entity="wfmarchive_ArchivingEvents" name="archivingEvents-view" extends="_local">
         <property name="documenttype" view="_minimal"/>
+        <property name="foldertype" view="_minimal"/>
         <property name="keyfield" view="_minimal"/>
         <property name="descfield" view="_minimal"/>
     </view>
     <view entity="wfmarchive_Database" name="database-view" extends="_local"/>
+    <view entity="wfmarchive_ProcessSteps" name="processSteps-view" extends="_local">
+        <property name="process" view="_minimal"/>
+    </view>
+    <view entity="wfmarchive_Process" name="process-view" extends="_local">
+        <property name="database" view="_minimal"/>
+        <property name="processsteps" view="_minimal">
+            <property name="order"/>
+        </property>
+    </view>
+    <view entity="wfmarchive_ProcessInstance" name="processInstance-view" extends="_local">
+        <property name="database" view="_minimal"/>
+        <property name="process" view="_minimal"/>
+        <property name="processstep" view="_minimal"/>
+    </view>
+    <view entity="wfmarchive_FolderPolling" name="folderPollingDocumentFields-view" extends="_local">
+        <property name="database" view="_minimal"/>
+        <property name="mapping" view="_minimal">
+            <property name="xml" view="_minimal"/>
+            <property name="documenttype" view="_minimal">
+                <property name="documentfields" view="_minimal">
+                    <property name="fieldtype"/>
+                    <property name="required"/>
+                </property>
+            </property>
+        </property>
+    </view>
 </views>

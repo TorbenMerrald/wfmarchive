@@ -11,22 +11,19 @@
             <collection id="documentfieldsDc" property="documentfields"/>
             <collection id="archivingeventsDc" property="archivingevents"/>
         </instance>
-        <collection id="databaseCol" class="dk.bpas.wfmarchive.entity.Database" view="database-view">
-            <loader id="databaseDl">
-                <query>
-                    <![CDATA[select e from wfmarchive_Database e ]]>
-                </query>
-            </loader>
-        </collection>
     </data>
     <dialogMode height="600"
                 width="800"/>
     <layout expand="editActions" spacing="true">
         <form id="form" dataContainer="documentTypeDc">
             <column width="250px">
-                <lookupField optionsContainer="databaseCol" dataContainer="documentTypeDc" property="database"
-                             visible="false" enable="false" editable="false"/>
                 <textField id="nameField" property="name"/>
+                <pickerField id="databaseField" property="database">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
                 <textField id="descriptionField" property="description"/>
             </column>
         </form>
@@ -57,7 +54,8 @@
                     <action id="remove" type="remove"/>
                 </actions>
                 <columns>
-                    <column id="cabinet"/>
+                    <column id="documenttype"/>
+                    <column id="foldertype"/>
                     <column id="keyfield"/>
                     <column id="descfield"/>
                 </columns>

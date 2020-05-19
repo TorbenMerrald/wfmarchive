@@ -15,5 +15,8 @@
         <class>dk.bpas.wfmarchive.entity.MappingFields</class>
         <class>dk.bpas.wfmarchive.entity.ArchivingEvents</class>
         <class>dk.bpas.wfmarchive.entity.Database</class>
+        <class>dk.bpas.wfmarchive.entity.Process</class>
+        <class>dk.bpas.wfmarchive.entity.ProcessSteps</class>
+        <class>dk.bpas.wfmarchive.entity.ProcessInstance</class>
     </persistence-unit>
 </persistence>

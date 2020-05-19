@@ -21,6 +21,10 @@ public class Foldertype extends StandardEntity {
     protected String name;
 
     @NotNull
+    @Column(name = "SORTTYPE", nullable = false)
+    protected String sorttype;
+
+    @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "DATABASE_ID")
     protected Database database;
@@ -32,6 +36,26 @@ public class Foldertype extends StandardEntity {
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "foldertype")
     protected List<FolderTypeFields> foldertypefields;
+
+    @Lob
+    @Column(name = "URLSEARCH")
+    protected String urlsearch;
+
+    public String getUrlsearch() {
+        return urlsearch;
+    }
+
+    public void setUrlsearch(String urlsearch) {
+        this.urlsearch = urlsearch;
+    }
+
+    public SortOrderEnum getSorttype() {
+        return sorttype == null ? null : SortOrderEnum.fromId(sorttype);
+    }
+
+    public void setSorttype(SortOrderEnum sorttype) {
+        this.sorttype = sorttype == null ? null : sorttype.getId();
+    }
 
     public Database getDatabase() {
         return database;

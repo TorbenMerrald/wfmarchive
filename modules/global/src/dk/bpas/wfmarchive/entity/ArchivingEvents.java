@@ -1,10 +1,12 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.StandardEntity;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
+@NamePattern("%s %s|documenttype,foldertype")
 @Table(name = "WFMARCHIVE_ARCHIVING_EVENTS")
 @Entity(name = "wfmarchive_ArchivingEvents")
 public class ArchivingEvents extends StandardEntity {
@@ -17,6 +19,11 @@ public class ArchivingEvents extends StandardEntity {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "FOLDERTYPE_ID")
+    protected Foldertype foldertype;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "KEYFIELD_ID")
     protected DocumentFields keyfield;
 
@@ -24,6 +31,14 @@ public class ArchivingEvents extends StandardEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "DESCFIELD_ID")
     protected DocumentFields descfield;
+
+    public Foldertype getFoldertype() {
+        return foldertype;
+    }
+
+    public void setFoldertype(Foldertype foldertype) {
+        this.foldertype = foldertype;
+    }
 
     public DocumentFields getDescfield() {
         return descfield;

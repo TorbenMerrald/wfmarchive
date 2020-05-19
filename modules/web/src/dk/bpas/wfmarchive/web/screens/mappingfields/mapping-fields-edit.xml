@@ -10,8 +10,20 @@
                   view="mappingFields-view">
             <loader/>
         </instance>
-        <collection id=""
-
+        <collection id="xmltagsCol" class="dk.bpas.wfmarchive.entity.XmlTags" view="xmlTags-view">
+            <loader id="xmlTagsDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_XmlTags e ]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.xml = :xml</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
     </data>
     <dialogMode height="600"
                 width="800"/>
@@ -24,10 +36,17 @@
                         <action id="clear" type="picker_clear"/>
                     </actions>
                 </suggestionPickerField>
-                <lookupPickerField id="xmltagField" property="xmltag" dataContainer="mappingFieldsDc"
-                                   optionsContainer="xmlTagsDc" nullOptionVisible="false">
+                <lookupPickerField id="xmltagField" property="xmltag">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
                 </lookupPickerField>
-                <lookupPickerField id="documentfieldField" property="documentfield" dataContainer="mappingFieldsDc">
+                <lookupPickerField id="documentfieldField" property="documentfield">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
                 </lookupPickerField>
                 <textField id="fixedField" property="fixed"></textField>
             </column>

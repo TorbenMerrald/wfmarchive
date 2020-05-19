@@ -11,5 +11,8 @@
         <item screen="wfmarchive_Mapping.browse"/>
         <item screen="wfmarchive_FolderPolling.browse"/>
         <item screen="wfmarchive_Foldertype.browse"/>
+        <separator/>
+        <item screen="wfmarchive_Process.browse"/>
+        <item screen="wfmarchive_ProcessInstance.browse"/>
     </menu>
 </menu-config>

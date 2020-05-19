@@ -19,15 +19,27 @@ public class FolderTypeFields extends StandardEntity {
     protected String fieldname;
 
     @NotNull
-    @Column(name = "SORTORDER", nullable = false)
+    @Column(name = "COLUMNORDER", nullable = false)
+    protected Integer columnorder;
+
+    @Column(name = "SORTORDER")
     protected Integer sortorder;
 
     @NotNull
     @Column(name = "FIELDTYPE", nullable = false)
     protected String fieldtype;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "FOLDERTYPE_ID")
     protected Foldertype foldertype;
+
+    public Integer getSortorder() {
+        return sortorder;
+    }
+
+    public void setSortorder(Integer sortorder) {
+        this.sortorder = sortorder;
+    }
 
     public Foldertype getFoldertype() {
         return foldertype;
@@ -53,12 +65,12 @@ public class FolderTypeFields extends StandardEntity {
         this.fieldtype = fieldtype == null ? null : fieldtype.getId();
     }
 
-    public Integer getSortorder() {
-        return sortorder;
+    public Integer getColumnorder() {
+        return columnorder;
     }
 
-    public void setSortorder(Integer sortorder) {
-        this.sortorder = sortorder;
+    public void setColumnorder(Integer columnorder) {
+        this.columnorder = columnorder;
     }
 
     public String getFieldname() {

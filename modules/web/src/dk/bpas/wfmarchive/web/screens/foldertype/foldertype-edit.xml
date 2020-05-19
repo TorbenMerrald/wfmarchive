@@ -21,12 +21,14 @@
     <dialogMode height="600"
                 width="800"/>
     <layout expand="editActions" spacing="true">
-        <form id="form" dataContainer="foldertypeDc">
-            <column width="250px">
+        <form id="form" dataContainer="foldertypeDc" width="100%">
+            <column>
                 <lookupField optionsContainer="databaseCol" dataContainer="foldertypeDc" property="database"
                              enable="false" editable="false" visible="false"/>
                 <textField id="nameField" property="name"/>
                 <textField id="descriptionField" property="description"/>
+                <lookupField id="sorttypeField" property="sorttype"/>
+                <textArea id="urlsearchField" property="urlsearch" width="100%" description="msg://saveUrlsHere"/>
             </column>
         </form>
         <groupBox id="foldertypefieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Foldertype.foldertypefields">
@@ -39,6 +41,7 @@
                 <columns>
                     <column id="text"/>
                     <column id="fieldname"/>
+                    <column id="columnorder"/>
                     <column id="sortorder"/>
                     <column id="fieldtype"/>
                 </columns>

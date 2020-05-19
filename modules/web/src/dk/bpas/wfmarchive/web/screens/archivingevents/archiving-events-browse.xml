@@ -34,7 +34,7 @@
             </actions>
             <columns>
                 <column id="documenttype"/>
-                <column id="cabinet"/>
+                <column id="foldertype"/>
                 <column id="keyfield"/>
                 <column id="descfield"/>
             </columns>

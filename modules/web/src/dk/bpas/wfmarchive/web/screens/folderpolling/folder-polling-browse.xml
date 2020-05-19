@@ -2,53 +2,49 @@
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
         caption="msg://browseCaption"
-        focusComponent="folderPollingsTable"
+        focusComponent="folderPollingTable"
         messagesPack="dk.bpas.wfmarchive.web.screens.folderpolling">
     <data readOnly="true">
-        <collection id="folderPollingsDc"
+        <collection id="folderPollingCollectionDc"
                     class="dk.bpas.wfmarchive.entity.FolderPolling"
                     view="folderPolling-view">
-            <loader id="folderPollingsDl">
+            <loader id="folderPollingCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_FolderPolling e where e.database = :database]]>
+                    <![CDATA[select e from wfmarchive_FolderPolling e]]>
                 </query>
             </loader>
         </collection>
     </data>
     <dialogMode height="600"
                 width="800"/>
-    <layout expand="folderPollingsTable"
+    <layout expand="folderPollingTable"
             spacing="true">
         <filter id="filter"
-                applyTo="folderPollingsTable"
-                dataLoader="folderPollingsDl" visible="false">
+                applyTo="folderPollingTable"
+                dataLoader="folderPollingCollectionDl">
             <properties include=".*"/>
         </filter>
-        <groupTable id="folderPollingsTable"
+        <groupTable id="folderPollingTable"
                     width="100%"
-                    dataContainer="folderPollingsDc">
+                    dataContainer="folderPollingCollectionDc">
             <actions>
                 <action id="create" type="create"/>
                 <action id="edit" type="edit"/>
                 <action id="remove" type="remove"/>
-                <action id="stop"/>
-                <action id="start"/>
             </actions>
             <columns>
+                <column id="database"/>
                 <column id="name"/>
+                <column id="mapping"/>
                 <column id="enabled"/>
-                <column id="pollingtype"/>
                 <column id="fromFolder"/>
-                <column id="toFolder"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"
                           alwaysVisible="true">
-                <button id="createBtn" action="folderPollingsTable.create"/>
-                <button id="editBtn" action="folderPollingsTable.edit"/>
-                <button id="removeBtn" action="folderPollingsTable.remove"/>
-                <button id="folderPollingsTableStopBtn" action="folderPollingsTable.stop" caption="msg://Stop_Routes"/>
-                <button id="folderPollingsTableStartBtn" action="folderPollingsTable.start" caption="msg://Start_Routes"/>
+                <button id="createBtn" action="folderPollingTable.create"/>
+                <button id="editBtn" action="folderPollingTable.edit"/>
+                <button id="removeBtn" action="folderPollingTable.remove"/>
             </buttonsPanel>
         </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">

@@ -1,1 +1,0 @@
-alter table WFMARCHIVE_DOMAIN rename to WFMARCHIVE_DOMAIN__U64885 ;

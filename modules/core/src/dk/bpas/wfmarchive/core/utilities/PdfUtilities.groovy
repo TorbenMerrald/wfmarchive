@@ -1,12 +1,14 @@
 package dk.bpas.wfmarchive.core.utilities
 
+import com.sun.org.apache.xml.internal.dtm.ref.DTMNodeList
 import groovy.util.logging.Slf4j
 import org.apache.camel.Exchange
+import org.apache.camel.builder.xml.XPathBuilder
 import org.apache.commons.io.FileUtils
 import org.apache.commons.io.FilenameUtils
 
-import java.io.File;
-import java.util.Base64;
+import java.nio.file.Path
+import java.nio.file.Paths
 
 /**
  * Created by tm on 21-04-2017.
@@ -14,18 +16,36 @@ import java.util.Base64;
 @Slf4j
 class PdfUtilities {
 
+    static def StoreXmlTagsAsHeaders(Exchange exchange) {
+
+        String body = exchange.getIn().getHeader("origInBody")
+
+        def xmlRelease = new XmlSlurper().parseText(body)
+        xmlRelease.Documents.Document.Fields.children().find { field ->
+            // Saving all fields as headers
+            exchange.getIn().setHeader(field.name(), field.text())
+        }
+
+        // Get path of xml file - to use to retrieve the pdf file
+        String sCamelFilePath = new File((String) exchange.getIn().getHeader("CamelFileAbsolutePath")).getParent()
+        String sPdfFilePath = Paths.get(sCamelFilePath, xmlRelease.Documents.Document.File.text())
+        exchange.getIn().setHeader("pdfFilePath", sPdfFilePath)
+
+    }
+
     static def ReadPdfFile(Exchange exchange) {
-        String sFileToArchive = exchange.getIn().getHeader('tifFile')
-        File file = new File(sFileToArchive)
-        if (file.exists() && file.isFile()) {
-            log.info("The file '${sFileToArchive}' exists - converting to base64 format")
-            exchange.getIn().setHeader('pdfFile', sFileToArchive)
+
+        // Get path of xml file - to use to retrieve the pdf file
+        String sPdfFilePath = new File((String) exchange.getIn().getHeader("pdfFilePath"))
+        File oPdfFile = new File(sPdfFilePath)
+        if (oPdfFile.exists() && oPdfFile.isFile()) {
+            log.info("The file '${oPdfFile.name}' exists - converting to base64 format")
             // Preparing for creation of base64 representation of PDF file
-            String base64 = Base64.getEncoder().encodeToString(file.getBytes());
+            String base64 = Base64.getEncoder().encodeToString(oPdfFile.getBytes());
             // Setting the base64 value in the header - to be used as a parameter when the stylesheet is used
-            exchange.getOut().setHeader("base64string", base64)
+            exchange.getIn().setHeader("base64string", base64)
         } else {
-            throw new Exception("The file ${sFileToArchive} does not exist")
+            throw new Exception("The file ${oPdfFile.name} does not exist")
         }
 
     }

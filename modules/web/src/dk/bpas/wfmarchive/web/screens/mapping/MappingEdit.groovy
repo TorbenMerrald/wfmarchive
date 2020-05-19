@@ -1,13 +1,18 @@
 package dk.bpas.wfmarchive.web.screens.mapping
 
+import com.haulmont.cuba.gui.ScreenBuilders
 import com.haulmont.cuba.gui.components.Action
+import com.haulmont.cuba.gui.components.Table
 import com.haulmont.cuba.gui.model.CollectionLoader
+import com.haulmont.cuba.gui.model.InstanceContainer
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.Mapping
+import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.Xml
 import dk.bpas.wfmarchive.service.DatabaseService
+import dk.bpas.wfmarchive.web.screens.mappingfields.MappingFieldsEdit
 
 import javax.inject.Inject
 
@@ -17,10 +22,42 @@ import javax.inject.Inject
 @LoadDataBeforeShow
 class MappingEdit extends StandardEditor<Mapping> {
 
-    @Subscribe("mappingfieldsTable.create")
-    void onMappingfieldsTableCreate(Action.ActionPerformedEvent event) {
+    @Inject
+    ScreenBuilders screenBuilders
+    @Inject
+    InstanceContainer<Mapping> mappingDc
+    @Inject
+    Table<MappingFields> mappingfieldsTable
+
+    @Subscribe("mappingfieldsTable.edit")
+    void onMappingfieldsTableEdit(Action.ActionPerformedEvent event) {
+
+        Mapping item = mappingDc.getItem()
+
+        MappingFieldsEdit screen = screenBuilders.editor(mappingfieldsTable)
+                .withScreenClass(MappingFieldsEdit.class)
+                .build()
+
+        screen.setParentDocumenttype(item.documenttype)
+        screen.setParentXml(item.xml)
+
+        screen.show()
 
     }
+    @Subscribe("mappingfieldsTable.create")
+    void onMappingfieldsTableCreate1(Action.ActionPerformedEvent event) {
+        Mapping item = mappingDc.getItem()
+
+        MappingFieldsEdit screen = screenBuilders.editor(mappingfieldsTable)
+                .withScreenClass(MappingFieldsEdit.class)
+                .newEntity()
+                .build()
+
+        screen.setParentDocumenttype(item.documenttype)
+        screen.setParentXml(item.xml)
+        screen.show()
+    }
+
 
     @Inject
     CollectionLoader<DocumentType> documentTypeDl

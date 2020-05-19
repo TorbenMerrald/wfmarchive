@@ -110,6 +110,8 @@ configure(globalModule) {
         compile 'org.apache.camel:camel-csv:2.25.0'
         compile 'org.apache.camel:camel-bindy:2.25.0'
         // compile 'org.apache.camel:camel-spring:2.25.0'
+        compile 'org.codehaus.groovy.modules.http-builder:http-builder:0.7'
+        compile 'org.apache.tika:tika-core:1.12'
     }
 
     entitiesEnhancing {

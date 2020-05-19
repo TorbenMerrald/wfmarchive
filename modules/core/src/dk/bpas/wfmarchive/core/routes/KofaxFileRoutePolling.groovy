@@ -1,25 +1,19 @@
 package dk.bpas.wfmarchive.core.routes
 
-import dk.bpas.wfmarchive.core.utilities.CleanFolders
-import dk.bpas.wfmarchive.core.utilities.CmdUtility
+import dk.bpas.wfmarchive.core.utilities.FileUpload
+import dk.bpas.wfmarchive.core.utilities.PdfUtilities
+import dk.bpas.wfmarchive.entity.FolderPolling
 import org.apache.camel.CamelContext
 import org.apache.camel.builder.RouteBuilder
 
 public class KofaxFileRoutePolling extends RouteBuilder {
 
     private String fromFolder
-    private String toFolder
-    private String schedule
-    private String cleanupSchedule
-    private Integer cleanupDays
+    private FolderPolling folderPolling
 
-    public KofaxFileRoutePolling(CamelContext context, String schedule, String cleanupschedule, Integer cleanupDays, String fromFolder, String toFolder) {
-        super(context);
-        this.fromFolder = fromFolder
-        this.toFolder = toFolder
-        this.schedule = schedule
-        this.cleanupSchedule = cleanupschedule
-        this.cleanupDays = cleanupDays
+    public KofaxFileRoutePolling(CamelContext context, FolderPolling folPolling) {
+        super(context)
+        folderPolling = folPolling
     }
 
     @Override
@@ -30,17 +24,29 @@ public class KofaxFileRoutePolling extends RouteBuilder {
         ct.setUseMDCLogging(true);
         ct.setHandleFault(true);
 
-        from('file://' + fromFolder + '?doneFileName=${file:name}.done&moveFailed=.error&sortBy=${file:name}&minDepth=1&maxDepth=1&recursive=true&include=.*.xml' + "&move=.camel")
+        from('file://' + folderPolling.fromFolder + '?scheduler=quartz2&scheduler.cron=' + folderPolling.schedule + '&doneFileName=${file:name}.done&moveFailed=.error&sortBy=${file:name}&minDepth=1&maxDepth=1&include=.*.xml' + '&move=.camel/${date:now:yyyyMMdd}/${file:name}')
+                .log('Found ${file:name}')
+        // Easier to handle a string in the body
+                .setHeader("folderPolling").simple(folderPolling.id.toString())
+                .convertBodyTo(String.class, "iso-8859-1")
+                .setHeader("origInBody", body())
+        // Get property values from the XML path
+        //        .bean(GetProperties.class)
+        // Save field values as header fields
+                .bean(PdfUtilities.class, 'StoreXmlTagsAsHeaders')
+        // Verify PDF file and store as base64 string
+                .bean(PdfUtilities.class, 'ReadPdfFile')
+        // Flytter den dannede XML fil
+                .setBody(simple('${in.header.origInBody}'))
+                .to('direct:ToWorkflowManager')
 
-                .log('Fandt ${file:name} i folderen ' + fromFolder)
-        // Konvertering af filens indhold til byte - husk charset da æøå ellers giver problemer
-         //       .convertBodyTo(byte[].class, "iso-8859-1")
-        // XML filen skal lige have et stylesheet på
-        //        .log("Konverterer til CSV format via {{xsl}}")
-        //        .to("xslt:file:{{xsl}}?saxon=true")
-        // Flytter den dannede CSV fil
-        //        .log("Danner txt fil i {{toTextFolder}}")
-                .to('file://' + toFolder + '?tempFileName=${file:onlyname}.tmp&fileName=${file:onlyname.noext}.txt&charset=iso-8859-1');
+
+        from("direct:ToWorkflowManager").routeId("toWorkflowManager")
+                .to("log:mylog?showHeaders=true")
+        //  .bean(FileUploadParameters.class)
+                .to("log:mylog?showHeaders=true")
+                .bean(FileUpload.class)
+                .log("Dokumentet er arkiveret i WorkflowManager og sendt på flow");
 
 /*
         from("quartz2://cleanupfolderText?cron={{cleanupschedule}}").routeId("cleanupTextFolder")

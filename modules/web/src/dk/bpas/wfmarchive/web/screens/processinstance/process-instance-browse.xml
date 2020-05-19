@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        caption="msg://browseCaption"
+        focusComponent="processInstanceTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.processinstance">
+    <data readOnly="true">
+        <collection id="processInstanceCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.ProcessInstance"
+                    view="processInstance-view">
+            <loader id="processInstanceCollectionDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_ProcessInstance e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="processInstanceTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="processInstanceTable"
+                dataLoader="processInstanceCollectionDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="processInstanceTable"
+                    width="100%"
+                    dataContainer="processInstanceCollectionDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+            </actions>
+            <columns>
+                <column id="database"/>
+                <column id="objectid"/>
+                <column id="process"/>
+                <column id="processstep"/>
+                <column id="lastcall"/>
+                <column id="lastresult"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="processInstanceTable.create"/>
+                <button id="editBtn" action="processInstanceTable.edit"/>
+                <button id="removeBtn" action="processInstanceTable.remove"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

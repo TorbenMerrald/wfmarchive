@@ -11,7 +11,7 @@ public interface MongoConfig extends Config {
 
     @Property("mongodb.uri")
     @Default("mongodb://localhost:27017")
-    String getMongoUri_From();
+    String getMongoUri();
 
     @Property("mongodb.uri_to")
     @Default("mongodb://localhost:27017")

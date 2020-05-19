@@ -1,2 +1,0 @@
-alter table WFMARCHIVE_XML_TAGS add constraint FK_WFMARCHIVE_XML_TAGS_ON_XML foreign key (XML_ID) references WFMARCHIVE_XML(ID);
-create index IDX_WFMARCHIVE_XML_TAGS_ON_XML on WFMARCHIVE_XML_TAGS (XML_ID);
