@@ -1,24 +1,20 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.cuba.core.app.Sequences
+import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.client.MongoDatabase
-import com.mongodb.client.gridfs.GridFSBucket
-import com.mongodb.client.gridfs.GridFSBuckets
-import com.mongodb.client.gridfs.model.GridFSUploadOptions
-import dk.bpas.wfmarchive.core.utilities.FileUpload
 import dk.bpas.wfmarchive.entity.FolderPolling
 import groovy.io.FileType
 import org.apache.commons.io.FileUtils
-import org.apache.commons.io.FilenameUtils
 import org.apache.tika.Tika
 import org.bson.Document
 import org.bson.types.ObjectId
 import org.slf4j.Logger
 import org.springframework.stereotype.Service
 
-
 import javax.inject.Inject
-import java.nio.file.Paths;
+import java.nio.file.Paths
 
 @Service(FolderPollingService.NAME)
 public class FolderPollingServiceBean implements FolderPollingService {
@@ -31,6 +27,12 @@ public class FolderPollingServiceBean implements FolderPollingService {
     Logger log
     @Inject
     MongoService mongoService
+    @Inject
+    Sequences sequences
+    @Inject
+    UniqueNumbersAPI uniqueNumbersAPI
+    @Inject
+    ArchiveService archiveService
 
 
     @Override
@@ -46,9 +48,10 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
             log.info("${folderPolling.name} - ${folderPolling.fromFolder}")
 
-            MongoDatabase database = mongoService.getMongoDatabase(folderPolling.database.name)
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(folderPolling.database.name)
 
             Tika tika = new Tika()
+            ObjectId fileId
 
             // Using .done files to prevent file access problems
             new File(folderPolling.fromFolder).traverse(maxDepth: 0, type: FileType.FILES, nameFilter: ~/.*\.xml.done/) { File doneFile ->
@@ -60,26 +63,19 @@ public class FolderPollingServiceBean implements FolderPollingService {
                         // Get the actual XML file which we want to process
                         File xmlFile = new File(doneFile.getCanonicalPath().replace('.xml.done', '.xml'))
 
+                        // Mapping the fields from the xml file to the documenttype fields
                         Document metaData = xmlService.getMetadataFromXmlFile(folderPolling, xmlFile)
 
+                        // TODO - PDF filen skal hentes fra tagget i xml filen
+                        // String attachmentFile = xmlService.getAttachmentFileFromXmlFile(xmlFile)
 
-                        String attachmentFile = xmlService.getAttachmentFileFromXmlFile(xmlFile)
-
-                        attachmentFile = xmlFile.getCanonicalPath().replace('.xml', '.pdf')
-
+                        String attachmentFile = xmlFile.getCanonicalPath().replace('.xml', '.pdf')
                         File pdfFile = new File(attachmentFile)
-
                         String contentType = tika.detect(pdfFile)
 
-                        metaData.put("documentType", folderPolling.mapping.documenttype.name)
-
-                        GridFSBucket bucket = GridFSBuckets.create(database)
-                        InputStream fileStream = new FileInputStream(pdfFile)
-                        GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
-
-                        ObjectId fileId = bucket.uploadFromStream(pdfFile.getName(), fileStream, options)
-
-                        fileStream.close()
+                        // Archive the document directly in MongoDb
+                        FileInputStream stream = new FileInputStream(xmlFile)
+                        archiveService.AddDocument(mongoDatabase, folderPolling.mapping.documenttype, stream, "test.pdf", "application/pdf", metaData)
 
                         FileUtils.copyFileToDirectory(xmlFile, Paths.get(xmlFile.getParent(), '.camel').toFile())
                         FileUtils.copyFileToDirectory(pdfFile, Paths.get(pdfFile.getParent(), '.camel').toFile())
@@ -94,8 +90,14 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
                     } catch (RuntimeException e) {
 
+                        if (fileId) {
+                            archiveService.DeleteDocument(mongoDatabase, fileId)
+                        }
+
                         FileUtils.copyFileToDirectory(doneFile, Paths.get(doneFile.getParent(), '.error').toFile())
                         FileUtils.deleteQuietly(doneFile)
+
+                        throw new RuntimeException(e)
 
                     }
 

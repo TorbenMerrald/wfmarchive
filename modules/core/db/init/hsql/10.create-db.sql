@@ -30,9 +30,9 @@ create table WFMARCHIVE_FOLDERTYPE (
     DELETE_TS timestamp,
     DELETED_BY varchar(50),
     --
+    DATABASE_ID varchar(36) not null,
     NAME varchar(255) not null,
     SORTTYPE varchar(50) not null,
-    DATABASE_ID varchar(36) not null,
     DESCRIPTION varchar(255),
     URLSEARCH longvarchar,
     --
@@ -265,3 +265,21 @@ create table WFMARCHIVE_PROCESS (
     primary key (ID)
 )^
 -- end WFMARCHIVE_PROCESS
+-- begin WFMARCHIVE_FOLDER_KEYS
+create table WFMARCHIVE_FOLDER_KEYS (
+    ID varchar(36) not null,
+    VERSION integer not null,
+    CREATE_TS timestamp,
+    CREATED_BY varchar(50),
+    UPDATE_TS timestamp,
+    UPDATED_BY varchar(50),
+    DELETE_TS timestamp,
+    DELETED_BY varchar(50),
+    --
+    FOLDERTYPE_ID varchar(36) not null,
+    KEY_ varchar(255) not null,
+    DESCRIPTION varchar(255),
+    --
+    primary key (ID)
+)^
+-- end WFMARCHIVE_FOLDER_KEYS

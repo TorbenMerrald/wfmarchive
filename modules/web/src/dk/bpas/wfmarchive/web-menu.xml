@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <menu-config xmlns="http://schemas.haulmont.com/cuba/menu.xsd">
     <menu id="application-wfmarchive" insertBefore="administration">
-        <item screen="wfmarchive_Documents"/>
+        <item screen="wfmarchive_Foldertypedisplay.browse" icon="font-icon:FOLDER_OPEN_O"/>
     </menu>
     <menu id="configuration" insertBefore="administration">
         <item screen="wfmarchive_Database.browse"/>
@@ -12,7 +12,5 @@
         <item screen="wfmarchive_FolderPolling.browse"/>
         <item screen="wfmarchive_Foldertype.browse"/>
         <separator/>
-        <item screen="wfmarchive_Process.browse"/>
-        <item screen="wfmarchive_ProcessInstance.browse"/>
     </menu>
 </menu-config>

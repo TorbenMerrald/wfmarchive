@@ -1,15 +1,11 @@
 
 buildscript {
     ext.cubaVersion = '7.2.4'
-    repositories {
+    repositories { 
         maven {
-            url 'http://nexus.bpas.local/repository/maven-public'
-            credentials {
-                username(rootProject.hasProperty('repoUser') ? rootProject['repoUser'] : System.getenv('USERNAME'))
-                password(rootProject.hasProperty('repoPass') ? rootProject['repoPass'] : System.getenv('PASSWORD'))
-            }
+            url 'http://nexus.bpas.local/repository/maven-public/'
         }
-        
+
     }
     dependencies {
         classpath "com.haulmont.gradle:cuba-plugin:$cubaVersion"
@@ -36,8 +32,8 @@ cuba {
 
 dependencies {
     appComponent("com.haulmont.cuba:cuba-global:$cubaVersion")
-    appComponent('dk.bpas.cubatranslationda:translationda-global:1.0.4')
-    appComponent('ru.udya.querydsl.cuba:querydsl-cuba-global:1.0.0')
+ //   appComponent('dk.bpas.cubatranslationda:translationda-global:1.0.4')
+ //   appComponent('ru.udya.querydsl.cuba:querydsl-cuba-global:1.0.0')
     appComponent('com.haulmont.addon.helium:helium-global:0.2.0')
 }
 
@@ -110,8 +106,11 @@ configure(globalModule) {
         compile 'org.apache.camel:camel-csv:2.25.0'
         compile 'org.apache.camel:camel-bindy:2.25.0'
         // compile 'org.apache.camel:camel-spring:2.25.0'
+        compile 'org.codehaus.groovy:groovy-all:2.4.18'
+        compile 'org.apache.commons:commons-csv:1.8'
         compile 'org.codehaus.groovy.modules.http-builder:http-builder:0.7'
         compile 'org.apache.tika:tika-core:1.12'
+        compile 'org.mongodb:mongo-java-driver:3.6.4'
     }
 
     entitiesEnhancing {
@@ -134,7 +133,6 @@ configure(coreModule) {
         jdbc(hsql)
         testRuntime(hsql)
 
-        compile 'org.mongodb:mongo-java-driver:3.5.0'
     }
 
     task cleanConf(description: 'Cleans up conf directory', type: Delete) {

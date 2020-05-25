@@ -143,7 +143,7 @@ public class MongoServiceBean implements MongoService {
         }
     }
 
-    def getMongoDatabase(String database) {
+    MongoDatabase getMongoDatabase(String database) {
         try {
 
             if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
@@ -152,7 +152,7 @@ public class MongoServiceBean implements MongoService {
                 mongoClient_From = new MongoClient(mongoClientURI_From)
             }
 
-            return mongoClient_From.getDatabase(database);
+            return (MongoDatabase) mongoClient_From.getDatabase(database);
         }
 
         catch (RuntimeException e) {

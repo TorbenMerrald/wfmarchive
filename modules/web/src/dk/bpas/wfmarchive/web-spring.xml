@@ -12,10 +12,10 @@
         <property name="remoteServices">
             <map>
                 <entry key="wfmarchive_MongoService" value="dk.bpas.wfmarchive.service.MongoService"/>
-                <entry key="wfmarchive_CamelService" value="dk.bpas.wfmarchive.service.CamelService"/>
                 <entry key="wfmarchive_DatabaseService" value="dk.bpas.wfmarchive.service.DatabaseService"/>
                 <entry key="wfmarchive_XmlService" value="dk.bpas.wfmarchive.service.XmlService"/>
                 <entry key="wfmarchive_FolderPollingService" value="dk.bpas.wfmarchive.service.FolderPollingService"/>
+                <entry key="wfmarchive_ArchiveService" value="dk.bpas.wfmarchive.service.ArchiveService"/>
             </map>
         </property>
     </bean>

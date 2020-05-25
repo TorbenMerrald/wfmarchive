@@ -11,10 +11,22 @@ import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @NamePattern("%s|name")
-@Table(name = "WFMARCHIVE_FOLDERTYPE")
+@Table(name = "WFMARCHIVE_FOLDERTYPE", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_FOLDERTYPE_UNQ", columnList = "DATABASE_ID, NAME", unique = true)
+})
 @Entity(name = "wfmarchive_Foldertype")
 public class Foldertype extends StandardEntity {
     private static final long serialVersionUID = 4080227330170908206L;
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "DATABASE_ID")
+    protected Database database;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "foldertype")
+    protected List<FolderKeys> folderkeys;
 
     @NotNull
     @Column(name = "NAME", nullable = false, unique = true)
@@ -23,11 +35,6 @@ public class Foldertype extends StandardEntity {
     @NotNull
     @Column(name = "SORTTYPE", nullable = false)
     protected String sorttype;
-
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "DATABASE_ID")
-    protected Database database;
 
     @Column(name = "DESCRIPTION")
     protected String description;
@@ -40,6 +47,14 @@ public class Foldertype extends StandardEntity {
     @Lob
     @Column(name = "URLSEARCH")
     protected String urlsearch;
+
+    public List<FolderKeys> getFolderkeys() {
+        return folderkeys;
+    }
+
+    public void setFolderkeys(List<FolderKeys> folderkeys) {
+        this.folderkeys = folderkeys;
+    }
 
     public String getUrlsearch() {
         return urlsearch;

@@ -93,4 +93,7 @@
             </property>
         </property>
     </view>
+    <view entity="wfmarchive_FolderKeys" name="folderKeys-view" extends="_local">
+        <property name="foldertype" view="_minimal"/>
+    </view>
 </views>

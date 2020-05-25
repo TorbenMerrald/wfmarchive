@@ -18,5 +18,6 @@
         <class>dk.bpas.wfmarchive.entity.Process</class>
         <class>dk.bpas.wfmarchive.entity.ProcessSteps</class>
         <class>dk.bpas.wfmarchive.entity.ProcessInstance</class>
+        <class>dk.bpas.wfmarchive.entity.FolderKeys</class>
     </persistence-unit>
 </persistence>

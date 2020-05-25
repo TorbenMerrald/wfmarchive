@@ -4,7 +4,6 @@ import com.haulmont.cuba.core.global.Events;
 import com.haulmont.cuba.core.sys.events.AppContextInitializedEvent;
 import com.haulmont.cuba.core.sys.events.AppContextStartedEvent;
 import com.haulmont.cuba.core.sys.events.AppContextStoppedEvent;
-import dk.bpas.wfmarchive.service.CamelService;
 import org.slf4j.Logger;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
@@ -20,8 +19,6 @@ public class AppLifecycleBean {
     @Inject
     private Logger log;
 
-    @Inject
-    private CamelService camelService;
 
     // event type is defined by annotation parameter
     @EventListener(AppContextInitializedEvent.class)
@@ -29,7 +26,6 @@ public class AppLifecycleBean {
     @Order(Events.LOWEST_PLATFORM_PRECEDENCE + 100)
     protected void appInitialized() {
         log.info("Initialized");
-        camelService.start();
     }
 
     // event type is defined by method parameter
@@ -39,7 +35,7 @@ public class AppLifecycleBean {
 
     @EventListener
     protected void appStopped(AppContextStoppedEvent event) {
-        camelService.stop();
+
         log.info("Stopped");
     }
 }

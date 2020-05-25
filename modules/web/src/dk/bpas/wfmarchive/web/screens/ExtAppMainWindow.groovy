@@ -33,6 +33,8 @@ class ExtAppMainWindow extends AbstractMainWindow {
     @Inject
     private LookupField standardDatabase
 
+    @Inject
+    private Screens screens
 
     @Override
     void init(Map<String, Object> params) {
@@ -88,6 +90,7 @@ class ExtAppMainWindow extends AbstractMainWindow {
             userSettingService.saveSetting("database_id", currentDatabase.id.toString())
             userSettingService.saveSetting("database_name", currentDatabase.name)
 
+            screens.removeAll()
 
             /*     (WindowManager) getWindowManager().checkModificationsAndCloseAll(
 

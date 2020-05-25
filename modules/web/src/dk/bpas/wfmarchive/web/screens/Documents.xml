@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
-        caption="msg://caption"
-        messagesPack="dk.bpas.vendormails.web.screens">
+        messagesPack="dk.bpas.vendormails.web.screens" focusComponent="searchParam" caption="msg://documentsHeader">
     <data readOnly="true">
         <keyValueCollection id="documentsDc">
             <loader id="documentsDl" firstResult="0"/>
