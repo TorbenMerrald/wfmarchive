@@ -1,11 +1,19 @@
-
 buildscript {
     ext.cubaVersion = '7.2.4'
-    repositories { 
+    repositories {
         maven {
-            url 'http://nexus.bpas.local/repository/maven-public/'
+            url 'https://dl.bintray.com/cuba-platform/main'
         }
 
+        maven {
+            url 'https://cuba-platform.bintray.com/premium'
+            credentials {
+                username(rootProject.hasProperty('bintrayPremiumRepoUser') ? rootProject['bintrayPremiumRepoUser'] : System.getenv('CUBA_PREMIUM_USER'))
+                password(rootProject.hasProperty('premiumRepoPass') ? rootProject['premiumRepoPass'] : System.getenv('CUBA_PREMIUM_PASSWORD'))
+            }
+        }
+
+        jcenter()
     }
     dependencies {
         classpath "com.haulmont.gradle:cuba-plugin:$cubaVersion"
@@ -32,9 +40,10 @@ cuba {
 
 dependencies {
     appComponent("com.haulmont.cuba:cuba-global:$cubaVersion")
- //   appComponent('dk.bpas.cubatranslationda:translationda-global:1.0.4')
- //   appComponent('ru.udya.querydsl.cuba:querydsl-cuba-global:1.0.0')
+    //   appComponent('dk.bpas.cubatranslationda:translationda-global:1.0.4')
+    //   appComponent('ru.udya.querydsl.cuba:querydsl-cuba-global:1.0.0')
     appComponent('com.haulmont.addon.helium:helium-global:0.2.0')
+    appComponent('com.haulmont.addon.bproc:bproc-global:1.1.1')
 }
 
 def hsql = 'org.hsqldb:hsqldb:2.4.1'

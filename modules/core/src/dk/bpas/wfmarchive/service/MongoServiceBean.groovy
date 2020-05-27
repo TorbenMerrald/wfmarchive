@@ -12,6 +12,7 @@ import com.mongodb.client.MongoDatabase
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import dk.bpas.wfmarchive.config.MongoConfig
+import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.helpers.MongoDocument
 import groovy.util.logging.Slf4j
@@ -54,14 +55,14 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            def foldertype = dataManager.load(Foldertype).view("foldertype-view")
-                    .query("select e from vendormails_Foldertype e where e.name = :name")
+            def foldertype = dataManager.load(Foldertype.class).view("foldertype-view")
+                    .query("select e from wfmarchive_Foldertype e where e.name = :name")
                     .parameter("name", keyName)
                     .one()
 
             if (foldertype) {
-                def foldertypefields = dataManager.load(FolderTypeFields).view("folderTypeFields-view")
-                        .query("select e from vendormails_FolderTypeFields e where e.foldertype.id = :id order by e.sortorder asc")
+                def foldertypefields = dataManager.load(FolderTypeFields.class).view("folderTypeFields-view")
+                        .query("select e from wfmarchive_FolderTypeFields e where e.foldertype.id = :id order by e.sortorder asc")
                         .parameter("id", foldertype.id)
                         .list()
 
@@ -92,8 +93,8 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            Foldertype foldertype = dataManager.load(Foldertype).view("foldertype-view")
-                    .query("select e from vendormails_Foldertype e where e.name = :name")
+            Foldertype foldertype = dataManager.load(Foldertype.class).view("foldertype-view")
+                    .query("select e from wfmarchive_Foldertype e where e.name = :name")
                     .parameter("name", keyName)
                     .one()
 
@@ -104,7 +105,7 @@ public class MongoServiceBean implements MongoService {
 
         } catch (RuntimeException ex) {
 
-            throw new RuntimeException("The key: ${keyName} is not defined. Goto Applikation/Foldertyper")
+            throw new RuntimeException("The key: ${keyName} is not defined. Goto Configuration/Foldertypes")
         }
 
 

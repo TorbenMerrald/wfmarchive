@@ -10,7 +10,7 @@
                     view="foldertype-view">
             <loader id="foldertypeCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Foldertype e]]>
+                    <![CDATA[select e from wfmarchive_Foldertype e where e.database=:database]]>
                 </query>
             </loader>
         </collection>
@@ -24,22 +24,23 @@
                 dataLoader="foldertypeCollectionDl" visible="false">
             <properties include=".*"/>
         </filter>
-        <dataGrid id="foldertypeTable"
+        <groupTable id="foldertypeTable"
                width="100%"
                dataContainer="foldertypeCollectionDc">
             <actions>
                 <action id="refresh" type="refresh"/>
+                <action id="keysAction"/>
             </actions>
             <columns>
-                <column id="name" property="name"/>
-                <column id="description" property="description"/>
+                <column id="name"/>
+                <column id="description"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"
                           alwaysVisible="true">
                 <button id="refreshBtn" action="foldertypeTable.refresh"/>
             </buttonsPanel>
-        </dataGrid>
+        </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">
             <button action="lookupSelectAction"/>
             <button action="lookupCancelAction"/>

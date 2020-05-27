@@ -18,13 +18,8 @@
         <form id="form" dataContainer="documentTypeDc">
             <column width="250px">
                 <textField id="nameField" property="name"/>
-                <pickerField id="databaseField" property="database">
-                    <actions>
-                        <action id="lookup" type="picker_lookup"/>
-                        <action id="clear" type="picker_clear"/>
-                    </actions>
-                </pickerField>
                 <textField id="descriptionField" property="description"/>
+                <textField id="stepsField" property="postprocessing"/>
             </column>
         </form>
         <groupBox id="documentfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.documentfields">
@@ -54,7 +49,6 @@
                     <action id="remove" type="remove"/>
                 </actions>
                 <columns>
-                    <column id="documenttype"/>
                     <column id="foldertype"/>
                     <column id="keyfield"/>
                     <column id="descfield"/>

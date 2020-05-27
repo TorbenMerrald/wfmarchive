@@ -74,7 +74,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                         String contentType = tika.detect(pdfFile)
 
                         // Archive the document directly in MongoDb
-                        FileInputStream stream = new FileInputStream(xmlFile)
+                        FileInputStream stream = new FileInputStream(pdfFile)
                         archiveService.AddDocument(mongoDatabase, folderPolling.mapping.documenttype, stream, "test.pdf", "application/pdf", metaData)
 
                         FileUtils.copyFileToDirectory(xmlFile, Paths.get(xmlFile.getParent(), '.camel').toFile())

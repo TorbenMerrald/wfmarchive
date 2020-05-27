@@ -10,6 +10,7 @@
             <property name="text"/>
             <property name="fieldname"/>
             <property name="columnorder"/>
+            <property name="sortorder"/>
             <property name="fieldtype"/>
         </property>
     </view>
@@ -67,20 +68,6 @@
         <property name="descfield" view="_minimal"/>
     </view>
     <view entity="wfmarchive_Database" name="database-view" extends="_local"/>
-    <view entity="wfmarchive_ProcessSteps" name="processSteps-view" extends="_local">
-        <property name="process" view="_minimal"/>
-    </view>
-    <view entity="wfmarchive_Process" name="process-view" extends="_local">
-        <property name="database" view="_minimal"/>
-        <property name="processsteps" view="_minimal">
-            <property name="order"/>
-        </property>
-    </view>
-    <view entity="wfmarchive_ProcessInstance" name="processInstance-view" extends="_local">
-        <property name="database" view="_minimal"/>
-        <property name="process" view="_minimal"/>
-        <property name="processstep" view="_minimal"/>
-    </view>
     <view entity="wfmarchive_FolderPolling" name="folderPollingDocumentFields-view" extends="_local">
         <property name="database" view="_minimal"/>
         <property name="mapping" view="_minimal">

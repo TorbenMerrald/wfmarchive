@@ -1,5 +1,8 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.addon.bproc.service.BprocManagementService
+import com.haulmont.addon.bproc.service.BprocRepositoryService
+import com.haulmont.addon.bproc.service.BprocRuntimeService
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.client.MongoCollection
@@ -32,88 +35,139 @@ public class ArchiveServiceBean implements ArchiveService {
     MongoService mongoService
     @Inject
     DataManager dataManager
+    @Inject
+    BprocRuntimeService bprocRuntimeService
+    @Inject
+    BprocRepositoryService bprocRepositoryService
+    @Inject
+    BprocManagementService bprocManagementService
 
     @Override
     def AddDocument(MongoDatabase mongoDatabase, DocumentType documentType, FileInputStream fileInputStream, String fileName, String contentType, Document metaData) {
 
-        DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
+        try {
 
-        metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
+            DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
 
-        GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
-        GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
+            metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
 
-        ObjectId fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
+            GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
+            GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
 
-        log.info("A document was archived with the id: ${fileId.toString()} ")
+            ObjectId fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
 
-        fileInputStream.close()
+            log.info("A document was archived with the id: ${fileId.toString()} ")
 
-        // Update fields on a level higher than metadata
-        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
-        fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
+            fileInputStream.close()
 
-        // Now see if there are any archiving events to fire
-        AddToFolder(documentTypeInstance, fsFilesCollection, metaData, fileId)
+            // Update fields on a level higher than metadata
+            MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+            fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
 
-        return fileId
+            // Now see if there are any archiving events to fire
+            AddToFolder(documentTypeInstance, fsFilesCollection, metaData, fileId)
+
+            // See if there is any Post Processing involved
+            if (documentTypeInstance.postprocessing.trim() != "") {
+
+                try {
+
+                    Map<String, Object> processVariables = new HashMap<>()
+                    processVariables.put("database", documentTypeInstance.database.name)
+                    processVariables.put("documentid", fileId.toString())
+                    bprocRuntimeService.startProcessInstanceByKey( documentTypeInstance.postprocessing, fileId.toString(), processVariables)
+
+                } catch(RuntimeException ex) {
+
+                    throw ex
+
+                }
+
+
+            }
+
+            return fileId
+
+        } catch(RuntimeException ex) {
+
+            throw ex
+
+        }
+
 
     }
 
     private def AddToFolder(DocumentType documentType, MongoCollection fsFilesCollection, Document metaData, ObjectId fileId) {
 
-        // Now see if there are any archiving events to fire
-        documentType.archivingevents.each { ArchivingEvents archivingEvents ->
+        try {
 
-            log.info("Ready to save to folder ... ")
+            // Now see if there are any archiving events to fire
+            documentType.archivingevents.each {ArchivingEvents archivingEvents ->
 
-            ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
+                log.info("Ready to save to folder ... ")
 
-            def folderName = archivingEventsInstance.foldertype.name
-            def keyValue = metaData.getString(archivingEventsInstance.keyfield.name)
-            def descrValue = metaData.getString(archivingEventsInstance.descfield.name)
+                ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
 
-            def folderMap = [name:folderName, key:keyValue.toString()]
+                def folderName = archivingEventsInstance.foldertype.name
+                def keyValue = metaData.getString(archivingEventsInstance.keyfield.name)
+                def descrValue = metaData.getString(archivingEventsInstance.descfield.name)
 
-            Document docFolder = new Document()
-            docFolder.append("folders", folderMap)
+                def folderMap = [name: folderName, key: keyValue.toString()]
 
-            fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
+                Document docFolder = new Document()
+                docFolder.append("folders", folderMap)
 
-            UpdateFolderKeys(archivingEventsInstance, keyValue, descrValue )
+                fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
+
+                UpdateFolderKeys(archivingEventsInstance, keyValue, descrValue)
+
+            }
+
+
+        } catch(RuntimeException ex) {
+
+            throw ex
 
         }
+
 
 
     }
 
     private def UpdateFolderKeys(ArchivingEvents archivingEvents, String key, String description) {
 
-        List<FolderKeys> folderKeys = dataManager.load(FolderKeys.class)
-        .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
-        .parameter("foldertype", archivingEvents.foldertype)
-        .parameter("key", key)
-        .view("folderKeys-view")
-        .list()
+        try {
 
-        if (folderKeys) {
+            List<FolderKeys> folderKeys = dataManager.load(FolderKeys.class)
+                    .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
+                    .parameter("foldertype", archivingEvents.foldertype)
+                    .parameter("key", key)
+                    .view("folderKeys-view")
+                    .list()
 
-            FolderKeys folderK = folderKeys[0]
+            if (folderKeys) {
 
-            if (description.trim() != "") {
-                // If the description is not empty, then update it
-                folderK.description = description
-                dataManager.commit(folderK)
+                FolderKeys folderK = folderKeys[0]
+
+                if (description.trim() != "") {
+                    // If the description is not empty, then update it
+                    folderK.description = description
+                    dataManager.commit(folderK)
+                }
+            } else {
+
+                FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
+                folderKeysInstance.foldertype = archivingEvents.foldertype
+                folderKeysInstance.key = key
+                folderKeysInstance.description = description
+                dataManager.commit(folderKeysInstance)
+
             }
-        } else {
 
-            FolderKeys folderKeysInstance =  dataManager.create(FolderKeys.class)
-            folderKeysInstance.foldertype = archivingEvents.foldertype
-            folderKeysInstance.key = key
-            folderKeysInstance.description = description
-            dataManager.commit(folderKeysInstance)
-
+        } catch(RuntimeException ex) {
+            throw ex
         }
+
 
     }
 

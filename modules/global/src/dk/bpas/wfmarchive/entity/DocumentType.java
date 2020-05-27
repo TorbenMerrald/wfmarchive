@@ -21,6 +21,9 @@ public class DocumentType extends StandardEntity {
     @Column(name = "NAME", nullable = false)
     protected String name;
 
+    @Column(name = "POSTPROCESSING")
+    protected String postprocessing;
+
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "DATABASE_ID")
@@ -38,6 +41,14 @@ public class DocumentType extends StandardEntity {
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "documenttype")
     protected List<ArchivingEvents> archivingevents;
+
+    public String getPostprocessing() {
+        return postprocessing;
+    }
+
+    public void setPostprocessing(String postprocessing) {
+        this.postprocessing = postprocessing;
+    }
 
     public Database getDatabase() {
         return database;

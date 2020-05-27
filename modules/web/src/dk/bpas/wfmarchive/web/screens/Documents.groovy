@@ -16,19 +16,24 @@ import com.haulmont.cuba.gui.screen.Subscribe
 import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
 import dk.bpas.wfmarchive.config.MongoConfig
+import dk.bpas.wfmarchive.entity.FieldType
+import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.helpers.MongoDocument
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.json.JsonSlurper
+import org.slf4j.Logger
 
 import javax.inject.Inject
 
 @UiController("wfmarchive_Documents")
 @UiDescriptor("Documents.xml")
-
 class Documents extends Screen {
 
+    String database
+    String key
+    String caption
 
     @Inject
     BrowserFrame image
@@ -64,6 +69,21 @@ class Documents extends Screen {
     MessageBundle messageBundle
     @Inject
     GroupBoxLayout documentGroupBox
+    @Inject
+    Logger log
+
+    @Subscribe
+    void onBeforeShow(BeforeShowEvent event) {
+        // If this screen is called through the folder display, then we are not able to get the parameters from the querystring
+        if (database) {
+            log.info('onBeforeShow - ***')
+            databaseParam.setValue(database)
+            if (key) keyParam.setValue(key)
+            if (caption) this.window.setCaption(caption)
+            fillGridWithData("")
+        }
+    }
+
 
     @Subscribe("searchParam")
     void onSearchParamTextChange(TextInputField.TextChangeEvent event) {
@@ -75,6 +95,8 @@ class Documents extends Screen {
     void onUrlParamsChanged(UrlParamsChangedEvent event) {
 
         try {
+
+            log.info('onUrlParamsChanged')
 
             String jsonEncoded = event.getParams().get("json")
 
@@ -114,9 +136,9 @@ class Documents extends Screen {
                 log.debug("Database: ${database}, Key: ${key}")
 
                 def filter = [:]
-                event.getParams().each { param ->
+                event.getParams().each {param ->
                     if (!(param.key in ['database', 'key'])) {
-                        filter.put(param.key.replace('_','.'), param.value)
+                        filter.put(param.key.replace('_', '.'), param.value)
                     }
                 }
 
@@ -161,7 +183,7 @@ class Documents extends Screen {
             fieldNo = 0
 
 
-            mongoService.getFieldsFromKey(keyParam.getValue()).each { FolderTypeFields key ->
+            mongoService.getFieldsFromKey(keyParam.getValue()).each {FolderTypeFields key ->
 
                 fieldNo = fieldNo + 1
 
@@ -225,11 +247,14 @@ class Documents extends Screen {
 
             // Write to screen
             StreamResource resource = image.createResource(StreamResource.class)
-            resource.setStreamSupplier() { ->
+            resource.setStreamSupplier() {->
                 new FileInputStream(oFile)
             }
 
-            resource.setMimeType(keyValueEntity.getValue("mimetype").toString())
+
+            // resource.setMimeType(keyValueEntity.getValue("contentType").toString())
+            // TODO Hent den korrekt mimetype fra dokumentet
+            resource.setMimeType("application/pdf")
 
             image.setSource(resource)
 
@@ -248,7 +273,7 @@ class Documents extends Screen {
 
             def mongoDocuments = mongoService.getMongoData(databaseParam.getValue(), filterObject)
 
-            mongoDocuments.each { MongoDocument mongoDocument ->
+            mongoDocuments.each {MongoDocument mongoDocument ->
 
                 // create KeyValueEntity instances
                 KeyValueEntity entity = new KeyValueEntity()
@@ -258,7 +283,7 @@ class Documents extends Screen {
 
                 boolean searchHit = false
 
-                mongoDocument.mongoFields.each { field ->
+                mongoDocument.mongoFields.each {field ->
 
                     if (searchFor.trim() != "") {
 

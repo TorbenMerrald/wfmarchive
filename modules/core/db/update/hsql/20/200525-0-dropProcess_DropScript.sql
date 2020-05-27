@@ -1,0 +1,1 @@
+drop table WFMARCHIVE_PROCESS__U34811 if exists cascade ;

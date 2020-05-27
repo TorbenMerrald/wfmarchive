@@ -17,13 +17,20 @@
             <split id="mainSplit"
                    orientation="horizontal"
                    pos="30"
-                   stylename="large"
-                   width="100%">
+                   width="100%" dockable="true">
                 <vbox expand="documentsDataGrid"
                       height="100%"
-                      margin="true">
+                      margin="true"
+                      spacing="true">
                     <textField id="searchParam" inputPrompt="Search..."/>
+                    <buttonsPanel visible="false">
+                        <button id="documentsDataGridFieldInfoBtn" action="documentsDataGrid.fieldInfo"
+                                caption="msg://fieldInfo"/>
+                    </buttonsPanel>
                     <dataGrid id="documentsDataGrid" height="100%" width="100%" dataContainer="documentsDc">
+                        <actions>
+                            <action id="fieldInfo"/>
+                        </actions>
                         <columns/>
                         <rowsCount/>
                     </dataGrid>

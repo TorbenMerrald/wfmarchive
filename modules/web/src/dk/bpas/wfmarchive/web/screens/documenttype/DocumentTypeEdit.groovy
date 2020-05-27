@@ -8,4 +8,6 @@ import dk.bpas.wfmarchive.entity.DocumentType
 @EditedEntityContainer("documentTypeDc")
 @LoadDataBeforeShow
 class DocumentTypeEdit extends StandardEditor<DocumentType> {
+
+
 }

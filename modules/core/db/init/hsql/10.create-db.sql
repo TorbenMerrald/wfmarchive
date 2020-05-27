@@ -90,6 +90,7 @@ create table WFMARCHIVE_DOCUMENT_TYPE (
     DELETED_BY varchar(50),
     --
     NAME varchar(255) not null,
+    POSTPROCESSING varchar(255),
     DATABASE_ID varchar(36) not null,
     DESCRIPTION varchar(255),
     --
@@ -209,62 +210,7 @@ create table WFMARCHIVE_DATABASE (
     primary key (ID)
 )^
 -- end WFMARCHIVE_DATABASE
--- begin WFMARCHIVE_PROCESS_STEPS
-create table WFMARCHIVE_PROCESS_STEPS (
-    ID varchar(36) not null,
-    VERSION integer not null,
-    CREATE_TS timestamp,
-    CREATED_BY varchar(50),
-    UPDATE_TS timestamp,
-    UPDATED_BY varchar(50),
-    DELETE_TS timestamp,
-    DELETED_BY varchar(50),
-    --
-    PROCESS_ID varchar(36) not null,
-    ORDER_ integer not null,
-    NAME varchar(255) not null,
-    --
-    primary key (ID)
-)^
--- end WFMARCHIVE_PROCESS_STEPS
--- begin WFMARCHIVE_PROCESS_INSTANCE
-create table WFMARCHIVE_PROCESS_INSTANCE (
-    ID varchar(36) not null,
-    VERSION integer not null,
-    CREATE_TS timestamp,
-    CREATED_BY varchar(50),
-    UPDATE_TS timestamp,
-    UPDATED_BY varchar(50),
-    DELETE_TS timestamp,
-    DELETED_BY varchar(50),
-    --
-    DATABASE_ID varchar(36) not null,
-    OBJECTID varchar(255) not null,
-    PROCESS_ID varchar(36),
-    PROCESSSTEP_ID varchar(36),
-    LASTCALL longvarchar,
-    LASTRESULT longvarchar,
-    --
-    primary key (ID)
-)^
--- end WFMARCHIVE_PROCESS_INSTANCE
--- begin WFMARCHIVE_PROCESS
-create table WFMARCHIVE_PROCESS (
-    ID varchar(36) not null,
-    VERSION integer not null,
-    CREATE_TS timestamp,
-    CREATED_BY varchar(50),
-    UPDATE_TS timestamp,
-    UPDATED_BY varchar(50),
-    DELETE_TS timestamp,
-    DELETED_BY varchar(50),
-    --
-    DATABASE_ID varchar(36) not null,
-    NAME varchar(255) not null,
-    --
-    primary key (ID)
-)^
--- end WFMARCHIVE_PROCESS
+
 -- begin WFMARCHIVE_FOLDER_KEYS
 create table WFMARCHIVE_FOLDER_KEYS (
     ID varchar(36) not null,
