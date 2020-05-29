@@ -1,47 +1,69 @@
 package dk.bpas.wfmarchive.flowable
 
 import com.haulmont.cuba.core.global.AppBeans
-import dk.bpas.wfmarchive.service.PostProcessingService
+import com.haulmont.cuba.core.global.DataManager
+import com.mongodb.client.MongoCollection
+import com.mongodb.client.MongoDatabase
+import dk.bpas.wfmarchive.entity.DocumentFields
+import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.entity.FieldType
+import dk.bpas.wfmarchive.service.MongoService
 import groovy.util.logging.Slf4j
-import org.flowable.common.engine.api.delegate.Expression
+import org.bson.Document
+import org.bson.types.ObjectId
 import org.flowable.engine.delegate.DelegateExecution
-import org.flowable.engine.delegate.JavaDelegate;
+import org.flowable.engine.delegate.JavaDelegate
+
+import java.text.SimpleDateFormat
+
+import static com.mongodb.client.model.Filters.eq
+import static com.mongodb.client.model.Updates.set;
 
 @Slf4j
-public class SendInvoiceToA4 implements JavaDelegate {
-
-    private Expression ARKIV
-    private Expression ITEMTYPE
-    private Expression ITEMNBR_NUM
-    private Expression KONCRN_NUM
-    private Expression FIRMA_NUM
-    private Expression KREDNR_NUM
-    private Expression KREDFAKNR
-    private Expression INVDATE_NUM
-    private Expression PURNO_NUM
-    private Expression TOTAL_NUM
-    private Expression APPROVER
-    private Expression FIKART
-    private Expression FIKID
+public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
 
     @Override
     void execute(DelegateExecution execution) {
 
-        PostProcessingService postProcessingService = AppBeans.get(PostProcessingService.class)
+        DataManager dataManager = AppBeans.get(DataManager.class)
+        MongoService mongoService = AppBeans.get(MongoService.class)
 
-        def returnValues = [:]
-        returnValues = postProcessingService.SendDataToA4(
-                (String) ARKIV.getValue(execution), (String) ITEMTYPE.getValue(execution), (String) ITEMNBR_NUM.getValue(execution),
-                (String) KONCRN_NUM.getValue(execution), (String) FIRMA_NUM.getValue(execution), (String) KREDNR_NUM.getValue(execution),
-                (String) KREDFAKNR.getValue(execution), (String) INVDATE_NUM.getValue(execution), (String) PURNO_NUM.getValue(execution),
-                (String) TOTAL_NUM.getValue(execution), (String) APPROVER.getValue(execution), (String) FIKART.getValue(execution),
-                (String) FIKID.getValue(execution)
-        )
+        String database = execution.getVariable("database")
+        String documentid = execution.getVariable("documentId")
+        DocumentType documentType = execution.getVariable("documentType")
 
-        returnValues.each {field ->
-            execution.setVariable(field.key, field.value)
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+        MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
+        ObjectId objectId = new ObjectId(documentid)
+
+        Document mongoDocument = mongoCollection.find(eq("_id", objectId)).first()
+
+        DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
+
+        def variablesMap = execution.getVariables()
+
+        // Only update the fields which are defined on the documenttype
+        documentTypeInstance.documentfields.each {DocumentFields documentFields ->
+            // Document fieldname
+            String field = documentFields.name
+            // Does this fieldname exist on the process instance
+            if (variablesMap.containsKey(field)) {
+                def value = execution.getVariable(field)
+                switch (documentFields.documenttype) {
+                    case FieldType.DATE:
+                        // Convert an integer value of 20200520 to a real date
+                        mongoCollection.updateOne(mongoDocument, set("metadata.${field}", new SimpleDateFormat("yyyyMMdd").parse(value.toString())))
+                        break
+                    case FieldType.DOUBLE:
+                        mongoCollection.updateOne(mongoDocument, set("metadata.${field}", (Double) value))
+                        break
+                    default:
+                        mongoCollection.updateOne(mongoDocument, set("metadata.${field}", value.toString()))
+                }
+            }
         }
+
 
     }
 }
