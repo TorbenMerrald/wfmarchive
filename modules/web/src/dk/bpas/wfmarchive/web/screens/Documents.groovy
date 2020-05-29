@@ -17,10 +17,9 @@ import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
-import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
-import dk.bpas.wfmarchive.helpers.MongoDocument
+import dk.bpas.wfmarchive.helpers.mongoDbDoc
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.json.JsonSlurper
 import org.slf4j.Logger
@@ -273,7 +272,7 @@ class Documents extends Screen {
 
             def mongoDocuments = mongoService.getMongoData(databaseParam.getValue(), filterObject)
 
-            mongoDocuments.each {MongoDocument mongoDocument ->
+            mongoDocuments.each {mongoDbDoc mongoDocument ->
 
                 // create KeyValueEntity instances
                 KeyValueEntity entity = new KeyValueEntity()
