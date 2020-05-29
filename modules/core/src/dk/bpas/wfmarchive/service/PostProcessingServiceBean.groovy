@@ -1,0 +1,152 @@
+package dk.bpas.wfmarchive.service
+
+import com.haulmont.addon.bproc.service.BprocRuntimeService
+import dk.bpas.wfmarchive.config.ISeriesConfig
+import groovy.sql.Sql
+import org.flowable.common.engine.api.FlowableException
+import org.slf4j.Logger;
+import org.springframework.stereotype.Service
+
+import javax.inject.Inject
+import java.sql.Connection;
+
+@Service(PostProcessingService.NAME)
+public class PostProcessingServiceBean implements PostProcessingService {
+
+    @Inject
+    SqlDataService sqlDataService
+    @Inject
+    Logger log
+    @Inject
+    ISeriesConfig ISeriesConfig
+    @Inject
+    BprocRuntimeService bprocRuntimeService
+
+    @Override
+    def SelectSql(String selectSql) {
+        def returnValues = [:]
+
+        log.info(selectSql)
+
+        Connection conn = null
+
+        try {
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            returnValues.put("procedure", selectSql)
+
+            // Now fire
+            def record = sql.firstRow(selectSql)
+            if (record) {
+                record.each {field ->
+                    returnValues.put(field.key, field.value)
+                }
+            }
+
+        }
+
+        catch (RuntimeException ex) {
+
+            // returnValues.put("returkode", "")
+            // returnValues.put("errormessage", ex.getMessage())
+            throw ex
+        }
+
+        finally {
+            conn?.close()
+            return returnValues
+        }
+    }
+
+    @Override
+    def SendDataToA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KONCRN_NUM, String FIRMA_NUM, String KREDNR_NUM, String KREDFAKNR, String INVDATE_NUM, String PURNO_NUM, String TOTAL_NUM, String APPROVER, String FIKART, String FIKID) {
+
+        def returnValues = [:]
+
+        String procedure = "call mltbpasutl.SPEA43RB ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM}, ${PURNO_NUM}, ${TOTAL_NUM}, '${APPROVER}', '${FIKART}', '${FIKID}')"
+
+        log.info(procedure)
+
+        Connection conn = null
+
+        try {
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            returnValues.put("procedure", procedure)
+
+            // Now fire
+            def update = sql.rows(procedure)
+            if (update.size() == 0) {
+                throw new RuntimeException("Fejl opstået ved kald af - ${procedure}")
+            }
+
+            update.each {row ->
+                    returnValues.put("returkode", row.returkode.trim())
+                    returnValues.put("errormessage", row.fejltext.trim())
+            }
+
+        }
+
+        catch (RuntimeException ex) {
+
+           // returnValues.put("returkode", "")
+           // returnValues.put("errormessage", ex.getMessage())
+           throw ex
+        }
+
+        finally {
+            conn?.close()
+            return returnValues
+        }
+    }
+
+    @Override
+    def HentDataFraA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KONCRN_NUM, String FIRMA_NUM, String BARCODE, String WORKFLOW, String AGREEMENTID, String APPROVER) {
+
+        def returnValues = [:]
+
+        if (!BARCODE) BARCODE = ""
+        if (!AGREEMENTID) AGREEMENTID = ""
+
+        String procedure = "call mltbpasutl.SPEA41RA ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${WORKFLOW}', '${AGREEMENTID}', '${APPROVER}')"
+
+        log.info(procedure)
+
+        Connection conn = null
+
+        try {
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            returnValues.put("procedure", procedure)
+
+            // Now fire
+            def update = sql.rows(procedure)
+            if (update.size() == 0) {
+                throw new RuntimeException("Fejl opstået ved kald af - ${procedure}")
+            }
+
+            update.each {row ->
+                returnValues.put("returkode", row.returkode.trim())
+                returnValues.put("errormessage", row.fejltext.trim())
+                returnValues.put("wfmvalues", row.wfmvalues.trim())
+            }
+
+        }
+
+        catch (RuntimeException ex) {
+
+            // returnValues.put("returkode", "")
+            // returnValues.put("errormessage", ex.getMessage())
+            throw ex
+        }
+
+        finally {
+            conn?.close()
+            return returnValues
+        }
+
+    }
+}

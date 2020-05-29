@@ -3,6 +3,7 @@ package dk.bpas.wfmarchive.service
 import com.haulmont.addon.bproc.service.BprocManagementService
 import com.haulmont.addon.bproc.service.BprocRepositoryService
 import com.haulmont.addon.bproc.service.BprocRuntimeService
+import com.haulmont.addon.bproc.service.BprocTaskService
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.client.MongoCollection
@@ -38,9 +39,9 @@ public class ArchiveServiceBean implements ArchiveService {
     @Inject
     BprocRuntimeService bprocRuntimeService
     @Inject
-    BprocRepositoryService bprocRepositoryService
+    BprocTaskService bprocTaskService
     @Inject
-    BprocManagementService bprocManagementService
+    BprocRepositoryService bprocRepositoryService
 
     @Override
     def AddDocument(MongoDatabase mongoDatabase, DocumentType documentType, FileInputStream fileInputStream, String fileName, String contentType, Document metaData) {
@@ -75,9 +76,14 @@ public class ArchiveServiceBean implements ArchiveService {
                     Map<String, Object> processVariables = new HashMap<>()
                     processVariables.put("database", documentTypeInstance.database.name)
                     processVariables.put("documentid", fileId.toString())
-                    bprocRuntimeService.startProcessInstanceByKey( documentTypeInstance.postprocessing, fileId.toString(), processVariables)
+                    processVariables.put("documentType", documentTypeInstance)
+                    // Send all other fields on the document as processVariables
+                    metaData.each { field ->
+                        processVariables.put(field.key, field.value)
+                    }
+                    bprocRuntimeService.startProcessInstanceByKey(documentTypeInstance.postprocessing, fileId.toString(), processVariables)
 
-                } catch(RuntimeException ex) {
+                } catch (RuntimeException ex) {
 
                     throw ex
 
@@ -88,7 +94,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             return fileId
 
-        } catch(RuntimeException ex) {
+        } catch (RuntimeException ex) {
 
             throw ex
 
@@ -124,12 +130,11 @@ public class ArchiveServiceBean implements ArchiveService {
             }
 
 
-        } catch(RuntimeException ex) {
+        } catch (RuntimeException ex) {
 
             throw ex
 
         }
-
 
 
     }
@@ -164,7 +169,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             }
 
-        } catch(RuntimeException ex) {
+        } catch (RuntimeException ex) {
             throw ex
         }
 

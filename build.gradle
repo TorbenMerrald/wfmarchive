@@ -101,6 +101,8 @@ configure(globalModule) {
             runtime('javax.xml.bind:jaxb-api:2.3.1')
             runtime('org.glassfish.jaxb:jaxb-runtime:2.3.1')
         }
+        // compile 'org.apache.camel:camel-sql:2.25.0'
+        // compile 'org.apache.camel:camel-spring:2.25.0'
         compile 'org.codehaus.groovy:groovy-all:2.4.18'
         compile 'org.apache.commons:commons-csv:1.8'
         compile 'org.apache.camel:camel-spring-javaconfig:2.25.0'
@@ -111,15 +113,14 @@ configure(globalModule) {
         compile 'org.apache.camel:camel-spring:2.25.0'
         compile 'org.apache.camel:camel-exec:2.25.0'
         compile 'org.apache.camel:camel-saxon:2.25.0'
-        // compile 'org.apache.camel:camel-sql:2.25.0'
         compile 'org.apache.camel:camel-csv:2.25.0'
         compile 'org.apache.camel:camel-bindy:2.25.0'
-        // compile 'org.apache.camel:camel-spring:2.25.0'
         compile 'org.codehaus.groovy:groovy-all:2.4.18'
         compile 'org.apache.commons:commons-csv:1.8'
         compile 'org.codehaus.groovy.modules.http-builder:http-builder:0.7'
         compile 'org.apache.tika:tika-core:1.12'
         compile 'org.mongodb:mongo-java-driver:3.6.4'
+        compile 'net.sf.jt400:jt400:9.3'
     }
 
     entitiesEnhancing {

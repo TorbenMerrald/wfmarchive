@@ -16,6 +16,8 @@
                 <entry key="wfmarchive_XmlService" value="dk.bpas.wfmarchive.service.XmlService"/>
                 <entry key="wfmarchive_FolderPollingService" value="dk.bpas.wfmarchive.service.FolderPollingService"/>
                 <entry key="wfmarchive_ArchiveService" value="dk.bpas.wfmarchive.service.ArchiveService"/>
+                <entry key="wfmarchive_SqlDataService" value="dk.bpas.wfmarchive.service.SqlDataService"/>
+                <entry key="wfmarchive_PostProcessingService" value="dk.bpas.wfmarchive.service.PostProcessingService"/>
             </map>
         </property>
     </bean>
