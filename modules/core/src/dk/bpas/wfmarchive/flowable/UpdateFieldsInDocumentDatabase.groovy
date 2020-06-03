@@ -11,6 +11,7 @@ import dk.bpas.wfmarchive.service.MongoService
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.types.ObjectId
+import org.flowable.common.engine.api.delegate.Expression
 import org.flowable.engine.delegate.DelegateExecution
 import org.flowable.engine.delegate.JavaDelegate
 
@@ -22,15 +23,19 @@ import static com.mongodb.client.model.Updates.set;
 @Slf4j
 public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
 
+    private Expression database
+    private Expression documentId
+    private Expression documentType
+
     @Override
     void execute(DelegateExecution execution) {
 
         DataManager dataManager = AppBeans.get(DataManager.class)
         MongoService mongoService = AppBeans.get(MongoService.class)
 
-        String database = execution.getVariable("database")
-        String documentid = execution.getVariable("documentId")
-        DocumentType documentType = execution.getVariable("documentType")
+        String database = database.getValue(execution)
+        String documentid = documentId.getValue(execution)
+        DocumentType documentType = documentType.getValue(execution)
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
         MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
