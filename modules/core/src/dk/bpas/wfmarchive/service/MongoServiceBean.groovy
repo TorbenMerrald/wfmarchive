@@ -14,7 +14,7 @@ import com.mongodb.client.gridfs.GridFSBuckets
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
-import dk.bpas.wfmarchive.helpers.mongoDbDoc
+import dk.bpas.wfmarchive.helpers.MongoTempDocument
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.types.ObjectId
@@ -198,7 +198,7 @@ public class MongoServiceBean implements MongoService {
             while (iterator.hasNext()) {
 
                 // Klasse som temporært opbevarer feltværdierne
-                mongoDbDoc mongoDocument = new mongoDbDoc()
+                MongoTempDocument mongoDocument = new MongoTempDocument()
 
                 Document doc = iterator.next()
 

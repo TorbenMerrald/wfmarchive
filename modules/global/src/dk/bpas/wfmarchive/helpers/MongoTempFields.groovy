@@ -1,6 +1,6 @@
 package dk.bpas.wfmarchive.helpers
 
-class MongoFields {
+class MongoTempFields {
 
     def fields = [:]
 

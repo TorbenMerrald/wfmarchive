@@ -61,11 +61,6 @@ public class XmlServiceBean implements XmlService {
         // Prepare the XML file for mapping
         def xmlRelease = new XmlSlurper().parse(xml)
         GPathResult result = xmlRelease.Documents.Document
-
-        Path ParentPath = Paths.get(xml).getParent().getFileName()
-        ParentPath.
-
-
         return result.File.text()
 
     }

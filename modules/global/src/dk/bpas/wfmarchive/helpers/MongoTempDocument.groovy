@@ -1,7 +1,7 @@
 package dk.bpas.wfmarchive.helpers
 
 
-class mongoDbDoc implements Serializable {
+class MongoTempDocument implements Serializable {
 
     String id
     String mimetype

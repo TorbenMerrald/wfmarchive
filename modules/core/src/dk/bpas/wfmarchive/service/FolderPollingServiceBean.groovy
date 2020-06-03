@@ -44,7 +44,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                 .view("folderPolling-view")
                 .list()
 
-        folderPollingList.each { FolderPolling folderPolling ->
+        folderPollingList.each {FolderPolling folderPolling ->
 
             log.info("${folderPolling.name} - ${folderPolling.fromFolder}")
 
@@ -54,7 +54,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
             ObjectId fileId
 
             // Using .done files to prevent file access problems
-            new File(folderPolling.fromFolder).traverse(maxDepth: 0, type: FileType.FILES, nameFilter: ~/.*\.xml.done/) { File doneFile ->
+            new File(folderPolling.fromFolder).traverse(maxDepth: 0, type: FileType.FILES, nameFilter: ~/.*\.xml.done/) {File doneFile ->
 
                 if (doneFile.exists()) {
 
@@ -66,16 +66,26 @@ public class FolderPollingServiceBean implements FolderPollingService {
                         // Mapping the fields from the xml file to the documenttype fields
                         Document metaData = xmlService.getMetadataFromXmlFile(folderPolling, xmlFile)
 
-                        // TODO - PDF filen skal hentes fra tagget i xml filen
-                        // String attachmentFile = xmlService.getAttachmentFileFromXmlFile(xmlFile)
+                        String attachmentFile = xmlService.getAttachmentFileFromXmlFile(xmlFile)
 
-                        String attachmentFile = xmlFile.getCanonicalPath().replace('.xml', '.pdf')
-                        File pdfFile = new File(attachmentFile)
+                        File tmpFile = new File(attachmentFile)
+                        File pdfFile
+
+                        if (!tmpFile.exists()) {
+                            pdfFile = new File(xmlFile.getParent() + "//" + attachmentFile)
+                        } else {
+                            pdfFile = new File(attachmentFile)
+                        }
+
+                        if (!pdfFile.exists()) {
+                            throw new RuntimeException("The file ${attachmentFile} does not exist")
+                        }
+
                         String contentType = tika.detect(pdfFile)
 
                         // Archive the document directly in MongoDb
                         FileInputStream stream = new FileInputStream(pdfFile)
-                        archiveService.AddDocument(mongoDatabase, folderPolling.mapping.documenttype, stream, "test.pdf", "application/pdf", metaData)
+                        archiveService.AddDocument(mongoDatabase, folderPolling.mapping.documenttype, stream, attachmentFile, contentType, metaData)
 
                         FileUtils.copyFileToDirectory(xmlFile, Paths.get(xmlFile.getParent(), '.camel').toFile())
                         FileUtils.copyFileToDirectory(pdfFile, Paths.get(pdfFile.getParent(), '.camel').toFile())

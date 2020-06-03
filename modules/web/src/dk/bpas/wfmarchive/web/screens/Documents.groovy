@@ -19,7 +19,7 @@ import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
-import dk.bpas.wfmarchive.helpers.mongoDbDoc
+import dk.bpas.wfmarchive.helpers.MongoTempDocument
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.json.JsonSlurper
 import org.slf4j.Logger
@@ -272,17 +272,17 @@ class Documents extends Screen {
 
             def mongoDocuments = mongoService.getMongoData(databaseParam.getValue(), filterObject)
 
-            mongoDocuments.each {mongoDbDoc mongoDocument ->
+            mongoDocuments.each {MongoTempDocument mongoTempDocument ->
 
                 // create KeyValueEntity instances
                 KeyValueEntity entity = new KeyValueEntity()
 
-                entity.setValue("ID", mongoDocument.id)
-                entity.setValue("mimetype", mongoDocument.mimetype)
+                entity.setValue("ID", mongoTempDocument.id)
+                entity.setValue("mimetype", mongoTempDocument.mimetype)
 
                 boolean searchHit = false
 
-                mongoDocument.mongoFields.each {field ->
+                mongoTempDocument.mongoFields.each {field ->
 
                     if (searchFor.trim() != "") {
 

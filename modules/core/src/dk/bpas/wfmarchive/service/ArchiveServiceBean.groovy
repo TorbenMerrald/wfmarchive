@@ -16,6 +16,7 @@ import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.FolderPolling
 import org.bson.Document
+import org.bson.types.BasicBSONList
 import org.bson.types.ObjectId
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service
@@ -24,6 +25,8 @@ import javax.inject.Inject
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Updates.set;
+import static com.mongodb.client.model.Updates.unset;
+
 
 @Service(ArchiveService.NAME)
 public class ArchiveServiceBean implements ArchiveService {
@@ -66,7 +69,7 @@ public class ArchiveServiceBean implements ArchiveService {
             fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
 
             // Now see if there are any archiving events to fire
-            AddToFolder(documentTypeInstance, fsFilesCollection, metaData, fileId)
+            AddToFolder(documentTypeInstance, fsFilesCollection, fileId)
 
             // See if there is any Post Processing involved
             if (documentTypeInstance.postprocessing.trim() != "") {
@@ -78,7 +81,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     processVariables.put("documentid", fileId.toString())
                     processVariables.put("documentType", documentTypeInstance)
                     // Send all other fields on the document as processVariables
-                    metaData.each { field ->
+                    metaData.each {field ->
                         processVariables.put(field.key, field.value)
                     }
                     bprocRuntimeService.startProcessInstanceByKey(documentTypeInstance.postprocessing, fileId.toString(), processVariables)
@@ -103,9 +106,17 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    private def AddToFolder(DocumentType documentType, MongoCollection fsFilesCollection, Document metaData, ObjectId fileId) {
+    private def AddToFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
 
         try {
+
+            Document doc = (Document) fsFilesCollection.find(eq("_id", fileId)).first()
+            Document metaData = doc.get("metadata")
+
+            Document docFolder
+
+            // Delete old folders on the document if any exists
+            fsFilesCollection.updateOne(doc, unset("folders"))
 
             // Now see if there are any archiving events to fire
             documentType.archivingevents.each {ArchivingEvents archivingEvents ->
@@ -118,14 +129,20 @@ public class ArchiveServiceBean implements ArchiveService {
                 def keyValue = metaData.getString(archivingEventsInstance.keyfield.name)
                 def descrValue = metaData.getString(archivingEventsInstance.descfield.name)
 
-                def folderMap = [name: folderName, key: keyValue.toString()]
+                // Do not try to archive in the folder if there is actually no keyValue for the folder
+                if (keyValue) {
 
-                Document docFolder = new Document()
-                docFolder.append("folders", folderMap)
+                    def folderMap = [name: folderName, key: keyValue.toString()]
 
-                fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
+                    docFolder = new Document()
+                    docFolder.append("folders", folderMap)
 
-                UpdateFolderKeys(archivingEventsInstance, keyValue, descrValue)
+                    fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
+
+                    UpdateFolderKeys(archivingEventsInstance, keyValue, descrValue)
+
+                }
+
 
             }
 

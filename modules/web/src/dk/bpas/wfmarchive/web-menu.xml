@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <menu-config xmlns="http://schemas.haulmont.com/cuba/menu.xsd">
-    <menu id="application-wfmarchive" insertBefore="bproc">
+
+    <menu id="application-wfmarchive">
         <item screen="wfmarchive_Foldertypedisplay.browse" icon="font-icon:FOLDER_OPEN_O"/>
     </menu>
-    <menu id="configuration" insertBefore="bproc">
+
+    <menu id="configuration">
         <item screen="wfmarchive_Database.browse"/>
         <item screen="wfmarchive_DocumentType.browse"/>
         <separator/>
@@ -13,4 +15,48 @@
         <item screen="wfmarchive_Foldertype.browse"/>
         <separator/>
     </menu>
+
+    <menu id="administration">
+        <menu id="bproc">
+            <item screen="bproc_StartProcessScreen"/>
+            <item screen="bproc_MyTasks.browse"/>
+            <separator/>
+            <item screen="bproc_BpmnModelerScreen"/>
+            <item screen="bproc_ProcessDefinitionData.browse"/>
+            <item screen="bproc_ProcessInstanceData.browse"/>
+            <item screen="bproc_UserGroup.browse"/>
+            <item screen="bproc_AllTasks.browse"/>
+            <item screen="bproc_DmnDecisionTableBrowse"/>
+            <item screen="bproc_DecisionTableModelerScreen"/>
+        </menu>
+        <separator/>
+        <item id="sec$User.browse"/>
+        <item id="sec$Group.browse"/>
+        <item id="sec$Role.browse"/>
+        <separator/>
+        <item id="sys$Category.browse"/>
+        <item id="sec$UserSessionEntity.browse"/>
+        <item id="sys$LockInfo.browse"/>
+        <item id="sys$FileDescriptor.browse"/>
+        <item id="sys$ScheduledTask.browse"/>
+        <item id="entityRestore"/>
+        <item id="entityInspector.browse"/>
+        <item id="appProperties"/>
+        <item id="jmxConsole"/>
+        <separator/>
+        <item id="entityLog"/>
+        <item id="sec$SessionLogEntry.browse"/>
+        <item id="sys$SendingMessage.browse"/>
+        <item id="serverLog"/>
+        <item id="performanceStatistics"/>
+    </menu>
+
+    <menu id="help">
+        <item id="aboutWindow" openType="DIALOG"/>
+        <item id="printDomain"
+              class="com.haulmont.cuba.web.app.domain.DomainProvider"/>
+        <separator/>
+        <item id="settings"/>
+    </menu>
+
 </menu-config>
