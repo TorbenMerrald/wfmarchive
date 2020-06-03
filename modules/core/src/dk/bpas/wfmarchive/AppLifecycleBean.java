@@ -1,9 +1,12 @@
 package dk.bpas.wfmarchive;
 
+import com.haulmont.addon.bproc.core.BeforeProcessEngineInitEvent;
 import com.haulmont.cuba.core.global.Events;
 import com.haulmont.cuba.core.sys.events.AppContextInitializedEvent;
 import com.haulmont.cuba.core.sys.events.AppContextStartedEvent;
 import com.haulmont.cuba.core.sys.events.AppContextStoppedEvent;
+import org.flowable.engine.ProcessEngineConfiguration;
+import org.flowable.engine.impl.cfg.ProcessEngineConfigurationImpl;
 import org.slf4j.Logger;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
@@ -37,5 +40,12 @@ public class AppLifecycleBean {
     protected void appStopped(AppContextStoppedEvent event) {
 
         log.info("Stopped");
+    }
+
+    @EventListener
+    public void onBeforeProcessEngineInit(BeforeProcessEngineInitEvent event) {
+        ProcessEngineConfiguration processEngineConfiguration = event.getProcessEngineConfiguration();
+        ((ProcessEngineConfigurationImpl) processEngineConfiguration).setAsyncExecutorNumberOfRetries(3);
+        ((ProcessEngineConfigurationImpl) processEngineConfiguration).setAsyncFailedJobWaitTime(120);
     }
 }
