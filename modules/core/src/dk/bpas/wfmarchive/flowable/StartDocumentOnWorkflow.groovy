@@ -1,29 +1,58 @@
 package dk.bpas.wfmarchive.flowable
 
 import com.haulmont.cuba.core.global.AppBeans
-import dk.bpas.wfmarchive.service.PostProcessingService
-import groovy.json.JsonSlurper
+import dk.bpas.camel.components.workflowmanager.utilities.ConnectionParameters
+import dk.bpas.camel.components.workflowmanager.utilities.StartDocumentOnProcess
+import dk.bpas.wfmarchive.config.WorkflowManagerConfig
+import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.service.DatabaseService
 import groovy.util.logging.Slf4j
+import org.flowable.common.engine.api.FlowableException
 import org.flowable.common.engine.api.delegate.Expression
 import org.flowable.engine.delegate.DelegateExecution
 import org.flowable.engine.delegate.JavaDelegate
 
 @Slf4j
-public class SelectDataWithSql implements JavaDelegate {
+public class StartDocumentOnWorkflow implements JavaDelegate {
 
-    private Expression SELECT
+    private Expression documentType
+    private Expression documentId
+    private Expression workflow
+    private Expression taskDisplayName
+    private Expression attachmentControlName
 
     @Override
     void execute(DelegateExecution execution) {
 
-        PostProcessingService postProcessingService = AppBeans.get(PostProcessingService.class)
+        WorkflowManagerConfig workflowManagerConfig = AppBeans.get(WorkflowManagerConfig.class)
+        DatabaseService databaseService = AppBeans.get(DatabaseService.class)
 
-        def returnValues = [:]
-        returnValues = postProcessingService.SelectSql((String) SELECT.getValue(execution))
+        def startDocumentOnProcess = new StartDocumentOnProcess()
 
-        returnValues.each {field ->
-            execution.setVariable(field.key, field.value)
+        startDocumentOnProcess.connectionparameters = new ConnectionParameters(
+                url: workflowManagerConfig.hostName,
+                port: workflowManagerConfig.port,
+                user: workflowManagerConfig.userName,
+                password: workflowManagerConfig.password,
+                domain: databaseService.getCurrentDatabase().name)
+
+        DocumentType documentTypeInstance = (DocumentType) documentType.getValue(execution)
+
+        startDocumentOnProcess.documenttype = documentTypeInstance.name
+        startDocumentOnProcess.documentid = (String) documentId.getValue(execution)
+        startDocumentOnProcess.process = (String) workflow.getValue(execution)
+        startDocumentOnProcess.taskdisplayname = (String) taskDisplayName.getValue(execution)
+        startDocumentOnProcess.attachmentcontrolname = (String) attachmentControlName.getValue(execution)
+
+        startDocumentOnProcess.exec()
+
+        if (startDocumentOnProcess.requeststatus == 'true') {
+            log.info("Successfully started the document on a process")
+        } else {
+            log.error(startDocumentOnProcess.errordescription)
+            throw new FlowableException(startDocumentOnProcess.errordescription)
         }
+
     }
 }
 
