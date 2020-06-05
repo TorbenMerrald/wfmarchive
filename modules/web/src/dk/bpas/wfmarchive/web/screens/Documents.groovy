@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.web.screens
 
 import com.haulmont.cuba.core.entity.KeyValueEntity
+import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.components.BrowserFrame
 import com.haulmont.cuba.gui.components.DataGrid
@@ -15,6 +16,7 @@ import com.haulmont.cuba.gui.screen.Screen
 import com.haulmont.cuba.gui.screen.Subscribe
 import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
+import com.haulmont.cuba.web.gui.components.renderers.WebNumberRenderer
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
@@ -25,6 +27,8 @@ import groovy.json.JsonSlurper
 import org.slf4j.Logger
 
 import javax.inject.Inject
+import java.text.DecimalFormat
+import java.text.NumberFormat
 
 @UiController("wfmarchive_Documents")
 @UiDescriptor("Documents.xml")
@@ -70,6 +74,10 @@ class Documents extends Screen {
     GroupBoxLayout documentGroupBox
     @Inject
     Logger log
+    @Inject
+    UserSessionSource userSessionSource
+
+    private DecimalFormat percentFormat
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -193,6 +201,7 @@ class Documents extends Screen {
 
                 def fieldname = key.fieldname.toUpperCase()
 
+
                 switch (key.fieldtype) {
                     case FieldType.TEXT:
                         documentsDc.addProperty(fieldname, String.class)
@@ -203,15 +212,17 @@ class Documents extends Screen {
                         documentsDc.addProperty(fieldname, Double.class)
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
-                        //    documentsDataGrid.getColumn(fieldname).setRenderer(new WebNumberRenderer())
+
                         break
                     case FieldType.DATE:
                         documentsDc.addProperty(fieldname, Date.class)
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname))
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
+                        documentsDataGrid.sort(fieldname, DataGrid.SortDirection.ASCENDING)
                         //   documentsDataGrid.getColumn(fieldname).setRenderer(new WebDateRenderer(mongoConfig.getDateFormat()))
                         break
                 }
+
 
                 if (fieldNo == 1) {
                     sortField = fieldname
@@ -309,7 +320,7 @@ class Documents extends Screen {
 
             }
 
-            //   documentsDataGrid.sort(sortField, DataGrid.SortDirection.ASCENDING)
+           // documentsDataGrid.sort("invoicedat", DataGrid.SortDirection.DESCENDING)
 
             // Load first displayed record in grid
             if (documentsDc.items.size() > 0) {
