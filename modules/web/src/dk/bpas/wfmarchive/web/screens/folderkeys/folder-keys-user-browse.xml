@@ -10,7 +10,7 @@
                     view="folderKeys-view">
             <loader id="folderKeysCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_FolderKeys e]]>
+                    <![CDATA[select e from wfmarchive_FolderKeys e order by e.foldertype.name asc, e.key asc]]>
                     <condition>
                         <and>
                             <c:jpql>

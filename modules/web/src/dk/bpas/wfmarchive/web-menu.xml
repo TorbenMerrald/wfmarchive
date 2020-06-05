@@ -39,7 +39,10 @@
         <item id="sys$LockInfo.browse"/>
         <item id="sys$FileDescriptor.browse"/>
         <item id="sys$ScheduledTask.browse"/>
-        <item id="entityRestore"/>
+        <item id="entityRestore">
+            <permissions>
+            </permissions>
+        </item>
         <item id="entityInspector.browse"/>
         <item id="appProperties"/>
         <item id="jmxConsole"/>
