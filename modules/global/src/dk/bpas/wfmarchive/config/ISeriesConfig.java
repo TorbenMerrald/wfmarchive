@@ -26,6 +26,14 @@ public interface ISeriesConfig extends Config {
     @Default("com.ibm.as400.access.AS400JDBCDriver")
     String getJdbcDriverClassName();
 
+    @Property("iseries.documentmigrationtable")
+    @Default("MLTBPASCPY.RTVITMPB")
+    String getDocumentMigrationTable();
+
+    @Property("iseries.documentmigrationblobtable")
+    @Default("MLTBPASCPY.RTVBLBPB")
+    String getDocumentMigrationBlobTable();
+
 
 
 }

@@ -8,5 +8,5 @@ public interface XmlService {
 
     def isTagCreated(Xml xml, String tagName)
     def getAttachmentFileFromXmlFile(File xml)
-    def getMetadataFromXmlFile(FolderPolling folderPolling, File xml)
+
 }

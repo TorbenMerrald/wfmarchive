@@ -64,7 +64,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                         File xmlFile = new File(doneFile.getCanonicalPath().replace('.xml.done', '.xml'))
 
                         // Mapping the fields from the xml file to the documenttype fields
-                        Document metaData = xmlService.getMetadataFromXmlFile(folderPolling, xmlFile)
+                        Document metaData = archiveService.getMetadataFromXmlFile(folderPolling, xmlFile)
 
                         String attachmentFile = xmlService.getAttachmentFileFromXmlFile(xmlFile)
 

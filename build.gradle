@@ -121,6 +121,7 @@ configure(globalModule) {
         compile 'org.apache.tika:tika-core:1.12'
         compile 'org.mongodb:mongo-java-driver:3.6.4'
         compile 'net.sf.jt400:jt400:9.3'
+        compile 'com.itextpdf:itextpdf:5.5.10'
     }
 
     entitiesEnhancing {

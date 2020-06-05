@@ -18,6 +18,9 @@
                 <entry key="wfmarchive_ArchiveService" value="dk.bpas.wfmarchive.service.ArchiveService"/>
                 <entry key="wfmarchive_SqlDataService" value="dk.bpas.wfmarchive.service.SqlDataService"/>
                 <entry key="wfmarchive_PostProcessingService" value="dk.bpas.wfmarchive.service.PostProcessingService"/>
+                <entry key="wfmarchive_DocumentMigrationService"
+                       value="dk.bpas.wfmarchive.service.DocumentMigrationService"/>
+                <entry key="wfmarchive_PdfService" value="dk.bpas.wfmarchive.service.PdfService"/>
             </map>
         </property>
     </bean>

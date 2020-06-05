@@ -1,0 +1,178 @@
+package dk.bpas.wfmarchive.service
+
+import com.haulmont.cuba.core.global.Configuration
+import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.GlobalConfig
+import com.mongodb.client.MongoDatabase
+import dk.bpas.wfmarchive.config.ISeriesConfig
+import dk.bpas.wfmarchive.entity.Database
+import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.entity.FolderPolling
+import groovy.sql.Sql
+import org.apache.commons.io.FileUtils
+import org.apache.commons.io.FilenameUtils
+import org.bson.Document
+import org.slf4j.Logger;
+import org.springframework.stereotype.Service
+
+import javax.inject.Inject
+import java.nio.file.Files
+import java.sql.Blob
+import java.sql.Connection;
+
+@Service(DocumentMigrationService.NAME)
+public class DocumentMigrationServiceBean implements DocumentMigrationService {
+
+    @Inject
+    SqlDataService sqlDataService
+    @Inject
+    ArchiveService archiveService
+    @Inject
+    DatabaseService databaseService
+    @Inject
+    DataManager dataManager
+    @Inject
+    Logger log
+    @Inject
+    MongoService mongoService
+    @Inject
+    ISeriesConfig ISeriesConfig
+    @Inject
+    PdfService pdfService
+    @Inject
+    Configuration configuration
+
+    @Override
+    def Exec(String database) {
+
+        Connection conn = null
+
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+
+        def counter = 0
+
+        try {
+
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            String table = ISeriesConfig.getDocumentMigrationTable()
+
+            // Define the SELECT for the documents which we want to retrieve
+            def selectDocuments = "SELECT " +
+                    "ID, PROCESS, STATUS, ARCHIVE, ITMREF, CRTDATE, WFMDATAB, WFMDOCTYPE," +
+                    " WFMSTATUS, WFMVALUES, CREATEDAT, FILETYPE" +
+                    " FROM ${table} WHERE WFMSTATUS = 10 FETCH FIRST 1000 ROWS"
+
+
+            // Now fire and treat each row
+            log.info(selectDocuments)
+
+            def record = sql.eachRow(selectDocuments) {row ->
+
+
+                try {
+                    // Polling over every defined
+                    Database databaseInstance = dataManager.load(Database.class)
+                            .query('select e from wfmarchive_Database e where e.name = :database')
+                            .parameter("database", "Invoice")
+                            .view("database-view")
+                            .one()
+
+                    if (!databaseInstance) {
+                        throw new RuntimeException("The database ${database} has not been configured ...")
+                    }
+
+                    def documentTypeList = dataManager.load(DocumentType.class)
+                            .query('select e from wfmarchive_DocumentType e where e.database = :database and e.name = :documenttype')
+                            .parameter("database", databaseInstance)
+                            .parameter("documenttype", row.WFMDOCTYPE.trim())
+                            .view("documentType-view")
+                            .list()
+
+                    if (documentTypeList) {
+
+                        DocumentType documentTypeInstance = documentTypeList[0]
+
+                        def selectBlob = "SELECT ID, DOCBLOB FROM MLTBPASCPY.RTVBLBPB WHERE ID = ${row.ID}"
+
+                        log.info(selectBlob)
+
+                        sql.query(selectBlob) {resultSet ->
+
+                            if (resultSet.next()) {
+
+                                Blob blobData = resultSet.getBlob("DOCBLOB")
+                                InputStream is = blobData.getBinaryStream()
+
+                                String filename
+                                String contentType
+                                if (row.FILETYPE.trim() == "PDF") {
+                                    filename = row.ITMREF + ".pdf"
+                                } else {
+
+                                    // Will then be TIF
+                                    log.info("Converting TIF file to PDF for ID ${row.ID}")
+                                    // The TIF conversion only works on local files, so we need to prepare these
+                                    String tempDir = configuration.getConfig(GlobalConfig.class).getTempDir()
+                                    String tempFileTif = File.createTempFile("prefix", ".tif", new File(tempDir))
+                                    String tempFilePdf = tempFileTif.replace(".tif", ".pdf")
+                                    FileUtils.copyInputStreamToFile(is, new File(tempFileTif))
+                                    is.close()
+
+                                    // And now for the conversion on local files
+                                    pdfService.Convert(tempFileTif, tempFilePdf)
+
+                                    // Then open the PDF as an InputStream
+                                    is = FileUtils.openInputStream(new File(tempFilePdf))
+                                    filename = row.ITMREF + ".pdf"
+
+                                }
+
+                                contentType = "application/pdf"
+
+                                archiveService.AddDocument(mongoDatabase, documentTypeInstance, is, filename,
+                                        contentType, archiveService.getMetadataFromJson(row.WFMVALUES))
+
+                                // Now update the status, so that we know that the file has been migrated
+                                String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
+                                log.info(updateSql)
+                                sql.execute(updateSql)
+
+                            } else {
+
+                                log.warn("Unable to find blob")
+                            }
+
+                            counter = counter + 1
+
+                        }
+
+
+                    } else {
+                        log.warn("The documenttype ${row.WFMDOCTYPE} was not found - Please configure ...")
+                    }
+
+                } catch (RuntimeException ex) {
+                    log.warn(ex.getMessage())
+                }
+
+                return "Migrated ${counter} documents"
+
+            }
+
+        }
+
+        catch (RuntimeException ex) {
+
+            throw ex
+        }
+
+        finally {
+            conn?.close()
+        }
+
+    }
+
+
+}

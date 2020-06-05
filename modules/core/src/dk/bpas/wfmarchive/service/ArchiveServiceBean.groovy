@@ -1,27 +1,37 @@
 package dk.bpas.wfmarchive.service
 
-import com.haulmont.addon.bproc.service.BprocManagementService
+
 import com.haulmont.addon.bproc.service.BprocRepositoryService
 import com.haulmont.addon.bproc.service.BprocRuntimeService
 import com.haulmont.addon.bproc.service.BprocTaskService
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
+import com.mongodb.BasicDBObject
+import com.mongodb.DBCursor
 import com.mongodb.client.MongoCollection
+import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.gridfs.model.GridFSUploadOptions
 import dk.bpas.wfmarchive.entity.ArchivingEvents
+import dk.bpas.wfmarchive.entity.Database
+import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.FolderPolling
+import dk.bpas.wfmarchive.entity.Mapping
+import dk.bpas.wfmarchive.entity.MappingFields
+import groovy.json.JsonSlurper
+import groovy.util.slurpersupport.GPathResult
 import org.bson.Document
-import org.bson.types.BasicBSONList
 import org.bson.types.ObjectId
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.text.SimpleDateFormat
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Updates.set;
@@ -45,15 +55,23 @@ public class ArchiveServiceBean implements ArchiveService {
     BprocTaskService bprocTaskService
     @Inject
     BprocRepositoryService bprocRepositoryService
+    @Inject
+    ArchiveService archiveService
 
     @Override
-    def AddDocument(MongoDatabase mongoDatabase, DocumentType documentType, FileInputStream fileInputStream, String fileName, String contentType, Document metaData) {
+    def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType) {
+        AddDocument(database, documentType, fileInputStream, fileName, contentType, new Document())
+    }
+
+    @Override
+    def AddDocument(MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData) {
 
         try {
 
             DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
 
             metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
+            metaData.put("documentType", documentTypeInstance.name)
 
             GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
             GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
@@ -69,17 +87,18 @@ public class ArchiveServiceBean implements ArchiveService {
             fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
 
             // Now see if there are any archiving events to fire
-            AddToFolder(documentTypeInstance, fsFilesCollection, fileId)
+            UpdateFolder(documentTypeInstance, fsFilesCollection, fileId)
 
             // See if there is any Post Processing involved
-            if (documentTypeInstance.postprocessing.trim() != "") {
+            if (documentTypeInstance.postprocessing) {
 
                 try {
 
                     Map<String, Object> processVariables = new HashMap<>()
                     processVariables.put("database", documentTypeInstance.database.name)
                     processVariables.put("documentid", fileId.toString())
-                    processVariables.put("documentType", documentTypeInstance)
+                    // TODO - Fjern denne da informationen allerede skal ligge i metadata
+                    // processVariables.put("documentType", documentTypeInstance)
                     // Send all other fields on the document as processVariables
                     metaData.each {field ->
                         processVariables.put(field.key, field.value)
@@ -106,7 +125,12 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    private def AddToFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
+    def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId ) {
+
+
+    }
+
+    def UpdateFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
 
         try {
 
@@ -193,6 +217,38 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+    def RecalculateAllFolders() {
+
+        List<Database> databaseList = dataManager.load(Database.class)
+                .query("select e from wfmarchive_Database e")
+                .view("database-view")
+                .list()
+
+        databaseList.each {Database database->
+
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+
+            if (mongoDatabase)  {
+
+                MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+                MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("dateCreated", -1)).limit(10).iterator()
+                while (iterator.hasNext()) {
+
+
+                    Document doc = iterator.next()
+
+                    UpdateFolder(documentType, fsFilesCollection, doc.getObjectId("_id"))
+
+                }
+
+            }
+
+        }
+
+
+
+    }
 
     @Override
     def DeleteDocument(def database, ObjectId objectId) {
@@ -201,4 +257,145 @@ public class ArchiveServiceBean implements ArchiveService {
         bucket.delete(objectId)
 
     }
+
+    /***
+     *
+     * @param json - json String with metadata for the document
+     * @return org.bson.Document
+     */
+    @Override
+    Document getMetadataFromJson(String json) {
+        getMetadataFromJson(json, null)
+    }
+
+    /***
+     *
+     * @param json - json String with metadata for the document
+     * @param documentType - Validate the fields against this documentType
+     * @return org.bson.Document
+     */
+    @Override
+    Document getMetadataFromJson(String json, DocumentType documentType) {
+
+        Document metaData = new Document()
+
+        def jsonSlurper = new JsonSlurper()
+        def obj = jsonSlurper.parseText(json)
+
+        obj.each { object ->
+
+            switch(object.value.getClass().getName()) {
+                case "java.math.BigDecimal":
+                    metaData.put(object.key, object.value.toDouble())
+                    break
+                case "java.lang.String":
+                    metaData.put(object.key, object.value)
+                    break
+                case "java.lang.Integer":
+                    if (object.value >= 19000000 && object.value <= 21990000) {
+                        // It is then actually a date
+                        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd")
+                        metaData.put(object.key, sdf.parse(object.value.toString()))
+                    } else {
+                        metaData.put(object.key, object.value)
+                    }
+
+                    break
+            }
+
+        }
+
+        return metaData
+
+    }
+
+    @Override
+    def getMetadataFromXmlFile(FolderPolling folderPolling, File xml) {
+
+
+        // Prepare the XML file for mapping
+        def xmlRelease = new XmlSlurper().parse(xml)
+        GPathResult result = xmlRelease.Documents.Document.Fields
+
+        FolderPolling folderPollingInstance = dataManager.reload(folderPolling, "folderPollingDocumentFields-view")
+
+        Document metaData = new Document()
+
+        // Retrieve defined mappings
+        Mapping mapping = folderPollingInstance.mapping
+
+        if (mapping) {
+
+            mapping.documenttype.documentfields.each {DocumentFields documentField ->
+
+                MappingFields mappingFields = getMappedField(mapping, documentField)
+
+                if (mappingFields) {
+                    // Mapping was found
+
+                    def xmlTag
+                    def xmlValue
+
+                    if (!mappingFields.fixed) {
+
+                        xmlTag = mappingFields.xmltag.tag
+                        xmlValue = result."${xmlTag}".text()
+
+                    } else {
+
+                        xmlValue = mappingFields.fixed
+
+                    }
+
+
+                    switch (documentField.fieldtype) {
+                        case FieldType.TEXT:
+                            metaData.put(documentField.name, xmlValue)
+                            break
+                        case FieldType.DOUBLE:
+                            metaData.put(documentField.name, xmlValue.toDouble())
+                            break
+                        case FieldType.DATE:
+                            metaData.put(documentField.name, Date.parse("yyyyMMdd", xmlValue))
+                            break
+                        default:
+                            metaData.put(documentField.name, xmlValue)
+                            break
+                    }
+
+
+                } else{
+
+                    if (documentField.required) {
+                        throw new RuntimeException("The required field ${documentField.name} does not have any value")
+                    }
+
+                }
+            }
+
+        } else {
+            throw new RuntimeException("There are no mappings defined for this folderpolling")
+        }
+
+        return metaData
+
+    }
+
+    private MappingFields getMappedField(Mapping mapping, DocumentFields documentField) {
+
+        def list = dataManager.load(MappingFields.class)
+                .query('select e from wfmarchive_MappingFields e where e.mapping = :mapping and e.documentfield = :documentfield')
+                .view("mappingFields-view")
+                .parameter('mapping', mapping)
+                .parameter('documentfield', documentField)
+                .list()
+
+        if (list) {
+            return list[0]
+        } else {
+            return null
+        }
+
+    }
+
 }
