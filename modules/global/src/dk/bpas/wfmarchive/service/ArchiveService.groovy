@@ -17,5 +17,6 @@ public interface ArchiveService {
     def getMetadataFromXmlFile(FolderPolling folderPolling, File xml)
     Document getMetadataFromJson(String json, DocumentType documentType)
     Document getMetadataFromJson(String json)
+    def RecalculateAllFolders()
 
 }

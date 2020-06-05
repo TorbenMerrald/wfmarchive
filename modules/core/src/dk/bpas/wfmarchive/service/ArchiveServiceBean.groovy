@@ -125,7 +125,19 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId ) {
+    def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
+
+        List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
+                .query("select e from wfmarchive_DocumentType e where e.name = :doctype")
+                .parameter("doctype", documentType)
+                .view("documentType-view")
+                .list()
+
+        if (docTypeList[0]) {
+            UpdateFolder(docTypeList[0], fsFilesCollection, fileId)
+        } else {
+            log.warn("The documenttype ${documentType} was not found - unable to update folder")
+        }
 
 
     }
@@ -224,28 +236,28 @@ public class ArchiveServiceBean implements ArchiveService {
                 .view("database-view")
                 .list()
 
-        databaseList.each {Database database->
+        databaseList.each {Database database ->
 
-            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
 
-            if (mongoDatabase)  {
+            if (mongoDatabase) {
 
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-                MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("dateCreated", -1)).limit(10).iterator()
+                MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("dateCreated", -1)).iterator()
                 while (iterator.hasNext()) {
 
-
                     Document doc = iterator.next()
+                    Document metaData = (Document) doc.get("metadata")
+                    log.info(metaData.getString("documentType"))
 
-                    UpdateFolder(documentType, fsFilesCollection, doc.getObjectId("_id"))
+                    UpdateFolder(metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
 
                 }
 
             }
 
         }
-
 
 
     }
@@ -282,9 +294,9 @@ public class ArchiveServiceBean implements ArchiveService {
         def jsonSlurper = new JsonSlurper()
         def obj = jsonSlurper.parseText(json)
 
-        obj.each { object ->
+        obj.each {object ->
 
-            switch(object.value.getClass().getName()) {
+            switch (object.value.getClass().getName()) {
                 case "java.math.BigDecimal":
                     metaData.put(object.key, object.value.toDouble())
                     break
@@ -364,7 +376,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     }
 
 
-                } else{
+                } else {
 
                     if (documentField.required) {
                         throw new RuntimeException("The required field ${documentField.name} does not have any value")
