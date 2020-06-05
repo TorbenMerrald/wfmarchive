@@ -62,7 +62,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             def selectDocuments = "SELECT " +
                     "ID, PROCESS, STATUS, ARCHIVE, ITMREF, CRTDATE, WFMDATAB, WFMDOCTYPE," +
                     " WFMSTATUS, WFMVALUES, CREATEDAT, FILETYPE" +
-                    " FROM ${table} WHERE WFMSTATUS = 10 FETCH FIRST 1000 ROWS"
+                    " FROM ${table} WHERE WFMSTATUS = 10 FETCH FIRST 1000 ROWS ONLY"
 
 
             // Now fire and treat each row
@@ -72,10 +72,18 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
 
                 try {
+
+                    String docType
+                    docType = row.WFMDOCTYPE.trim()
+                    if (docType == "") {
+                        Document meta = archiveService.getMetadataFromJson(row.WFMVALUES)
+                        docType = meta.getString("itemtype").trim()
+                    }
+
                     // Polling over every defined
                     Database databaseInstance = dataManager.load(Database.class)
                             .query('select e from wfmarchive_Database e where e.name = :database')
-                            .parameter("database", "Invoice")
+                            .parameter("database", database)
                             .view("database-view")
                             .one()
 
@@ -86,7 +94,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                     def documentTypeList = dataManager.load(DocumentType.class)
                             .query('select e from wfmarchive_DocumentType e where e.database = :database and e.name = :documenttype')
                             .parameter("database", databaseInstance)
-                            .parameter("documenttype", row.WFMDOCTYPE.trim())
+                            .parameter("documenttype", docType)
                             .view("documentType-view")
                             .list()
 
@@ -150,7 +158,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
 
                     } else {
-                        log.warn("The documenttype ${row.WFMDOCTYPE} was not found - Please configure ...")
+                        log.warn("The documenttype: ${docType} was not found - Please configure ...")
                     }
 
                 } catch (RuntimeException ex) {
