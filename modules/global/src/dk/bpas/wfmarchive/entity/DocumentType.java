@@ -2,6 +2,7 @@ package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.chile.core.annotations.Composition;
 import com.haulmont.chile.core.annotations.NamePattern;
+import com.haulmont.cuba.core.entity.FileDescriptor;
 import com.haulmont.cuba.core.entity.StandardEntity;
 import com.haulmont.cuba.core.entity.annotation.OnDelete;
 import com.haulmont.cuba.core.global.DeletePolicy;
@@ -41,6 +42,29 @@ public class DocumentType extends StandardEntity {
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "documenttype")
     protected List<ArchivingEvents> archivingevents;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "DEMOFILE_ID")
+    protected FileDescriptor demofile;
+
+    @Column(name = "ENABLED")
+    protected Boolean enabled;
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public FileDescriptor getDemofile() {
+        return demofile;
+    }
+
+    public void setDemofile(FileDescriptor demofile) {
+        this.demofile = demofile;
+    }
 
     public String getPostprocessing() {
         return postprocessing;

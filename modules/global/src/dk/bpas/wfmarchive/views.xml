@@ -30,6 +30,7 @@
             <property name="keyfield" view="_minimal"/>
             <property name="descfield" view="_minimal"/>
         </property>
+        <property name="demofile" view="_minimal"/>
     </view>
     <view entity="wfmarchive_DocumentFields" name="documentFields-view" extends="_local">
         <property name="documenttype" view="_minimal"/>
@@ -82,5 +83,8 @@
     </view>
     <view entity="wfmarchive_FolderKeys" name="folderKeys-view" extends="_local">
         <property name="foldertype" view="_minimal"/>
+    </view>
+    <view entity="wfmarchive_Foldertype" name="foldertypebrowse-view" extends="_local">
+        <property name="database" view="_minimal"/>
     </view>
 </views>

@@ -177,6 +177,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     UpdateFolderKeys(archivingEventsInstance, keyValue, descrValue)
 
+                } else {
+                    log.info("No key value for this document")
                 }
 
 
@@ -238,7 +240,11 @@ public class ArchiveServiceBean implements ArchiveService {
 
         databaseList.each {Database database ->
 
+            log.info("Starting to recalcule all folder for the database ${database.name}")
+
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
+
+            def count = 0
 
             if (mongoDatabase) {
 
@@ -253,9 +259,13 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     UpdateFolder(metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
 
+                    count = count + 1
+
                 }
 
             }
+
+            log.info("Finished recalculating folders for ${count.toString()} documents in the database ${database.name}")
 
         }
 

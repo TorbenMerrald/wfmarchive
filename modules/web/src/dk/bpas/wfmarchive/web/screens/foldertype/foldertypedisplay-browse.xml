@@ -7,7 +7,7 @@
     <data readOnly="true">
         <collection id="foldertypeCollectionDc"
                     class="dk.bpas.wfmarchive.entity.Foldertype"
-                    view="foldertype-view">
+                    view="foldertypebrowse-view">
             <loader id="foldertypeCollectionDl">
                 <query>
                     <![CDATA[select e from wfmarchive_Foldertype e where e.database=:database]]>

@@ -20,6 +20,9 @@
                 <textField id="nameField" property="name"/>
                 <textField id="descriptionField" property="description"/>
                 <textField id="stepsField" property="postprocessing"/>
+                <upload id="demofileField" property="demofile" fileStoragePutMode="IMMEDIATE"/>
+                <checkBox id="enabledField" property="enabled"/>
+
             </column>
         </form>
         <groupBox id="documentfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.documentfields">

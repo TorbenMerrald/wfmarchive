@@ -3,6 +3,7 @@ package dk.bpas.wfmarchive.web.screens
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.gui.Notifications
+import com.haulmont.cuba.gui.Route
 import com.haulmont.cuba.gui.components.BrowserFrame
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.components.GroupBoxLayout
@@ -30,6 +31,7 @@ import javax.inject.Inject
 import java.text.DecimalFormat
 import java.text.NumberFormat
 
+@Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
 @UiDescriptor("Documents.xml")
 class Documents extends Screen {

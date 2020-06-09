@@ -1,8 +1,10 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.cuba.core.app.FileStorageAPI
 import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.GlobalConfig
+import com.haulmont.cuba.core.global.Resources
 import com.mongodb.client.MongoDatabase
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.entity.Database
@@ -41,9 +43,13 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
     PdfService pdfService
     @Inject
     Configuration configuration
+    @Inject
+    Resources resources
+    @Inject
+    FileStorageAPI fileStorageAPI
 
     @Override
-    def Exec(String database) {
+    def Exec(String database, String isDemo) {
 
         Connection conn = null
 
@@ -92,7 +98,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                     }
 
                     def documentTypeList = dataManager.load(DocumentType.class)
-                            .query('select e from wfmarchive_DocumentType e where e.database = :database and e.name = :documenttype')
+                            .query('select e from wfmarchive_DocumentType e where e.database = :database and e.enabled = true and e.name = :documenttype')
                             .parameter("database", databaseInstance)
                             .parameter("documenttype", docType)
                             .view("documentType-view")
@@ -139,6 +145,12 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                                 contentType = "application/pdf"
 
+                                if (isDemo.toUpperCase()=="TRUE") {
+                                    if (documentTypeInstance.getDemofile()) {
+                                        is = fileStorageAPI.openStream(documentTypeInstance.getDemofile())
+                                    }
+                                }
+
                                 archiveService.AddDocument(mongoDatabase, documentTypeInstance, is, filename,
                                         contentType, archiveService.getMetadataFromJson(row.WFMVALUES))
 
@@ -158,7 +170,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
 
                     } else {
-                        log.warn("The documenttype: ${docType} was not found - Please configure ...")
+                        log.warn("The documenttype: ${docType} was not found or is not enabled - Please configure ...")
                     }
 
                 } catch (RuntimeException ex) {

@@ -8,7 +8,8 @@ import javax.validation.constraints.NotNull;
 
 @NamePattern("%s|key")
 @Table(name = "WFMARCHIVE_FOLDER_KEYS", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS_UNQ", columnList = "FOLDERTYPE_ID, KEY_", unique = true)
+        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS_UNQ", columnList = "FOLDERTYPE_ID, KEY_", unique = true),
+        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS", columnList = "FOLDERTYPE_ID, DESCRIPTION")
 })
 @Entity(name = "wfmarchive_FolderKeys")
 public class FolderKeys extends StandardEntity {

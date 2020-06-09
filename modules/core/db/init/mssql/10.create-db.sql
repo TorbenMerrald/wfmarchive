@@ -1,0 +1,230 @@
+-- begin WFMARCHIVE_FOLDER_TYPE_FIELDS
+create table WFMARCHIVE_FOLDER_TYPE_FIELDS (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    TEXT varchar(255) not null,
+    FIELDNAME varchar(255) not null,
+    COLUMNORDER integer not null,
+    SORTORDER integer,
+    FIELDTYPE varchar(50) not null,
+    FOLDERTYPE_ID uniqueidentifier,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_FOLDER_TYPE_FIELDS
+-- begin WFMARCHIVE_DATABASE
+create table WFMARCHIVE_DATABASE (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    NAME varchar(255) not null,
+    DESCRIPTION varchar(255),
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_DATABASE
+-- begin WFMARCHIVE_MAPPING_FIELDS
+create table WFMARCHIVE_MAPPING_FIELDS (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    MAPPING_ID uniqueidentifier not null,
+    FIXED varchar(255),
+    XMLTAG_ID uniqueidentifier,
+    DOCUMENTFIELD_ID uniqueidentifier not null,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_MAPPING_FIELDS
+-- begin WFMARCHIVE_DOCUMENT_FIELDS
+create table WFMARCHIVE_DOCUMENT_FIELDS (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    DOCUMENTTYPE_ID uniqueidentifier not null,
+    NAME varchar(255) not null,
+    FIELDTYPE varchar(50) not null,
+    REQUIRED tinyint,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_DOCUMENT_FIELDS
+-- begin WFMARCHIVE_MAPPING
+create table WFMARCHIVE_MAPPING (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    DATABASE_ID uniqueidentifier not null,
+    NAME varchar(255) not null,
+    XML_ID uniqueidentifier not null,
+    DOCUMENTTYPE_ID uniqueidentifier not null,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_MAPPING
+-- begin WFMARCHIVE_ARCHIVING_EVENTS
+create table WFMARCHIVE_ARCHIVING_EVENTS (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    DOCUMENTTYPE_ID uniqueidentifier not null,
+    FOLDERTYPE_ID uniqueidentifier not null,
+    KEYFIELD_ID uniqueidentifier not null,
+    DESCFIELD_ID uniqueidentifier not null,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_ARCHIVING_EVENTS
+-- begin WFMARCHIVE_XML
+create table WFMARCHIVE_XML (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    DATABASE_ID uniqueidentifier not null,
+    NAME varchar(255) not null,
+    DESCRIPTION varchar(255),
+    FILE_ID uniqueidentifier,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_XML
+-- begin WFMARCHIVE_XML_TAGS
+create table WFMARCHIVE_XML_TAGS (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    XML_ID uniqueidentifier not null,
+    TESTVALUE varchar(max),
+    TAG varchar(255) not null,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_XML_TAGS
+-- begin WFMARCHIVE_FOLDER_KEYS
+create table WFMARCHIVE_FOLDER_KEYS (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    FOLDERTYPE_ID uniqueidentifier not null,
+    KEY_ varchar(255) not null,
+    DESCRIPTION varchar(255),
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_FOLDER_KEYS
+-- begin WFMARCHIVE_DOCUMENT_TYPE
+create table WFMARCHIVE_DOCUMENT_TYPE (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    NAME varchar(255) not null,
+    POSTPROCESSING varchar(255),
+    DATABASE_ID uniqueidentifier not null,
+    DESCRIPTION varchar(255),
+    DEMOFILE_ID uniqueidentifier,
+    ENABLED tinyint,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_DOCUMENT_TYPE
+-- begin WFMARCHIVE_FOLDERTYPE
+create table WFMARCHIVE_FOLDERTYPE (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    DATABASE_ID uniqueidentifier not null,
+    NAME varchar(255) not null,
+    SORTTYPE varchar(50) not null,
+    DESCRIPTION varchar(255),
+    URLSEARCH varchar(max),
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_FOLDERTYPE
+-- begin WFMARCHIVE_FOLDER_POLLING
+create table WFMARCHIVE_FOLDER_POLLING (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    DATABASE_ID uniqueidentifier not null,
+    NAME varchar(255),
+    MAPPING_ID uniqueidentifier not null,
+    ENABLED tinyint not null,
+    FROM_FOLDER varchar(255) not null,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_FOLDER_POLLING

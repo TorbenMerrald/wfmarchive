@@ -33,6 +33,7 @@
                 <action id="remove" type="remove"/>
             </actions>
             <columns>
+                <column id="enabled"/>
                 <column id="name"/>
                 <column id="description"/>
                 <column id="postprocessing"/>
