@@ -9,6 +9,7 @@ public interface MongoService {
 
     Foldertype getFolderTypeFromKey(String keyName)
     def getMongoData(String database, LinkedHashMap filterMap)
+    def getMongoDataOne(String database, String documentid)
     def getMongoDatabase(String database)
     def getTempFilePathFromMongo(String database, String id)
     def restructureFolders(String database, String topFolderName, String folderFieldName)

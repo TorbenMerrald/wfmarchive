@@ -14,7 +14,9 @@ import com.mongodb.client.gridfs.GridFSBuckets
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
-import dk.bpas.wfmarchive.helpers.MongoTempDocument
+import dk.bpas.wfmarchive.pojos.Field
+import dk.bpas.wfmarchive.pojos.MongoTempDocument
+import dk.bpas.wfmarchive.pojos.MongoTempFields
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.types.ObjectId
@@ -183,7 +185,7 @@ public class MongoServiceBean implements MongoService {
             BasicDBObject basicDBObject = new BasicDBObject()
 
             // Opbygning af søgekriteriet
-            jsonFilter.each { entry ->
+            jsonFilter.each {entry ->
                 basicDBObject.put(entry.key.toString(), entry.value)
             }
 
@@ -199,63 +201,8 @@ public class MongoServiceBean implements MongoService {
 
                 // Klasse som temporært opbevarer feltværdierne
                 MongoTempDocument mongoDocument = new MongoTempDocument()
-
                 Document doc = iterator.next()
-
-                // We only care for fields in the metadata part
-                Document metadata = (Document) doc.get("metadata")
-
-                mongoDocument.id = doc.getObjectId("_id").toString()
-
-                mongoDocument.mimetype = doc.getString("contentType")
-
-                // log.debug(metadata.toJson())
-
-                def keys = metadata.keySet()
-                Iterator it = keys.iterator()
-
-                // Undersøg hvert felt
-                it.each { field ->
-
-                    // log.debug(field)
-
-                    def object = metadata.get(field)
-                    String fieldtype = object.getClass().getSimpleName()
-
-                    // log.debug(fieldtype)
-
-                    // Hvilken felttype
-                    switch (fieldtype) {
-                        case "String":
-                            String value = (String) object
-                            // log.debug(value)
-                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
-                            break
-                        case "Double":
-                            Double value = (Double) object
-                            // log.debug(value.toString())
-                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
-                            break
-                        case "integer":
-                            Integer value = (Integer) object
-                            // log.debug(value.toString())
-                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
-                            break
-                        case "Date":
-                            Date value = (Date) object
-                            // log.debug(value.toString())
-                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
-                            break
-                        case "Currency":
-                            BigDecimal value = (BigDecimal) object
-                            // log.debug(value.toString())
-                            mongoDocument.mongoFields.put(field.toUpperCase(), value)
-                            break
-                    }
-
-                }
-
-                mongoDocuments.add(mongoDocument)
+                mongoDocuments.add(getMongoDocument(doc))
 
             }
 
@@ -266,6 +213,117 @@ public class MongoServiceBean implements MongoService {
             mongoClient_From = null
             throw new RuntimeException(e.getMessage())
         }
+
+    }
+
+    def getMongoDataOne(String database, String documentid) {
+
+        def mongoDocuments = []
+
+        try {
+
+            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
+                mongoClient_From = new MongoClient(mongoClientURI_From)
+            }
+
+            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+
+            Document doc = (Document) mongoCollection.find(eq("_id", new ObjectId(documentid))).first()
+
+            return doc
+
+        } catch (RuntimeException e) {
+            mongoClient_From = null
+            throw new RuntimeException(e.getMessage())
+        }
+
+    }
+
+
+    private MongoTempDocument getMongoDocument(Document doc) {
+
+        MongoTempDocument mongoDocument = new MongoTempDocument()
+
+        // We only care for fields in the metadata part
+        Document metadata = (Document) doc.get("metadata")
+
+        mongoDocument.id = doc.getObjectId("_id").toString()
+
+        mongoDocument.mimetype = doc.getString("contentType")
+        mongoDocument.mongoFields = []
+
+        // log.debug(metadata.toJson())
+
+        def keys = metadata.keySet()
+        Iterator it = keys.iterator()
+
+        // Undersøg hvert felt
+        it.each {field ->
+
+            // log.debug(field)
+
+            def object = metadata.get(field)
+            String fieldtype = object.getClass().getSimpleName()
+
+            // log.debug(fieldtype)
+
+            // Hvilken felttype
+            switch (fieldtype) {
+                case "String":
+                    String value = (String) object
+                    // log.debug(value)
+                    Field f = new Field()
+                    f.value = value
+                    f.name = field
+                    f.type = fieldtype
+                    mongoDocument.mongoFields.add(f)
+                    break
+                case "Double":
+                    Double value = (Double) object
+                    // log.debug(value.toString())
+                    Field f = new Field()
+                    f.value = value
+                    f.name = field
+                    f.type = fieldtype
+                    mongoDocument.mongoFields.add(f)
+                    break
+                case "integer":
+                    Integer value = (Integer) object
+                    // log.debug(value.toString())
+                    Field f = new Field()
+                    f.value = value
+                    f.name = field
+                    f.type = fieldtype
+                    mongoDocument.mongoFields.add(f)
+                    break
+                case "Date":
+                    Date value = (Date) object
+                    // log.debug(value.toString())
+                    Field f = new Field()
+                    f.value = value
+                    f.name = field
+                    f.type = fieldtype
+                    mongoDocument.mongoFields.add(f)
+                    break
+                case "Currency":
+                    BigDecimal value = (BigDecimal) object
+                    // log.debug(value.toString())
+                    Field f = new Field()
+                    f.value = value
+                    f.name = field
+                    f.type = fieldtype
+                    mongoDocument.mongoFields.add(f)
+                    break
+            }
+
+        }
+
+
+        return mongoDocument
 
     }
 
@@ -403,7 +461,7 @@ public class MongoServiceBean implements MongoService {
 
         def FromDatabase = FromDatabaseList.tokenize(',[]')
 
-        FromDatabase.each { String fromDataBase ->
+        FromDatabase.each {String fromDataBase ->
             copyDocuments(fromDataBase, ToDatabase, nDocuments)
         }
 
