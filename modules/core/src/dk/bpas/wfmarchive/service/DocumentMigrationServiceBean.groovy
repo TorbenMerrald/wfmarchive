@@ -48,8 +48,14 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
     @Inject
     FileStorageAPI fileStorageAPI
 
+    /**
+     * Migrate archived files from iSeries
+     * @param database - Like "Invoice"
+     * @param nRows - Like "1000"
+     * @param isDemo - Set to TRUE if demo attachments should be used instead of the original file
+     */
     @Override
-    def Exec(String database, String isDemo) {
+    def Exec(String database, String nRows, String isDemo) {
 
         Connection conn = null
 
@@ -63,12 +69,13 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             Sql sql = new Sql(conn)
 
             String table = ISeriesConfig.getDocumentMigrationTable()
+            String tableBlob = ISeriesConfig.getDocumentMigrationBlobTable()
 
             // Define the SELECT for the documents which we want to retrieve
             def selectDocuments = "SELECT " +
                     "ID, PROCESS, STATUS, ARCHIVE, ITMREF, CRTDATE, WFMDATAB, WFMDOCTYPE," +
                     " WFMSTATUS, WFMVALUES, CREATEDAT, FILETYPE" +
-                    " FROM ${table} WHERE WFMSTATUS = 10 FETCH FIRST 1000 ROWS ONLY"
+                    " FROM ${table} WHERE WFMSTATUS = 10 FETCH FIRST ${nRows} ROWS ONLY"
 
 
             // Now fire and treat each row
@@ -108,7 +115,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                         DocumentType documentTypeInstance = documentTypeList[0]
 
-                        def selectBlob = "SELECT ID, DOCBLOB FROM MLTBPASCPY.RTVBLBPB WHERE ID = ${row.ID}"
+                        def selectBlob = "SELECT ID, DOCBLOB FROM ${tableBlob} WHERE ID = ${row.ID}"
 
                         log.info(selectBlob)
 
@@ -160,8 +167,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                 sql.execute(updateSql)
 
                             } else {
-
-                                log.warn("Unable to find blob")
+                                log.warn("Unable to find blob record for ID: ${row.ID}")
                             }
 
                             counter = counter + 1
@@ -170,7 +176,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
 
                     } else {
-                        log.warn("The documenttype: ${docType} was not found or is not enabled - Please configure ...")
+                        log.warn("The documenttype: ${docType} was not found or is not enabled ...")
                     }
 
                 } catch (RuntimeException ex) {
