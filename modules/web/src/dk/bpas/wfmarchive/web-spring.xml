@@ -21,6 +21,8 @@
                 <entry key="wfmarchive_DocumentMigrationService"
                        value="dk.bpas.wfmarchive.service.DocumentMigrationService"/>
                 <entry key="wfmarchive_PdfService" value="dk.bpas.wfmarchive.service.PdfService"/>
+                <entry key="wfmarchive_CustomControllerService"
+                       value="dk.bpas.wfmarchive.service.CustomControllerService"/>
             </map>
         </property>
     </bean>

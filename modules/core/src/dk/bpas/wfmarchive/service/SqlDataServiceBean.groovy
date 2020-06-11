@@ -21,6 +21,7 @@ public class SqlDataServiceBean implements SqlDataService {
     @Override
     Connection getConnection() throws SQLException {
 
+
         if (hikariDataSource == null) {
 
             hikariDataSource = new HikariDataSource()

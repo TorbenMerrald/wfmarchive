@@ -1,10 +1,10 @@
-package dk.bpas.wfmarchive.helpers
+package dk.bpas.wfmarchive.pojos
 
 
 class MongoTempDocument implements Serializable {
 
     String id
     String mimetype
-    def mongoFields = [:]
+    ArrayList<Field> mongoFields
 
 }

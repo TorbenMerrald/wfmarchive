@@ -1,7 +1,9 @@
-package dk.bpas.wfmarchive.helpers
+package dk.bpas.wfmarchive.pojos
 
 class MongoTempFields {
 
-    def fields = [:]
+    def name
+    def type
+    def value
 
 }
