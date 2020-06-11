@@ -22,7 +22,7 @@ import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
-import dk.bpas.wfmarchive.helpers.MongoTempDocument
+import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.json.JsonSlurper
 import org.slf4j.Logger
@@ -313,7 +313,7 @@ class Documents extends Screen {
                     }
 
 
-                    entity.setValue(field.key.toString(), field.value)
+                    entity.setValue(field.name, field.value)
                 }
 
                 if (searchHit) {
