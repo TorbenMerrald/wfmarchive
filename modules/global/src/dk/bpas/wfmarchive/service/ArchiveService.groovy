@@ -12,6 +12,8 @@ public interface ArchiveService {
 
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType)
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData)
+    def UpdateFolder(String database, String fileId)
+    def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId)
     def UpdateFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId)
     def DeleteDocument(def database, ObjectId objectId)
     def getMetadataFromXmlFile(FolderPolling folderPolling, File xml)

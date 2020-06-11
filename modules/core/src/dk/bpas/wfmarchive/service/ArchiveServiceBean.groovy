@@ -125,6 +125,21 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+
+    def UpdateFolder(String database, String fileId) {
+
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+        Document doc = (Document) fsFilesCollection.find(eq("_id", new ObjectId(fileId))).first()
+        Document metaData = doc.get("metadata")
+
+        String documentType = metaData.getString("documentType")
+
+        UpdateFolder(documentType, fsFilesCollection, new ObjectId(fileId))
+
+    }
+
     def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
 
         List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
@@ -157,7 +172,7 @@ public class ArchiveServiceBean implements ArchiveService {
             // Now see if there are any archiving events to fire
             documentType.archivingevents.each {ArchivingEvents archivingEvents ->
 
-                log.info("Ready to save to folder ... ")
+                log.debug("Ready to save to folder ... ")
 
                 ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
 
@@ -178,7 +193,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     UpdateFolderKeys(archivingEventsInstance, keyValue, descrValue)
 
                 } else {
-                    log.info("No key value for this document")
+                    log.warn("Foldername: ${folderName} - No key value for field ${archivingEventsInstance.keyfield.name} in document: ${fileId.toString()}")
                 }
 
 
@@ -238,13 +253,16 @@ public class ArchiveServiceBean implements ArchiveService {
                 .view("database-view")
                 .list()
 
+        def count = 0
+        def countAll = 0
+
         databaseList.each {Database database ->
 
-            log.info("Starting to recalcule all folder for the database ${database.name}")
+            log.info("Starting to recalcule all folders for the database ${database.name}")
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
 
-            def count = 0
+            count = 0
 
             if (mongoDatabase) {
 
@@ -260,6 +278,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     UpdateFolder(metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
 
                     count = count + 1
+                    countAll = countAll + 1
 
                 }
 
@@ -269,6 +288,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         }
 
+        return "Finished recalculating ${countAll.toString()} documents"
 
     }
 
