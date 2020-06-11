@@ -44,6 +44,7 @@ dependencies {
     //   appComponent('ru.udya.querydsl.cuba:querydsl-cuba-global:1.0.0')
     appComponent('com.haulmont.addon.helium:helium-global:0.2.0')
     appComponent('com.haulmont.addon.bproc:bproc-global:1.1.1')
+    appComponent('com.haulmont.addon.restapi:restapi-global:7.2.0')
 }
 
 def mssql = 'com.microsoft.sqlserver:mssql-jdbc:7.2.2.jre8'
@@ -122,6 +123,8 @@ configure(globalModule) {
         compile 'org.mongodb:mongo-java-driver:3.6.4'
         compile 'net.sf.jt400:jt400:9.3'
         compile 'com.itextpdf:itextpdf:5.5.10'
+        // Adding XML support for custom Spring MVC controllers - Not the easiest to see
+        compile 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.10.1'
     }
 
     entitiesEnhancing {
@@ -217,6 +220,7 @@ configure(webModule) {
         archives themesJar
     }
 }
+
 
 task undeploy(type: Delete, dependsOn: ":${modulePrefix}-web:cleanConf") {
     delete("$cuba.tomcat.dir/shared")
