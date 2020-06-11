@@ -19,7 +19,7 @@ public interface ISeriesConfig extends Config {
     String getPassword();
 
     @Property("iseries.jdbcurl")
-    @Default("jdbc:as400://***REMOVED_IP***/CUBATEST;libraries=CUBATEST")
+    @Default("jdbc:as400://***REMOVED_IP***;prompt=false")
     String getJdbcUrl();
 
     @Property("iseries.driverclassname")
