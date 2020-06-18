@@ -1,5 +1,7 @@
 package dk.bpas.wfmarchive.web.screens.documentfields
 
+import com.haulmont.cuba.gui.ScreenBuilders
+import com.haulmont.cuba.gui.components.Button
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.DocumentFields
 
@@ -8,4 +10,6 @@ import dk.bpas.wfmarchive.entity.DocumentFields
 @EditedEntityContainer("documentFieldsDc")
 @LoadDataBeforeShow
 class DocumentFieldsEdit extends StandardEditor<DocumentFields> {
+
+
 }

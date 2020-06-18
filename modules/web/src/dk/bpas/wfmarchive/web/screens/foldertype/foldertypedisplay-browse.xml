@@ -10,7 +10,7 @@
                     view="foldertypebrowse-view">
             <loader id="foldertypeCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Foldertype e where e.database=:database]]>
+                    <![CDATA[select e from wfmarchive_Foldertype e where e.displayinfolder=true and e.database=:database]]>
                 </query>
             </loader>
         </collection>

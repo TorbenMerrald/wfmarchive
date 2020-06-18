@@ -23,6 +23,7 @@
                 <entry key="wfmarchive_PdfService" value="dk.bpas.wfmarchive.service.PdfService"/>
                 <entry key="wfmarchive_CustomControllerService"
                        value="dk.bpas.wfmarchive.service.CustomControllerService"/>
+                <entry key="wfmarchive_ConfigService" value="dk.bpas.wfmarchive.service.ConfigService"/>
             </map>
         </property>
     </bean>

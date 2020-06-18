@@ -8,7 +8,9 @@ import com.haulmont.cuba.core.global.Resources
 import com.mongodb.client.MongoDatabase
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.entity.Database
+import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderPolling
 import groovy.sql.Sql
 import org.apache.commons.io.FileUtils
@@ -105,79 +107,118 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                     }
 
                     def documentTypeList = dataManager.load(DocumentType.class)
-                            .query('select e from wfmarchive_DocumentType e where e.database = :database and e.enabled = true and e.name = :documenttype')
+                            .query('select e from wfmarchive_DocumentType e where e.database = :database and e.name = :documenttype')
                             .parameter("database", databaseInstance)
                             .parameter("documenttype", docType)
                             .view("documentType-view")
                             .list()
 
+
                     if (documentTypeList) {
-
                         DocumentType documentTypeInstance = documentTypeList[0]
+                        if (documentTypeInstance.enabled) {
 
-                        def selectBlob = "SELECT ID, DOCBLOB FROM ${tableBlob} WHERE ID = ${row.ID}"
 
-                        log.info(selectBlob)
+                            def selectBlob = "SELECT ID, DOCBLOB FROM " + tableBlob + " WHERE ID = " + row.ID
 
-                        sql.query(selectBlob) {resultSet ->
+                            log.info(selectBlob)
 
-                            if (resultSet.next()) {
+                            sql.query(selectBlob) {resultSet ->
 
-                                Blob blobData = resultSet.getBlob("DOCBLOB")
-                                InputStream is = blobData.getBinaryStream()
+                                if (resultSet.next()) {
 
-                                String filename
-                                String contentType
-                                if (row.FILETYPE.trim() == "PDF") {
-                                    filename = row.ITMREF + ".pdf"
-                                } else {
+                                    Blob blobData = resultSet.getBlob("DOCBLOB")
+                                    InputStream is = blobData.getBinaryStream()
 
-                                    // Will then be TIF
-                                    log.info("Converting TIF file to PDF for ID ${row.ID}")
-                                    // The TIF conversion only works on local files, so we need to prepare these
-                                    String tempDir = configuration.getConfig(GlobalConfig.class).getTempDir()
-                                    String tempFileTif = File.createTempFile("prefix", ".tif", new File(tempDir))
-                                    String tempFilePdf = tempFileTif.replace(".tif", ".pdf")
-                                    FileUtils.copyInputStreamToFile(is, new File(tempFileTif))
-                                    is.close()
+                                    String filename
+                                    String contentType
+                                    if (row.FILETYPE.trim() == "PDF") {
+                                        filename = row.ITMREF + ".pdf"
+                                    } else {
 
-                                    // And now for the conversion on local files
-                                    pdfService.Convert(tempFileTif, tempFilePdf)
+                                        // Will then be TIF
+                                        log.info("Converting TIF file to PDF for ID ${row.ID}")
+                                        // The TIF conversion only works on local files, so we need to prepare these
+                                        String tempDir = configuration.getConfig(GlobalConfig.class).getTempDir()
+                                        String tempFileTif = File.createTempFile("prefix", ".tif", new File(tempDir))
+                                        String tempFilePdf = tempFileTif.replace(".tif", ".pdf")
+                                        FileUtils.copyInputStreamToFile(is, new File(tempFileTif))
+                                        is.close()
 
-                                    // Then open the PDF as an InputStream
-                                    is = FileUtils.openInputStream(new File(tempFilePdf))
-                                    filename = row.ITMREF + ".pdf"
+                                        // And now for the conversion on local files
+                                        pdfService.Convert(tempFileTif, tempFilePdf)
 
-                                }
+                                        // Then open the PDF as an InputStream
+                                        is = FileUtils.openInputStream(new File(tempFilePdf))
+                                        filename = row.ITMREF + ".pdf"
 
-                                contentType = "application/pdf"
-
-                                if (isDemo.toUpperCase()=="TRUE") {
-                                    if (documentTypeInstance.getDemofile()) {
-                                        is = fileStorageAPI.openStream(documentTypeInstance.getDemofile())
                                     }
+
+                                    contentType = "application/pdf"
+
+                                    if (isDemo.toUpperCase() == "TRUE") {
+                                        if (documentTypeInstance.getDemofile()) {
+                                            is = fileStorageAPI.openStream(documentTypeInstance.getDemofile())
+                                        }
+                                    }
+
+                                    archiveService.AddDocument(mongoDatabase, documentTypeInstance, is, filename,
+                                            contentType, archiveService.getMetadataFromJson(row.WFMVALUES))
+
+                                    // Now update the status, so that we know that the file has been migrated
+                                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
+                                    log.info(updateSql)
+                                    sql.execute(updateSql)
+
+                                } else {
+                                    log.warn("Unable to find blob record for ID: ${row.ID}")
                                 }
 
-                                archiveService.AddDocument(mongoDatabase, documentTypeInstance, is, filename,
-                                        contentType, archiveService.getMetadataFromJson(row.WFMVALUES))
+                                counter = counter + 1
 
-                                // Now update the status, so that we know that the file has been migrated
-                                String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
-                                log.info(updateSql)
-                                sql.execute(updateSql)
-
-                            } else {
-                                log.warn("Unable to find blob record for ID: ${row.ID}")
                             }
 
-                            counter = counter + 1
 
                         }
-
-
                     } else {
-                        log.warn("The documenttype: ${docType} was not found or is not enabled ...")
+
+                        log.warn("The documenttype ${docType} does not exist - trying to create it")
+
+                        // Creating a disabled documentType, so that it is easy to move on
+                        DocumentType documentType = dataManager.create(DocumentType.class)
+                        documentType.database = databaseInstance
+                        documentType.name = docType
+                        documentType.enabled = false
+                        dataManager.commit(documentType)
+
+                        // Now also create fields
+                        Document metaData = archiveService.getMetadataFromJson(row.WFMVALUES)
+                        metaData.each {field ->
+
+                            DocumentFields documentFields = dataManager.create(DocumentFields.class)
+                            documentFields.documenttype = documentType
+                            documentFields.name = field.key
+                            documentFields.required = false
+
+                            switch (field.value.getClass().getSimpleName()) {
+                                case 'String':
+                                    documentFields.fieldtype = FieldType.TEXT
+                                    break
+                                case 'Double':
+                                    documentFields.fieldtype = FieldType.DOUBLE
+                                    break
+                                case 'Date':
+                                    documentFields.fieldtype = FieldType.DATE
+                                    break
+                                default:
+                                    documentFields.fieldtype = FieldType.TEXT
+                            }
+
+                            dataManager.commit(documentFields)
+
+                        }
                     }
+
 
                 } catch (RuntimeException ex) {
                     log.warn(ex.getMessage())

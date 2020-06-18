@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_FOLDERTYPE add DISPLAYINFOLDER tinyint ;

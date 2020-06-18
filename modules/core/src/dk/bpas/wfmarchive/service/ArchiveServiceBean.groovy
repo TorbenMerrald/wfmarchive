@@ -7,7 +7,6 @@ import com.haulmont.addon.bproc.service.BprocTaskService
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.BasicDBObject
-import com.mongodb.DBCursor
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
@@ -34,6 +33,8 @@ import javax.inject.Inject
 import java.text.SimpleDateFormat
 
 import static com.mongodb.client.model.Filters.eq
+import static com.mongodb.client.model.Filters.exists
+import static com.mongodb.client.model.Updates.combine
 import static com.mongodb.client.model.Updates.set;
 import static com.mongodb.client.model.Updates.unset;
 
@@ -289,6 +290,131 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
         return "Finished recalculating ${countAll.toString()} documents"
+
+    }
+
+
+    def CalculateFolderOnSelectedDocuments(String documentTypeName, String existsFieldName) {
+
+        List<Database> databaseList = dataManager.load(Database.class)
+                .query("select e from wfmarchive_Database e")
+                .view("database-view")
+                .list()
+
+        def count = 0
+        def countAll = 0
+
+        databaseList.each {Database database ->
+
+            log.info("Starting to recalculate on ${documentTypeName} for the database ${database.name}")
+
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
+
+            count = 0
+
+            if (mongoDatabase) {
+
+                MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+                MongoCursor<Document> iterator = fsFilesCollection.find(combine([eq("metadata.documentType",documentTypeName), exists(existsFieldName,false)])).iterator()
+
+                while (iterator.hasNext()) {
+
+                    Document doc = iterator.next()
+                    Document metaData = (Document) doc.get("metadata")
+                    log.info(metaData.getString("documentType"))
+
+                    Object fileId = doc.getObjectId("_id")
+
+                    UpdateFolder(metaData.getString("documentType"), fsFilesCollection, fileId)
+
+                    fsFilesCollection.updateOne(doc, new Document('$push', new Document(existsFieldName, true)))
+
+                    count = count + 1
+                    countAll = countAll + 1
+
+                }
+
+            }
+
+            log.info("Finished recalculating folders for ${count.toString()} documents in the database ${database.name}")
+
+        }
+
+        return "Finished recalculating ${countAll.toString()} documents"
+
+    }
+
+    @Override
+    def StartDocumentOnPostProcess(String database, String fileId, String preprocess, String workflow) {
+
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+        Document doc = (Document) fsFilesCollection.find(eq("_id", new ObjectId(fileId))).first()
+        Document metaData = doc.get("metadata")
+
+        String documentType = metaData.getString("documentType")
+
+        StartDocumentOnPostProcess(documentType, fsFilesCollection, new ObjectId(fileId))
+
+    }
+
+    @Override
+    def StartDocumentOnPostProcess(String documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow) {
+
+        List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
+                .query("select e from wfmarchive_DocumentType e where e.name = :doctype")
+                .parameter("doctype", documentType)
+                .view("documentType-view")
+                .list()
+
+        if (docTypeList[0]) {
+            StartDocumentOnPostProcess(docTypeList[0], fsFilesCollection, fileId, preprocess, workflow)
+        } else {
+            log.warn("The documenttype ${documentType} was not found - unable to start document on preprocess")
+        }
+
+    }
+
+    @Override
+    def StartDocumentOnPostProcess(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String postprocess, String workflow) {
+
+        try {
+
+            Document doc = (Document) fsFilesCollection.find(eq("_id", fileId)).first()
+            Document metaData = doc.get("metadata")
+
+            // See if there is any Post Processing involved
+            if (postprocess) {
+
+                try {
+
+                    Map<String, Object> processVariables = new HashMap<>()
+                    processVariables.put("database", documentType.database.name)
+                    processVariables.put("documentid", fileId.toString())
+                    processVariables.put("workflow", fileId.toString())
+                    // Send all other fields on the document as processVariables
+                    metaData.each {field ->
+                        processVariables.put(field.key, field.value)
+                    }
+                    bprocRuntimeService.startProcessInstanceByKey(postprocess, fileId.toString(), processVariables)
+
+                } catch (RuntimeException ex) {
+
+                    throw ex
+
+                }
+
+            }
+
+
+        } catch (RuntimeException ex) {
+
+            throw ex
+
+        }
+
 
     }
 

@@ -28,6 +28,14 @@ public class Foldertype extends StandardEntity {
     @OneToMany(mappedBy = "foldertype")
     protected List<FolderKeys> folderkeys;
 
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "foldertype")
+    protected List<FolderTypeFields> foldertypefields;
+
+    @Column(name = "DISPLAYINFOLDER")
+    protected Boolean displayinfolder;
+
     @NotNull
     @Column(name = "NAME", nullable = false, unique = true)
     protected String name;
@@ -39,14 +47,17 @@ public class Foldertype extends StandardEntity {
     @Column(name = "DESCRIPTION")
     protected String description;
 
-    @Composition
-    @OnDelete(DeletePolicy.CASCADE)
-    @OneToMany(mappedBy = "foldertype")
-    protected List<FolderTypeFields> foldertypefields;
-
     @Lob
     @Column(name = "URLSEARCH")
     protected String urlsearch;
+
+    public Boolean getDisplayinfolder() {
+        return displayinfolder;
+    }
+
+    public void setDisplayinfolder(Boolean displayinfolder) {
+        this.displayinfolder = displayinfolder;
+    }
 
     public List<FolderKeys> getFolderkeys() {
         return folderkeys;

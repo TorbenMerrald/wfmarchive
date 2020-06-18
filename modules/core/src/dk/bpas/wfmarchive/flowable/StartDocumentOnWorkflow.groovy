@@ -3,8 +3,8 @@ package dk.bpas.wfmarchive.flowable
 import com.haulmont.cuba.core.global.AppBeans
 import dk.bpas.camel.components.workflowmanager.utilities.ConnectionParameters
 import dk.bpas.camel.components.workflowmanager.utilities.StartDocumentOnProcess
-import dk.bpas.wfmarchive.config.WorkflowManagerConfig
 import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.service.ConfigService
 import dk.bpas.wfmarchive.service.DatabaseService
 import groovy.util.logging.Slf4j
 import org.flowable.common.engine.api.FlowableException
@@ -24,21 +24,25 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
     @Override
     void execute(DelegateExecution execution) {
 
-        WorkflowManagerConfig workflowManagerConfig = AppBeans.get(WorkflowManagerConfig.class)
+        ConfigService configServiceBean = AppBeans.get(ConfigService.class)
         DatabaseService databaseService = AppBeans.get(DatabaseService.class)
 
         def startDocumentOnProcess = new StartDocumentOnProcess()
 
         startDocumentOnProcess.connectionparameters = new ConnectionParameters(
-                url: workflowManagerConfig.hostName,
-                port: workflowManagerConfig.port,
-                user: workflowManagerConfig.userName,
-                password: workflowManagerConfig.password,
+                url: configServiceBean.wfmManagerConfig().hostName,
+                port: configServiceBean.wfmManagerConfig().port,
+                user: configServiceBean.wfmManagerConfig().userName,
+                password: configServiceBean.wfmManagerConfig().password,
                 domain: databaseService.getCurrentDatabase().name)
 
-        DocumentType documentTypeInstance = (DocumentType) documentType.getValue(execution)
+        if (documentType.getValue(execution).getClass().getSimpleName()=="DocumentType") {
+            DocumentType documentTypeInstance = (DocumentType) documentType.getValue(execution)
+            startDocumentOnProcess.documenttype = documentTypeInstance.name
+        } else {
+            startDocumentOnProcess.documenttype = (String) documentType.getValue(execution)
+        }
 
-        startDocumentOnProcess.documenttype = documentTypeInstance.name
         startDocumentOnProcess.documentid = (String) documentId.getValue(execution)
         startDocumentOnProcess.process = (String) workflow.getValue(execution)
         startDocumentOnProcess.taskdisplayname = (String) taskDisplayName.getValue(execution)

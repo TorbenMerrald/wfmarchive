@@ -201,7 +201,7 @@ class Documents extends Screen {
                 // Id skal defineres udfra en keyParam i url, således at der kan være forskellige opsætninger
                 documentsDataGrid.setId(keyParam.getValue())
 
-                def fieldname = key.fieldname.toUpperCase()
+                def fieldname = key.fieldname
 
 
                 switch (key.fieldtype) {

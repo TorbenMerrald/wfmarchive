@@ -29,6 +29,7 @@
                 <textField id="descriptionField" property="description"/>
                 <lookupField id="sorttypeField" property="sorttype"/>
                 <textArea id="urlsearchField" property="urlsearch" width="100%" description="msg://saveUrlsHere"/>
+                <checkBox id="displayinfolderField" property="displayinfolder"/>
             </column>
         </form>
         <groupBox id="foldertypefieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Foldertype.foldertypefields">

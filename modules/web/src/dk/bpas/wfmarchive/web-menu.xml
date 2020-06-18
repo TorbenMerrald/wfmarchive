@@ -3,6 +3,7 @@
 
     <menu id="application-wfmarchive">
         <item screen="wfmarchive_Foldertypedisplay.browse" icon="font-icon:FOLDER_OPEN_O"/>
+        <item screen="wfmarchive_DocumentAllFields.browse"/>
     </menu>
 
     <menu id="configuration">

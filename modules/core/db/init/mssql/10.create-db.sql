@@ -200,6 +200,7 @@ create table WFMARCHIVE_FOLDERTYPE (
     DELETED_BY varchar(50),
     --
     DATABASE_ID uniqueidentifier not null,
+    DISPLAYINFOLDER tinyint,
     NAME varchar(255) not null,
     SORTTYPE varchar(50) not null,
     DESCRIPTION varchar(255),

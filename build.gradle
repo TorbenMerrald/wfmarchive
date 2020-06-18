@@ -124,7 +124,7 @@ configure(globalModule) {
         compile 'net.sf.jt400:jt400:9.3'
         compile 'com.itextpdf:itextpdf:5.5.10'
         // Adding XML support for custom Spring MVC controllers - Not the easiest to see
-        compile 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.10.1'
+        compile 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.11.0'
     }
 
     entitiesEnhancing {

@@ -4,6 +4,8 @@ package dk.bpas.wfmarchive.service
 import dk.bpas.wfmarchive.pojos.Field
 import dk.bpas.wfmarchive.pojos.GetDocumentFields
 import dk.bpas.wfmarchive.pojos.GetDocumentFieldsReply
+import dk.bpas.wfmarchive.pojos.StartDocumentOnPostProcess
+import dk.bpas.wfmarchive.pojos.StartDocumentOnPostProcessReply
 import dk.bpas.wfmarchive.pojos.UpdateFolderOnDocument
 import dk.bpas.wfmarchive.pojos.UpdateFolderOnDocumentReply
 import org.bson.Document
@@ -83,16 +85,16 @@ public class CustomControllerServiceBean implements CustomControllerService {
             getDocumentFieldsReply.setRequeststatus("true")
 
             Field errorField = new Field()
-            errorField.type="string"
-            errorField.name="errordescription"
-            errorField.value=e.getMessage()
+            errorField.type = "string"
+            errorField.name = "errordescription"
+            errorField.value = e.getMessage()
 
             fieldsList.add(errorField)
 
             Field requestField = new Field()
-            requestField.type="string"
-            requestField.name="requeststatus"
-            requestField.value="false"
+            requestField.type = "string"
+            requestField.name = "requeststatus"
+            requestField.value = "false"
 
             fieldsList.add(requestField)
 
@@ -118,16 +120,16 @@ public class CustomControllerServiceBean implements CustomControllerService {
             archiveService.UpdateFolder(updateFolderOnDocument.database, updateFolderOnDocument.documentid)
 
             Field errorField = new Field()
-            errorField.type="string"
-            errorField.name="errordescription"
-            errorField.value=""
+            errorField.type = "string"
+            errorField.name = "errordescription"
+            errorField.value = ""
 
             fieldsList.add(errorField)
 
             Field requestField = new Field()
-            requestField.type="string"
-            requestField.name="requeststatus"
-            requestField.value="true"
+            requestField.type = "string"
+            requestField.name = "requeststatus"
+            requestField.value = "true"
 
             fieldsList.add(requestField)
 
@@ -140,16 +142,16 @@ public class CustomControllerServiceBean implements CustomControllerService {
             updateFolderOnDocumentReply.setRequeststatus("true")
 
             Field errorField = new Field()
-            errorField.type="string"
-            errorField.name="errordescription"
-            errorField.value=e.getMessage()
+            errorField.type = "string"
+            errorField.name = "errordescription"
+            errorField.value = e.getMessage()
 
             fieldsList.add(errorField)
 
             Field requestField = new Field()
-            requestField.type="string"
-            requestField.name="requeststatus"
-            requestField.value="false"
+            requestField.type = "string"
+            requestField.name = "requeststatus"
+            requestField.value = "false"
 
             fieldsList.add(requestField)
 
@@ -159,5 +161,65 @@ public class CustomControllerServiceBean implements CustomControllerService {
 
 
         return updateFolderOnDocumentReply
+    }
+
+    @Override
+    StartDocumentOnPostProcessReply StartDocumentOnPostProcess(StartDocumentOnPostProcess startDocumentOnPostProcess) {
+        StartDocumentOnPostProcessReply startDocumentOnPostProcessReply = new StartDocumentOnPostProcessReply()
+
+        def fieldsList = []
+
+        try {
+
+            startDocumentOnPostProcessReply.database = startDocumentOnPostProcess.database
+            startDocumentOnPostProcessReply.documentid = startDocumentOnPostProcess.documentid
+            startDocumentOnPostProcessReply.postprocess = startDocumentOnPostProcess.postprocess
+            startDocumentOnPostProcessReply.workflow = startDocumentOnPostProcess.workflow
+
+            archiveService.StartDocumentOnPostProcess(startDocumentOnPostProcess.database,
+                    startDocumentOnPostProcess.documentid, startDocumentOnPostProcess.postprocess, startDocumentOnPostProcess.workflow)
+
+            Field errorField = new Field()
+            errorField.type = "string"
+            errorField.name = "errordescription"
+            errorField.value = ""
+
+            fieldsList.add(errorField)
+
+            Field requestField = new Field()
+            requestField.type = "string"
+            requestField.name = "requeststatus"
+            requestField.value = "true"
+
+            fieldsList.add(requestField)
+
+            startDocumentOnPostProcessReply.setFields(fieldsList)
+
+
+        } catch (RuntimeException e) {
+
+            startDocumentOnPostProcessReply.setErrordescription(e.getMessage())
+            startDocumentOnPostProcessReply.setRequeststatus("true")
+
+            Field errorField = new Field()
+            errorField.type = "string"
+            errorField.name = "errordescription"
+            errorField.value = e.getMessage()
+
+            fieldsList.add(errorField)
+
+            Field requestField = new Field()
+            requestField.type = "string"
+            requestField.name = "requeststatus"
+            requestField.value = "false"
+
+            fieldsList.add(requestField)
+
+            startDocumentOnPostProcessReply.setFields(fieldsList)
+
+        }
+
+        return startDocumentOnPostProcessReply
+
     }
 }

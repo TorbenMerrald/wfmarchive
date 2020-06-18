@@ -1,9 +1,5 @@
 package dk.bpas.wfmarchive.pojos;
 
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlText;
-
-import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**

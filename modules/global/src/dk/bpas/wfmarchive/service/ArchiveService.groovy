@@ -20,5 +20,9 @@ public interface ArchiveService {
     Document getMetadataFromJson(String json, DocumentType documentType)
     Document getMetadataFromJson(String json)
     def RecalculateAllFolders()
+    def CalculateFolderOnSelectedDocuments(String documentTypeName, String existsFieldName)
+    def StartDocumentOnPostProcess(String database, String fileId, String preprocess, String workflow)
+    def StartDocumentOnPostProcess(String documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
+    def StartDocumentOnPostProcess(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
 
 }

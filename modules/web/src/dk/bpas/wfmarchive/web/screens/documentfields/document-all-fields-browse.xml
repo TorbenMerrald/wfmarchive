@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        caption="msg://browseCaption"
+        focusComponent="documentFieldsTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.documentfields">
+    <data readOnly="true">
+        <collection id="documentFieldsCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.DocumentFields"
+                    view="documentFields-view">
+            <loader id="documentFieldsCollectionDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_DocumentFields e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="documentFieldsTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="documentFieldsTable"
+                dataLoader="documentFieldsCollectionDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="documentFieldsTable"
+                    width="100%"
+                    dataContainer="documentFieldsCollectionDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+                <action id="refresh" type="refresh"/>
+            </actions>
+            <columns>
+                <column id="documenttype"/>
+                <column id="name"/>
+                <column id="fieldtype"/>
+                <column id="required"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="documentFieldsTable.create"/>
+                <button id="editBtn" action="documentFieldsTable.edit"/>
+                <button id="removeBtn" action="documentFieldsTable.remove"/>
+                <button id="refreshBtn" action="documentFieldsTable.refresh"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>
