@@ -24,6 +24,8 @@
                 <entry key="wfmarchive_CustomControllerService"
                        value="dk.bpas.wfmarchive.service.CustomControllerService"/>
                 <entry key="wfmarchive_ConfigService" value="dk.bpas.wfmarchive.service.ConfigService"/>
+                <entry key="wfmarchive_ISeriesIntegrationService"
+                       value="dk.bpas.wfmarchive.service.ISeriesIntegrationService"/>
             </map>
         </property>
     </bean>

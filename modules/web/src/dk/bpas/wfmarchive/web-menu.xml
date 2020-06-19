@@ -35,24 +35,23 @@
         <item id="sec$Group.browse"/>
         <item id="sec$Role.browse"/>
         <separator/>
-        <item id="sys$Category.browse"/>
-        <item id="sec$UserSessionEntity.browse"/>
-        <item id="sys$LockInfo.browse"/>
-        <item id="sys$FileDescriptor.browse"/>
         <item id="sys$ScheduledTask.browse"/>
-        <item id="entityRestore">
-            <permissions>
-            </permissions>
-        </item>
-        <item id="entityInspector.browse"/>
         <item id="appProperties"/>
-        <item id="jmxConsole"/>
-        <separator/>
-        <item id="entityLog"/>
-        <item id="sec$SessionLogEntry.browse"/>
-        <item id="sys$SendingMessage.browse"/>
         <item id="serverLog"/>
-        <item id="performanceStatistics"/>
+        <menu id="expert" description="mainMsg://expert">
+            <item id="sys$Category.browse"/>
+            <item id="sec$UserSessionEntity.browse"/>
+            <item id="sys$LockInfo.browse"/>
+            <item id="sys$FileDescriptor.browse"/>
+            <item id="entityRestore"/>
+            <item id="entityInspector.browse"/>
+            <item id="jmxConsole"/>
+            <separator/>
+            <item id="entityLog"/>
+            <item id="sec$SessionLogEntry.browse"/>
+            <item id="sys$SendingMessage.browse"/>
+            <item id="performanceStatistics"/>
+        </menu>
     </menu>
 
     <menu id="help">
