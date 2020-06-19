@@ -9,20 +9,20 @@ import com.haulmont.cuba.core.config.defaults.Default;
 @Source(type = SourceType.DATABASE)
 public interface MongoConfig extends Config {
 
-    @Property("mongodb.uri")
+    @Property("mongodb.primary.uri")
     @Default("mongodb://localhost:27017")
     String getMongoUri();
 
-    @Property("mongodb.uri_to")
+    @Property("mongodb.migration.uri_to")
     @Default("mongodb://localhost:27017")
     String getMongoUri_To();
 
 
-    @Property("mongodb.username")
+    @Property("mongodb.primary.username")
     @Default("")
     String getUserName();
 
-    @Property("mongodb.password")
+    @Property("mongodb.primary.password")
     @Default("")
     String getPassword();
 
@@ -30,7 +30,7 @@ public interface MongoConfig extends Config {
     @Default("cuba")
     String getDatabaseName();*/
 
-    @Property("mongodb.dateformat")
+    @Property("mongodb.primary.dateformat")
     @Default("dd-MM-yyyy")
     String getDateFormat();
 
