@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service
 import javax.inject.Inject
 import java.text.SimpleDateFormat
 
+
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Filters.exists
 import static com.mongodb.client.model.Updates.combine
@@ -269,6 +270,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
+
                 MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("dateCreated", -1)).iterator()
                 while (iterator.hasNext()) {
 
@@ -316,7 +318,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-                MongoCursor<Document> iterator = fsFilesCollection.find(combine([eq("metadata.documentType",documentTypeName), exists(existsFieldName,false)])).iterator()
+                MongoCursor<Document> iterator = fsFilesCollection.find(combine([eq("metadata.documentType", documentTypeName), exists(existsFieldName, false)])).iterator()
 
                 while (iterator.hasNext()) {
 
@@ -345,8 +347,45 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+/**
+ * Start document on workflow - used from iSeries - based on barcode search
+ * @param database
+ * @param metadata_archive
+ * @param metadata_barcode
+ * @param preprocess - The preprocess definition created in wfm archive, which actually sets the workflow
+ * @param workflow - The wfm workflow to use
+ * @return
+ */
+    @Override
+    def StartDocumentOnPostProcess(String database, String metadata_archive, String metadata_barcode, String preprocess, String workflow) {
+
+        log.info("Database: ${database}, Archive: ${metadata_archive}, Barcode: ${metadata_barcode}, Preprocess: ${preprocess}, Workflow: $workflow")
+
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+        // Find the last document among documents with this id
+        Document doc = (Document) fsFilesCollection.
+                find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode))).
+                sort(new BasicDBObject("dateCreated", 1)).first()
+
+        if (doc) {
+
+            Object fileId = doc.getObjectId("_id")
+            log.info("A document was found with id: ${fileId.toString()}")
+            StartDocumentOnPostProcess(database, fileId, preprocess, workflow)
+
+        } else {
+            log.warn("No document was found")
+        }
+
+    }
+
+
     @Override
     def StartDocumentOnPostProcess(String database, String fileId, String preprocess, String workflow) {
+
+        log.info("Database: ${database}, Fileid: ${fileId}, Preprocess: ${preprocess}, Workflow: $workflow")
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
         MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
@@ -398,6 +437,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     metaData.each {field ->
                         processVariables.put(field.key, field.value)
                     }
+
                     bprocRuntimeService.startProcessInstanceByKey(postprocess, fileId.toString(), processVariables)
 
                 } catch (RuntimeException ex) {

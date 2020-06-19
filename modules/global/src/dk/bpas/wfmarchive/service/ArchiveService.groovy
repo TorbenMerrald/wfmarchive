@@ -12,6 +12,7 @@ public interface ArchiveService {
 
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType)
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData)
+
     def UpdateFolder(String database, String fileId)
     def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId)
     def UpdateFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId)
@@ -21,6 +22,7 @@ public interface ArchiveService {
     Document getMetadataFromJson(String json)
     def RecalculateAllFolders()
     def CalculateFolderOnSelectedDocuments(String documentTypeName, String existsFieldName)
+    def StartDocumentOnPostProcess(String database, String archive, String barcode, String preprocess, String workflow)
     def StartDocumentOnPostProcess(String database, String fileId, String preprocess, String workflow)
     def StartDocumentOnPostProcess(String documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
     def StartDocumentOnPostProcess(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)

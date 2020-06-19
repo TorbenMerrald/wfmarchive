@@ -10,30 +10,37 @@ import com.haulmont.cuba.core.global.Secret;
 @Source(type = SourceType.DATABASE)
 public interface ISeriesConfig extends Config {
 
-    @Property("iseries.username")
+    @Property("iseries.jdbc.username")
     @Default("ServiceUser")
     String getUserName();
 
-    @Property("iseries.password")
+    @Property("iseries.jdbc.password")
     @Secret
     String getPassword();
 
-    @Property("iseries.jdbcurl")
+    @Property("iseries.jdbc.jdbcurl")
     @Default("jdbc:as400://***REMOVED_IP***;prompt=false")
     String getJdbcUrl();
 
-    @Property("iseries.driverclassname")
+    @Property("iseries.jdbc.driverclassname")
     @Default("com.ibm.as400.access.AS400JDBCDriver")
     String getJdbcDriverClassName();
 
-    @Property("iseries.documentmigrationtable")
+    @Property("iseries.migration.documentmigrationtable")
     @Default("MLTBPASCPY.RTVITMPB")
     String getDocumentMigrationTable();
 
-    @Property("iseries.documentmigrationblobtable")
+    @Property("iseries.migration.documentmigrationblobtable")
     @Default("MLTBPASCPY.RTVBLBPB")
     String getDocumentMigrationBlobTable();
 
+    @Property("iseries.integration.documentintegrationtable")
+    @Default("MLTBPASUTL.WFMSTFLWPA")
+    String getDocumentIntegrationTable();
+
+    @Property("iseries.integration.preprocess")
+    @Default("START_DOC_ON_WFM_WORKFLOW")
+    String getPreprocessName();
 
 
 }
