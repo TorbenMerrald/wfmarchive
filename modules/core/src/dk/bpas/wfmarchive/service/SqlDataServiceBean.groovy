@@ -13,7 +13,7 @@ import java.sql.SQLException;
 @Service(SqlDataService.NAME)
 public class SqlDataServiceBean implements SqlDataService {
 
-    private static HikariDataSource hikariDataSource
+    private static final HikariDataSource hikariDataSource = new HikariDataSource()
 
     @Inject
     ISeriesConfig ISeriesConfig
@@ -21,10 +21,8 @@ public class SqlDataServiceBean implements SqlDataService {
     @Override
     Connection getConnection() throws SQLException {
 
+        if (!hikariDataSource.running) {
 
-        if (hikariDataSource == null) {
-
-            hikariDataSource = new HikariDataSource()
             hikariDataSource.setDriverClassName(ISeriesConfig.getJdbcDriverClassName())
             hikariDataSource.setJdbcUrl(ISeriesConfig.getJdbcUrl())
             hikariDataSource.setUsername(ISeriesConfig.getUserName())
