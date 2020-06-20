@@ -31,7 +31,7 @@ import org.springframework.stereotype.Service
 
 import javax.inject.Inject
 import java.text.SimpleDateFormat
-
+import java.time.format.DateTimeFormatter
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Filters.exists
@@ -520,6 +520,8 @@ public class ArchiveServiceBean implements ArchiveService {
     @Override
     def getMetadataFromXmlFile(FolderPolling folderPolling, File xml) {
 
+        DateTimeFormatter fDate = DateTimeFormatter.ofPattern( "yyyyMMdd" )
+        DateTimeFormatter fDateWithSeparator = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
         // Prepare the XML file for mapping
         def xmlRelease = new XmlSlurper().parse(xml)
@@ -564,7 +566,13 @@ public class ArchiveServiceBean implements ArchiveService {
                             metaData.put(documentField.name, xmlValue.toDouble())
                             break
                         case FieldType.DATE:
-                            metaData.put(documentField.name, Date.parse("yyyyMMdd", xmlValue))
+                            // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
+                            if (xmlValue.length()==8){
+                                metaData.put(documentField.name, fDate.parse(xmlValue))
+                            } else if (xmlValue.length()==10) {
+                                metaData.put(documentField.name, fDateWithSeparator.parse(xmlValue))
+                            }
+
                             break
                         default:
                             metaData.put(documentField.name, xmlValue)
