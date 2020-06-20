@@ -9,6 +9,11 @@
                   view="archivingEvents-view">
             <loader/>
         </instance>
+        <instance id="documentFieldsDc"
+                  class="dk.bpas.wfmarchive.entity.DocumentFields"
+                  view="documentFields-view">
+            <loader/>
+        </instance>
     </data>
     <dialogMode height="600"
                 width="800"/>
