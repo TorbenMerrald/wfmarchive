@@ -23,6 +23,7 @@ import javax.inject.Inject
 @EditedEntityContainer("mappingFieldsDc")
 @LoadDataBeforeShow(false)
 class MappingFieldsEdit extends StandardEditor<MappingFields> {
+
     @Inject
     CollectionLoader<XmlTags> xmlTagsDl
     @Inject
