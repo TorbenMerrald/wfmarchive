@@ -13,7 +13,7 @@
         <collection id="documentFieldsDc" class="dk.bpas.wfmarchive.entity.DocumentFields" view="documentFields-view">
             <loader id="documentFieldsDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_DocumentFields e ]]>
+                    <![CDATA[select e from wfmarchive_DocumentFields e order by e.name]]>
                     <condition>
                         <and>
                             <c:jpql>
