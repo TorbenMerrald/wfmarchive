@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
         caption="msg://editorCaption"
         focusComponent="form"
         messagesPack="dk.bpas.wfmarchive.web.screens.archivingevents">
@@ -9,11 +10,20 @@
                   view="archivingEvents-view">
             <loader/>
         </instance>
-        <instance id="documentFieldsDc"
-                  class="dk.bpas.wfmarchive.entity.DocumentFields"
-                  view="documentFields-view">
-            <loader/>
-        </instance>
+        <collection id="documentFieldsDc" class="dk.bpas.wfmarchive.entity.DocumentFields" view="documentFields-view">
+            <loader id="documentFieldsDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_DocumentFields e ]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.documenttype = :parentDocumenttype</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
     </data>
     <dialogMode height="600"
                 width="800"/>
@@ -32,18 +42,18 @@
                         <action id="clear" type="picker_clear"/>
                     </actions>
                 </pickerField>
-                <pickerField id="keyfieldField" property="keyfield">
+                <lookupPickerField id="keyfieldField" property="keyfield" optionsContainer="documentFieldsDc">
                     <actions>
                         <action id="lookup" type="picker_lookup"/>
                         <action id="clear" type="picker_clear"/>
                     </actions>
-                </pickerField>
-                <pickerField id="descfieldField" property="descfield">
+                </lookupPickerField>
+                <lookupPickerField id="descfieldField" property="descfield" optionsContainer="documentFieldsDc">
                     <actions>
                         <action id="lookup" type="picker_lookup"/>
                         <action id="clear" type="picker_clear"/>
                     </actions>
-                </pickerField>
+                </lookupPickerField>
             </column>
         </form>
         <hbox id="editActions" spacing="true">
