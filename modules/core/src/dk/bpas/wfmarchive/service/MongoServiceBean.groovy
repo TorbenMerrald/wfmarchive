@@ -256,6 +256,8 @@ public class MongoServiceBean implements MongoService {
         mongoDocument.mimetype = doc.getString("contentType")
         mongoDocument.mongoFields = []
 
+
+
         // log.debug(metadata.toJson())
 
         def keys = metadata.keySet()

@@ -16,7 +16,7 @@ public class Field implements Serializable {
     @JacksonXmlProperty(isAttribute = true)
     private String name;
     @JacksonXmlText()
-    private String value;
+    private Object value;
 
     public String getType() {
         return type;
@@ -34,11 +34,11 @@ public class Field implements Serializable {
         this.name = name;
     }
 
-    public String getValue() {
+    public Object getValue() {
         return value;
     }
 
-    public void setValue(String value) {
+    public void setValue(Object value) {
         this.value = value;
     }
 
