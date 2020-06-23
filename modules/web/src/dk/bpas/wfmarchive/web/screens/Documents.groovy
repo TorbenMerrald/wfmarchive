@@ -322,6 +322,7 @@ class Documents extends Screen {
 
             }
 
+           // documentsDataGrid.sor
            // documentsDataGrid.sort("invoicedat", DataGrid.SortDirection.DESCENDING)
 
             // Load first displayed record in grid

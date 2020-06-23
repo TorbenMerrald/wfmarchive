@@ -64,7 +64,8 @@ public class MongoServiceBean implements MongoService {
 
             if (foldertype) {
                 def foldertypefields = dataManager.load(FolderTypeFields.class).view("folderTypeFields-view")
-                        .query("select e from wfmarchive_FolderTypeFields e where e.foldertype.id = :id order by e.sortorder asc")
+                // Sorteringen af kolonnerne i oversigten over dokumenter, findes ved at sortere udfra feltet columnorder
+                        .query("select e from wfmarchive_FolderTypeFields e where e.foldertype.id = :id order by e.columnorder asc")
                         .parameter("id", foldertype.id)
                         .list()
 
@@ -255,7 +256,6 @@ public class MongoServiceBean implements MongoService {
 
         mongoDocument.mimetype = doc.getString("contentType")
         mongoDocument.mongoFields = []
-
 
 
         // log.debug(metadata.toJson())
