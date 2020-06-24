@@ -1,0 +1,2 @@
+alter table WFMARCHIVE_FOLDER_KEYS drop column DELETE_TS__U37732 ;
+alter table WFMARCHIVE_FOLDER_KEYS drop column DELETED_BY__U44659 ;
