@@ -1,18 +1,21 @@
 package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.chile.core.annotations.NamePattern;
-import com.haulmont.cuba.core.entity.StandardEntity;
+import com.haulmont.cuba.core.entity.BaseUuidEntity;
+import com.haulmont.cuba.core.entity.Creatable;
+import com.haulmont.cuba.core.entity.Updatable;
+import com.haulmont.cuba.core.entity.Versioned;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
+import java.util.Date;
 
 @NamePattern("%s|key")
 @Table(name = "WFMARCHIVE_FOLDER_KEYS", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS_UNQ", columnList = "FOLDERTYPE_ID, KEY_", unique = true),
-        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS", columnList = "FOLDERTYPE_ID, DESCRIPTION")
+        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS_UNQ", columnList = "FOLDERTYPE_ID, ORGANIZATION_ID, KEY_", unique = true)
 })
 @Entity(name = "wfmarchive_FolderKeys")
-public class FolderKeys extends StandardEntity {
+public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, Creatable {
     private static final long serialVersionUID = 1486770495216989425L;
 
     @NotNull
@@ -20,12 +23,90 @@ public class FolderKeys extends StandardEntity {
     @JoinColumn(name = "FOLDERTYPE_ID")
     protected Foldertype foldertype;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ORGANIZATION_ID")
+    protected Organization organization;
+
     @NotNull
     @Column(name = "KEY_", nullable = false)
     protected String key;
 
     @Column(name = "DESCRIPTION")
     protected String description;
+
+    @Column(name = "UPDATE_TS")
+    protected Date updateTs;
+
+    @Column(name = "UPDATED_BY", length = 50)
+    protected String updatedBy;
+
+    @Column(name = "CREATE_TS")
+    protected Date createTs;
+
+    @Column(name = "CREATED_BY", length = 50)
+    protected String createdBy;
+
+    @Version
+    @Column(name = "VERSION", nullable = false)
+    protected Integer version;
+
+    @Override
+    public Integer getVersion() {
+        return version;
+    }
+
+    @Override
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    @Override
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    @Override
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    @Override
+    public Date getCreateTs() {
+        return createTs;
+    }
+
+    @Override
+    public void setCreateTs(Date createTs) {
+        this.createTs = createTs;
+    }
+
+    @Override
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    @Override
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
+    @Override
+    public Date getUpdateTs() {
+        return updateTs;
+    }
+
+    @Override
+    public void setUpdateTs(Date updateTs) {
+        this.updateTs = updateTs;
+    }
+
+    public Organization getOrganization() {
+        return organization;
+    }
+
+    public void setOrganization(Organization organization) {
+        this.organization = organization;
+    }
 
     public String getDescription() {
         return description;

@@ -10,7 +10,7 @@
                     view="xml-view">
             <loader id="xmlsDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Xml e where e.database = :database]]>
+                    <![CDATA[select e from wfmarchive_Xml e where e.database = :database order by e.name]]>
                 </query>
             </loader>
         </collection>

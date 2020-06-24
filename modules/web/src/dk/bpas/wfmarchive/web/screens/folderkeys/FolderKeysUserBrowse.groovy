@@ -28,7 +28,7 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
     Screens screens
 
     @Inject
-    GroupTable<FolderKeys> folderKeysTable
+    DataGrid<FolderKeys> folderKeysTable
 
     public Foldertype selectedFoldertype
 

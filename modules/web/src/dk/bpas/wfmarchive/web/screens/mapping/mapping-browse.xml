@@ -10,7 +10,7 @@
                     view="mapping-view">
             <loader id="mappingsDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Mapping e where e.database = :database]]>
+                    <![CDATA[select e from wfmarchive_Mapping e where e.database = :database order by e.name]]>
                 </query>
             </loader>
         </collection>

@@ -10,7 +10,7 @@
                     view="database-view">
             <loader id="databaseCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Database e]]>
+                    <![CDATA[select e from wfmarchive_Database e order by e.name]]>
                 </query>
             </loader>
         </collection>

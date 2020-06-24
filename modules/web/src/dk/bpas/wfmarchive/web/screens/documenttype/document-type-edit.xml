@@ -22,7 +22,6 @@
                 <textField id="stepsField" property="postprocessing"/>
                 <upload id="demofileField" property="demofile" fileStoragePutMode="IMMEDIATE"/>
                 <checkBox id="enabledField" property="enabled"/>
-
             </column>
         </form>
         <groupBox id="documentfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.documentfields">
@@ -55,6 +54,7 @@
                     <column id="foldertype"/>
                     <column id="keyfield"/>
                     <column id="descfield"/>
+                    <column id="orgfield"/>
                 </columns>
                 <buttonsPanel>
                     <button action="archivingeventsTable.create"/>

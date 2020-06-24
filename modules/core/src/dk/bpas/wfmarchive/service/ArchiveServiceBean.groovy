@@ -4,6 +4,10 @@ package dk.bpas.wfmarchive.service
 import com.haulmont.addon.bproc.service.BprocRepositoryService
 import com.haulmont.addon.bproc.service.BprocRuntimeService
 import com.haulmont.addon.bproc.service.BprocTaskService
+import com.haulmont.cuba.core.EntityManager
+import com.haulmont.cuba.core.Persistence
+import com.haulmont.cuba.core.Query
+import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.BasicDBObject
@@ -22,6 +26,7 @@ import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.FolderPolling
 import dk.bpas.wfmarchive.entity.Mapping
 import dk.bpas.wfmarchive.entity.MappingFields
+import dk.bpas.wfmarchive.entity.Organization
 import groovy.json.JsonSlurper
 import groovy.util.slurpersupport.GPathResult
 import org.bson.Document
@@ -59,6 +64,8 @@ public class ArchiveServiceBean implements ArchiveService {
     BprocRepositoryService bprocRepositoryService
     @Inject
     ArchiveService archiveService
+    @Inject
+    Persistence persistence
 
     @Override
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType) {
@@ -179,20 +186,21 @@ public class ArchiveServiceBean implements ArchiveService {
                 ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
 
                 def folderName = archivingEventsInstance.foldertype.name
-                def keyValue = metaData.getString(archivingEventsInstance.keyfield.name)
-                def descrValue = metaData.getString(archivingEventsInstance.descfield.name)
+                def keyValue = metaData.getString(archivingEventsInstance.keyfield?.name)
+                def descrValue = metaData.getString(archivingEventsInstance.descfield?.name)
+                def orgValue = metaData.getString(archivingEventsInstance.orgfield?.name)
 
                 // Do not try to archive in the folder if there is actually no keyValue for the folder
                 if (keyValue) {
 
-                    def folderMap = [name: folderName, key: keyValue.toString()]
+                    def folderMap = [name: folderName, org: orgValue.toString(), key: keyValue.toString()]
 
                     docFolder = new Document()
                     docFolder.append("folders", folderMap)
 
                     fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
 
-                    UpdateFolderKeys(archivingEventsInstance, keyValue, descrValue)
+                    UpdateFolderKeys(archivingEventsInstance, orgValue, keyValue, descrValue)
 
                 } else {
                     log.warn("Foldername: ${folderName} - No key value for field ${archivingEventsInstance.keyfield.name} in document: ${fileId.toString()}")
@@ -211,16 +219,49 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    private def UpdateFolderKeys(ArchivingEvents archivingEvents, String key, String description) {
+    private def UpdateFolderKeys(ArchivingEvents archivingEvents, String org, String key, String description) {
 
         try {
 
-            List<FolderKeys> folderKeys = dataManager.load(FolderKeys.class)
-                    .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
-                    .parameter("foldertype", archivingEvents.foldertype)
-                    .parameter("key", key)
-                    .view("folderKeys-view")
-                    .list()
+            Organization organization
+
+            organization = null
+
+            List<FolderKeys> folderKeys
+
+            if (org) {
+                List<Organization> organizationList = dataManager.load(Organization.class)
+                        .query("select e from wfmarchive_Organization e where e.database = :database and e.externalkey = :org")
+                        .parameter("database", archivingEvents.documenttype.database)
+                        .parameter("org", org)
+                        .view("organization-view")
+                        .list()
+
+                if (organizationList) {
+                    organization = organizationList[0]
+                } else {
+                    throw new RuntimeException("Organization ${org} was not found - Please verify that an organization has been created")
+                }
+
+                folderKeys = dataManager.load(FolderKeys.class)
+                        .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.organization = :organization and e.key = :key")
+                        .parameter("foldertype", archivingEvents.foldertype)
+                        .parameter("organization", organization)
+                        .parameter("key", key)
+                        .view("folderKeys-view")
+                        .list()
+
+            } else {
+
+                folderKeys = dataManager.load(FolderKeys.class)
+                        .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
+                        .parameter("foldertype", archivingEvents.foldertype)
+                        .parameter("key", key)
+                        .view("folderKeys-view")
+                        .list()
+
+            }
+
 
             if (folderKeys) {
 
@@ -235,6 +276,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
                 folderKeysInstance.foldertype = archivingEvents.foldertype
+                folderKeysInstance.organization = organization
                 folderKeysInstance.key = key
                 folderKeysInstance.description = description
                 dataManager.commit(folderKeysInstance)
@@ -258,9 +300,18 @@ public class ArchiveServiceBean implements ArchiveService {
         def count = 0
         def countAll = 0
 
+
         databaseList.each {Database database ->
 
-            log.info("Starting to recalcule all folders for the database ${database.name}")
+            log.info("Starting to recalculate all folders for the database ${database.name}")
+
+            Transaction tx = persistence.createTransaction()
+            EntityManager em = persistence.getEntityManager()
+
+            Query query = em.createQuery("delete from wfmarchive_FolderKeys e")
+            query.executeUpdate()
+
+            tx.commit()
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
 
@@ -520,7 +571,7 @@ public class ArchiveServiceBean implements ArchiveService {
     @Override
     def getMetadataFromXmlFile(FolderPolling folderPolling, File xml) {
 
-        DateTimeFormatter fDate = DateTimeFormatter.ofPattern( "yyyyMMdd" )
+        DateTimeFormatter fDate = DateTimeFormatter.ofPattern("yyyyMMdd")
         DateTimeFormatter fDateWithSeparator = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
         // Prepare the XML file for mapping
@@ -567,9 +618,9 @@ public class ArchiveServiceBean implements ArchiveService {
                             break
                         case FieldType.DATE:
                             // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
-                            if (xmlValue.length()==8){
+                            if (xmlValue.length() == 8) {
                                 metaData.put(documentField.name, fDate.parse(xmlValue))
-                            } else if (xmlValue.length()==10) {
+                            } else if (xmlValue.length() == 10) {
                                 metaData.put(documentField.name, fDateWithSeparator.parse(xmlValue))
                             }
 

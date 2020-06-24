@@ -108,6 +108,7 @@ create table WFMARCHIVE_ARCHIVING_EVENTS (
     FOLDERTYPE_ID uniqueidentifier not null,
     KEYFIELD_ID uniqueidentifier not null,
     DESCFIELD_ID uniqueidentifier not null,
+    ORGFIELD_ID uniqueidentifier,
     --
     primary key nonclustered (ID)
 )^
@@ -152,15 +153,14 @@ create table WFMARCHIVE_XML_TAGS (
 -- begin WFMARCHIVE_FOLDER_KEYS
 create table WFMARCHIVE_FOLDER_KEYS (
     ID uniqueidentifier,
-    VERSION integer not null,
-    CREATE_TS datetime2,
-    CREATED_BY varchar(50),
     UPDATE_TS datetime2,
     UPDATED_BY varchar(50),
-    DELETE_TS datetime2,
-    DELETED_BY varchar(50),
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    VERSION integer not null,
     --
     FOLDERTYPE_ID uniqueidentifier not null,
+    ORGANIZATION_ID uniqueidentifier,
     KEY_ varchar(255) not null,
     DESCRIPTION varchar(255),
     --
@@ -229,3 +229,21 @@ create table WFMARCHIVE_FOLDER_POLLING (
     primary key nonclustered (ID)
 )^
 -- end WFMARCHIVE_FOLDER_POLLING
+-- begin WFMARCHIVE_ORGANIZATION
+create table WFMARCHIVE_ORGANIZATION (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    DATABASE_ID uniqueidentifier not null,
+    NAME varchar(255) not null,
+    EXTERNALKEY varchar(255) not null,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_ORGANIZATION

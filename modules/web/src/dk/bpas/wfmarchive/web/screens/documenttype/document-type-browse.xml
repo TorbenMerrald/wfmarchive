@@ -10,7 +10,7 @@
                     view="documentType-view">
             <loader id="documentTypeCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_DocumentType e where e.database=:database]]>
+                    <![CDATA[select e from wfmarchive_DocumentType e where e.database=:database order by e.name]]>
                 </query>
             </loader>
         </collection>

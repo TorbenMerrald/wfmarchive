@@ -7,12 +7,13 @@
 
     <menu id="configuration">
         <item screen="wfmarchive_Database.browse" icon="DATABASE"/>
+        <item screen="wfmarchive_Organization.browse" icon="BUILDING_O"/>
         <item screen="wfmarchive_DocumentType.browse" icon="FILE_TEXT_O"/>
+        <item screen="wfmarchive_Foldertype.browse" icon="FILES_O"/>
         <separator/>
         <item screen="wfmarchive_Xml.browse" icon="FILE_CODE_O"/>
         <item screen="wfmarchive_Mapping.browse" icon="EXCHANGE"/>
         <item screen="wfmarchive_FolderPolling.browse" icon="FOLDER"/>
-        <item screen="wfmarchive_Foldertype.browse" icon="FILES_O"/>
         <separator/>
     </menu>
 
