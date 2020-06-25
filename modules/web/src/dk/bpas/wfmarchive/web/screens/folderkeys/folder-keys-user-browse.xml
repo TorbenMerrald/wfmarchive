@@ -32,8 +32,8 @@
             <properties include=".*"/>
         </filter>
         <dataGrid id="folderKeysTable"
-               width="100%"
-               dataContainer="folderKeysCollectionDc">
+                  width="100%"
+                  dataContainer="folderKeysCollectionDc" reorderingAllowed="false">
             <actions>
                 <action id="refresh" type="refresh"/>
                 <action id="selectKey"/>
@@ -44,10 +44,6 @@
                 <column id="description" property="description"/>
             </columns>
             <rowsCount/>
-            <buttonsPanel id="buttonsPanel"
-                          alwaysVisible="true">
-                <button id="refreshBtn" action="folderKeysTable.refresh"/>
-            </buttonsPanel>
         </dataGrid>
         <hbox id="lookupActions" spacing="true" visible="false">
             <button action="lookupSelectAction"/>
