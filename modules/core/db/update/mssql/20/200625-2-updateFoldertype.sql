@@ -1,0 +1,7 @@
+exec sp_rename 'WFMARCHIVE_FOLDERTYPE.SORTTYPE', 'SORTTYPE__U24121', 'COLUMN' ^
+alter table WFMARCHIVE_FOLDERTYPE alter column SORTTYPE__U24121 varchar(50)  ;
+alter table WFMARCHIVE_FOLDERTYPE add CAPTIONKEY varchar(255) ;
+alter table WFMARCHIVE_FOLDERTYPE add CAPTIONDESCRIPTION varchar(255) ;
+alter table WFMARCHIVE_FOLDERTYPE add SORTFIELD varchar(255) ^
+update WFMARCHIVE_FOLDERTYPE set SORTFIELD = '' where SORTFIELD is null ;
+alter table WFMARCHIVE_FOLDERTYPE alter column SORTFIELD varchar(255) not null ;
