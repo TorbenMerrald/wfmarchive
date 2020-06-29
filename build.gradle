@@ -33,7 +33,7 @@ apply(plugin: 'cuba')
 cuba {
     artifact {
         group = 'dk.bpas.wfmarchive'
-        version = '1.46'
+        version = '0.1'
         isSnapshot = true
     }
 }

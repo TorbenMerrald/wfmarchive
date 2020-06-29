@@ -17,6 +17,10 @@
     <view entity="wfmarchive_FolderPolling" name="folderPolling-view" extends="_local">
         <property name="database" view="_minimal"/>
         <property name="mapping" view="_minimal">
+            <property name="xml" view="_minimal">
+                <property name="decimalFormat"/>
+                <property name="dateFormat"/>
+            </property>
             <property name="documenttype" view="_minimal"/>
         </property>
     </view>
@@ -52,6 +56,9 @@
         <property name="documenttype" view="_minimal"/>
         <property name="mappingfields" view="_minimal">
             <property name="fixed"/>
+            <property name="xmltag" view="_minimal">
+                <property name="testvalue"/>
+            </property>
             <property name="documentfield" view="_minimal"/>
         </property>
     </view>

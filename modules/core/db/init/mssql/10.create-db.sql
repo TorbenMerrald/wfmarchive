@@ -128,6 +128,8 @@ create table WFMARCHIVE_XML (
     NAME varchar(255) not null,
     DESCRIPTION varchar(255),
     FILE_ID uniqueidentifier,
+    DECIMAL_FORMAT varchar(50) not null,
+    DATE_FORMAT varchar(50) not null,
     --
     primary key nonclustered (ID)
 )^
@@ -202,7 +204,9 @@ create table WFMARCHIVE_FOLDERTYPE (
     DATABASE_ID uniqueidentifier not null,
     DISPLAYINFOLDER tinyint,
     NAME varchar(255) not null,
-    SORTTYPE varchar(50) not null,
+    SORTFIELD varchar(255) not null,
+    CAPTIONKEY varchar(255),
+    CAPTIONDESCRIPTION varchar(255),
     DESCRIPTION varchar(255),
     URLSEARCH varchar(max),
     --
