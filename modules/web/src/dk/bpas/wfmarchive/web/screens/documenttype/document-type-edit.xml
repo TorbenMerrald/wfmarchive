@@ -30,6 +30,7 @@
                     <action id="create" type="create"/>
                     <action id="edit" type="edit"/>
                     <action id="remove" type="remove"/>
+                    <action id="copy"/>
                 </actions>
                 <columns>
                     <column id="name"/>
@@ -40,6 +41,7 @@
                     <button action="documentfieldsTable.create"/>
                     <button action="documentfieldsTable.edit"/>
                     <button action="documentfieldsTable.remove"/>
+                    <button id="documentfieldsTableCopyBtn" action="documentfieldsTable.copy"/>
                 </buttonsPanel>
             </table>
         </groupBox>
