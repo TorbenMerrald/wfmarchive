@@ -60,9 +60,11 @@ public class PostProcessingServiceBean implements PostProcessingService {
     }
 
     @Override
-    def SendDataToA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KONCRN_NUM, String FIRMA_NUM, String KREDNR_NUM, String KREDFAKNR, String INVDATE_NUM, String PURNO_NUM, String TOTAL_NUM, String APPROVER, String FIKART, String FIKID) {
+    def SendDataToA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KONCRN_NUM, String FIRMA_NUM, String KREDNR_NUM, String KREDFAKNR, Date INVDATE_DATE, String PURNO_NUM, String TOTAL_NUM, String APPROVER, String FIKART, String FIKID) {
 
         def returnValues = [:]
+
+        def INVDATE_NUM = INVDATE_DATE.format("yyyyMMdd")
 
         String procedure = "call mltbpasutl.SPEA43RB ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM}, ${PURNO_NUM}, ${TOTAL_NUM}, '${APPROVER}', '${FIKART}', '${FIKID}')"
 
