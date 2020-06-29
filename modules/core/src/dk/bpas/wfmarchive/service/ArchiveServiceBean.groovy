@@ -35,7 +35,11 @@ import org.slf4j.Logger;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 import static com.mongodb.client.model.Filters.eq
@@ -87,7 +91,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             ObjectId fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
 
-            log.info("A document was archived with the id: ${fileId.toString()} ")
+            log.info("A document was archived with the id: ${fileId.toString()} on documenttype: ${documentTypeInstance.name}")
 
             fileInputStream.close()
 
@@ -106,12 +110,11 @@ public class ArchiveServiceBean implements ArchiveService {
                     Map<String, Object> processVariables = new HashMap<>()
                     processVariables.put("database", documentTypeInstance.database.name)
                     processVariables.put("documentid", fileId.toString())
-                    // TODO - Fjern denne da informationen allerede skal ligge i metadata
-                    // processVariables.put("documentType", documentTypeInstance)
-                    // Send all other fields on the document as processVariables
                     metaData.each {field ->
                         processVariables.put(field.key, field.value)
                     }
+
+                    log.info("Trying to start document on postprocess: ${documentTypeInstance.postprocessing}")
                     bprocRuntimeService.startProcessInstanceByKey(documentTypeInstance.postprocessing, fileId.toString(), processVariables)
 
                 } catch (RuntimeException ex) {
@@ -571,8 +574,18 @@ public class ArchiveServiceBean implements ArchiveService {
     @Override
     def getMetadataFromXmlFile(FolderPolling folderPolling, File xml) {
 
-        DateTimeFormatter fDate = DateTimeFormatter.ofPattern("yyyyMMdd")
-        DateTimeFormatter fDateWithSeparator = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        String decimalFormatStr = folderPolling.mapping.xml.decimalFormat.getId()
+        String dateFormatStr = folderPolling.mapping.xml.dateFormat.getId()
+
+        DateTimeFormatter fDate = DateTimeFormatter.ofPattern(dateFormatStr)
+
+        DecimalFormat decimalFormat = new DecimalFormat();
+
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols();
+
+        symbols.setDecimalSeparator(decimalFormatStr.toCharacter());
+        decimalFormat.setDecimalFormatSymbols(symbols);
+
 
         // Prepare the XML file for mapping
         def xmlRelease = new XmlSlurper().parse(xml)
@@ -597,37 +610,40 @@ public class ArchiveServiceBean implements ArchiveService {
                     def xmlTag
                     def xmlValue
 
-                    if (!mappingFields.fixed) {
+                    try {
 
-                        xmlTag = mappingFields.xmltag.tag
-                        xmlValue = result."${xmlTag}".text()
+                        if (!mappingFields.fixed) {
 
-                    } else {
+                            xmlTag = mappingFields.xmltag.tag
+                            xmlValue = result."${xmlTag}".text()
 
-                        xmlValue = mappingFields.fixed
+                        } else {
 
-                    }
+                            xmlValue = mappingFields.fixed
+
+                        }
+
+                        switch (documentField.fieldtype) {
+                            case FieldType.TEXT:
+                                metaData.put(documentField.name, xmlValue)
+                                break
+                            case FieldType.DOUBLE:
+                                metaData.put(documentField.name, decimalFormat.parse(xmlValue).toDouble())
+                                break
+                            case FieldType.DATE:
+                                // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
+                                metaData.put(documentField.name, convertToDateViaInstant(LocalDate.parse(xmlValue, fDate)))
+                                break
+                            default:
+                                metaData.put(documentField.name, xmlValue)
+                                break
+                        }
 
 
-                    switch (documentField.fieldtype) {
-                        case FieldType.TEXT:
-                            metaData.put(documentField.name, xmlValue)
-                            break
-                        case FieldType.DOUBLE:
-                            metaData.put(documentField.name, xmlValue.toDouble())
-                            break
-                        case FieldType.DATE:
-                            // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
-                            if (xmlValue.length() == 8) {
-                                metaData.put(documentField.name, fDate.parse(xmlValue))
-                            } else if (xmlValue.length() == 10) {
-                                metaData.put(documentField.name, fDateWithSeparator.parse(xmlValue))
-                            }
+                    } catch (RuntimeException ex) {
 
-                            break
-                        default:
-                            metaData.put(documentField.name, xmlValue)
-                            break
+                        throw new RuntimeException("Unable to parse the tag: ${xmlTag} with value: ${xmlValue} for field ${documentField.name}")
+
                     }
 
 
@@ -646,6 +662,12 @@ public class ArchiveServiceBean implements ArchiveService {
 
         return metaData
 
+    }
+
+    private Date convertToDateViaInstant(LocalDate dateToConvert) {
+        return Date.from(dateToConvert.atStartOfDay()
+                .atZone(ZoneId.systemDefault())
+                .toInstant());
     }
 
     private MappingFields getMappedField(Mapping mapping, DocumentFields documentField) {
