@@ -11,6 +11,7 @@ import com.haulmont.cuba.gui.components.StreamResource
 import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.components.TextInputField
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
+import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
 import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
 import com.haulmont.cuba.gui.screen.MessageBundle
 import com.haulmont.cuba.gui.screen.Screen
@@ -80,6 +81,8 @@ class Documents extends Screen {
     UserSessionSource userSessionSource
 
     private DecimalFormat percentFormat
+    @Inject
+    KeyValueCollectionLoader documentsDl
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -89,7 +92,7 @@ class Documents extends Screen {
             databaseParam.setValue(database)
             if (key) keyParam.setValue(key)
             if (caption) this.window.setCaption(caption)
-            fillGridWithData("")
+            fillGridWithData("", "")
         }
     }
 
@@ -183,7 +186,7 @@ class Documents extends Screen {
 
             Foldertype folderType = mongoService.getFolderTypeFromKey(keyParam.getValue())
 
-            String sortField = ""
+            String sortField = folderType.sortfield
 
 
             // Undersøg hvilke felter der skal vises på skærmen
@@ -226,14 +229,10 @@ class Documents extends Screen {
                 }
 
 
-                if (fieldNo == 1) {
-                    sortField = fieldname
-                }
-
             }
 
 
-            fillGridWithData("")
+            fillGridWithData("", sortField)
 
 
         } catch (RuntimeException ex) {
@@ -268,6 +267,7 @@ class Documents extends Screen {
             // TODO Hent den korrekt mimetype fra dokumentet
             resource.setMimeType("application/pdf")
 
+
             image.setSource(resource)
 
         }
@@ -276,14 +276,16 @@ class Documents extends Screen {
     }
 
 
-    def fillGridWithData(String searchFor) {
+    def fillGridWithData(String searchFor, String sortField) {
 
         try {
 
 
             documentsDc.items = null
 
-            def mongoDocuments = mongoService.getMongoData(databaseParam.getValue(), filterObject)
+
+
+            def mongoDocuments = mongoService.getMongoData(databaseParam.getValue(), filterObject, 0, 50)
 
             mongoDocuments.each {MongoTempDocument mongoTempDocument ->
 
@@ -322,8 +324,11 @@ class Documents extends Screen {
 
             }
 
-           // documentsDataGrid.sor
-           // documentsDataGrid.sort("invoicedat", DataGrid.SortDirection.DESCENDING)
+
+            if (!sortField.isEmpty()) {
+                documentsDataGrid.sort(sortField, DataGrid.SortDirection.DESCENDING)
+            }
+
 
             // Load first displayed record in grid
             if (documentsDc.items.size() > 0) {
