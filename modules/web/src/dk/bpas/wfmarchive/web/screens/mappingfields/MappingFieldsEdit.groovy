@@ -5,6 +5,8 @@ import com.haulmont.cuba.gui.components.Action
 import com.haulmont.cuba.gui.components.LookupPickerField
 import com.haulmont.cuba.gui.model.CollectionContainer
 import com.haulmont.cuba.gui.model.CollectionLoader
+import com.haulmont.cuba.gui.model.InstanceContainer
+import com.haulmont.cuba.gui.model.InstanceLoader
 import com.haulmont.cuba.gui.screen.EditedEntityContainer
 import com.haulmont.cuba.gui.screen.LoadDataBeforeShow
 import com.haulmont.cuba.gui.screen.StandardEditor
@@ -28,9 +30,13 @@ class MappingFieldsEdit extends StandardEditor<MappingFields> {
     CollectionLoader<XmlTags> xmlTagsDl
     @Inject
     CollectionLoader<DocumentFields> documentFieldsDl
+    @Inject
+    InstanceLoader<MappingFields> mappingFieldsDl
+
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
+
 
         if (parentXml == null)
             throw new IllegalStateException("parentXml parameter is null");
@@ -44,6 +50,7 @@ class MappingFieldsEdit extends StandardEditor<MappingFields> {
         documentFieldsDl.setParameter("parentDocumenttype", parentDocumenttype)
         documentFieldsDl.load()
 
+        mappingFieldsDl.load()
     }
 
     DocumentType parentDocumenttype
