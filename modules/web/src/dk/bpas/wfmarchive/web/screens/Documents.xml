@@ -3,7 +3,7 @@
         messagesPack="dk.bpas.vendormails.web.screens" focusComponent="searchParam" caption="msg://documentsHeader">
     <data readOnly="true">
         <keyValueCollection id="documentsDc">
-            <loader id="documentsDl" firstResult="0"/>
+            <loader id="documentsDl"  maxResults="50"/>
             <properties/>
         </keyValueCollection>
     </data>

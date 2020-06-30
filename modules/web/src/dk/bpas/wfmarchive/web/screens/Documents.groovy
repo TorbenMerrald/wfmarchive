@@ -1,7 +1,9 @@
 package dk.bpas.wfmarchive.web.screens
 
 import com.haulmont.cuba.core.entity.KeyValueEntity
+import com.haulmont.cuba.core.global.DataLoadContext
 import com.haulmont.cuba.core.global.UserSessionSource
+import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.Route
 import com.haulmont.cuba.gui.components.BrowserFrame
@@ -13,9 +15,12 @@ import com.haulmont.cuba.gui.components.TextInputField
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
 import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
+import com.haulmont.cuba.gui.screen.Install
+import com.haulmont.cuba.gui.screen.LoadDataBeforeShow
 import com.haulmont.cuba.gui.screen.MessageBundle
 import com.haulmont.cuba.gui.screen.Screen
 import com.haulmont.cuba.gui.screen.Subscribe
+import com.haulmont.cuba.gui.screen.Target
 import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
 import com.haulmont.cuba.web.gui.components.renderers.WebNumberRenderer
@@ -31,10 +36,12 @@ import org.slf4j.Logger
 import javax.inject.Inject
 import java.text.DecimalFormat
 import java.text.NumberFormat
+import java.util.stream.Collectors
 
 @Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
 @UiDescriptor("Documents.xml")
+@LoadDataBeforeShow
 class Documents extends Screen {
 
     String database
@@ -88,18 +95,19 @@ class Documents extends Screen {
     void onBeforeShow(BeforeShowEvent event) {
         // If this screen is called through the folder display, then we are not able to get the parameters from the querystring
         if (database) {
-            log.info('onBeforeShow - ***')
             databaseParam.setValue(database)
             if (key) keyParam.setValue(key)
             if (caption) this.window.setCaption(caption)
-            fillGridWithData("", "")
+            // fillGridWithData("", "")
+            // documentsDl.load()
         }
     }
 
 
     @Subscribe("searchParam")
     void onSearchParamTextChange(TextInputField.TextChangeEvent event) {
-        fillGridWithData(event.getText())
+        documentsDl.load()
+      //  fillGridWithData(event.getText())
     }
 
 
@@ -223,7 +231,7 @@ class Documents extends Screen {
                         documentsDc.addProperty(fieldname, Date.class)
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname))
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
-                        documentsDataGrid.sort(fieldname, DataGrid.SortDirection.ASCENDING)
+                        //   ocumentsDataGrid.sort(fieldname, DataGrid.SortDirection.ASCENDING)
                         //   documentsDataGrid.getColumn(fieldname).setRenderer(new WebDateRenderer(mongoConfig.getDateFormat()))
                         break
                 }
@@ -232,7 +240,7 @@ class Documents extends Screen {
             }
 
 
-            fillGridWithData("", sortField)
+          documentsDl.load() //  fillGridWithData("", sortField)
 
 
         } catch (RuntimeException ex) {
@@ -284,8 +292,7 @@ class Documents extends Screen {
             documentsDc.items = null
 
 
-
-            def mongoDocuments = mongoService.getMongoData(databaseParam.getValue(), filterObject, 0, 50)
+            def mongoDocuments = mongoService.getMongoData(databaseParam.getValue(), filterObject)
 
             mongoDocuments.each {MongoTempDocument mongoTempDocument ->
 
@@ -346,5 +353,57 @@ class Documents extends Screen {
 
 
     }
+
+    @Install(to = "documentsDataGrid", subject = "rowsCountTotalCountDelegate")
+    private Long documentsDataGridRowsCountTotalCountDelegate(DataLoadContext dataLoadContext) {
+        return 0L
+    }
+
+    @Install(to = "documentsDl", target = Target.DATA_LOADER)
+    private List<KeyValueEntity> documentsDlLoadDelegate(ValueLoadContext valueLoadContext) {
+        try {
+
+            List<KeyValueEntity> keyValueEntityList = []
+
+            int pageSize = documentsDl.getMaxResults()
+          //  int page = documentsDl.getFirstResult() / pageSize + 1;
+
+            def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, documentsDl.getFirstResult(), pageSize)
+
+            mongoDocuments.each { doc->
+
+                KeyValueEntity entity = new KeyValueEntity()
+
+                entity.setValue("ID", doc.id)
+                entity.setValue("mimetype", doc.mimetype)
+
+                boolean searchHit = false
+
+                doc.mongoFields.each {field ->
+                    entity.setValue(field.name, field.value)
+                }
+
+                keyValueEntityList.add(entity)
+
+            }
+
+            return keyValueEntityList
+
+
+        } catch (Exception e) {
+            handleExceptionWithNotification(e);
+            // return new ArrayList<>();
+        }
+    }
+
+
+    private void handleExceptionWithNotification(Exception e) {
+        log.error(e.getMessage());
+        notifications.create(Notifications.NotificationType.ERROR)
+                .withPosition(Notifications.Position.BOTTOM_RIGHT)
+                .withCaption(e.getMessage())
+                .show();
+    }
+
 
 }

@@ -165,6 +165,57 @@ public class MongoServiceBean implements MongoService {
         }
     }
 
+    def getMongoDataPage(String database, LinkedHashMap jsonFilter, int start, int pageSize) {
+        def mongoDocuments = []
+
+        try {
+
+            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
+                mongoClient_From = new MongoClient(mongoClientURI_From)
+            }
+
+
+            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+
+
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+
+            BasicDBObject basicDBObject = new BasicDBObject()
+
+            // Opbygning af søgekriteriet
+            jsonFilter.each {entry ->
+                basicDBObject.put(entry.key.toString(), entry.value)
+            }
+
+            // Implicit er der tale om en AND søgning
+            DBObject query = new BasicDBObject(basicDBObject)
+
+            log.debug(query.toMapString())
+
+            MongoCursor<Document> iterator = mongoCollection.find(query).sort(new BasicDBObject("metadata.sortdate", -1)).skip(start).limit(pageSize).iterator()
+
+            // Hent alle dokumenterne der er fundet
+            while (iterator.hasNext()) {
+
+                // Klasse som temporært opbevarer feltværdierne
+                MongoTempDocument mongoDocument = new MongoTempDocument()
+                Document doc = iterator.next()
+                mongoDocuments.add(getMongoDocument(doc))
+
+            }
+
+            return mongoDocuments
+
+
+        } catch (RuntimeException e) {
+            mongoClient_From = null
+            throw new RuntimeException(e.getMessage())
+        }
+
+    }
+
     def getMongoData(String database, LinkedHashMap jsonFilter) {
 
         def mongoDocuments = []
