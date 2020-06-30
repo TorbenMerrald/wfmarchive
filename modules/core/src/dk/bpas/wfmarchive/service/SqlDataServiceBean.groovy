@@ -28,6 +28,7 @@ public class SqlDataServiceBean implements SqlDataService {
             hikariDataSource.setUsername(ISeriesConfig.getUserName())
             hikariDataSource.setPassword(ISeriesConfig.getPassword())
             hikariDataSource.setConnectionTestQuery("select 1 from sysibm.sysdummy1")
+            hikariDataSource.setMaximumPoolSize(1)
 
         }
 

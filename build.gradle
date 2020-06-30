@@ -104,6 +104,7 @@ configure(globalModule) {
         }
         // compile 'org.apache.camel:camel-sql:2.25.0'
         // compile 'org.apache.camel:camel-spring:2.25.0'
+        // Adding XML support for custom Spring MVC controllers - Not the easiest to see
         compile 'org.codehaus.groovy:groovy-all:2.4.18'
         compile 'org.apache.commons:commons-csv:1.8'
         compile 'org.apache.camel:camel-spring-javaconfig:2.25.0'
@@ -123,8 +124,8 @@ configure(globalModule) {
         compile 'org.mongodb:mongo-java-driver:3.6.4'
         compile 'net.sf.jt400:jt400:9.3'
         compile 'com.itextpdf:itextpdf:5.5.10'
-        // Adding XML support for custom Spring MVC controllers - Not the easiest to see
         compile 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.11.0'
+        compile 'com.github.ben-manes.caffeine:caffeine:2.5.5'
     }
 
     entitiesEnhancing {

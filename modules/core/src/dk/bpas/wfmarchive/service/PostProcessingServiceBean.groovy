@@ -3,12 +3,15 @@ package dk.bpas.wfmarchive.service
 import com.haulmont.addon.bproc.service.BprocRuntimeService
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import groovy.sql.Sql
+import org.apache.commons.lang3.ObjectUtils
 import org.flowable.common.engine.api.FlowableException
+import org.flowable.engine.delegate.BpmnError
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
-import java.sql.Connection;
+import java.sql.Connection
+import java.text.SimpleDateFormat;
 
 @Service(PostProcessingService.NAME)
 public class PostProcessingServiceBean implements PostProcessingService {
@@ -44,18 +47,16 @@ public class PostProcessingServiceBean implements PostProcessingService {
                 }
             }
 
+            return returnValues
+
         }
 
         catch (RuntimeException ex) {
-
-            // returnValues.put("returkode", "")
-            // returnValues.put("errormessage", ex.getMessage())
-            throw ex
+            throw new FlowableException(ex.getMessage())
         }
 
         finally {
             conn?.close()
-            return returnValues
         }
     }
 
@@ -64,15 +65,28 @@ public class PostProcessingServiceBean implements PostProcessingService {
 
         def returnValues = [:]
 
-        def INVDATE_NUM = INVDATE_DATE.format("yyyyMMdd")
-
-        String procedure = "call mltbpasutl.SPEA43RB ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM}, ${PURNO_NUM}, ${TOTAL_NUM}, '${APPROVER}', '${FIKART}', '${FIKID}')"
-
-        log.info(procedure)
-
         Connection conn = null
 
         try {
+
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd")
+            String INVDATE_NUM = dateFormat.format(INVDATE_DATE)
+
+            if (!PURNO_NUM) PURNO_NUM = ""
+            if (!APPROVER) APPROVER = ""
+            if (!FIKART) FIKART = ""
+            if (!FIKID) FIKID = ""
+
+            if (!ObjectUtils.allNotNull([ARKIV, ITEMTYPE, ITEMNBR_NUM, KONCRN_NUM, FIRMA_NUM, KREDNR_NUM, KREDFAKNR, INVDATE_NUM, PURNO_NUM, TOTAL_NUM, APPROVER, FIKART, FIKID])) {
+                throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
+            }
+
+
+            String procedure = "call mltbpasutl.SPEA43RB ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM}, ${PURNO_NUM}, ${TOTAL_NUM}, '${APPROVER}', '${FIKART}', '${FIKID}')"
+
+            log.info(procedure)
+
+
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
 
@@ -89,18 +103,16 @@ public class PostProcessingServiceBean implements PostProcessingService {
                     returnValues.put("errormessage", row.fejltext.trim())
             }
 
+            return returnValues
+
         }
 
         catch (RuntimeException ex) {
-
-           // returnValues.put("returkode", "")
-           // returnValues.put("errormessage", ex.getMessage())
-           throw ex
+           throw new FlowableException(ex.getMessage())
         }
 
         finally {
             conn?.close()
-            return returnValues
         }
     }
 
@@ -111,6 +123,8 @@ public class PostProcessingServiceBean implements PostProcessingService {
 
         if (!BARCODE) BARCODE = ""
         if (!AGREEMENTID) AGREEMENTID = ""
+        if (!WORKFLOW) WORKFLOW = ""
+        if (!APPROVER) APPROVER = ""
 
         String procedure = "call mltbpasutl.SPEA41RA ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${WORKFLOW}', '${AGREEMENTID}', '${APPROVER}')"
 
@@ -136,18 +150,17 @@ public class PostProcessingServiceBean implements PostProcessingService {
                 returnValues.put("wfmvalues", row.wfmvalues.trim())
             }
 
+            return returnValues
+
         }
 
         catch (RuntimeException ex) {
 
-            // returnValues.put("returkode", "")
-            // returnValues.put("errormessage", ex.getMessage())
-            throw ex
+            throw new FlowableException(ex.getMessage())
         }
 
         finally {
             conn?.close()
-            return returnValues
         }
 
     }

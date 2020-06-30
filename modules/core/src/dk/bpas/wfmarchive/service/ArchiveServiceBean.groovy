@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.service
 
-
+import com.github.benmanes.caffeine.cache.Cache
+import com.github.benmanes.caffeine.cache.Caffeine
 import com.haulmont.addon.bproc.service.BprocRepositoryService
 import com.haulmont.addon.bproc.service.BprocRuntimeService
 import com.haulmont.addon.bproc.service.BprocTaskService
@@ -270,7 +271,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 FolderKeys folderK = folderKeys[0]
 
-                if (description.trim() != "") {
+                if (description) {
                     // If the description is not empty, then update it
                     folderK.description = description
                     dataManager.commit(folderK)
@@ -324,18 +325,28 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
+                def nCount = fsFilesCollection.count()
+                def nStart = 0
+                def nBatch = 10
 
-                MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("dateCreated", -1)).iterator()
-                while (iterator.hasNext()) {
+                while (nStart <= nCount) {
 
-                    Document doc = iterator.next()
-                    Document metaData = (Document) doc.get("metadata")
-                    log.info(metaData.getString("documentType"))
+                    MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                    while (iterator.hasNext()) {
 
-                    UpdateFolder(metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
+                        Document doc = iterator.next()
+                        Document metaData = (Document) doc.get("metadata")
+                        log.info(metaData.getString("documentType"))
 
-                    count = count + 1
-                    countAll = countAll + 1
+                        UpdateFolder(metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
+                        log.info("Folders updated")
+
+                        count = count + 1
+                        countAll = countAll + 1
+
+                    }
+
+                    nStart = nStart + nBatch
 
                 }
 
