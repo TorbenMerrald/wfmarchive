@@ -1,7 +1,6 @@
 package dk.bpas.wfmarchive.service
 
-import com.github.benmanes.caffeine.cache.Cache
-import com.github.benmanes.caffeine.cache.Caffeine
+
 import com.haulmont.addon.bproc.service.BprocRepositoryService
 import com.haulmont.addon.bproc.service.BprocRuntimeService
 import com.haulmont.addon.bproc.service.BprocTaskService
@@ -32,7 +31,8 @@ import groovy.json.JsonSlurper
 import groovy.util.slurpersupport.GPathResult
 import org.bson.Document
 import org.bson.types.ObjectId
-import org.slf4j.Logger;
+import org.slf4j.Logger
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
@@ -138,7 +138,6 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-
     def UpdateFolder(String database, String fileId) {
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
@@ -155,11 +154,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
     def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
 
-        List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
-                .query("select e from wfmarchive_DocumentType e where e.name = :doctype")
-                .parameter("doctype", documentType)
-                .view("documentType-view")
-                .list()
+        List<DocumentType> docTypeList = getCachedDocumentType(documentType)
 
         if (docTypeList[0]) {
             UpdateFolder(docTypeList[0], fsFilesCollection, fileId)
@@ -168,6 +163,16 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
 
+    }
+
+    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager")
+    def List<DocumentType> getCachedDocumentType(String documentType) {
+        List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
+                .query("select e from wfmarchive_DocumentType e where e.name = :doctype")
+                .parameter("doctype", documentType)
+                .view("documentType-view")
+                .list()
+        return docTypeList
     }
 
     def UpdateFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
@@ -187,7 +192,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 log.debug("Ready to save to folder ... ")
 
-                ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
+                ArchivingEvents archivingEventsInstance = getCachedArchivingInstance(archivingEvents)
 
                 def folderName = archivingEventsInstance.foldertype.name
                 def keyValue = metaData.getString(archivingEventsInstance.keyfield?.name)
@@ -223,49 +228,18 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager")
+    def ArchivingEvents getCachedArchivingInstance(ArchivingEvents archivingEvents) {
+        ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
+        return archivingEventsInstance
+    }
+
+
     private def UpdateFolderKeys(ArchivingEvents archivingEvents, String org, String key, String description) {
 
         try {
 
-            Organization organization
-
-            organization = null
-
-            List<FolderKeys> folderKeys
-
-            if (org) {
-                List<Organization> organizationList = dataManager.load(Organization.class)
-                        .query("select e from wfmarchive_Organization e where e.database = :database and e.externalkey = :org")
-                        .parameter("database", archivingEvents.documenttype.database)
-                        .parameter("org", org)
-                        .view("organization-view")
-                        .list()
-
-                if (organizationList) {
-                    organization = organizationList[0]
-                } else {
-                    throw new RuntimeException("Organization ${org} was not found - Please verify that an organization has been created")
-                }
-
-                folderKeys = dataManager.load(FolderKeys.class)
-                        .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.organization = :organization and e.key = :key")
-                        .parameter("foldertype", archivingEvents.foldertype)
-                        .parameter("organization", organization)
-                        .parameter("key", key)
-                        .view("folderKeys-view")
-                        .list()
-
-            } else {
-
-                folderKeys = dataManager.load(FolderKeys.class)
-                        .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
-                        .parameter("foldertype", archivingEvents.foldertype)
-                        .parameter("key", key)
-                        .view("folderKeys-view")
-                        .list()
-
-            }
-
+            def (List<FolderKeys> folderKeys, Organization organization) = getCachedFolderKeys(org, archivingEvents, key)
 
             if (folderKeys) {
 
@@ -292,6 +266,51 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
 
+    }
+
+    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager")
+    def getCachedFolderKeys(String org, ArchivingEvents archivingEvents, String key) {
+
+        Organization organization
+
+        organization = null
+
+        List<FolderKeys> folderKeys
+
+        if (org) {
+            List<Organization> organizationList = dataManager.load(Organization.class)
+                    .query("select e from wfmarchive_Organization e where e.database = :database and e.externalkey = :org")
+                    .parameter("database", archivingEvents.documenttype.database)
+                    .parameter("org", org)
+                    .view("organization-view")
+                    .list()
+
+            if (organizationList) {
+                organization = organizationList[0]
+            } else {
+                throw new RuntimeException("Organization ${org} was not found - Please verify that an organization has been created")
+            }
+
+            folderKeys = dataManager.load(FolderKeys.class)
+                    .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.organization = :organization and e.key = :key")
+                    .parameter("foldertype", archivingEvents.foldertype)
+                    .parameter("organization", organization)
+                    .parameter("key", key)
+                    .view("folderKeys-view")
+                    .list()
+
+        } else {
+
+            folderKeys = dataManager.load(FolderKeys.class)
+                    .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
+                    .parameter("foldertype", archivingEvents.foldertype)
+                    .parameter("key", key)
+                    .view("folderKeys-view")
+                    .list()
+
+        }
+
+        return [folderKeys, organization]
     }
 
     def RecalculateAllFolders() {
@@ -327,7 +346,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 def nCount = fsFilesCollection.count()
                 def nStart = 0
-                def nBatch = 10
+                def nBatch = 1000
 
                 while (nStart <= nCount) {
 
@@ -347,6 +366,8 @@ public class ArchiveServiceBean implements ArchiveService {
                     }
 
                     nStart = nStart + nBatch
+
+                    log.info("Processed ${countAll} documents")
 
                 }
 

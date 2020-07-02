@@ -11,6 +11,7 @@ import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
+import com.mongodb.client.model.Filters
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
@@ -19,12 +20,14 @@ import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import dk.bpas.wfmarchive.pojos.MongoTempFields
 import groovy.util.logging.Slf4j
 import org.bson.Document
+import org.bson.conversions.Bson
 import org.bson.types.ObjectId
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
 
 import static com.mongodb.client.model.Filters.*
+import static com.mongodb.client.model.Filters.or
 import static com.mongodb.client.model.Updates.combine
 import static com.mongodb.client.model.Updates.set
 
@@ -165,7 +168,43 @@ public class MongoServiceBean implements MongoService {
         }
     }
 
-    def getMongoDataPage(String database, LinkedHashMap jsonFilter, int start, int pageSize) {
+
+    def getMongoDataCount(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter) {
+
+        try {
+
+            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
+                mongoClient_From = new MongoClient(mongoClientURI_From)
+            }
+
+            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+
+            BasicDBObject basicDBObject = new BasicDBObject()
+
+            // Opbygning af søgekriteriet
+            jsonFilter.each {entry ->
+                basicDBObject.put(entry.key.toString(), entry.value)
+            }
+
+            // Implicit er der tale om en AND søgning
+            DBObject query = new BasicDBObject(basicDBObject)
+
+            log.debug(query.toMapString())
+
+            return mongoCollection.count(query)
+
+
+        } catch (RuntimeException e) {
+            mongoClient_From = null
+            throw new RuntimeException(e.getMessage())
+        }
+    }
+
+    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter, int start, int pageSize) {
         def mongoDocuments = []
 
         try {
@@ -182,19 +221,29 @@ public class MongoServiceBean implements MongoService {
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
-            BasicDBObject basicDBObject = new BasicDBObject()
+            BasicDBObject filterDBObject = new BasicDBObject()
+            BasicDBObject searchDBObject = new BasicDBObject()
 
             // Opbygning af søgekriteriet
             jsonFilter.each {entry ->
-                basicDBObject.put(entry.key.toString(), entry.value)
+                filterDBObject.put(entry.key.toString(), entry.value)
+            }
+
+            // Tilføjelse af egen indtastet søgning
+            searchFilter.each {entry ->
+                searchDBObject.put(entry.key.toString(), entry.value)
             }
 
             // Implicit er der tale om en AND søgning
-            DBObject query = new BasicDBObject(basicDBObject)
+            DBObject filterQuery = new BasicDBObject(filterDBObject)
+            DBObject searchQuery = new BasicDBObject(searchDBObject)
 
-            log.debug(query.toMapString())
+            log.debug(filterQuery.toMapString())
 
-            MongoCursor<Document> iterator = mongoCollection.find(query).sort(new BasicDBObject("metadata.sortdate", -1)).skip(start).limit(pageSize).iterator()
+            Bson or = or(searchDBObject)
+            Bson and = and(filterDBObject, or)
+
+            MongoCursor<Document> iterator = mongoCollection.find(filterQuery).sort(new BasicDBObject("metadata.sortdate", -1)).skip(start).limit(pageSize).iterator()
 
             // Hent alle dokumenterne der er fundet
             while (iterator.hasNext()) {
@@ -240,6 +289,7 @@ public class MongoServiceBean implements MongoService {
             jsonFilter.each {entry ->
                 basicDBObject.put(entry.key.toString(), entry.value)
             }
+
 
             // Implicit er der tale om en AND søgning
             DBObject query = new BasicDBObject(basicDBObject)

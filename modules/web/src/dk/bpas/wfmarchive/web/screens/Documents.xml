@@ -3,7 +3,7 @@
         messagesPack="dk.bpas.vendormails.web.screens" focusComponent="searchParam" caption="msg://documentsHeader">
     <data readOnly="true">
         <keyValueCollection id="documentsDc">
-            <loader id="documentsDl"  maxResults="50"/>
+            <loader id="documentsDl"  maxResults="25"/>
             <properties/>
         </keyValueCollection>
     </data>
@@ -22,7 +22,7 @@
                       height="100%"
                       margin="true"
                       spacing="true">
-                    <textField id="searchParam" inputPrompt="Search..."/>
+                    <textField id="searchParam" inputPrompt="Search..." visible="false"/>
                     <buttonsPanel visible="false">
                         <button id="documentsDataGridFieldInfoBtn" action="documentsDataGrid.fieldInfo"
                                 caption="msg://fieldInfo"/>

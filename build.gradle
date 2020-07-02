@@ -126,6 +126,9 @@ configure(globalModule) {
         compile 'com.itextpdf:itextpdf:5.5.10'
         compile 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.11.0'
         compile 'com.github.ben-manes.caffeine:caffeine:2.5.5'
+        compile 'com.squareup.okhttp3:okhttp:3.9.0'
+        compile 'com.squareup.okhttp3:logging-interceptor:3.9.0'
+        compile "com.squareup.okhttp3:okhttp-urlconnection:3.9.0"
     }
 
     entitiesEnhancing {

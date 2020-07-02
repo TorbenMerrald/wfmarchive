@@ -23,6 +23,7 @@ import com.haulmont.cuba.gui.screen.Subscribe
 import com.haulmont.cuba.gui.screen.Target
 import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
+import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import com.haulmont.cuba.web.gui.components.renderers.WebNumberRenderer
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
@@ -74,6 +75,7 @@ class Documents extends Screen {
     Notifications notifications
 
     LinkedHashMap filterObject
+    LinkedHashMap searchObject
 
 
     @Inject
@@ -106,8 +108,29 @@ class Documents extends Screen {
 
     @Subscribe("searchParam")
     void onSearchParamTextChange(TextInputField.TextChangeEvent event) {
+
+        def searchFilter = [:]
+
+        if (event.getText().toString().trim() == "") {
+            searchObject = searchFilter
+        } else {
+            documentsDataGrid.columns.each { column ->
+                switch(column.type.getSimpleName()) {
+                    case "String":
+                        searchFilter.put("metadata." + column.id, event.getText())
+                        break
+                    case "Double":
+                        searchFilter.put("metadata." + column.id, event.getText().toDouble())
+                        break
+                }
+
+            }
+
+            searchObject = searchFilter
+        }
+
         documentsDl.load()
-      //  fillGridWithData(event.getText())
+
     }
 
 
@@ -220,19 +243,20 @@ class Documents extends Screen {
                         documentsDc.addProperty(fieldname, String.class)
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
+                        documentsDataGrid.getColumn(fieldname).setSortable(false)
                         break
                     case FieldType.DOUBLE:
                         documentsDc.addProperty(fieldname, Double.class)
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
-
+                        documentsDataGrid.getColumn(fieldname).setSortable(false)
                         break
                     case FieldType.DATE:
                         documentsDc.addProperty(fieldname, Date.class)
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname))
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
-                        //   ocumentsDataGrid.sort(fieldname, DataGrid.SortDirection.ASCENDING)
-                        //   documentsDataGrid.getColumn(fieldname).setRenderer(new WebDateRenderer(mongoConfig.getDateFormat()))
+                        documentsDataGrid.getColumn(fieldname).setRenderer(new WebDateRenderer(mongoConfig.getDateFormat()))
+                        documentsDataGrid.getColumn(fieldname).setSortable(false)
                         break
                 }
 
@@ -283,80 +307,9 @@ class Documents extends Screen {
 
     }
 
-
-    def fillGridWithData(String searchFor, String sortField) {
-
-        try {
-
-
-            documentsDc.items = null
-
-
-            def mongoDocuments = mongoService.getMongoData(databaseParam.getValue(), filterObject)
-
-            mongoDocuments.each {MongoTempDocument mongoTempDocument ->
-
-                // create KeyValueEntity instances
-                KeyValueEntity entity = new KeyValueEntity()
-
-                entity.setValue("ID", mongoTempDocument.id)
-                entity.setValue("mimetype", mongoTempDocument.mimetype)
-
-                boolean searchHit = false
-
-                mongoTempDocument.mongoFields.each {field ->
-
-                    if (searchFor.trim() != "") {
-
-                        // We need to filter
-                        if (!searchHit) {
-
-                            if (field.getValue().toString().toUpperCase().contains(searchFor.toUpperCase())) {
-                                searchHit = true
-                            }
-
-                        }
-
-                    } else {
-                        searchHit = true
-                    }
-
-
-                    entity.setValue(field.name, field.value)
-                }
-
-                if (searchHit) {
-                    documentsDc.getMutableItems().add(entity)
-                }
-
-            }
-
-
-            if (!sortField.isEmpty()) {
-                documentsDataGrid.sort(sortField, DataGrid.SortDirection.DESCENDING)
-            }
-
-
-            // Load first displayed record in grid
-            if (documentsDc.items.size() > 0) {
-                documentsDataGrid.setSelected(documentsDc.getItems().first())
-            } else {
-                notifications.create().withDescription(messageBundle.getMessage("nodocuments")).show()
-            }
-
-
-        } catch (RuntimeException ex) {
-
-            notifications.create().withDescription(ex.getMessage()).show()
-
-        }
-
-
-    }
-
     @Install(to = "documentsDataGrid", subject = "rowsCountTotalCountDelegate")
     private Long documentsDataGridRowsCountTotalCountDelegate(DataLoadContext dataLoadContext) {
-        return 0L
+        return mongoService.getMongoDataCount(databaseParam.getValue(), filterObject)
     }
 
     @Install(to = "documentsDl", target = Target.DATA_LOADER)
@@ -368,7 +321,7 @@ class Documents extends Screen {
             int pageSize = documentsDl.getMaxResults()
           //  int page = documentsDl.getFirstResult() / pageSize + 1;
 
-            def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, documentsDl.getFirstResult(), pageSize)
+            def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, searchObject,  documentsDl.getFirstResult(), pageSize)
 
             mongoDocuments.each { doc->
 
