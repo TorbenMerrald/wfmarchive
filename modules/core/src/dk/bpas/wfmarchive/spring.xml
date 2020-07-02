@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:camel="http://camel.apache.org/schema/spring"
+       xmlns:camel="http://camel.apache.org/schema/spring" xmlns:cache="http://www.springframework.org/schema/cache"
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-           http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd"
+           http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd http://www.springframework.org/schema/cache http://www.springframework.org/schema/cache/spring-cache.xsd"
        xmlns:context="http://www.springframework.org/schema/context">
     <camelContext id="camelContext" xmlns="http://camel.apache.org/schema/spring">
         <!-- your Camel stuff goes here -->
     </camelContext>
+
+    <bean id="cacheManager"
+          class="org.springframework.cache.caffeine.CaffeineCacheManager"/>
 
     <!-- Annotation-based beans -->
     <context:component-scan base-package="dk.bpas.wfmarchive"/>

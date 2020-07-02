@@ -11,6 +11,7 @@ import dk.bpas.wfmarchive.service.MongoService
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.types.ObjectId
+import org.flowable.common.engine.api.FlowableException
 import org.flowable.common.engine.api.delegate.Expression
 import org.flowable.engine.delegate.DelegateExecution
 import org.flowable.engine.delegate.JavaDelegate
@@ -30,43 +31,62 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
     @Override
     void execute(DelegateExecution execution) {
 
-        DataManager dataManager = AppBeans.get(DataManager.class)
-        MongoService mongoService = AppBeans.get(MongoService.class)
+        try {
 
-        String database = database.getValue(execution)
-        String documentid = documentId.getValue(execution)
-        DocumentType documentType = documentType.getValue(execution)
+            DataManager dataManager = AppBeans.get(DataManager.class)
+            MongoService mongoService = AppBeans.get(MongoService.class)
 
-        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
-        MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+            String database = database.getValue(execution)
+            String documentid = documentId.getValue(execution)
+            String documentType = documentType.getValue(execution)
 
-        ObjectId objectId = new ObjectId(documentid)
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
-        Document mongoDocument = mongoCollection.find(eq("_id", objectId)).first()
+            ObjectId objectId = new ObjectId(documentid)
 
-        DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
+            Document mongoDocument = mongoCollection.find(eq("_id", objectId)).first()
 
-        def variablesMap = execution.getVariables()
+            List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
+                    .query("select e from wfmarchive_DocumentType e where e.database.name = :database and e.name = :doctype")
+                    .parameter("database", database)
+                    .parameter("doctype", documentType)
+                    .view("documentType-view")
+                    .list()
 
-        // Only update the fields which are defined on the documenttype
-        documentTypeInstance.documentfields.each {DocumentFields documentFields ->
-            // Document fieldname
-            String field = documentFields.name
-            // Does this fieldname exist on the process instance
-            if (variablesMap.containsKey(field)) {
-                def value = execution.getVariable(field)
-                switch (documentFields.documenttype) {
-                    case FieldType.DATE:
-                        // Convert an integer value of 20200520 to a real date
-                        mongoCollection.updateOne(mongoDocument, set("metadata.${field}", new SimpleDateFormat("yyyyMMdd").parse(value.toString())))
-                        break
-                    case FieldType.DOUBLE:
-                        mongoCollection.updateOne(mongoDocument, set("metadata.${field}", (Double) value))
-                        break
-                    default:
-                        mongoCollection.updateOne(mongoDocument, set("metadata.${field}", value.toString()))
+            DocumentType documentTypeInstance = docTypeList[0]
+
+            def variablesMap = execution.getVariables()
+
+            // Only update the fields which are defined on the documenttype
+            documentTypeInstance.documentfields.each {DocumentFields documentFields ->
+                // Document fieldname
+                String field = documentFields.name
+
+                // Does this fieldname exist on the process instance
+                if (variablesMap.containsKey(field)) {
+                    def value = execution.getVariable(field)
+
+                    log.info("The field ${field} with value ${value.toString()} exist on the documenttype - Lets update it")
+
+                    switch (documentFields.fieldtype) {
+                        case FieldType.DATE:
+                            // Convert an integer value of 20200520 to a real date
+                            mongoCollection.updateOne(mongoDocument, set("metadata.${field}", new SimpleDateFormat("yyyyMMdd").parse(value.toString())))
+                            break
+                        case FieldType.DOUBLE:
+                            mongoCollection.updateOne(mongoDocument, set("metadata.${field}", (Double) value))
+                            break
+                        default:
+                            mongoCollection.updateOne(mongoDocument, set("metadata.${field}", value.toString()))
+                    }
+                } else {
+                    log.info("The field ${field} does not exist on the documenttype - Just ignoring it")
                 }
             }
+
+        } catch (RuntimeException ex) {
+            throw new FlowableException(ex.getMessage())
         }
 
 
