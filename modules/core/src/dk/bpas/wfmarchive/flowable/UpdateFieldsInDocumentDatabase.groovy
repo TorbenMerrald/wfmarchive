@@ -4,6 +4,7 @@ import com.haulmont.cuba.core.global.AppBeans
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoDatabase
+import com.mongodb.client.model.UpdateOptions
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FieldType
@@ -16,7 +17,11 @@ import org.flowable.common.engine.api.delegate.Expression
 import org.flowable.engine.delegate.DelegateExecution
 import org.flowable.engine.delegate.JavaDelegate
 
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Updates.set;
@@ -32,6 +37,13 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
     void execute(DelegateExecution execution) {
 
         try {
+
+
+            String dateFormatStr = "yyyyMMdd"
+
+            DateTimeFormatter fDate = DateTimeFormatter.ofPattern(dateFormatStr)
+
+
 
             DataManager dataManager = AppBeans.get(DataManager.class)
             MongoService mongoService = AppBeans.get(MongoService.class)
@@ -58,6 +70,8 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
 
             def variablesMap = execution.getVariables()
 
+            if (!documentTypeInstance) throw new RuntimeException("The documentType: ${documentType} was not found in the configuration for ${database}")
+
             // Only update the fields which are defined on the documenttype
             documentTypeInstance.documentfields.each {DocumentFields documentFields ->
                 // Document fieldname
@@ -70,20 +84,29 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
                     log.info("The field ${field} with value ${value.toString()} exist on the documenttype - Lets update it")
 
                     switch (documentFields.fieldtype) {
-                        case FieldType.DATE:
-                            // Convert an integer value of 20200520 to a real date
-                            mongoCollection.updateOne(mongoDocument, set("metadata.${field}", new SimpleDateFormat("yyyyMMdd").parse(value.toString())))
+                        case FieldType.TEXT:
+                            def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value.toString()))
+                            log.info(ret.dump())
                             break
                         case FieldType.DOUBLE:
-                            mongoCollection.updateOne(mongoDocument, set("metadata.${field}", (Double) value))
+                            mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value))
                             break
+                        case FieldType.DATE:
+                            // Convert an integer value of 20200520 to a real date
+                            mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, new SimpleDateFormat("yyyyMMdd").parse(value.toString())))
+                            break
+
                         default:
-                            mongoCollection.updateOne(mongoDocument, set("metadata.${field}", value.toString()))
+                            def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value.toString()))
+                            log.info(ret.dump())
+                            break
                     }
+
                 } else {
                     log.info("The field ${field} does not exist on the documenttype - Just ignoring it")
                 }
             }
+
 
         } catch (RuntimeException ex) {
             throw new FlowableException(ex.getMessage())

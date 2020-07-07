@@ -228,7 +228,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager")
+    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager", key = "#archivingEvents.id")
     def ArchivingEvents getCachedArchivingInstance(ArchivingEvents archivingEvents) {
         ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
         return archivingEventsInstance
@@ -268,7 +268,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager")
+    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager", key="{#org, #archivingEvents.id, #key}")
     def getCachedFolderKeys(String org, ArchivingEvents archivingEvents, String key) {
 
         Organization organization

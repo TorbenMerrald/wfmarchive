@@ -74,7 +74,7 @@ class StartDocumentOnProcess {
                 this.errordescription = content?.errordescription?.text()
 
                 if (!response.isSuccessful()) {
-                    throw new RuntimeException(content?.errordescription.text())
+                    throw new RuntimeException(content?.errordescription?.text())
                 } else {
                     log.info("Document started successfully on process. The Mongo document id: ${this.documentid}")
                 }
