@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://activityInstanceDataBrowse.caption"
+        focusComponent="activityInstanceDatasTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.activityinstancedata">
+    <data readOnly="true">
+        <collection id="activityInstanceDatasDc"
+                    class="dk.bpas.wfmarchive.entity.ActivityInstanceData">
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="activityInstanceDatasTable"
+            spacing="true">
+        <groupTable id="activityInstanceDatasTable"
+                    width="100%"
+                    dataContainer="activityInstanceDatasDc" fixedGrouping="true">
+            <actions>
+                <action id="openProcessInstance" caption="msg://openProcessInstance" trackSelection="true"/>
+            </actions>
+            <columns>
+                <column id="processDefinitionKey"/>
+                <column id="processDefinitionName"/>
+                <column id="assignee"/>
+                <column id="activityType"/>
+                <column id="activityId"/>
+                <column id="activityName"/>
+                <column id="startTime"/>
+                <column id="processInstanceId"/>
+                <column id="executionId"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button action="activityInstanceDatasTable.openProcessInstance"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

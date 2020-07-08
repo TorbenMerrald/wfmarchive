@@ -29,6 +29,9 @@
             <item screen="bproc_AllTasks.browse"/>
             <item screen="bproc_DmnDecisionTableBrowse"/>
             <item screen="bproc_DecisionTableModelerScreen"/>
+            <item screen="bproc_JobData.browse" caption="mainMsg://menu_config.bproc_JobData.browse"/>
+            <item screen="wfmarchive_ActivityInstanceData.browse"
+                  caption="mainMsg://menu_config.wfmarchive_ActivityInstanceData.browse"/>
         </menu>
         <separator/>
         <item id="sec$User.browse"/>

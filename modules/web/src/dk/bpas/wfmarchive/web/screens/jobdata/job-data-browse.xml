@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://jobDataBrowse.caption"
+        focusComponent="jobDatasTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.jobdata">
+    <data readOnly="true">
+        <collection id="jobDatasDc"
+                    class="com.haulmont.addon.bproc.entity.JobData">
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="jobDatasTable"
+            spacing="true">
+        <table id="jobDatasTable"
+                    width="100%"
+                    dataContainer="jobDatasDc">
+            <actions>
+                <action id="manageFailedJob" caption="msg://manageFailedJob" trackSelection="true"/>
+                <action id="openProcessInstance" caption="msg://openProcessInstance" trackSelection="true"/>
+            </actions>
+            <columns>
+                <column id="createTime"/>
+                <column id="processDefinitionKey" type="string" caption="msg://processDefinitionKey"/>
+                <column id="exceptionMessage" maxTextLength="40"/>
+                <column id="processInstanceId"/>
+                <column id="executionId"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button action="jobDatasTable.manageFailedJob"/>
+                <button action="jobDatasTable.openProcessInstance"/>
+            </buttonsPanel>
+        </table>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

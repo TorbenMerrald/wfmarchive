@@ -2,17 +2,6 @@
 <project version="4">
   <component name="CubaPluginProjectSettings">
     <option name="pluralForms" value="false" />
-    <option name="excludedScripts">
-      <map>
-        <entry key="mssql">
-          <value>
-            <map>
-              <entry key="200707-2-updateActivityInstanceData01.sql" value="alter table WFMARCHIVE_ACTIVITY_INSTANCE_DATA alter column ID varchar(max) ;&#10;" />
-            </map>
-          </value>
-        </entry>
-      </map>
-    </option>
     <option name="stateVersion" value="1" />
     <option name="savedDbProperties">
       <list>
