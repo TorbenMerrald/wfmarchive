@@ -8,7 +8,7 @@ public interface MongoService {
     def getFieldsFromKey(String name)
 
     Foldertype getFolderTypeFromKey(String keyName)
-    def getMongoDataCount(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter)
+    def getMongoDataCount(String database, LinkedHashMap jsonFilter)
     def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter,int page, int pageSize)
     def getMongoData(String database, LinkedHashMap filterMap)
     def getMongoDataOne(String database, String documentid)

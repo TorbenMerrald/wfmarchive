@@ -169,7 +169,7 @@ public class MongoServiceBean implements MongoService {
     }
 
 
-    def getMongoDataCount(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter) {
+    def getMongoDataCount(String database, LinkedHashMap jsonFilter) {
 
         try {
 
@@ -183,19 +183,19 @@ public class MongoServiceBean implements MongoService {
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
-            BasicDBObject basicDBObject = new BasicDBObject()
+            Document foldersRoot = new Document()
+            Document folderKeysQuery = new Document()
 
             // Opbygning af søgekriteriet
             jsonFilter.each {entry ->
-                basicDBObject.put(entry.key.toString(), entry.value)
+                folderKeysQuery.append(entry.key.toString(), entry.value)
             }
 
-            // Implicit er der tale om en AND søgning
-            DBObject query = new BasicDBObject(basicDBObject)
+            foldersRoot.append("folders", folderKeysQuery)
 
-            log.debug(query.toMapString())
+            log.debug(foldersRoot.toMapString())
 
-            return mongoCollection.count(query)
+            return mongoCollection.countDocuments(foldersRoot)
 
 
         } catch (RuntimeException e) {
