@@ -10,7 +10,7 @@
                     view="folderKeys-view">
             <loader id="folderKeysCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_FolderKeys e order by e.foldertype.name asc, e.organization.externalkey asc, e.key asc]]>
+                    <![CDATA[select e from wfmarchive_FolderKeys e order by e.foldertype.id asc, e.organization.id asc, e.key asc]]>
                     <condition>
                         <and>
                             <c:jpql>
@@ -33,7 +33,7 @@
         </filter>
         <dataGrid id="folderKeysTable"
                   width="100%"
-                  dataContainer="folderKeysCollectionDc" reorderingAllowed="false">
+                  dataContainer="folderKeysCollectionDc" reorderingAllowed="false" sortable="false">
             <actions>
                 <action id="refresh" type="refresh"/>
                 <action id="selectKey"/>
