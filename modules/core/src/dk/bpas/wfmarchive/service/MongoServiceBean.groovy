@@ -218,32 +218,21 @@ public class MongoServiceBean implements MongoService {
 
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
 
-
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
-            BasicDBObject filterDBObject = new BasicDBObject()
-            BasicDBObject searchDBObject = new BasicDBObject()
+            Document foldersRoot = new Document()
+            Document folderKeysQuery = new Document()
 
             // Opbygning af søgekriteriet
             jsonFilter.each {entry ->
-                filterDBObject.put(entry.key.toString(), entry.value)
+                folderKeysQuery.append(entry.key.toString(), entry.value)
             }
 
-            // Tilføjelse af egen indtastet søgning
-            searchFilter.each {entry ->
-                searchDBObject.put(entry.key.toString(), entry.value)
-            }
+            foldersRoot.append("folders", folderKeysQuery)
 
-            // Implicit er der tale om en AND søgning
-            DBObject filterQuery = new BasicDBObject(filterDBObject)
-            DBObject searchQuery = new BasicDBObject(searchDBObject)
+            log.debug(foldersRoot.toMapString())
 
-            log.debug(filterQuery.toMapString())
-
-            Bson or = or(searchDBObject)
-            Bson and = and(filterDBObject, or)
-
-            MongoCursor<Document> iterator = mongoCollection.find(filterQuery).sort(new BasicDBObject("metadata.sortdate", -1)).skip(start).limit(pageSize).iterator()
+            MongoCursor<Document> iterator = mongoCollection.find(foldersRoot).skip(start).limit(pageSize).iterator()
 
             // Hent alle dokumenterne der er fundet
             while (iterator.hasNext()) {

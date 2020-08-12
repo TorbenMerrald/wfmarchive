@@ -172,6 +172,12 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                                 } else {
                                     log.warn("Unable to find blob record for ID: ${row.ID}")
+
+                                    // Now update the status, so that we know that the file has been migrated
+                                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 29 WHERE ID = ${row.ID}"
+                                    log.info(updateSql)
+                                    sql.execute(updateSql)
+
                                 }
 
                                 counter = counter + 1
@@ -179,6 +185,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                             }
 
 
+                        } else {
+                            log.warn("The documenttype ${docType} is not enabled - Please enable ....")
                         }
                     } else {
 
@@ -222,6 +230,12 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                 } catch (RuntimeException ex) {
                     log.warn(ex.getMessage())
+
+                    // Now update the status, so that we know that the there has been an error when converting this document
+                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 29 WHERE ID = ${row.ID}"
+                    log.info(updateSql)
+                    sql.execute(updateSql)
+
                 }
 
                 return "Migrated ${counter} documents"

@@ -17,6 +17,7 @@ import com.mongodb.client.MongoDatabase
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.gridfs.model.GridFSUploadOptions
+import com.mongodb.client.model.Updates
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
@@ -29,7 +30,9 @@ import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.Organization
 import groovy.json.JsonSlurper
 import groovy.util.slurpersupport.GPathResult
+import org.bson.BsonDateTime
 import org.bson.Document
+import org.bson.conversions.Bson
 import org.bson.types.ObjectId
 import org.slf4j.Logger
 import org.springframework.cache.annotation.Cacheable;
@@ -40,11 +43,17 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAmount
+import java.time.temporal.TemporalUnit
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Filters.exists
+import static com.mongodb.client.model.Filters.gte
+import static com.mongodb.client.model.Filters.lt
 import static com.mongodb.client.model.Updates.combine
 import static com.mongodb.client.model.Updates.set;
 import static com.mongodb.client.model.Updates.unset;
@@ -208,6 +217,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     docFolder.append("folders", folderMap)
 
                     fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
+                    fsFilesCollection.updateOne(eq("_id", fileId), set("foldersLastCalculated", new Date()))
 
                     UpdateFolderKeys(archivingEventsInstance, orgValue, keyValue, descrValue)
 
@@ -344,13 +354,19 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
+                def today = LocalDateTime.now()
+                def documentsWithOldFolderStructure = today.minus(2, ChronoUnit.DAYS)
+                fsFilesCollection.updateMany(lt("updateFolderTimeStamp", documentsWithOldFolderStructure), set("updateFolderTimeStamp", today) )
+
                 def nCount = fsFilesCollection.count()
                 def nStart = 0
                 def nBatch = 1000
 
                 while (nStart <= nCount) {
 
-                    MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                    MongoCursor<Document> iterator = fsFilesCollection.find(gte("updateFolderTimeStamp", today)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                    // MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+
                     while (iterator.hasNext()) {
 
                         Document doc = iterator.next()

@@ -105,6 +105,10 @@ class Documents extends Screen {
         }
     }
 
+    @Subscribe(id = "documentsDl", target = Target.DATA_LOADER)
+    void onDocumentsDlPostLoad(KeyValueCollectionLoader.PostLoadEvent event) {
+        documentsDataGrid.setSelected(event.getLoadedEntities()?.first())
+    }
 
     @Subscribe("searchParam")
     void onSearchParamTextChange(TextInputField.TextChangeEvent event) {

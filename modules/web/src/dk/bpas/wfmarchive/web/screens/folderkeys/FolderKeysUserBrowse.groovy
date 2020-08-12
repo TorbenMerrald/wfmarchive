@@ -62,8 +62,9 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
         screen.database = selectedFoldertype.database.name
         screen.key = selectedFoldertype.name
         String name = selectedFoldertype.name
+        String organization = folderKeys.organization.externalkey
         String key = folderKeys.key
-        screen.filterObject = ['folders.name':name, 'folders.key':key]
+        screen.filterObject = ['name':name, 'org':organization, 'key':key]
         screen.caption = folderKeys.key
 
         screens.show(screen)
