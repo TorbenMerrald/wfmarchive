@@ -24,20 +24,16 @@ import com.haulmont.cuba.gui.screen.Target
 import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
-import com.haulmont.cuba.web.gui.components.renderers.WebNumberRenderer
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
-import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.json.JsonSlurper
 import org.slf4j.Logger
 
 import javax.inject.Inject
 import java.text.DecimalFormat
-import java.text.NumberFormat
-import java.util.stream.Collectors
 
 @Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
@@ -46,7 +42,7 @@ import java.util.stream.Collectors
 class Documents extends Screen {
 
     String database
-    String key
+    String view
     String caption
 
     @Inject
@@ -98,7 +94,7 @@ class Documents extends Screen {
         // If this screen is called through the folder display, then we are not able to get the parameters from the querystring
         if (database) {
             databaseParam.setValue(database)
-            if (key) keyParam.setValue(key)
+            if (view) keyParam.setValue(view)
             if (caption) this.window.setCaption(caption)
             // fillGridWithData("", "")
             // documentsDl.load()
@@ -107,7 +103,11 @@ class Documents extends Screen {
 
     @Subscribe(id = "documentsDl", target = Target.DATA_LOADER)
     void onDocumentsDlPostLoad(KeyValueCollectionLoader.PostLoadEvent event) {
-        documentsDataGrid.setSelected(event.getLoadedEntities()?.first())
+        try {
+            documentsDataGrid.setSelected(event.getLoadedEntities().first())
+        } catch (RuntimeException re) {
+
+        }
     }
 
     @Subscribe("searchParam")
@@ -160,15 +160,15 @@ class Documents extends Screen {
                 log.debug(json.dump())
 
                 def database = json.database
-                def key = json.key
+                def view = json.view
                 def filter = json.filter
 
                 databaseParam.setValue(database.toString())
-                keyParam.setValue(key.toString())
+                keyParam.setValue(view.toString())
                 filterParam.setValue(filter.toMapString())
                 searchParam.setValue("")
 
-                log.info("Database ${database} - Key ${key} - Filter - ${filterObject.toMapString()}")
+                log.info("Database ${database} - View ${view} - Filter - ${filterObject.toMapString()}")
 
                 filterObject = filter
 
@@ -178,13 +178,13 @@ class Documents extends Screen {
                 log.debug(event.dump())
 
                 def database = event.getParams().get("database")
-                def key = event.getParams().get("key")
+                def view = event.getParams().get("view")
 
-                log.debug("Database: ${database}, Key: ${key}")
+                log.debug("Database: ${database}, View: ${view}")
 
                 def filter = [:]
                 event.getParams().each {param ->
-                    if (!(param.key in ['database', 'key'])) {
+                    if (!(param.key in ['database', 'view'])) {
                         filter.put(param.key.replace('_', '.'), param.value)
                     }
                 }
@@ -192,13 +192,13 @@ class Documents extends Screen {
                 log.debug("Filter: ${filter.toMapString()}")
 
                 databaseParam.setValue(database)
-                keyParam.setValue(key)
+                keyParam.setValue(view)
                 filterParam.setValue(filter.toMapString())
                 searchParam.setValue("")
 
                 filterObject = filter
 
-                log.info("Database ${database} - Key ${key} - Filter - ${filterObject.toMapString()}")
+                log.info("Database ${database} - Key ${view} - Filter - ${filterObject.toMapString()}")
 
             }
 
@@ -268,7 +268,7 @@ class Documents extends Screen {
             }
 
 
-          documentsDl.load() //  fillGridWithData("", sortField)
+            documentsDl.load() //  fillGridWithData("", sortField)
 
 
         } catch (RuntimeException ex) {
@@ -323,11 +323,11 @@ class Documents extends Screen {
             List<KeyValueEntity> keyValueEntityList = []
 
             int pageSize = documentsDl.getMaxResults()
-          //  int page = documentsDl.getFirstResult() / pageSize + 1;
+            //  int page = documentsDl.getFirstResult() / pageSize + 1;
 
-            def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, searchObject,  documentsDl.getFirstResult(), pageSize)
+            def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, searchObject, documentsDl.getFirstResult(), pageSize)
 
-            mongoDocuments.each { doc->
+            mongoDocuments.each {doc ->
 
                 KeyValueEntity entity = new KeyValueEntity()
 
