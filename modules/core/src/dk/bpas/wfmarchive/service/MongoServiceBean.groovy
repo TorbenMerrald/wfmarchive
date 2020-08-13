@@ -186,9 +186,14 @@ public class MongoServiceBean implements MongoService {
             Document foldersRoot = new Document()
             Document folderKeysQuery = new Document()
 
-            // Opbygning af søgekriteriet
+            // Opbygning af søgekriteriet for folderne
             jsonFilter.each {entry ->
-                folderKeysQuery.append(entry.key.toString(), entry.value)
+                if (entry.key.toString().contains('folders.')) {
+                    folderKeysQuery.append(entry.key.toString().replace('folders.',''), entry.value)
+                } else {
+                    // Alle andre parametre opfattes som søgekriterier
+                    foldersRoot.append(entry.key.toString(), entry.value)
+                }
             }
 
             foldersRoot.append("folders", folderKeysQuery)
@@ -223,9 +228,14 @@ public class MongoServiceBean implements MongoService {
             Document foldersRoot = new Document()
             Document folderKeysQuery = new Document()
 
-            // Opbygning af søgekriteriet
+            // Opbygning af søgekriteriet for folderne
             jsonFilter.each {entry ->
-                folderKeysQuery.append(entry.key.toString(), entry.value)
+                if (entry.key.toString().contains('folders.')) {
+                    folderKeysQuery.append(entry.key.toString().replace('folders.',''), entry.value)
+                } else {
+                    // Alle andre parametre opfattes som søgekriterier
+                    foldersRoot.append(entry.key.toString(), entry.value)
+                }
             }
 
             foldersRoot.append("folders", folderKeysQuery)
@@ -254,58 +264,58 @@ public class MongoServiceBean implements MongoService {
 
     }
 
-    def getMongoData(String database, LinkedHashMap jsonFilter) {
-
-        def mongoDocuments = []
-
-        try {
-
-            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
-                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
-                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-                mongoClient_From = new MongoClient(mongoClientURI_From)
-            }
-
-
-            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
-
-
-            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
-
-            BasicDBObject basicDBObject = new BasicDBObject()
-
-            // Opbygning af søgekriteriet
-            jsonFilter.each {entry ->
-                basicDBObject.put(entry.key.toString(), entry.value)
-            }
-
-
-            // Implicit er der tale om en AND søgning
-            DBObject query = new BasicDBObject(basicDBObject)
-
-            log.debug(query.toMapString())
-
-            MongoCursor<Document> iterator = mongoCollection.find(query).iterator()
-
-            // Hent alle dokumenterne der er fundet
-            while (iterator.hasNext()) {
-
-                // Klasse som temporært opbevarer feltværdierne
-                MongoTempDocument mongoDocument = new MongoTempDocument()
-                Document doc = iterator.next()
-                mongoDocuments.add(getMongoDocument(doc))
-
-            }
-
-            return mongoDocuments
-
-
-        } catch (RuntimeException e) {
-            mongoClient_From = null
-            throw new RuntimeException(e.getMessage())
-        }
-
-    }
+//    def getMongoData(String database, LinkedHashMap jsonFilter) {
+//
+//        def mongoDocuments = []
+//
+//        try {
+//
+//            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+//                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+//                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
+//                mongoClient_From = new MongoClient(mongoClientURI_From)
+//            }
+//
+//
+//            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+//
+//
+//            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+//
+//            BasicDBObject basicDBObject = new BasicDBObject()
+//
+//            // Opbygning af søgekriteriet
+//            jsonFilter.each {entry ->
+//                basicDBObject.put(entry.key.toString(), entry.value)
+//            }
+//
+//
+//            // Implicit er der tale om en AND søgning
+//            DBObject query = new BasicDBObject(basicDBObject)
+//
+//            log.debug(query.toMapString())
+//
+//            MongoCursor<Document> iterator = mongoCollection.find(query).iterator()
+//
+//            // Hent alle dokumenterne der er fundet
+//            while (iterator.hasNext()) {
+//
+//                // Klasse som temporært opbevarer feltværdierne
+//                MongoTempDocument mongoDocument = new MongoTempDocument()
+//                Document doc = iterator.next()
+//                mongoDocuments.add(getMongoDocument(doc))
+//
+//            }
+//
+//            return mongoDocuments
+//
+//
+//        } catch (RuntimeException e) {
+//            mongoClient_From = null
+//            throw new RuntimeException(e.getMessage())
+//        }
+//
+//    }
 
     def getMongoDataOne(String database, String documentid) {
 

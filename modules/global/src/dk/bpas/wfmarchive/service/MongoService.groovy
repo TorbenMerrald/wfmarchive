@@ -10,7 +10,7 @@ public interface MongoService {
     Foldertype getFolderTypeFromKey(String keyName)
     def getMongoDataCount(String database, LinkedHashMap jsonFilter)
     def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter,int page, int pageSize)
-    def getMongoData(String database, LinkedHashMap filterMap)
+    // def getMongoData(String database, LinkedHashMap filterMap)
     def getMongoDataOne(String database, String documentid)
     def getMongoDatabase(String database)
     def getTempFilePathFromMongo(String database, String id)
