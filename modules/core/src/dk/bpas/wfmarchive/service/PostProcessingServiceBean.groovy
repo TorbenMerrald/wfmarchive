@@ -164,4 +164,54 @@ public class PostProcessingServiceBean implements PostProcessingService {
         }
 
     }
+
+    @Override
+    def HentFinansDataFraA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KONCRN_NUM, String FIRMA_NUM, String BARCODE) {
+
+        def returnValues = [:]
+
+        if (!BARCODE) BARCODE = ""
+
+        if (!ObjectUtils.allNotNull([ARKIV, ITEMTYPE, ITEMNBR_NUM, KONCRN_NUM, FIRMA_NUM, BARCODE])) {
+            throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
+        }
+
+        String procedure = "call mltbpasutl.SPEA41RB ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}')"
+
+        log.info(procedure)
+
+        Connection conn = null
+
+        try {
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            returnValues.put("procedure", procedure)
+
+            // Now fire
+            def update = sql.rows(procedure)
+            if (update.size() == 0) {
+                throw new RuntimeException("Fejl opstået ved kald af - ${procedure}")
+            }
+
+            update.each {row ->
+                returnValues.put("returkode", row.returkode.trim())
+                returnValues.put("errormessage", row.fejltext.trim())
+                returnValues.put("wfmvalues", row.wfmvalues.trim())
+            }
+
+            return returnValues
+
+        }
+
+        catch (RuntimeException ex) {
+
+            throw new FlowableException(ex.getMessage())
+        }
+
+        finally {
+            conn?.close()
+        }
+
+    }
 }
