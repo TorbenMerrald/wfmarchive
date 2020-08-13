@@ -49,11 +49,10 @@ public class DocumentTypeServiceBean implements DocumentTypeService {
 
             }
 
-            // Copy all archivingevent on the documenttype
-            // TODO Det skal være de nye felter på den kopierede dokumenttype, som anvendes !!
-/*
+        /*    // Copy all archivingevent on the documenttype
             def listArchivingEvents = dataManager.load(ArchivingEvents.class)
                     .query('select e from wfmarchive_ArchivingEvents e where e.documenttype = :documenttype')
+                    .view("archivingEvents-view")
                     .parameter("documenttype", documentType)
                     .list()
 
@@ -62,10 +61,26 @@ public class DocumentTypeServiceBean implements DocumentTypeService {
                 ArchivingEvents archivingEventsCopy = metadata.getTools().copy(archivingEvents)
                 archivingEventsCopy.setId(UUID.randomUUID())
                 archivingEventsCopy.setDocumenttype(documentTypeCopy)
+
+                String keyFieldName = archivingEvents.getKeyfield().name
+                List<DocumentFields> listkeyfield = GetNewDocumentField(documentTypeCopy, keyFieldName)
+
+                archivingEventsCopy.setKeyfield(listkeyfield.first())
+
+                String descFieldName = archivingEvents.getDescfield().name
+                List<DocumentFields> listdescfield = GetNewDocumentField(documentTypeCopy, descFieldName)
+
+                archivingEventsCopy.setDescfield(listdescfield.first())
+
+                String orgFieldName = archivingEvents.getOrgfield().name
+                List<DocumentFields> listorgfield = GetNewDocumentField(documentTypeCopy, orgFieldName)
+
+                archivingEventsCopy.setOrgfield(listorgfield.first()
+                )
                 cc.addInstanceToCommit(archivingEventsCopy)
 
-            }
-*/
+            }*/
+
 
 
             dataManager.commit(cc)
@@ -81,6 +96,16 @@ public class DocumentTypeServiceBean implements DocumentTypeService {
         }
 
 
+    }
+
+    def List<DocumentFields> GetNewDocumentField(DocumentType documentTypeCopy, String keyFieldName) {
+        def listkeyfield = dataManager.load(DocumentFields.class)
+                .query('select e from wfmarchive_DocumentFields e where e.documenttype = :documenttype and e.name = :name')
+                .view("documentFields-view")
+                .parameter("documenttype", documentTypeCopy)
+                .parameter("name", keyFieldName)
+                .list()
+        return listkeyfield
     }
 
 
