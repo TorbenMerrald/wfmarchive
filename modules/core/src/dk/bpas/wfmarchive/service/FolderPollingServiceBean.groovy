@@ -38,7 +38,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
     @Override
     def Exec() {
 
-        // Polling over every defined
+        // Polling over every defined and enabled folder
         def folderPollingList = dataManager.load(FolderPolling.class)
                 .query('select e from wfmarchive_FolderPolling e where e.enabled = true')
                 .view("folderPolling-view")

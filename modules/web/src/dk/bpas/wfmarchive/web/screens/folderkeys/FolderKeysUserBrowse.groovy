@@ -10,7 +10,7 @@ import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.service.DatabaseService
-import dk.bpas.wfmarchive.web.screens.Documents
+import dk.bpas.wfmarchive.web.screens.documents.Documents
 import org.slf4j.Logger
 
 import javax.inject.Inject
