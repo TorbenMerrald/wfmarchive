@@ -497,7 +497,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         String documentType = metaData.getString("documentType")
 
-        StartDocumentOnPostProcess(documentType, fsFilesCollection, new ObjectId(fileId))
+        StartDocumentOnPostProcess(documentType, fsFilesCollection, new ObjectId(fileId), preprocess, workflow)
 
     }
 

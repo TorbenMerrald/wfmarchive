@@ -1,4 +1,4 @@
-package dk.bpas.wfmarchive.web.screens
+package dk.bpas.wfmarchive.web.screens.documents
 
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.DataLoadContext
@@ -6,6 +6,7 @@ import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.Route
+import com.haulmont.cuba.gui.components.Action
 import com.haulmont.cuba.gui.components.BrowserFrame
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.components.GroupBoxLayout
@@ -24,10 +25,13 @@ import com.haulmont.cuba.gui.screen.Target
 import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
+import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.service.ArchiveService
+import dk.bpas.wfmarchive.service.CustomControllerService
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.json.JsonSlurper
 import org.slf4j.Logger
@@ -88,6 +92,12 @@ class Documents extends Screen {
     private DecimalFormat percentFormat
     @Inject
     KeyValueCollectionLoader documentsDl
+    @Inject
+    CustomControllerService customControllerService
+    @Inject
+    ArchiveService archiveService
+    @Inject
+    ISeriesConfig ISeriesConfig
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -118,8 +128,8 @@ class Documents extends Screen {
         if (event.getText().toString().trim() == "") {
             searchObject = searchFilter
         } else {
-            documentsDataGrid.columns.each { column ->
-                switch(column.type.getSimpleName()) {
+            documentsDataGrid.columns.each {column ->
+                switch (column.type.getSimpleName()) {
                     case "String":
                         searchFilter.put("metadata." + column.id, event.getText())
                         break
@@ -362,5 +372,31 @@ class Documents extends Screen {
                 .show();
     }
 
+    @Subscribe("documentsDataGrid.startonflow")
+    void onDocumentsDataGridStartonflow(Action.ActionPerformedEvent event) {
 
+        try {
+
+            // Hvilket dokument står vi på
+            KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+
+            // Er der egentlig markeret et dokument
+            if (keyValueEntity) {
+
+                // Start dette dokument på O flow via preprocess "startonflow"
+                archiveService.StartDocumentOnPostProcess(databaseParam.getValue().toString(),
+                        keyValueEntity.getValue("ID").toString(), ISeriesConfig.getPreprocessName(), "O")
+                notifications.create(Notifications.NotificationType.TRAY).withCaption("The document was started on 'O' flow").show()
+
+            }
+
+        } catch (RuntimeException ex) {
+
+            // Der skete en fejl - Vis fejlmeldingen
+            notifications.create(Notifications.NotificationType.WARNING).withCaption(ex.getMessage()).show()
+
+        }
+
+
+    }
 }
