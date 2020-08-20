@@ -185,8 +185,6 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                             }
 
 
-                        } else {
-                            log.warn("The documenttype ${docType} is not enabled - Please enable ....")
                         }
                     } else {
 
