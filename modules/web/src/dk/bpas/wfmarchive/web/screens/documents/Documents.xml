@@ -8,7 +8,7 @@
         </keyValueCollection>
     </data>
     <layout expand="documentGroupBox" margin="true">
-        <groupBox id="documentGroupBox" orientation="horizontal" spacing="true" caption="Folder" expand="mainSplit">
+        <groupBox id="documentGroupBox" orientation="horizontal" spacing="true" caption="msg://Folder" expand="mainSplit">
             <hbox spacing="true" visible="false">
                 <textField id="filterParam"/>
                 <textField id="keyParam"/>
@@ -22,7 +22,7 @@
                       height="100%"
                       margin="true"
                       spacing="true">
-                    <textField id="searchParam" inputPrompt="Search..." visible="false"/>
+                    <textField id="searchParam" inputPrompt="msg://SearchInput" visible="false" caption="msg://search"/>
                     <buttonsPanel visible="false">
                         <button id="documentsDataGridFieldInfoBtn" action="documentsDataGrid.fieldInfo"
                                 caption="msg://fieldInfo"/>

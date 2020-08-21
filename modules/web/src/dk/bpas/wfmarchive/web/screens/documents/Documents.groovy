@@ -2,6 +2,7 @@ package dk.bpas.wfmarchive.web.screens.documents
 
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.DataLoadContext
+import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.Notifications
@@ -98,6 +99,8 @@ class Documents extends Screen {
     ArchiveService archiveService
     @Inject
     ISeriesConfig ISeriesConfig
+    @Inject
+    Messages messages
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -215,7 +218,10 @@ class Documents extends Screen {
 
         } catch (RuntimeException ex) {
 
-            notifications.create().withCaption("Error").withDescription(ex.getMessage()).show()
+            notifications.create(Notifications.NotificationType.ERROR)
+                    .withPosition(Notifications.Position.BOTTOM_RIGHT)
+                    .withCaption(ex.getMessage())
+                    .show();
 
         }
 
@@ -383,10 +389,12 @@ class Documents extends Screen {
             // Er der egentlig markeret et dokument
             if (keyValueEntity) {
 
+                def caption = messages.formatMessage(getClass(), "docstartedonflow", ISeriesConfig.getWorkflowManagerWorkflow())
+
                 // Start dette dokument på O flow via preprocess "startonflow"
                 archiveService.StartDocumentOnPostProcess(databaseParam.getValue().toString(),
-                        keyValueEntity.getValue("ID").toString(), ISeriesConfig.getPreprocessName(), "O")
-                notifications.create(Notifications.NotificationType.TRAY).withCaption("The document was started on 'O' flow").show()
+                        keyValueEntity.getValue("ID").toString(), ISeriesConfig.getPreprocessName(), ISeriesConfig.getWorkflowManagerWorkflow())
+                notifications.create(Notifications.NotificationType.TRAY).withCaption( caption).show()
 
             }
 
