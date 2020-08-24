@@ -753,11 +753,7 @@ public class ArchiveServiceBean implements ArchiveService {
                                 break
                             case FieldType.DATE:
                                 // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
-                                metaData.put(documentField.name, convertToDateViaInstant(LocalDate.parse(xmlValue, fDate))  {
-                                    return Date
-                                            .from(xmlValue.atZone(ZoneId.systemDefault())
-                                                    .toInstant());
-                                })
+                                metaData.put(documentField.name, LocalDate.parse(xmlValue, fDate))
                                 break
                             default:
                                 metaData.put(documentField.name, xmlValue)
