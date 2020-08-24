@@ -4,6 +4,7 @@ import com.haulmont.cuba.core.global.AppBeans
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoDatabase
+import com.mongodb.client.model.UpdateOptions
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FieldType
@@ -11,11 +12,16 @@ import dk.bpas.wfmarchive.service.MongoService
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.types.ObjectId
+import org.flowable.common.engine.api.FlowableException
 import org.flowable.common.engine.api.delegate.Expression
 import org.flowable.engine.delegate.DelegateExecution
 import org.flowable.engine.delegate.JavaDelegate
 
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Updates.set;
@@ -30,43 +36,80 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
     @Override
     void execute(DelegateExecution execution) {
 
-        DataManager dataManager = AppBeans.get(DataManager.class)
-        MongoService mongoService = AppBeans.get(MongoService.class)
+        try {
 
-        String database = database.getValue(execution)
-        String documentid = documentId.getValue(execution)
-        DocumentType documentType = documentType.getValue(execution)
 
-        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
-        MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+            String dateFormatStr = "yyyyMMdd"
 
-        ObjectId objectId = new ObjectId(documentid)
+            DateTimeFormatter fDate = DateTimeFormatter.ofPattern(dateFormatStr)
 
-        Document mongoDocument = mongoCollection.find(eq("_id", objectId)).first()
 
-        DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
 
-        def variablesMap = execution.getVariables()
+            DataManager dataManager = AppBeans.get(DataManager.class)
+            MongoService mongoService = AppBeans.get(MongoService.class)
 
-        // Only update the fields which are defined on the documenttype
-        documentTypeInstance.documentfields.each {DocumentFields documentFields ->
-            // Document fieldname
-            String field = documentFields.name
-            // Does this fieldname exist on the process instance
-            if (variablesMap.containsKey(field)) {
-                def value = execution.getVariable(field)
-                switch (documentFields.documenttype) {
-                    case FieldType.DATE:
-                        // Convert an integer value of 20200520 to a real date
-                        mongoCollection.updateOne(mongoDocument, set("metadata.${field}", new SimpleDateFormat("yyyyMMdd").parse(value.toString())))
-                        break
-                    case FieldType.DOUBLE:
-                        mongoCollection.updateOne(mongoDocument, set("metadata.${field}", (Double) value))
-                        break
-                    default:
-                        mongoCollection.updateOne(mongoDocument, set("metadata.${field}", value.toString()))
+            String database = database.getValue(execution)
+            String documentid = documentId.getValue(execution)
+            String documentType = documentType.getValue(execution)
+
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+
+            ObjectId objectId = new ObjectId(documentid)
+
+            Document mongoDocument = mongoCollection.find(eq("_id", objectId)).first()
+
+            List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
+                    .query("select e from wfmarchive_DocumentType e where e.database.name = :database and e.name = :doctype")
+                    .parameter("database", database)
+                    .parameter("doctype", documentType)
+                    .view("documentType-view")
+                    .list()
+
+            DocumentType documentTypeInstance = docTypeList[0]
+
+            def variablesMap = execution.getVariables()
+
+            if (!documentTypeInstance) throw new RuntimeException("The documentType: ${documentType} was not found in the configuration for ${database}")
+
+            // Only update the fields which are defined on the documenttype
+            documentTypeInstance.documentfields.each {DocumentFields documentFields ->
+                // Document fieldname
+                String field = documentFields.name
+
+                // Does this fieldname exist on the process instance
+                if (variablesMap.containsKey(field)) {
+                    def value = execution.getVariable(field)
+
+                    log.info("The field ${field} with value ${value.toString()} exist on the documenttype - Lets update it")
+
+                    switch (documentFields.fieldtype) {
+                        case FieldType.TEXT:
+                            def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value.toString()))
+                            log.info(ret.dump())
+                            break
+                        case FieldType.DOUBLE:
+                            mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value))
+                            break
+                        case FieldType.DATE:
+                            // Convert an integer value of 20200520 to a real date
+                            mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, new SimpleDateFormat("yyyyMMdd").parse(value.toString())))
+                            break
+
+                        default:
+                            def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value.toString()))
+                            log.info(ret.dump())
+                            break
+                    }
+
+                } else {
+                    log.info("The field ${field} does not exist on the documenttype - Just ignoring it")
                 }
             }
+
+
+        } catch (RuntimeException ex) {
+            throw new FlowableException(ex.getMessage())
         }
 
 

@@ -22,7 +22,6 @@
                 <textField id="stepsField" property="postprocessing"/>
                 <upload id="demofileField" property="demofile" fileStoragePutMode="IMMEDIATE"/>
                 <checkBox id="enabledField" property="enabled"/>
-
             </column>
         </form>
         <groupBox id="documentfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.documentfields">
@@ -31,6 +30,7 @@
                     <action id="create" type="create"/>
                     <action id="edit" type="edit"/>
                     <action id="remove" type="remove"/>
+                    <action id="copy"/>
                 </actions>
                 <columns>
                     <column id="name"/>
@@ -41,6 +41,7 @@
                     <button action="documentfieldsTable.create"/>
                     <button action="documentfieldsTable.edit"/>
                     <button action="documentfieldsTable.remove"/>
+                    <button id="documentfieldsTableCopyBtn" action="documentfieldsTable.copy"/>
                 </buttonsPanel>
             </table>
         </groupBox>
@@ -55,6 +56,7 @@
                     <column id="foldertype"/>
                     <column id="keyfield"/>
                     <column id="descfield"/>
+                    <column id="orgfield"/>
                 </columns>
                 <buttonsPanel>
                     <button action="archivingeventsTable.create"/>

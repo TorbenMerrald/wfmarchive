@@ -38,7 +38,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
     @Override
     def Exec() {
 
-        // Polling over every defined
+        // Polling over every defined and enabled folder
         def folderPollingList = dataManager.load(FolderPolling.class)
                 .query('select e from wfmarchive_FolderPolling e where e.enabled = true')
                 .view("folderPolling-view")
@@ -56,68 +56,77 @@ public class FolderPollingServiceBean implements FolderPollingService {
             // Using .done files to prevent file access problems
             new File(folderPolling.fromFolder).traverse(maxDepth: 0, type: FileType.FILES, nameFilter: ~/.*\.xml.done/) {File doneFile ->
 
-                if (doneFile.exists()) {
+                try {
 
-                    try {
+                    if (doneFile.exists()) {
 
-                        // Get the actual XML file which we want to process
-                        File xmlFile = new File(doneFile.getCanonicalPath().replace('.xml.done', '.xml'))
+                        try {
 
-                        // Mapping the fields from the xml file to the documenttype fields
-                        Document metaData = archiveService.getMetadataFromXmlFile(folderPolling, xmlFile)
+                            // Get the actual XML file which we want to process
+                            File xmlFile = new File(doneFile.getCanonicalPath().replaceAll("(?i).xml", ".xml.done"))
 
-                        String attachmentFile = xmlService.getAttachmentFileFromXmlFile(xmlFile)
+                            // Mapping the fields from the xml file to the documenttype fields
+                            Document metaData = archiveService.getMetadataFromXmlFile(folderPolling, xmlFile)
 
-                        File tmpFile = new File(attachmentFile)
-                        File pdfFile
+                            String attachmentFile = xmlService.getAttachmentFileFromXmlFile(xmlFile)
 
-                        if (!tmpFile.exists()) {
-                            pdfFile = new File(xmlFile.getParent() + "//" + attachmentFile)
-                        } else {
-                            pdfFile = new File(attachmentFile)
+                            File tmpFile = new File(attachmentFile)
+                            File pdfFile
+
+                            if (!tmpFile.exists()) {
+                                pdfFile = new File(xmlFile.getParent() + "//" + attachmentFile)
+                            } else {
+                                pdfFile = new File(attachmentFile)
+                            }
+
+                            if (!pdfFile.exists()) {
+                                throw new RuntimeException("The file ${attachmentFile} does not exist")
+                            }
+
+                            String contentType = tika.detect(pdfFile)
+
+                            // Archive the document directly in MongoDb
+                            FileInputStream stream = new FileInputStream(pdfFile)
+                            archiveService.AddDocument(mongoDatabase, folderPolling.mapping.documenttype, stream, attachmentFile, contentType, metaData)
+
+                            FileUtils.copyFileToDirectory(xmlFile, Paths.get(xmlFile.getParent(), '.camel').toFile())
+                            FileUtils.copyFileToDirectory(pdfFile, Paths.get(pdfFile.getParent(), '.camel').toFile())
+
+                            FileUtils.deleteQuietly(doneFile)
+                            FileUtils.deleteQuietly(xmlFile)
+                            FileUtils.deleteQuietly(new File(pdfFile.getCanonicalPath().replaceAll("(?i).pdf", ".pdf.done")))
+                            FileUtils.deleteQuietly(pdfFile)
+
+                            log.info(fileId.toString())
+
+
+                        } catch (RuntimeException e) {
+
+                            if (fileId) {
+                                archiveService.DeleteDocument(mongoDatabase, fileId)
+                            }
+
+                            FileUtils.copyFileToDirectory(doneFile, Paths.get(doneFile.getParent(), '.error').toFile())
+                            FileUtils.deleteQuietly(doneFile)
+
+                            throw new RuntimeException(e)
+
                         }
-
-                        if (!pdfFile.exists()) {
-                            throw new RuntimeException("The file ${attachmentFile} does not exist")
-                        }
-
-                        String contentType = tika.detect(pdfFile)
-
-                        // Archive the document directly in MongoDb
-                        FileInputStream stream = new FileInputStream(pdfFile)
-                        archiveService.AddDocument(mongoDatabase, folderPolling.mapping.documenttype, stream, attachmentFile, contentType, metaData)
-
-                        FileUtils.copyFileToDirectory(xmlFile, Paths.get(xmlFile.getParent(), '.camel').toFile())
-                        FileUtils.copyFileToDirectory(pdfFile, Paths.get(pdfFile.getParent(), '.camel').toFile())
-
-                        FileUtils.deleteQuietly(doneFile)
-                        FileUtils.deleteQuietly(xmlFile)
-                        FileUtils.deleteQuietly(new File(pdfFile.getCanonicalPath().replace('.pdf', '.pdf.done')))
-                        FileUtils.deleteQuietly(pdfFile)
-
-                        log.info(fileId.toString())
-
-
-                    } catch (RuntimeException e) {
-
-                        if (fileId) {
-                            archiveService.DeleteDocument(mongoDatabase, fileId)
-                        }
-
-                        FileUtils.copyFileToDirectory(doneFile, Paths.get(doneFile.getParent(), '.error').toFile())
-                        FileUtils.deleteQuietly(doneFile)
-
-                        throw new RuntimeException(e)
 
                     }
 
 
+                } catch (RuntimeException re) {
+                    log.warn(re.getMessage())
                 }
+
 
             }
 
 
         }
+
+        return "Finished polling"
 
     }
 }

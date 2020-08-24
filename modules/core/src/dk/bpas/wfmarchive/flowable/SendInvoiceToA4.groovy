@@ -17,7 +17,7 @@ public class SendInvoiceToA4 implements JavaDelegate {
     private Expression FIRMA_NUM
     private Expression KREDNR_NUM
     private Expression KREDFAKNR
-    private Expression INVDATE_NUM
+    private Expression INVDATE_DATE
     private Expression PURNO_NUM
     private Expression TOTAL_NUM
     private Expression APPROVER
@@ -33,7 +33,7 @@ public class SendInvoiceToA4 implements JavaDelegate {
         returnValues = postProcessingService.SendDataToA4(
                 (String) ARKIV.getValue(execution), (String) ITEMTYPE.getValue(execution), (String) ITEMNBR_NUM.getValue(execution),
                 (String) KONCRN_NUM.getValue(execution), (String) FIRMA_NUM.getValue(execution), (String) KREDNR_NUM.getValue(execution),
-                (String) KREDFAKNR.getValue(execution), (String) INVDATE_NUM.getValue(execution), (String) PURNO_NUM.getValue(execution),
+                (String) KREDFAKNR.getValue(execution), (Date) INVDATE_DATE.getValue(execution), (String) PURNO_NUM.getValue(execution),
                 (String) TOTAL_NUM.getValue(execution), (String) APPROVER.getValue(execution), (String) FIKART.getValue(execution),
                 (String) FIKID.getValue(execution)
         )

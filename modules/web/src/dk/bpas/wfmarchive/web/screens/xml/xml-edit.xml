@@ -20,6 +20,8 @@
                 <textArea id="descriptionField" property="description" width="100%"/>
                 <upload id="testFile" caption="msg://TestFile" fileStoragePutMode="IMMEDIATE"
                         uploadButtonCaption="Upload" showFileName="true" showClearButton="true" property="file"/>
+                <lookupField id="decimalFormatField" property="decimalFormat"/>
+                <lookupField id="dateFormatField" property="dateFormat"/>
             </column>
         </form>
         <groupBox id="xmltagsBox" caption="msg://dk.bpas.wfmarchive.entity/Xml.xmltags" showAsPanel="true">

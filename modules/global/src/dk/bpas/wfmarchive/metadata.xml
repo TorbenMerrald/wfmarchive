@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <metadata xmlns="http://schemas.haulmont.com/cuba/metadata.xsd">
 
-    <metadata-model root-package="dk.bpas.wfmarchive" namespace="wfmarchive"/>
+    <metadata-model root-package="dk.bpas.wfmarchive" namespace="wfmarchive">
+        <class>dk.bpas.wfmarchive.entity.ActivityInstanceData</class>
+    </metadata-model>
 
 </metadata>

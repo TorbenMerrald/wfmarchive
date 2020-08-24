@@ -4,6 +4,10 @@ package dk.bpas.wfmarchive.service
 import com.haulmont.addon.bproc.service.BprocRepositoryService
 import com.haulmont.addon.bproc.service.BprocRuntimeService
 import com.haulmont.addon.bproc.service.BprocTaskService
+import com.haulmont.cuba.core.EntityManager
+import com.haulmont.cuba.core.Persistence
+import com.haulmont.cuba.core.Query
+import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.BasicDBObject
@@ -13,6 +17,7 @@ import com.mongodb.client.MongoDatabase
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.gridfs.model.GridFSUploadOptions
+import com.mongodb.client.model.Updates
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
@@ -22,19 +27,33 @@ import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.FolderPolling
 import dk.bpas.wfmarchive.entity.Mapping
 import dk.bpas.wfmarchive.entity.MappingFields
+import dk.bpas.wfmarchive.entity.Organization
 import groovy.json.JsonSlurper
 import groovy.util.slurpersupport.GPathResult
+import org.bson.BsonDateTime
 import org.bson.Document
+import org.bson.conversions.Bson
 import org.bson.types.ObjectId
-import org.slf4j.Logger;
+import org.slf4j.Logger
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAmount
+import java.time.temporal.TemporalUnit
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Filters.exists
+import static com.mongodb.client.model.Filters.gte
+import static com.mongodb.client.model.Filters.lt
 import static com.mongodb.client.model.Updates.combine
 import static com.mongodb.client.model.Updates.set;
 import static com.mongodb.client.model.Updates.unset;
@@ -59,6 +78,12 @@ public class ArchiveServiceBean implements ArchiveService {
     BprocRepositoryService bprocRepositoryService
     @Inject
     ArchiveService archiveService
+    @Inject
+    Persistence persistence
+
+    final FOLDERSFIELDDOT = "maps."
+    final FOLDERSFIELD = "maps"
+
 
     @Override
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType) {
@@ -80,7 +105,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             ObjectId fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
 
-            log.info("A document was archived with the id: ${fileId.toString()} ")
+            log.info("A document was archived with the id: ${fileId.toString()} on documenttype: ${documentTypeInstance.name}")
 
             fileInputStream.close()
 
@@ -99,12 +124,11 @@ public class ArchiveServiceBean implements ArchiveService {
                     Map<String, Object> processVariables = new HashMap<>()
                     processVariables.put("database", documentTypeInstance.database.name)
                     processVariables.put("documentid", fileId.toString())
-                    // TODO - Fjern denne da informationen allerede skal ligge i metadata
-                    // processVariables.put("documentType", documentTypeInstance)
-                    // Send all other fields on the document as processVariables
                     metaData.each {field ->
                         processVariables.put(field.key, field.value)
                     }
+
+                    log.info("Trying to start document on postprocess: ${documentTypeInstance.postprocessing}")
                     bprocRuntimeService.startProcessInstanceByKey(documentTypeInstance.postprocessing, fileId.toString(), processVariables)
 
                 } catch (RuntimeException ex) {
@@ -127,7 +151,6 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-
     def UpdateFolder(String database, String fileId) {
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
@@ -144,11 +167,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
     def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
 
-        List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
-                .query("select e from wfmarchive_DocumentType e where e.name = :doctype")
-                .parameter("doctype", documentType)
-                .view("documentType-view")
-                .list()
+        List<DocumentType> docTypeList = getCachedDocumentType(documentType)
 
         if (docTypeList[0]) {
             UpdateFolder(docTypeList[0], fsFilesCollection, fileId)
@@ -157,6 +176,16 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
 
+    }
+
+    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager")
+    def List<DocumentType> getCachedDocumentType(String documentType) {
+        List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
+                .query("select e from wfmarchive_DocumentType e where e.name = :doctype")
+                .parameter("doctype", documentType)
+                .view("documentType-view")
+                .list()
+        return docTypeList
     }
 
     def UpdateFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
@@ -169,30 +198,32 @@ public class ArchiveServiceBean implements ArchiveService {
             Document docFolder
 
             // Delete old folders on the document if any exists
-            fsFilesCollection.updateOne(doc, unset("folders"))
+            fsFilesCollection.updateOne(doc, unset(getFOLDERSFIELD()))
 
             // Now see if there are any archiving events to fire
             documentType.archivingevents.each {ArchivingEvents archivingEvents ->
 
                 log.debug("Ready to save to folder ... ")
 
-                ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
+                ArchivingEvents archivingEventsInstance = getCachedArchivingInstance(archivingEvents)
 
                 def folderName = archivingEventsInstance.foldertype.name
-                def keyValue = metaData.getString(archivingEventsInstance.keyfield.name)
-                def descrValue = metaData.getString(archivingEventsInstance.descfield.name)
+                def keyValue = metaData.getString(archivingEventsInstance.keyfield?.name)
+                def descrValue = metaData.getString(archivingEventsInstance.descfield?.name)
+                def orgValue = metaData.getString(archivingEventsInstance.orgfield?.name)
 
                 // Do not try to archive in the folder if there is actually no keyValue for the folder
                 if (keyValue) {
 
-                    def folderMap = [name: folderName, key: keyValue.toString()]
+                    def folderMap = [name: folderName, org: orgValue.toString(), key: keyValue.toString()]
 
                     docFolder = new Document()
-                    docFolder.append("folders", folderMap)
+                    docFolder.append(getFOLDERSFIELD(), folderMap)
 
                     fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
+                    fsFilesCollection.updateOne(eq("_id", fileId), set("foldersLastCalculated", new Date()))
 
-                    UpdateFolderKeys(archivingEventsInstance, keyValue, descrValue)
+                    UpdateFolderKeys(archivingEventsInstance, orgValue, keyValue, descrValue)
 
                 } else {
                     log.warn("Foldername: ${folderName} - No key value for field ${archivingEventsInstance.keyfield.name} in document: ${fileId.toString()}")
@@ -211,22 +242,24 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    private def UpdateFolderKeys(ArchivingEvents archivingEvents, String key, String description) {
+    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager", key = "#archivingEvents.id")
+    def ArchivingEvents getCachedArchivingInstance(ArchivingEvents archivingEvents) {
+        ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
+        return archivingEventsInstance
+    }
+
+
+    private def UpdateFolderKeys(ArchivingEvents archivingEvents, String org, String key, String description) {
 
         try {
 
-            List<FolderKeys> folderKeys = dataManager.load(FolderKeys.class)
-                    .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
-                    .parameter("foldertype", archivingEvents.foldertype)
-                    .parameter("key", key)
-                    .view("folderKeys-view")
-                    .list()
+            def (List<FolderKeys> folderKeys, Organization organization) = getCachedFolderKeys(org, archivingEvents, key)
 
             if (folderKeys) {
 
                 FolderKeys folderK = folderKeys[0]
 
-                if (description.trim() != "") {
+                if (description) {
                     // If the description is not empty, then update it
                     folderK.description = description
                     dataManager.commit(folderK)
@@ -235,6 +268,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
                 folderKeysInstance.foldertype = archivingEvents.foldertype
+                folderKeysInstance.organization = organization
                 folderKeysInstance.key = key
                 folderKeysInstance.description = description
                 dataManager.commit(folderKeysInstance)
@@ -248,6 +282,51 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager", key="{#org, #archivingEvents.id, #key}")
+    def getCachedFolderKeys(String org, ArchivingEvents archivingEvents, String key) {
+
+        Organization organization
+
+        organization = null
+
+        List<FolderKeys> folderKeys
+
+        if (org) {
+            List<Organization> organizationList = dataManager.load(Organization.class)
+                    .query("select e from wfmarchive_Organization e where e.database = :database and e.externalkey = :org")
+                    .parameter("database", archivingEvents.documenttype.database)
+                    .parameter("org", org)
+                    .view("organization-view")
+                    .list()
+
+            if (organizationList) {
+                organization = organizationList[0]
+            } else {
+                throw new RuntimeException("Organization ${org} was not found - Please verify that an organization has been created")
+            }
+
+            folderKeys = dataManager.load(FolderKeys.class)
+                    .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.organization = :organization and e.key = :key")
+                    .parameter("foldertype", archivingEvents.foldertype)
+                    .parameter("organization", organization)
+                    .parameter("key", key)
+                    .view("folderKeys-view")
+                    .list()
+
+        } else {
+
+            folderKeys = dataManager.load(FolderKeys.class)
+                    .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
+                    .parameter("foldertype", archivingEvents.foldertype)
+                    .parameter("key", key)
+                    .view("folderKeys-view")
+                    .list()
+
+        }
+
+        return [folderKeys, organization]
+    }
+
     def RecalculateAllFolders() {
 
         List<Database> databaseList = dataManager.load(Database.class)
@@ -258,9 +337,18 @@ public class ArchiveServiceBean implements ArchiveService {
         def count = 0
         def countAll = 0
 
+
         databaseList.each {Database database ->
 
-            log.info("Starting to recalcule all folders for the database ${database.name}")
+            log.info("Starting to recalculate all folders for the database ${database.name}")
+
+            Transaction tx = persistence.createTransaction()
+            EntityManager em = persistence.getEntityManager()
+
+            Query query = em.createQuery("delete from wfmarchive_FolderKeys e")
+            query.executeUpdate()
+
+            tx.commit()
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
 
@@ -270,18 +358,36 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
+                def today = LocalDateTime.now()
+                def documentsWithOldFolderStructure = today.minus(2, ChronoUnit.DAYS)
+                fsFilesCollection.updateMany(lt("updateFolderTimeStamp", documentsWithOldFolderStructure), set("updateFolderTimeStamp", today) )
 
-                MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("dateCreated", -1)).iterator()
-                while (iterator.hasNext()) {
+                def nCount = fsFilesCollection.count()
+                def nStart = 0
+                def nBatch = 1000
 
-                    Document doc = iterator.next()
-                    Document metaData = (Document) doc.get("metadata")
-                    log.info(metaData.getString("documentType"))
+                while (nStart <= nCount) {
 
-                    UpdateFolder(metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
+                    MongoCursor<Document> iterator = fsFilesCollection.find(gte("updateFolderTimeStamp", today)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                    // MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
 
-                    count = count + 1
-                    countAll = countAll + 1
+                    while (iterator.hasNext()) {
+
+                        Document doc = iterator.next()
+                        Document metaData = (Document) doc.get("metadata")
+                        log.info(metaData.getString("documentType"))
+
+                        UpdateFolder(metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
+                        log.info("Folders updated")
+
+                        count = count + 1
+                        countAll = countAll + 1
+
+                    }
+
+                    nStart = nStart + nBatch
+
+                    log.info("Processed ${countAll} documents")
 
                 }
 
@@ -347,6 +453,75 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+    def CalculateFolderOnExistingDocuments(String existsFieldName, String notExistsStampFieldName) {
+
+        List<Database> databaseList = dataManager.load(Database.class)
+                .query("select e from wfmarchive_Database e")
+                .view("database-view")
+                .list()
+
+        def count = 0
+        def countAll = 0
+
+        databaseList.each {Database database ->
+
+            log.info("Starting to recalculate on field ${existsFieldName} for the database ${database.name}")
+
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
+
+
+            count = 0
+
+            if (mongoDatabase) {
+
+                MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+                MongoCursor<Document> iterator = fsFilesCollection.find(combine([exists(existsFieldName, true), exists(notExistsStampFieldName, false)])).iterator()
+
+                while (iterator.hasNext()) {
+
+                    Document doc = iterator.next()
+
+                    try {
+
+                        Document metaData = (Document) doc.get("metadata")
+
+                        if (metaData) {
+
+                            log.info(metaData.getString("documentType"))
+
+                            Object fileId = doc.getObjectId("_id")
+
+                            UpdateFolder(metaData.getString("documentType"), fsFilesCollection, fileId)
+
+                            fsFilesCollection.updateOne(doc, new Document('$push', new Document(notExistsStampFieldName, true)))
+
+                            count = count + 1
+                            countAll = countAll + 1
+
+                        }
+
+
+                    } catch (RuntimeException ex) {
+
+                        log.warn(ex.getMessage())
+
+                    }
+
+                }
+
+            }
+
+            log.info("Finished recalculating folders for ${count.toString()} documents in the database ${database.name}")
+
+        }
+
+        return "Finished recalculating ${countAll.toString()} documents"
+
+    }
+
+
+
 /**
  * Start document on workflow - used from iSeries - based on barcode search
  * @param database
@@ -395,7 +570,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         String documentType = metaData.getString("documentType")
 
-        StartDocumentOnPostProcess(documentType, fsFilesCollection, new ObjectId(fileId))
+        StartDocumentOnPostProcess(documentType, fsFilesCollection, new ObjectId(fileId), preprocess, workflow)
 
     }
 
@@ -520,8 +695,18 @@ public class ArchiveServiceBean implements ArchiveService {
     @Override
     def getMetadataFromXmlFile(FolderPolling folderPolling, File xml) {
 
-        DateTimeFormatter fDate = DateTimeFormatter.ofPattern( "yyyyMMdd" )
-        DateTimeFormatter fDateWithSeparator = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        String decimalFormatStr = folderPolling.mapping.xml.decimalFormat.getId()
+        String dateFormatStr = folderPolling.mapping.xml.dateFormat.getId()
+
+        DateTimeFormatter fDate = DateTimeFormatter.ofPattern(dateFormatStr)
+
+        DecimalFormat decimalFormat = new DecimalFormat();
+
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols();
+
+        symbols.setDecimalSeparator(decimalFormatStr.toCharacter());
+        decimalFormat.setDecimalFormatSymbols(symbols);
+
 
         // Prepare the XML file for mapping
         def xmlRelease = new XmlSlurper().parse(xml)
@@ -546,37 +731,44 @@ public class ArchiveServiceBean implements ArchiveService {
                     def xmlTag
                     def xmlValue
 
-                    if (!mappingFields.fixed) {
+                    try {
 
-                        xmlTag = mappingFields.xmltag.tag
-                        xmlValue = result."${xmlTag}".text()
+                        if (!mappingFields.fixed) {
 
-                    } else {
+                            xmlTag = mappingFields.xmltag.tag
+                            xmlValue = result."${xmlTag}".text()
 
-                        xmlValue = mappingFields.fixed
+                        } else {
 
-                    }
+                            xmlValue = mappingFields.fixed
+
+                        }
+
+                        switch (documentField.fieldtype) {
+                            case FieldType.TEXT:
+                                metaData.put(documentField.name, xmlValue)
+                                break
+                            case FieldType.DOUBLE:
+                                metaData.put(documentField.name, decimalFormat.parse(xmlValue).toDouble())
+                                break
+                            case FieldType.DATE:
+                                // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
+                                metaData.put(documentField.name, convertToDateViaInstant(LocalDate.parse(xmlValue, fDate))  {
+                                    return Date
+                                            .from(xmlValue.atZone(ZoneId.systemDefault())
+                                                    .toInstant());
+                                })
+                                break
+                            default:
+                                metaData.put(documentField.name, xmlValue)
+                                break
+                        }
 
 
-                    switch (documentField.fieldtype) {
-                        case FieldType.TEXT:
-                            metaData.put(documentField.name, xmlValue)
-                            break
-                        case FieldType.DOUBLE:
-                            metaData.put(documentField.name, xmlValue.toDouble())
-                            break
-                        case FieldType.DATE:
-                            // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
-                            if (xmlValue.length()==8){
-                                metaData.put(documentField.name, fDate.parse(xmlValue))
-                            } else if (xmlValue.length()==10) {
-                                metaData.put(documentField.name, fDateWithSeparator.parse(xmlValue))
-                            }
+                    } catch (RuntimeException ex) {
 
-                            break
-                        default:
-                            metaData.put(documentField.name, xmlValue)
-                            break
+                        throw new RuntimeException("Unable to parse the tag: ${xmlTag} with value: ${xmlValue} for field ${documentField.name}")
+
                     }
 
 
@@ -595,6 +787,12 @@ public class ArchiveServiceBean implements ArchiveService {
 
         return metaData
 
+    }
+
+    private Date convertToDateViaInstant(LocalDate dateToConvert) {
+        return Date.from(dateToConvert.atStartOfDay()
+                .atZone(ZoneId.systemDefault())
+                .toInstant());
     }
 
     private MappingFields getMappedField(Mapping mapping, DocumentFields documentField) {

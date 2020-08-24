@@ -28,6 +28,7 @@ class StartDocumentOnProcess {
 
         try {
 
+
             http = new HTTPBuilder(connectionparameters.url + ":" + connectionparameters.port)
 
             log.debug(http.uri.toString())

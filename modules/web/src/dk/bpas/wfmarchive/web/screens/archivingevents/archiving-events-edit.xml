@@ -13,7 +13,7 @@
         <collection id="documentFieldsDc" class="dk.bpas.wfmarchive.entity.DocumentFields" view="documentFields-view">
             <loader id="documentFieldsDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_DocumentFields e ]]>
+                    <![CDATA[select e from wfmarchive_DocumentFields e order by e.name]]>
                     <condition>
                         <and>
                             <c:jpql>
@@ -54,6 +54,13 @@
                         <action id="clear" type="picker_clear"/>
                     </actions>
                 </lookupPickerField>
+                <lookupPickerField id="orgfieldField" property="orgfield" optionsContainer="documentFieldsDc">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </lookupPickerField>
+
             </column>
         </form>
         <hbox id="editActions" spacing="true">

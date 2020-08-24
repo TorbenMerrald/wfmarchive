@@ -42,5 +42,8 @@ public interface ISeriesConfig extends Config {
     @Default("START_DOC_ON_WFM_WORKFLOW")
     String getPreprocessName();
 
+    @Property("iseries.integration.wfmworkflow")
+    @Default("O")
+    String getWorkflowManagerWorkflow();
 
 }

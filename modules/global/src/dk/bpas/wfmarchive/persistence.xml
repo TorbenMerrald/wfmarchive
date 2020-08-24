@@ -16,5 +16,6 @@
         <class>dk.bpas.wfmarchive.entity.ArchivingEvents</class>
         <class>dk.bpas.wfmarchive.entity.Database</class>
         <class>dk.bpas.wfmarchive.entity.FolderKeys</class>
+        <class>dk.bpas.wfmarchive.entity.Organization</class>
     </persistence-unit>
 </persistence>

@@ -26,6 +26,9 @@
                 <entry key="wfmarchive_ConfigService" value="dk.bpas.wfmarchive.service.ConfigService"/>
                 <entry key="wfmarchive_ISeriesIntegrationService"
                        value="dk.bpas.wfmarchive.service.ISeriesIntegrationService"/>
+                <entry key="wfmarchive_DocumentTypeService" value="dk.bpas.wfmarchive.service.DocumentTypeService"/>
+                <entry key="wfmarchive_ActivityInstanceDataService"
+                       value="dk.bpas.wfmarchive.service.ActivityInstanceDataService"/>
             </map>
         </property>
     </bean>

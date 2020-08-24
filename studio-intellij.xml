@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="CubaPluginProjectSettings">
-    <option name="checkModelDbComp" value="false" />
     <option name="pluralForms" value="false" />
     <option name="stateVersion" value="1" />
     <option name="savedDbProperties">

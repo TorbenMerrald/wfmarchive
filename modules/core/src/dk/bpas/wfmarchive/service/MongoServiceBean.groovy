@@ -11,6 +11,7 @@ import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
+import com.mongodb.client.model.Filters
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
@@ -19,12 +20,14 @@ import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import dk.bpas.wfmarchive.pojos.MongoTempFields
 import groovy.util.logging.Slf4j
 import org.bson.Document
+import org.bson.conversions.Bson
 import org.bson.types.ObjectId
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
 
 import static com.mongodb.client.model.Filters.*
+import static com.mongodb.client.model.Filters.or
 import static com.mongodb.client.model.Updates.combine
 import static com.mongodb.client.model.Updates.set
 
@@ -48,6 +51,8 @@ public class MongoServiceBean implements MongoService {
     @Inject
     GlobalConfig globalConfig
 
+    final FOLDERSFIELDDOT = "maps."
+    final FOLDERSFIELD = "maps"
 
     @Override
     def getFieldsFromKey(String keyName) {
@@ -64,7 +69,8 @@ public class MongoServiceBean implements MongoService {
 
             if (foldertype) {
                 def foldertypefields = dataManager.load(FolderTypeFields.class).view("folderTypeFields-view")
-                        .query("select e from wfmarchive_FolderTypeFields e where e.foldertype.id = :id order by e.sortorder asc")
+                // Sorteringen af kolonnerne i oversigten over dokumenter, findes ved at sortere udfra feltet columnorder
+                        .query("select e from wfmarchive_FolderTypeFields e where e.foldertype.id = :id order by e.columnorder asc")
                         .parameter("id", foldertype.id)
                         .list()
 
@@ -126,6 +132,7 @@ public class MongoServiceBean implements MongoService {
 
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database)
 
+
             GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase)
 
             File tempFile = File.createTempFile("mongo", ".pdf", new File(globalConfig.tempDir))
@@ -164,8 +171,48 @@ public class MongoServiceBean implements MongoService {
         }
     }
 
-    def getMongoData(String database, LinkedHashMap jsonFilter) {
 
+    def getMongoDataCount(String database, LinkedHashMap jsonFilter) {
+
+        try {
+
+            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
+                mongoClient_From = new MongoClient(mongoClientURI_From)
+            }
+
+            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+
+            Document foldersRoot = new Document()
+            Document folderKeysQuery = new Document()
+
+            // Opbygning af søgekriteriet for folderne
+            jsonFilter.each {entry ->
+                if (entry.key.toString().contains(getFOLDERSFIELDDOT())) {
+                    folderKeysQuery.append(entry.key.toString().replace(getFOLDERSFIELDDOT(),''), entry.value)
+                } else {
+                    // Alle andre parametre opfattes som søgekriterier
+                    foldersRoot.append(entry.key.toString(), entry.value)
+                }
+            }
+
+            foldersRoot.append(getFOLDERSFIELD(), folderKeysQuery)
+
+            log.debug(foldersRoot.toMapString())
+
+            return mongoCollection.countDocuments(foldersRoot)
+
+
+        } catch (RuntimeException e) {
+            mongoClient_From = null
+            throw new RuntimeException(e.getMessage())
+        }
+    }
+
+    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter, int start, int pageSize) {
         def mongoDocuments = []
 
         try {
@@ -179,22 +226,26 @@ public class MongoServiceBean implements MongoService {
 
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
 
-
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
-            BasicDBObject basicDBObject = new BasicDBObject()
+            Document foldersRoot = new Document()
+            Document folderKeysQuery = new Document()
 
-            // Opbygning af søgekriteriet
+            // Opbygning af søgekriteriet for folderne
             jsonFilter.each {entry ->
-                basicDBObject.put(entry.key.toString(), entry.value)
+                if (entry.key.toString().contains(getFOLDERSFIELDDOT())) {
+                    folderKeysQuery.append(entry.key.toString().replace(getFOLDERSFIELDDOT(),''), entry.value)
+                } else {
+                    // Alle andre parametre opfattes som søgekriterier
+                    foldersRoot.append(entry.key.toString(), entry.value)
+                }
             }
 
-            // Implicit er der tale om en AND søgning
-            DBObject query = new BasicDBObject(basicDBObject)
+            foldersRoot.append(getFOLDERSFIELD(), folderKeysQuery)
 
-            log.debug(query.toMapString())
+            log.debug(foldersRoot.toMapString())
 
-            MongoCursor<Document> iterator = mongoCollection.find(query).iterator()
+            MongoCursor<Document> iterator = mongoCollection.find(foldersRoot).skip(start).limit(pageSize).iterator()
 
             // Hent alle dokumenterne der er fundet
             while (iterator.hasNext()) {
@@ -215,6 +266,59 @@ public class MongoServiceBean implements MongoService {
         }
 
     }
+
+//    def getMongoData(String database, LinkedHashMap jsonFilter) {
+//
+//        def mongoDocuments = []
+//
+//        try {
+//
+//            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+//                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+//                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
+//                mongoClient_From = new MongoClient(mongoClientURI_From)
+//            }
+//
+//
+//            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+//
+//
+//            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+//
+//            BasicDBObject basicDBObject = new BasicDBObject()
+//
+//            // Opbygning af søgekriteriet
+//            jsonFilter.each {entry ->
+//                basicDBObject.put(entry.key.toString(), entry.value)
+//            }
+//
+//
+//            // Implicit er der tale om en AND søgning
+//            DBObject query = new BasicDBObject(basicDBObject)
+//
+//            log.debug(query.toMapString())
+//
+//            MongoCursor<Document> iterator = mongoCollection.find(query).iterator()
+//
+//            // Hent alle dokumenterne der er fundet
+//            while (iterator.hasNext()) {
+//
+//                // Klasse som temporært opbevarer feltværdierne
+//                MongoTempDocument mongoDocument = new MongoTempDocument()
+//                Document doc = iterator.next()
+//                mongoDocuments.add(getMongoDocument(doc))
+//
+//            }
+//
+//            return mongoDocuments
+//
+//
+//        } catch (RuntimeException e) {
+//            mongoClient_From = null
+//            throw new RuntimeException(e.getMessage())
+//        }
+//
+//    }
 
     def getMongoDataOne(String database, String documentid) {
 
@@ -255,7 +359,6 @@ public class MongoServiceBean implements MongoService {
 
         mongoDocument.mimetype = doc.getString("contentType")
         mongoDocument.mongoFields = []
-
 
 
         // log.debug(metadata.toJson())
@@ -371,7 +474,7 @@ public class MongoServiceBean implements MongoService {
 
                     log.info("The subfolder '${subFolderName}' was found with ID: ${subFolderId}")
 
-                    MongoCursor<Document> docIterator = mongoDocumentCollection.find(eq("folders", subFolderId)).iterator()
+                    MongoCursor<Document> docIterator = mongoDocumentCollection.find(eq(getFOLDERSFIELD(), subFolderId)).iterator()
 
                     while (docIterator.hasNext()) {
 

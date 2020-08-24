@@ -10,7 +10,7 @@
                     view="folderKeys-view">
             <loader id="folderKeysCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_FolderKeys e order by e.foldertype.name asc, e.key asc]]>
+                    <![CDATA[select e from wfmarchive_FolderKeys e order by e.foldertype.id asc, e.organization.id asc, e.key asc]]>
                     <condition>
                         <and>
                             <c:jpql>
@@ -31,24 +31,20 @@
                 dataLoader="folderKeysCollectionDl">
             <properties include=".*"/>
         </filter>
-        <groupTable id="folderKeysTable"
-                    width="100%"
-                    dataContainer="folderKeysCollectionDc">
+        <dataGrid id="folderKeysTable"
+                  width="100%"
+                  dataContainer="folderKeysCollectionDc" reorderingAllowed="false" sortable="false">
             <actions>
                 <action id="refresh" type="refresh"/>
                 <action id="selectKey"/>
             </actions>
             <columns>
-                <column id="key"/>
-                <column id="description"/>
+                <column id="organization" property="organization"/>
+                <column id="key" property="key"/>
+                <column id="description" property="description"/>
             </columns>
             <rowsCount/>
-            <buttonsPanel id="buttonsPanel"
-                          alwaysVisible="true">
-
-                <button id="refreshBtn" action="folderKeysTable.refresh"/>
-            </buttonsPanel>
-        </groupTable>
+        </dataGrid>
         <hbox id="lookupActions" spacing="true" visible="false">
             <button action="lookupSelectAction"/>
             <button action="lookupCancelAction"/>

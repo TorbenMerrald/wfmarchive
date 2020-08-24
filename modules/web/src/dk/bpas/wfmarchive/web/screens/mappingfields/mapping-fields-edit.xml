@@ -8,12 +8,12 @@
         <instance id="mappingFieldsDc"
                   class="dk.bpas.wfmarchive.entity.MappingFields"
                   view="mappingFields-view">
-            <loader/>
+            <loader id="mappingFieldsDl"/>
         </instance>
         <collection id="xmltagsCol" class="dk.bpas.wfmarchive.entity.XmlTags" view="xmlTags-view">
-            <loader id="xmlTagsDl">
+            <loader id="xmlTagsDl" cacheable="true">
                 <query>
-                    <![CDATA[select e from wfmarchive_XmlTags e where e.xml = :parentXml]]>
+                    <![CDATA[select e from wfmarchive_XmlTags e]]>
                     <condition>
                         <and>
                             <c:jpql>
@@ -25,7 +25,7 @@
             </loader>
         </collection>
         <collection id="documentFieldsDc" class="dk.bpas.wfmarchive.entity.DocumentFields" view="documentFields-view">
-            <loader id="documentFieldsDl">
+            <loader id="documentFieldsDl" cacheable="true">
                 <query>
                     <![CDATA[select e from wfmarchive_DocumentFields e ]]>
                     <condition>

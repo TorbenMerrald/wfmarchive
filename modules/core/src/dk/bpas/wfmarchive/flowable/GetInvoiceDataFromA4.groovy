@@ -34,9 +34,11 @@ public class GetInvoiceDataFromA4 implements JavaDelegate {
                 (String) WORKFLOW.getValue(execution), (String) AGREEMENTID.getValue(execution), (String) APPROVER.getValue(execution)
         )
 
+
+
         returnValues.each {field ->
 
-            if (field.key == 'wfmvalues') {
+            if (field.key == 'wfmvalues' && (field.value)) {
 
                 def jsonSlurper = new JsonSlurper()
                 def obj = jsonSlurper.parseText(field.value)

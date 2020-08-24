@@ -4,16 +4,13 @@ import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.gui.Screens
 import com.haulmont.cuba.gui.components.Action
 import com.haulmont.cuba.gui.components.DataGrid
-import com.haulmont.cuba.gui.components.GroupTable
-import com.haulmont.cuba.gui.components.Table
 import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.model.CollectionLoader
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.service.DatabaseService
-import dk.bpas.wfmarchive.web.screens.Documents
-import groovy.json.JsonSlurper
+import dk.bpas.wfmarchive.web.screens.documents.Documents
 import org.slf4j.Logger
 
 import javax.inject.Inject
@@ -28,7 +25,7 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
     Screens screens
 
     @Inject
-    GroupTable<FolderKeys> folderKeysTable
+    DataGrid<FolderKeys> folderKeysTable
 
     public Foldertype selectedFoldertype
 
@@ -60,10 +57,11 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
         Documents screen = screens.create(Documents.class)
         FolderKeys folderKeys = folderKeysTable.getSingleSelected()
         screen.database = selectedFoldertype.database.name
-        screen.key = selectedFoldertype.name
+        screen.view = selectedFoldertype.name
         String name = selectedFoldertype.name
+        String organization = folderKeys.organization.externalkey
         String key = folderKeys.key
-        screen.filterObject = ['folders.name':name, 'folders.key':key]
+        screen.filterObject = ['maps.name':name, 'maps.org':organization, 'maps.key':key]
         screen.caption = folderKeys.key
 
         screens.show(screen)

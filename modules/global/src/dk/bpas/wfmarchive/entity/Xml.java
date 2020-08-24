@@ -38,6 +38,30 @@ public class Xml extends StandardEntity {
     @JoinColumn(name = "FILE_ID")
     protected FileDescriptor file;
 
+    @NotNull
+    @Column(name = "DECIMAL_FORMAT", nullable = false)
+    protected String decimalFormat;
+
+    @NotNull
+    @Column(name = "DATE_FORMAT", nullable = false)
+    protected String dateFormat;
+
+    public DateFormatEnum getDateFormat() {
+        return dateFormat == null ? null : DateFormatEnum.fromId(dateFormat);
+    }
+
+    public void setDateFormat(DateFormatEnum dateFormat) {
+        this.dateFormat = dateFormat == null ? null : dateFormat.getId();
+    }
+
+    public void setDecimalFormat(DecimalFormatEnum decimalFormat) {
+        this.decimalFormat = decimalFormat == null ? null : decimalFormat.getId();
+    }
+
+    public DecimalFormatEnum getDecimalFormat() {
+        return decimalFormat == null ? null : DecimalFormatEnum.fromId(decimalFormat);
+    }
+
     public Database getDatabase() {
         return database;
     }

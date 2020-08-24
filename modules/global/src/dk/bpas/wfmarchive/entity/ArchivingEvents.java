@@ -32,6 +32,18 @@ public class ArchivingEvents extends StandardEntity {
     @JoinColumn(name = "DESCFIELD_ID")
     protected DocumentFields descfield;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ORGFIELD_ID")
+    protected DocumentFields orgfield;
+
+    public DocumentFields getOrgfield() {
+        return orgfield;
+    }
+
+    public void setOrgfield(DocumentFields orgfield) {
+        this.orgfield = orgfield;
+    }
+
     public Foldertype getFoldertype() {
         return foldertype;
     }

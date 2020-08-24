@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_FOLDERTYPE drop column SORTTYPE__U24121 ;

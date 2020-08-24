@@ -40,7 +40,8 @@
 
             </column>
         </form>
-        <groupBox id="mappingfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Mapping.mappingfields">
+        <groupBox id="mappingfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Mapping.mappingfields"
+                  expand="mappingfieldsTable">
             <table id="mappingfieldsTable" dataContainer="mappingfieldsDc" width="100%" height="200px">
                 <actions>
                     <action id="create" type="create"/>
@@ -51,6 +52,7 @@
                     <column id="xmltag"/>
                     <column id="fixed"/>
                     <column id="documentfield"/>
+                    <column id="xmltag.testvalue"/>
                 </columns>
                 <buttonsPanel>
                     <button action="mappingfieldsTable.create"/>

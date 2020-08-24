@@ -19,6 +19,8 @@ import javax.inject.Inject
 @LoadDataBeforeShow
 class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
 
+
+
     @Inject
     CollectionLoader<DocumentFields> documentFieldsDl
 
@@ -32,6 +34,8 @@ class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
     LookupPickerField<DocumentFields> keyfieldField
     @Inject
     LookupPickerField<DocumentFields> descfieldField
+    @Inject
+    LookupPickerField<DocumentFields> orgfieldField
 
 
     @Subscribe
@@ -74,6 +78,16 @@ class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
 
     }
 
+    @Subscribe("orgfieldField.lookup")
+    void onOrgfieldFieldLookup(Action.ActionPerformedEvent event) {
+        // Manually calling the lookup screen
+        DocumentFieldsBrowse screen = screenBuilders.lookup(orgfieldField)
+                .withScreenClass(DocumentFieldsBrowse.class)
+                .build()
 
+        // Setting the destination to use for filtering the fields
+        screen.setDocumentType(parentDocumenttype)
+        screen.show()
+    }
 
 }

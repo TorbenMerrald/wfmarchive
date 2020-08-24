@@ -10,7 +10,7 @@
                     view="documentType-view">
             <loader id="documentTypeCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_DocumentType e where e.database=:database]]>
+                    <![CDATA[select e from wfmarchive_DocumentType e where e.database=:database order by e.name]]>
                 </query>
             </loader>
         </collection>
@@ -32,6 +32,7 @@
                 <action id="edit" type="edit"/>
                 <action id="remove" type="remove"/>
                 <action id="verifyAllFields"/>
+                <action id="copy"/>
             </actions>
             <columns>
                 <column id="enabled"/>
@@ -46,7 +47,9 @@
                 <button id="editBtn" action="documentTypeTable.edit"/>
                 <button id="removeBtn" action="documentTypeTable.remove"/>
                 <button id="documentTypeTableVerifyAllFieldsBtn" action="documentTypeTable.verifyAllFields"
-                        caption="msg://verifyfields"/>
+                        caption="msg://verifyfields" icon="ANGELLIST"/>
+                <button id="documentTypeTableCopyBtn" action="documentTypeTable.copy" caption="msg://copyBtn"
+                        icon="COPY"/>
             </buttonsPanel>
         </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">

@@ -37,6 +37,7 @@
                 <column id="foldertype"/>
                 <column id="keyfield"/>
                 <column id="descfield"/>
+                <column id="orgfield"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"
