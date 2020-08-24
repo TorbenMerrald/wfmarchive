@@ -63,7 +63,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                         try {
 
                             // Get the actual XML file which we want to process
-                            File xmlFile = new File(doneFile.getCanonicalPath().replace('.xml.done', '.xml'))
+                            File xmlFile = new File(doneFile.getCanonicalPath().replaceAll("(?i).xml", ".xml.done"))
 
                             // Mapping the fields from the xml file to the documenttype fields
                             Document metaData = archiveService.getMetadataFromXmlFile(folderPolling, xmlFile)
@@ -94,7 +94,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
                             FileUtils.deleteQuietly(doneFile)
                             FileUtils.deleteQuietly(xmlFile)
-                            FileUtils.deleteQuietly(new File(pdfFile.getCanonicalPath().replace('.pdf', '.pdf.done')))
+                            FileUtils.deleteQuietly(new File(pdfFile.getCanonicalPath().replaceAll("(?i).pdf", ".pdf.done")))
                             FileUtils.deleteQuietly(pdfFile)
 
                             log.info(fileId.toString())

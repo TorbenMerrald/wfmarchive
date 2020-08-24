@@ -81,6 +81,10 @@ public class ArchiveServiceBean implements ArchiveService {
     @Inject
     Persistence persistence
 
+    final FOLDERSFIELDDOT = "maps."
+    final FOLDERSFIELD = "maps"
+
+
     @Override
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType) {
         AddDocument(database, documentType, fileInputStream, fileName, contentType, new Document())
@@ -194,7 +198,7 @@ public class ArchiveServiceBean implements ArchiveService {
             Document docFolder
 
             // Delete old folders on the document if any exists
-            fsFilesCollection.updateOne(doc, unset("folders"))
+            fsFilesCollection.updateOne(doc, unset(getFOLDERSFIELD()))
 
             // Now see if there are any archiving events to fire
             documentType.archivingevents.each {ArchivingEvents archivingEvents ->
@@ -214,7 +218,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     def folderMap = [name: folderName, org: orgValue.toString(), key: keyValue.toString()]
 
                     docFolder = new Document()
-                    docFolder.append("folders", folderMap)
+                    docFolder.append(getFOLDERSFIELD(), folderMap)
 
                     fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
                     fsFilesCollection.updateOne(eq("_id", fileId), set("foldersLastCalculated", new Date()))
@@ -449,6 +453,75 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+    def CalculateFolderOnExistingDocuments(String existsFieldName, String notExistsStampFieldName) {
+
+        List<Database> databaseList = dataManager.load(Database.class)
+                .query("select e from wfmarchive_Database e")
+                .view("database-view")
+                .list()
+
+        def count = 0
+        def countAll = 0
+
+        databaseList.each {Database database ->
+
+            log.info("Starting to recalculate on field ${existsFieldName} for the database ${database.name}")
+
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
+
+
+            count = 0
+
+            if (mongoDatabase) {
+
+                MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+                MongoCursor<Document> iterator = fsFilesCollection.find(combine([exists(existsFieldName, true), exists(notExistsStampFieldName, false)])).iterator()
+
+                while (iterator.hasNext()) {
+
+                    Document doc = iterator.next()
+
+                    try {
+
+                        Document metaData = (Document) doc.get("metadata")
+
+                        if (metaData) {
+
+                            log.info(metaData.getString("documentType"))
+
+                            Object fileId = doc.getObjectId("_id")
+
+                            UpdateFolder(metaData.getString("documentType"), fsFilesCollection, fileId)
+
+                            fsFilesCollection.updateOne(doc, new Document('$push', new Document(notExistsStampFieldName, true)))
+
+                            count = count + 1
+                            countAll = countAll + 1
+
+                        }
+
+
+                    } catch (RuntimeException ex) {
+
+                        log.warn(ex.getMessage())
+
+                    }
+
+                }
+
+            }
+
+            log.info("Finished recalculating folders for ${count.toString()} documents in the database ${database.name}")
+
+        }
+
+        return "Finished recalculating ${countAll.toString()} documents"
+
+    }
+
+
+
 /**
  * Start document on workflow - used from iSeries - based on barcode search
  * @param database
@@ -680,7 +753,11 @@ public class ArchiveServiceBean implements ArchiveService {
                                 break
                             case FieldType.DATE:
                                 // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
-                                metaData.put(documentField.name, convertToDateViaInstant(LocalDate.parse(xmlValue, fDate)))
+                                metaData.put(documentField.name, convertToDateViaInstant(LocalDate.parse(xmlValue, fDate))  {
+                                    return Date
+                                            .from(xmlValue.atZone(ZoneId.systemDefault())
+                                                    .toInstant());
+                                })
                                 break
                             default:
                                 metaData.put(documentField.name, xmlValue)

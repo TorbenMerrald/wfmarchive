@@ -51,6 +51,8 @@ public class MongoServiceBean implements MongoService {
     @Inject
     GlobalConfig globalConfig
 
+    final FOLDERSFIELDDOT = "maps."
+    final FOLDERSFIELD = "maps"
 
     @Override
     def getFieldsFromKey(String keyName) {
@@ -130,6 +132,7 @@ public class MongoServiceBean implements MongoService {
 
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database)
 
+
             GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase)
 
             File tempFile = File.createTempFile("mongo", ".pdf", new File(globalConfig.tempDir))
@@ -188,15 +191,15 @@ public class MongoServiceBean implements MongoService {
 
             // Opbygning af søgekriteriet for folderne
             jsonFilter.each {entry ->
-                if (entry.key.toString().contains('folders.')) {
-                    folderKeysQuery.append(entry.key.toString().replace('folders.',''), entry.value)
+                if (entry.key.toString().contains(getFOLDERSFIELDDOT())) {
+                    folderKeysQuery.append(entry.key.toString().replace(getFOLDERSFIELDDOT(),''), entry.value)
                 } else {
                     // Alle andre parametre opfattes som søgekriterier
                     foldersRoot.append(entry.key.toString(), entry.value)
                 }
             }
 
-            foldersRoot.append("folders", folderKeysQuery)
+            foldersRoot.append(getFOLDERSFIELD(), folderKeysQuery)
 
             log.debug(foldersRoot.toMapString())
 
@@ -230,15 +233,15 @@ public class MongoServiceBean implements MongoService {
 
             // Opbygning af søgekriteriet for folderne
             jsonFilter.each {entry ->
-                if (entry.key.toString().contains('folders.')) {
-                    folderKeysQuery.append(entry.key.toString().replace('folders.',''), entry.value)
+                if (entry.key.toString().contains(getFOLDERSFIELDDOT())) {
+                    folderKeysQuery.append(entry.key.toString().replace(getFOLDERSFIELDDOT(),''), entry.value)
                 } else {
                     // Alle andre parametre opfattes som søgekriterier
                     foldersRoot.append(entry.key.toString(), entry.value)
                 }
             }
 
-            foldersRoot.append("folders", folderKeysQuery)
+            foldersRoot.append(getFOLDERSFIELD(), folderKeysQuery)
 
             log.debug(foldersRoot.toMapString())
 
@@ -471,7 +474,7 @@ public class MongoServiceBean implements MongoService {
 
                     log.info("The subfolder '${subFolderName}' was found with ID: ${subFolderId}")
 
-                    MongoCursor<Document> docIterator = mongoDocumentCollection.find(eq("folders", subFolderId)).iterator()
+                    MongoCursor<Document> docIterator = mongoDocumentCollection.find(eq(getFOLDERSFIELD(), subFolderId)).iterator()
 
                     while (docIterator.hasNext()) {
 
