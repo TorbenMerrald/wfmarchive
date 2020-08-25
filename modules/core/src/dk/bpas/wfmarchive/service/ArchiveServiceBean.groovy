@@ -208,7 +208,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 ArchivingEvents archivingEventsInstance = getCachedArchivingInstance(archivingEvents)
 
                 def folderName = archivingEventsInstance.foldertype.name
-                def keyValue = metaData.getString(archivingEventsInstance.keyfield?.name)
+                def keyValueTemp = metaData.get(archivingEventsInstance.keyfield?.name)
+                def keyValue = keyValueTemp.toString()
                 def descrValue = metaData.getString(archivingEventsInstance.descfield?.name)
                 def orgValue = metaData.getString(archivingEventsInstance.orgfield?.name)
 
@@ -753,7 +754,9 @@ public class ArchiveServiceBean implements ArchiveService {
                                 break
                             case FieldType.DATE:
                                 // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
+                                log.debug("Date value:" + xmlValue.toString())
                                 metaData.put(documentField.name, LocalDate.parse(xmlValue, fDate))
+                                log.debug("Date value is passed")
                                 break
                             default:
                                 metaData.put(documentField.name, xmlValue)
