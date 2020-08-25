@@ -58,7 +58,7 @@ public class MongoServiceBean implements MongoService {
     def getFieldsFromKey(String keyName) {
 
 
-        log.info("Retrieving fields for key: ${keyName}")
+        log.debug("Retrieving fields for key: ${keyName}")
 
         try {
 
@@ -97,7 +97,7 @@ public class MongoServiceBean implements MongoService {
     @Override
     Foldertype getFolderTypeFromKey(String keyName) {
 
-        log.info("Retrieving fields for key: ${keyName}")
+        log.debug("Retrieving fields for key: ${keyName}")
 
         try {
 

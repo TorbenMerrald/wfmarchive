@@ -156,8 +156,6 @@ class Documents extends Screen {
 
         try {
 
-            log.info('onUrlParamsChanged')
-
             String jsonEncoded = event.getParams().get("json")
 
             if (jsonEncoded) {
@@ -181,7 +179,7 @@ class Documents extends Screen {
                 filterParam.setValue(filter.toMapString())
                 searchParam.setValue("")
 
-                log.info("Database ${database} - View ${view} - Filter - ${filterObject.toMapString()}")
+                log.info("Viewing document - json - Database ${database} - View ${view} - Filter - ${filterObject.toMapString()}")
 
                 filterObject = filter
 
@@ -211,7 +209,7 @@ class Documents extends Screen {
 
                 filterObject = filter
 
-                log.info("Database ${database} - Key ${view} - Filter - ${filterObject.toMapString()}")
+                log.info("Viewing document - params - Database ${database} - Key ${view} - Filter - ${filterObject.toMapString()}")
 
             }
 
