@@ -46,7 +46,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
         folderPollingList.each {FolderPolling folderPolling ->
 
-            log.info("${folderPolling.name} - ${folderPolling.fromFolder}")
+            log.debug("${folderPolling.name} - ${folderPolling.fromFolder}")
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(folderPolling.database.name)
 
@@ -63,8 +63,9 @@ public class FolderPollingServiceBean implements FolderPollingService {
                         try {
 
                             // Get the actual XML file which we want to process
-                            File xmlFile = new File(doneFile.getCanonicalPath().replaceAll("(?i).xml", ".xml.done"))
-
+                            log.debug(doneFile.toString())
+                            File xmlFile = new File(doneFile.getCanonicalPath().replace(".xml.done", ".xml"))
+                            log.debug(xmlFile.toString())
                             // Mapping the fields from the xml file to the documenttype fields
                             Document metaData = archiveService.getMetadataFromXmlFile(folderPolling, xmlFile)
 
@@ -89,15 +90,17 @@ public class FolderPollingServiceBean implements FolderPollingService {
                             FileInputStream stream = new FileInputStream(pdfFile)
                             archiveService.AddDocument(mongoDatabase, folderPolling.mapping.documenttype, stream, attachmentFile, contentType, metaData)
 
+                            log.debug("Cleaning up in files")
+
                             FileUtils.copyFileToDirectory(xmlFile, Paths.get(xmlFile.getParent(), '.camel').toFile())
                             FileUtils.copyFileToDirectory(pdfFile, Paths.get(pdfFile.getParent(), '.camel').toFile())
 
                             FileUtils.deleteQuietly(doneFile)
                             FileUtils.deleteQuietly(xmlFile)
-                            FileUtils.deleteQuietly(new File(pdfFile.getCanonicalPath().replaceAll("(?i).pdf", ".pdf.done")))
+                            log.debug(pdfFile.toString())
+                            FileUtils.deleteQuietly(new File(pdfFile.getCanonicalPath().replace(".pdf", ".pdf.done")))
+                            FileUtils.deleteQuietly(new File(pdfFile.getCanonicalPath().replace(".PDF", ".PDF.done")))
                             FileUtils.deleteQuietly(pdfFile)
-
-                            log.info(fileId.toString())
 
 
                         } catch (RuntimeException e) {
