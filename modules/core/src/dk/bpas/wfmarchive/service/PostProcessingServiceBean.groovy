@@ -11,7 +11,9 @@ import org.springframework.stereotype.Service
 
 import javax.inject.Inject
 import java.sql.Connection
-import java.text.SimpleDateFormat;
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter;
 
 @Service(PostProcessingService.NAME)
 public class PostProcessingServiceBean implements PostProcessingService {
@@ -61,7 +63,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
     }
 
     @Override
-    def SendDataToA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KONCRN_NUM, String FIRMA_NUM, String KREDNR_NUM, String KREDFAKNR, Date INVDATE_DATE, String PURNO_NUM, String TOTAL_NUM, String APPROVER, String FIKART, String FIKID) {
+    def SendDataToA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KONCRN_NUM, String FIRMA_NUM, String KREDNR_NUM, String KREDFAKNR, LocalDate INVDATE_DATE, String PURNO_NUM, String TOTAL_NUM, String APPROVER, String FIKART, String FIKID) {
 
         def returnValues = [:]
 
@@ -69,8 +71,9 @@ public class PostProcessingServiceBean implements PostProcessingService {
 
         try {
 
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd")
-            String INVDATE_NUM = dateFormat.format(INVDATE_DATE)
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+            String INVDATE_NUM = INVDATE_DATE.format(formatter)
+
 
             if (!PURNO_NUM) PURNO_NUM = ""
             if (!APPROVER) APPROVER = ""
@@ -109,6 +112,57 @@ public class PostProcessingServiceBean implements PostProcessingService {
 
         catch (RuntimeException ex) {
            throw new FlowableException(ex.getMessage())
+        }
+
+        finally {
+            conn?.close()
+        }
+    }
+
+    @Override
+    def SendEDIDataToA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KREDNR_NUM, String KREDFAKNR, LocalDate INVDATE_DATE) {
+
+        def returnValues = [:]
+
+        Connection conn = null
+
+        try {
+
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+            String INVDATE_NUM = INVDATE_DATE.format(formatter)
+
+            if (!ObjectUtils.allNotNull([ARKIV, ITEMTYPE, ITEMNBR_NUM, KREDNR_NUM, KREDFAKNR, INVDATE_NUM])) {
+                throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
+            }
+
+
+            String procedure = "call mltbpasutl.SPEA43RA ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM})"
+
+            log.info(procedure)
+
+
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            returnValues.put("procedure", procedure)
+
+            // Now fire
+            def update = sql.rows(procedure)
+            if (update.size() == 0) {
+                throw new RuntimeException("Fejl opstået ved kald af - ${procedure}")
+            }
+
+            update.each {row ->
+                returnValues.put("returkode", row.returkode.trim())
+                returnValues.put("errormessage", row.fejltext.trim())
+            }
+
+            return returnValues
+
+        }
+
+        catch (RuntimeException ex) {
+            throw new FlowableException(ex.getMessage())
         }
 
         finally {
