@@ -5,7 +5,9 @@ import dk.bpas.wfmarchive.service.PostProcessingService
 import groovy.util.logging.Slf4j
 import org.flowable.common.engine.api.delegate.Expression
 import org.flowable.engine.delegate.DelegateExecution
-import org.flowable.engine.delegate.JavaDelegate;
+import org.flowable.engine.delegate.JavaDelegate
+
+import java.time.LocalDate;
 
 @Slf4j
 public class SendInvoiceToA4 implements JavaDelegate {
@@ -33,7 +35,7 @@ public class SendInvoiceToA4 implements JavaDelegate {
         returnValues = postProcessingService.SendDataToA4(
                 (String) ARKIV.getValue(execution), (String) ITEMTYPE.getValue(execution), (String) ITEMNBR_NUM.getValue(execution),
                 (String) KONCRN_NUM.getValue(execution), (String) FIRMA_NUM.getValue(execution), (String) KREDNR_NUM.getValue(execution),
-                (String) KREDFAKNR.getValue(execution), (Date) INVDATE_DATE.getValue(execution), (String) PURNO_NUM.getValue(execution),
+                (String) KREDFAKNR.getValue(execution), (LocalDate) INVDATE_DATE.getValue(execution), (String) PURNO_NUM.getValue(execution),
                 (String) TOTAL_NUM.getValue(execution), (String) APPROVER.getValue(execution), (String) FIKART.getValue(execution),
                 (String) FIKID.getValue(execution)
         )
