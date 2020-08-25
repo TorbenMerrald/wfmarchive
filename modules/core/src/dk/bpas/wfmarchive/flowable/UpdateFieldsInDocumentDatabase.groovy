@@ -8,6 +8,7 @@ import com.mongodb.client.model.UpdateOptions
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FieldType
+import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.util.logging.Slf4j
 import org.bson.Document
@@ -43,10 +44,9 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
 
             DateTimeFormatter fDate = DateTimeFormatter.ofPattern(dateFormatStr)
 
-
-
             DataManager dataManager = AppBeans.get(DataManager.class)
             MongoService mongoService = AppBeans.get(MongoService.class)
+            ArchiveService archiveService = AppBeans.get(ArchiveService.class)
 
             String database = database.getValue(execution)
             String documentid = documentId.getValue(execution)
@@ -92,8 +92,10 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
                             mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value))
                             break
                         case FieldType.DATE:
-                            // Convert an integer value of 20200520 to a real date
-                            mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, new SimpleDateFormat("yyyyMMdd").parse(value.toString())))
+                            // Convert an integer value of 20200520 to a real localdate
+                            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+                            LocalDate dateValue = LocalDate.parse(value.toString(), formatter)
+                            mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, dateValue))
                             break
 
                         default:
@@ -106,6 +108,9 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
                     log.info("The field ${field} does not exist on the documenttype - Just ignoring it")
                 }
             }
+
+            // Always update the folders on this document
+            archiveService.UpdateFolder(database, documentid)
 
 
         } catch (RuntimeException ex) {
