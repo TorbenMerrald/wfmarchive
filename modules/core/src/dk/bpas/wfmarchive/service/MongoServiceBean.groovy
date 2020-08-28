@@ -19,6 +19,8 @@ import dk.bpas.wfmarchive.pojos.Field
 import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import dk.bpas.wfmarchive.pojos.MongoTempFields
 import groovy.util.logging.Slf4j
+import org.apache.commons.io.FileUtils
+import org.apache.commons.io.FilenameUtils
 import org.bson.Document
 import org.bson.conversions.Bson
 import org.bson.types.ObjectId
@@ -132,10 +134,16 @@ public class MongoServiceBean implements MongoService {
 
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database)
 
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+
+            Document doc = (Document) mongoCollection.find(eq("_id", new ObjectId(id))).first()
+
+            String extension = FilenameUtils.getExtension(doc.getString("filename"))
 
             GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase)
 
-            File tempFile = File.createTempFile("mongo", ".pdf", new File(globalConfig.tempDir))
+
+            File tempFile = File.createTempFile("file-", "." + extension, new File(globalConfig.tempDir))
 
             log.debug(tempFile.toString())
 
@@ -358,6 +366,8 @@ public class MongoServiceBean implements MongoService {
         mongoDocument.id = doc.getObjectId("_id").toString()
 
         mongoDocument.mimetype = doc.getString("contentType")
+        mongoDocument.filename = doc.getString("filename")
+
         mongoDocument.mongoFields = []
 
 
