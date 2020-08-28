@@ -31,6 +31,7 @@ import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.pojo.MyStreamResource
 import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.CustomControllerService
 import dk.bpas.wfmarchive.service.MongoService
@@ -306,17 +307,15 @@ class Documents extends Screen {
 
             File oFile = new File(tempFile)
 
+            // Modificeret da der var en fejl i CUBA standard
+            StreamResource resource = new MyStreamResource();
+
             // Write to screen
-            StreamResource resource = image.createResource(StreamResource.class)
             resource.setStreamSupplier() {->
                 new FileInputStream(oFile)
             }
 
-
-            // resource.setMimeType(keyValueEntity.getValue("contentType").toString())
-            // TODO Hent den korrekt mimetype fra dokumentet
-            resource.setMimeType("application/pdf")
-
+            resource.setFileName(oFile.getName())
 
             image.setSource(resource)
 
@@ -347,6 +346,7 @@ class Documents extends Screen {
 
                 entity.setValue("ID", doc.id)
                 entity.setValue("mimetype", doc.mimetype)
+                entity.setValue("filename", doc.filename)
 
                 boolean searchHit = false
 
