@@ -35,8 +35,16 @@ public interface ISeriesConfig extends Config {
     String getDocumentMigrationBlobTable();
 
     @Property("iseries.integration.documentintegrationtable")
-    @Default("MLTBPASUTL.WFMSTFLWPA")
+    @Default("MLTBPASCPY.ARCITMPA")
     String getDocumentIntegrationTable();
+
+    @Property("iseries.integration.documentintegrationblobtable")
+    @Default("MLTBPASCPY.ARCBLBPA")
+    String getDocumentIntegrationBlobTable();
+
+    @Property("iseries.integration.documentworkflowtable")
+    @Default("MLTBPASUTL.WFMSTFLWPA")
+    String getDocumentWorkflowTable();
 
     @Property("iseries.integration.preprocess")
     @Default("START_DOC_ON_WFM_WORKFLOW")
