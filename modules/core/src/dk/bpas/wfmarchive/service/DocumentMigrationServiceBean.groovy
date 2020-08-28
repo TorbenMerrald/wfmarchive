@@ -58,6 +58,11 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
      */
     @Override
     def Exec(String database, String nRows, String isDemo) {
+        ExecOnSpecifiedTables(database, nRows, isDemo, ISeriesConfig.getDocumentMigrationTable(),ISeriesConfig.getDocumentMigrationBlobTable() )
+    }
+
+    @Override
+    def ExecOnSpecifiedTables(String database, String nRows, String isDemo, String table, String tableBlob) {
 
         Connection conn = null
 
@@ -69,9 +74,6 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
-
-            String table = ISeriesConfig.getDocumentMigrationTable()
-            String tableBlob = ISeriesConfig.getDocumentMigrationBlobTable()
 
             // Define the SELECT for the documents which we want to retrieve
             def selectDocuments = "SELECT " +

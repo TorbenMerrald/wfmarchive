@@ -18,6 +18,7 @@ import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.gridfs.model.GridFSUploadOptions
 import com.mongodb.client.model.Updates
+import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
@@ -83,6 +84,10 @@ public class ArchiveServiceBean implements ArchiveService {
 
     final FOLDERSFIELDDOT = "maps."
     final FOLDERSFIELD = "maps"
+    @Inject
+    DocumentMigrationService documentMigrationService
+    @Inject
+    ISeriesConfig ISeriesConfig
 
 
     @Override
@@ -149,6 +154,11 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
 
+    }
+
+    @Override
+    def PollIntegrationTablesForDocuments(String database, String nRows) {
+        documentMigrationService.ExecOnSpecifiedTables(database, nRows, false, ISeriesConfig.getDocumentIntegrationTable(), ISeriesConfig.getDocumentIntegrationBlobTable())
     }
 
     def UpdateFolder(String database, String fileId) {
