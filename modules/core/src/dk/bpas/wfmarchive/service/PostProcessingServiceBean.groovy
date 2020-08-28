@@ -75,7 +75,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
             String INVDATE_NUM = INVDATE_DATE.format(formatter)
 
 
-            if (!PURNO_NUM) PURNO_NUM = ""
+            if (!PURNO_NUM) PURNO_NUM = "0"
             if (!APPROVER) APPROVER = ""
             if (!FIKART) FIKART = ""
             if (!FIKID) FIKID = ""
