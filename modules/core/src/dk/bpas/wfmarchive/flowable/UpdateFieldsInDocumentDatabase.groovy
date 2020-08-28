@@ -93,9 +93,13 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
                             break
                         case FieldType.DATE:
                             // Convert an integer value of 20200520 to a real localdate
-                            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-                            LocalDate dateValue = LocalDate.parse(value.toString(), formatter)
-                            mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, dateValue))
+                            if (value.toString().length() == 8) {
+                                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+                                LocalDate dateValue = LocalDate.parse(value.toString(), formatter)
+                                mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, dateValue))
+                            } else {
+                                mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value))
+                            }
                             break
 
                         default:
