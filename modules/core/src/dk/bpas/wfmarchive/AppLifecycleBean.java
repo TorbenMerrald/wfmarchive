@@ -48,5 +48,7 @@ public class AppLifecycleBean {
         ProcessEngineConfiguration processEngineConfiguration = event.getProcessEngineConfiguration();
         ((ProcessEngineConfigurationImpl) processEngineConfiguration).setAsyncExecutorNumberOfRetries(3);
         ((ProcessEngineConfigurationImpl) processEngineConfiguration).setAsyncFailedJobWaitTime(120);
+        ((ProcessEngineConfigurationImpl) processEngineConfiguration).setAsyncExecutorCorePoolSize(1);
+        ((ProcessEngineConfigurationImpl) processEngineConfiguration).setAsyncExecutorMaxPoolSize(1);
     }
 }
