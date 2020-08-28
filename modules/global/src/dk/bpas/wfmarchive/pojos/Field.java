@@ -7,6 +7,10 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlText;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlRootElement;
 import java.io.Serializable;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 @JacksonXmlRootElement(localName = "field")
 public class Field implements Serializable {
@@ -34,8 +38,15 @@ public class Field implements Serializable {
         this.name = name;
     }
 
+
     public Object getValue() {
-        return value;
+
+        if (value.getClass().getSimpleName().equals("Double")) {
+            return new DecimalFormat("#.##", new DecimalFormatSymbols(Locale.GERMAN)).format((Double) value);
+        } else {
+            return value;
+        }
+
     }
 
     public void setValue(Object value) {
