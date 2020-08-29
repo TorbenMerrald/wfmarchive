@@ -29,4 +29,6 @@ public interface ArchiveService {
     def StartDocumentOnPostProcess(String documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
     def StartDocumentOnPostProcess(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
 
+    def PollChangeWorkflowTable(String database, String nRows)
+
 }

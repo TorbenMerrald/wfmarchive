@@ -5,7 +5,13 @@ import com.haulmont.cuba.core.config.Property;
 import com.haulmont.cuba.core.config.Source;
 import com.haulmont.cuba.core.config.SourceType;
 import com.haulmont.cuba.core.config.defaults.Default;
+import com.haulmont.cuba.core.config.type.Factory;
+import com.haulmont.cuba.core.config.type.StringListStringify;
+import com.haulmont.cuba.core.config.type.StringListTypeFactory;
+import com.haulmont.cuba.core.config.type.Stringify;
 import com.haulmont.cuba.core.global.Secret;
+
+import java.util.List;
 
 @Source(type = SourceType.DATABASE)
 public interface ISeriesConfig extends Config {
@@ -35,16 +41,23 @@ public interface ISeriesConfig extends Config {
     String getDocumentMigrationBlobTable();
 
     @Property("iseries.integration.documentintegrationtable")
-    @Default("MLTBPASCPY.ARCITMPA")
+    @Default("MLTBPASUTL.ARCITMPA")
     String getDocumentIntegrationTable();
 
     @Property("iseries.integration.documentintegrationblobtable")
-    @Default("MLTBPASCPY.ARCBLBPA")
+    @Default("MLTBPASUTL.ARCBLBPA")
     String getDocumentIntegrationBlobTable();
 
     @Property("iseries.integration.documentworkflowtable")
-    @Default("MLTBPASUTL.WFMSTFLWPA")
+    @Default("MLTBPASUTL.CHGFLWPA")
     String getDocumentWorkflowTable();
+
+    @Property("iseries.integration.documentworkflowvalidtypes")
+
+    @Factory(factory = StringListTypeFactory.class)
+    @Stringify(stringify = StringListStringify.class)
+    @Default("vendorinvoice|vendorinvoiceEDI")
+    List<String> getValidDocumentList();;
 
     @Property("iseries.integration.preprocess")
     @Default("START_DOC_ON_WFM_WORKFLOW")
