@@ -77,8 +77,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
             // Define the SELECT for the documents which we want to retrieve
             def selectDocuments = "SELECT " +
-                    "ID, PROCESS, STATUS, ARCHIVE, ITMREF, CRTDATE, WFMDATAB, WFMDOCTYPE," +
-                    " WFMSTATUS, WFMVALUES, CREATEDAT, FILETYPE" +
+                    "ID, ARCHIVE, ITMREF, WFMDOCTYPE," +
+                    " WFMSTATUS, WFMVALUES, FILETYPE" +
                     " FROM ${table} WHERE WFMSTATUS = 10 FETCH FIRST ${nRows} ROWS ONLY"
 
 
@@ -134,9 +134,9 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                                     String filename
                                     String contentType
-                                    if (row.FILETYPE.trim() == "PDF") {
+                                    if (row.FILETYPE.toString().trim().toUpperCase() == "PDF") {
                                         filename = row.ITMREF + ".pdf"
-                                    } else {
+                                    } else if (row.FILETYPE.toString().trim().toUpperCase() == "TIF") {
 
                                         // Will then be TIF
                                         log.info("Converting TIF file to PDF for ID ${row.ID}")
@@ -154,6 +154,9 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                         is = FileUtils.openInputStream(new File(tempFilePdf))
                                         filename = row.ITMREF + ".pdf"
 
+                                    } else {
+                                        def extension = row.FILETYPE.toString().trim().toUpperCase()
+                                        throw new RuntimeException("The extension ${extension} is not valid - only PDF and TIF is supported")
                                     }
 
                                     contentType = "application/pdf"
@@ -232,7 +235,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                     log.warn(ex.getMessage())
 
                     // Now update the status, so that we know that the there has been an error when converting this document
-                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 29 WHERE ID = ${row.ID}"
+                    String errorMessage = ex.getMessage().take(256)
+                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE = '" + errorMessage + "' WHERE ID = ${row.ID}"
                     log.info(updateSql)
                     sql.execute(updateSql)
 
