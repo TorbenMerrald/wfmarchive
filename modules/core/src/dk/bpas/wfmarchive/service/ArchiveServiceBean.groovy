@@ -17,7 +17,8 @@ import com.mongodb.client.MongoDatabase
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.gridfs.model.GridFSUploadOptions
-import com.mongodb.client.model.Updates
+import com.mongodb.client.model.Filters
+import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
@@ -29,16 +30,17 @@ import dk.bpas.wfmarchive.entity.Mapping
 import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.Organization
 import groovy.json.JsonSlurper
+import groovy.sql.Sql
 import groovy.util.slurpersupport.GPathResult
-import org.bson.BsonDateTime
 import org.bson.Document
-import org.bson.conversions.Bson
 import org.bson.types.ObjectId
 import org.slf4j.Logger
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.nio.channels.ScatteringByteChannel
+import java.sql.Connection
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
@@ -47,8 +49,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.time.temporal.TemporalAmount
-import java.time.temporal.TemporalUnit
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Filters.exists
@@ -83,6 +83,12 @@ public class ArchiveServiceBean implements ArchiveService {
 
     final FOLDERSFIELDDOT = "maps."
     final FOLDERSFIELD = "maps"
+    @Inject
+    DocumentMigrationService documentMigrationService
+    @Inject
+    ISeriesConfig iSeriesConfig
+    @Inject
+    SqlDataService sqlDataService
 
 
     @Override
@@ -92,6 +98,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
     @Override
     def AddDocument(MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData) {
+
+        ObjectId fileId
 
         try {
 
@@ -103,9 +111,9 @@ public class ArchiveServiceBean implements ArchiveService {
             GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
             GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
 
-            ObjectId fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
+            fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
 
-            log.info("A document was archived with the id: ${fileId.toString()} on documenttype: ${documentTypeInstance.name}")
+            log.info("A document was archived with the id: ${ fileId.toString() } on documenttype: ${ documentTypeInstance.name }")
 
             fileInputStream.close()
 
@@ -128,7 +136,7 @@ public class ArchiveServiceBean implements ArchiveService {
                         processVariables.put(field.key, field.value)
                     }
 
-                    log.info("Trying to start document on postprocess: ${documentTypeInstance.postprocessing}")
+                    log.info("Trying to start document on postprocess: ${ documentTypeInstance.postprocessing }")
                     bprocRuntimeService.startProcessInstanceByKey(documentTypeInstance.postprocessing, fileId.toString(), processVariables)
 
                 } catch (RuntimeException ex) {
@@ -144,11 +152,18 @@ public class ArchiveServiceBean implements ArchiveService {
 
         } catch (RuntimeException ex) {
 
+            DeleteDocument(mongoDatabase, fileId)
+
             throw ex
 
         }
 
 
+    }
+
+    @Override
+    def PollIntegrationTablesForDocuments(String database, String nRows) {
+        documentMigrationService.ExecOnSpecifiedTables(database, nRows, "false", iSeriesConfig.getDocumentIntegrationTable(), iSeriesConfig.getDocumentIntegrationBlobTable())
     }
 
     def UpdateFolder(String database, String fileId) {
@@ -172,13 +187,13 @@ public class ArchiveServiceBean implements ArchiveService {
         if (docTypeList[0]) {
             UpdateFolder(docTypeList[0], fsFilesCollection, fileId)
         } else {
-            log.warn("The documenttype ${documentType} was not found - unable to update folder")
+            log.warn("The documenttype ${ documentType } was not found - unable to update folder")
         }
 
 
     }
 
-    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager")
+    @Cacheable(cacheNames = "config", cacheManager = "CaffeineCacheManager")
     def List<DocumentType> getCachedDocumentType(String documentType) {
         List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
                 .query("select e from wfmarchive_DocumentType e where e.name = :doctype")
@@ -227,7 +242,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     UpdateFolderKeys(archivingEventsInstance, orgValue, keyValue, descrValue)
 
                 } else {
-                    log.warn("Foldername: ${folderName} - No key value for field ${archivingEventsInstance.keyfield.name} in document: ${fileId.toString()}")
+                    log.warn("Foldername: ${ folderName } - No key value for field ${ archivingEventsInstance.keyfield.name } in document: ${ fileId.toString() }")
                 }
 
 
@@ -243,7 +258,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager", key = "#archivingEvents.id")
+    @Cacheable(cacheNames = "config", cacheManager = "CaffeineCacheManager", key = "#archivingEvents.id")
     def ArchivingEvents getCachedArchivingInstance(ArchivingEvents archivingEvents) {
         ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
         return archivingEventsInstance
@@ -283,7 +298,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    @Cacheable(cacheNames="config", cacheManager = "CaffeineCacheManager", key="{#org, #archivingEvents.id, #key}")
+    @Cacheable(cacheNames = "config", cacheManager = "CaffeineCacheManager", key = "{#org, #archivingEvents.id, #key}")
     def getCachedFolderKeys(String org, ArchivingEvents archivingEvents, String key) {
 
         Organization organization
@@ -303,7 +318,7 @@ public class ArchiveServiceBean implements ArchiveService {
             if (organizationList) {
                 organization = organizationList[0]
             } else {
-                throw new RuntimeException("Organization ${org} was not found - Please verify that an organization has been created")
+                throw new RuntimeException("Organization ${ org } was not found - Please verify that an organization has been created")
             }
 
             folderKeys = dataManager.load(FolderKeys.class)
@@ -341,7 +356,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         databaseList.each {Database database ->
 
-            log.info("Starting to recalculate all folders for the database ${database.name}")
+            log.info("Starting to recalculate all folders for the database ${ database.name }")
 
             Transaction tx = persistence.createTransaction()
             EntityManager em = persistence.getEntityManager()
@@ -361,7 +376,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 def today = LocalDateTime.now()
                 def documentsWithOldFolderStructure = today.minus(2, ChronoUnit.DAYS)
-                fsFilesCollection.updateMany(lt("updateFolderTimeStamp", documentsWithOldFolderStructure), set("updateFolderTimeStamp", today) )
+                fsFilesCollection.updateMany(lt("updateFolderTimeStamp", documentsWithOldFolderStructure), set("updateFolderTimeStamp", today))
 
                 def nCount = fsFilesCollection.count()
                 def nStart = 0
@@ -388,17 +403,17 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     nStart = nStart + nBatch
 
-                    log.info("Processed ${countAll} documents")
+                    log.info("Processed ${ countAll } documents")
 
                 }
 
             }
 
-            log.info("Finished recalculating folders for ${count.toString()} documents in the database ${database.name}")
+            log.info("Finished recalculating folders for ${ count.toString() } documents in the database ${ database.name }")
 
         }
 
-        return "Finished recalculating ${countAll.toString()} documents"
+        return "Finished recalculating ${ countAll.toString() } documents"
 
     }
 
@@ -415,7 +430,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         databaseList.each {Database database ->
 
-            log.info("Starting to recalculate on ${documentTypeName} for the database ${database.name}")
+            log.info("Starting to recalculate on ${ documentTypeName } for the database ${ database.name }")
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
 
@@ -446,11 +461,11 @@ public class ArchiveServiceBean implements ArchiveService {
 
             }
 
-            log.info("Finished recalculating folders for ${count.toString()} documents in the database ${database.name}")
+            log.info("Finished recalculating folders for ${ count.toString() } documents in the database ${ database.name }")
 
         }
 
-        return "Finished recalculating ${countAll.toString()} documents"
+        return "Finished recalculating ${ countAll.toString() } documents"
 
     }
 
@@ -466,7 +481,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         databaseList.each {Database database ->
 
-            log.info("Starting to recalculate on field ${existsFieldName} for the database ${database.name}")
+            log.info("Starting to recalculate on field ${ existsFieldName } for the database ${ database.name }")
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
 
@@ -513,14 +528,13 @@ public class ArchiveServiceBean implements ArchiveService {
 
             }
 
-            log.info("Finished recalculating folders for ${count.toString()} documents in the database ${database.name}")
+            log.info("Finished recalculating folders for ${ count.toString() } documents in the database ${ database.name }")
 
         }
 
-        return "Finished recalculating ${countAll.toString()} documents"
+        return "Finished recalculating ${ countAll.toString() } documents"
 
     }
-
 
 
 /**
@@ -535,25 +549,33 @@ public class ArchiveServiceBean implements ArchiveService {
     @Override
     def StartDocumentOnPostProcess(String database, String metadata_archive, String metadata_barcode, String preprocess, String workflow) {
 
-        log.info("Database: ${database}, Archive: ${metadata_archive}, Barcode: ${metadata_barcode}, Preprocess: ${preprocess}, Workflow: $workflow")
+        try {
 
-        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
-        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+            log.info("Database: ${ database }, Archive: ${ metadata_archive }, Barcode: ${ metadata_barcode }, Preprocess: ${ preprocess }, Workflow: $workflow")
 
-        // Find the last document among documents with this id
-        Document doc = (Document) fsFilesCollection.
-                find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode))).
-                sort(new BasicDBObject("dateCreated", 1)).first()
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+            MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-        if (doc) {
+            // Find the last document among valid documentTypes with this id
+            Document doc = (Document) fsFilesCollection.find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode), Filters.in('metadata.documentType', iSeriesConfig.getValidDocumentList()))).sort(new BasicDBObject("dateCreated", 1)).first()
 
-            Object fileId = doc.getObjectId("_id")
-            log.info("A document was found with id: ${fileId.toString()}")
-            StartDocumentOnPostProcess(database, fileId, preprocess, workflow)
+            if (doc) {
 
-        } else {
-            log.warn("No document was found")
+                Object fileId = doc.getObjectId("_id")
+                log.info("A document was found with id: ${ fileId.toString() }")
+                StartDocumentOnPostProcess(database, fileId.toString(), preprocess, workflow)
+
+            } else {
+
+                throw new RuntimeException("No document was found")
+            }
+
+        } catch (RuntimeException ex) {
+
+            throw ex
+
         }
+
 
     }
 
@@ -561,7 +583,7 @@ public class ArchiveServiceBean implements ArchiveService {
     @Override
     def StartDocumentOnPostProcess(String database, String fileId, String preprocess, String workflow) {
 
-        log.info("Database: ${database}, Fileid: ${fileId}, Preprocess: ${preprocess}, Workflow: $workflow")
+        log.info("Database: ${ database }, Fileid: ${ fileId }, Preprocess: ${ preprocess }, Workflow: $workflow")
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
         MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
@@ -587,7 +609,7 @@ public class ArchiveServiceBean implements ArchiveService {
         if (docTypeList[0]) {
             StartDocumentOnPostProcess(docTypeList[0], fsFilesCollection, fileId, preprocess, workflow)
         } else {
-            log.warn("The documenttype ${documentType} was not found - unable to start document on preprocess")
+            log.warn("The documenttype ${ documentType } was not found - unable to start document on preprocess")
         }
 
     }
@@ -639,6 +661,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         GridFSBucket bucket = GridFSBuckets.create(database)
         bucket.delete(objectId)
+        log.info("The document was deleted ${ objectId.toString() }")
 
     }
 
@@ -737,7 +760,7 @@ public class ArchiveServiceBean implements ArchiveService {
                         if (!mappingFields.fixed) {
 
                             xmlTag = mappingFields.xmltag.tag
-                            xmlValue = result."${xmlTag}".text()
+                            xmlValue = result."${ xmlTag }".text()
 
                         } else {
 
@@ -766,7 +789,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     } catch (RuntimeException ex) {
 
-                        throw new RuntimeException("Unable to parse the tag: ${xmlTag} with value: ${xmlValue} for field ${documentField.name}")
+                        throw new RuntimeException("Unable to parse the tag: ${ xmlTag } with value: ${ xmlValue } for field ${ documentField.name }")
 
                     }
 
@@ -774,7 +797,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 } else {
 
                     if (documentField.required) {
-                        throw new RuntimeException("The required field ${documentField.name} does not have any value")
+                        throw new RuntimeException("The required field ${ documentField.name } does not have any value")
                     }
 
                 }
@@ -807,6 +830,90 @@ public class ArchiveServiceBean implements ArchiveService {
             return list[0]
         } else {
             return null
+        }
+
+    }
+
+
+    @Override
+    def PollChangeWorkflowTable(String database, String nRows) {
+
+        Connection conn = null
+
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+
+        def table = iSeriesConfig.getDocumentWorkflowTable()
+        def counter = 0
+
+        try {
+
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            // Define the SELECT for the documents which we want to retrieve
+            def selectChangeFlow = "SELECT ID, ARCHIVE, ORG1, ORG2, SEQNR, FLOWNAME, STATUS, MESSAGE FROM " + table + " WHERE STATUS = 0 FETCH FIRST " + nRows + " ROWS ONLY"
+
+            // Now fire and treat each row
+            log.info(selectChangeFlow)
+
+            def record = sql.eachRow(selectChangeFlow) {row ->
+
+                try {
+
+                    String archive = row.ARCHIVE.trim()
+                    String org1 = row.ORG1.toString()
+                    String org2 = row.ORG2.toString()
+                    String seqnr = row.SEQNR.toString()
+                    String flowname = row.FLOWNAME.toString()
+
+                    // Polling over every defined
+                    Database databaseInstance = dataManager.load(Database.class)
+                            .query('select e from wfmarchive_Database e where e.name = :database')
+                            .parameter("database", database)
+                            .view("database-view")
+                            .one()
+
+                    if (!databaseInstance) {
+                        throw new RuntimeException("The database ${ database } has not been configured ...")
+                    }
+
+                    // Opbygger barkoden, da J&F ikke har den tilgængelig
+                    String barcode = "3${ org1.padLeft(3, '0') }${ org2.padLeft(3, '0') }${ seqnr.padLeft(15, '0') }"
+
+                    StartDocumentOnPostProcess(database, archive, barcode, iSeriesConfig.getPreprocessName(), flowname)
+
+                    // Now update the status
+                    String updateSql = "UPDATE ${ table } SET STATUS = 20, MESSAGE = '' WHERE ID = ${ row.ID }"
+                    log.info(updateSql)
+                    sql.execute(updateSql)
+
+                    counter = counter + 1
+
+                } catch (RuntimeException ex) {
+
+                    log.warn(ex.getMessage())
+
+                    // Now update the status, so that we know that the there has been an error when working with this record
+                    String errorMessage = ex.getMessage().take(256)
+                    String updateSql = "UPDATE ${ table } SET STATUS = 29, MESSAGE = '${errorMessage}' WHERE ID = ${ row.ID }"
+                    log.info(updateSql)
+                    sql.execute(updateSql)
+
+                }
+
+                return "Migrated ${ counter } documents"
+
+            }
+
+        }
+
+        catch (RuntimeException ex) {
+
+            throw ex
+        }
+
+        finally {
+            conn?.close()
         }
 
     }

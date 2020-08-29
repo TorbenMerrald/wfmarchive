@@ -5,6 +5,7 @@ class MongoTempDocument implements Serializable {
 
     String id
     String mimetype
+    String filename
     ArrayList<Field> mongoFields
 
 }

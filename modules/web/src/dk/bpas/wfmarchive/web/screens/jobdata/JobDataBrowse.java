@@ -16,6 +16,8 @@ import com.haulmont.cuba.gui.model.CollectionContainer;
 import com.haulmont.cuba.gui.screen.*;
 
 import javax.inject.Inject;
+import java.util.Collection;
+import java.util.Set;
 
 @UiController("bproc_JobData.browse")
 @UiDescriptor("job-data-browse.xml")
@@ -59,6 +61,7 @@ public class JobDataBrowse extends StandardLookup<JobData> {
 
     @Subscribe("jobDatasTable.manageFailedJob")
     public void onJobDatasTableManageFailedJob(Action.ActionPerformedEvent event) {
+
         screenBuilders.editor(jobDatasTable)
                 .withOpenMode(OpenMode.DIALOG)
                 .withScreenClass(JobDataEdit.class)
@@ -69,6 +72,19 @@ public class JobDataBrowse extends StandardLookup<JobData> {
                 })
                 .build()
                 .show();
+    }
+
+    @Subscribe("jobDatasTable.moveToExecutableJob")
+    public void onJobDatasTableMoveToExecutableJob(Action.ActionPerformedEvent event) {
+
+        Set<JobData> processInstanceList = jobDatasTable.getSelected();
+
+        for (JobData jobData:  processInstanceList) {
+            bprocManagementService.moveDeadLetterJobToExecutableJob(jobData.getId());
+        }
+
+        jobDatasTable.refresh();
+
     }
 
     @Subscribe("jobDatasTable.openProcessInstance")

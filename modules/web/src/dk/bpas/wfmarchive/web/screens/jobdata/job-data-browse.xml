@@ -13,11 +13,12 @@
     <layout expand="jobDatasTable"
             spacing="true">
         <table id="jobDatasTable"
-                    width="100%"
-                    dataContainer="jobDatasDc">
+               width="100%"
+               dataContainer="jobDatasDc" multiselect="true">
             <actions>
                 <action id="manageFailedJob" caption="msg://manageFailedJob" trackSelection="true"/>
                 <action id="openProcessInstance" caption="msg://openProcessInstance" trackSelection="true"/>
+                <action id="moveToExecutableJob" caption="Move to executable job" trackSelection="true"/>
             </actions>
             <columns>
                 <column id="createTime"/>
@@ -31,6 +32,7 @@
                           alwaysVisible="true">
                 <button action="jobDatasTable.manageFailedJob"/>
                 <button action="jobDatasTable.openProcessInstance"/>
+                <button action="jobDatasTable.moveToExecutableJob"/>
             </buttonsPanel>
         </table>
         <hbox id="lookupActions" spacing="true" visible="false">
