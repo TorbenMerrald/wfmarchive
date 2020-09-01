@@ -51,7 +51,7 @@ public class AppLifecycleBean {
         ((ProcessEngineConfigurationImpl) processEngineConfiguration).setAsyncExecutorCorePoolSize(1);
         ((ProcessEngineConfigurationImpl) processEngineConfiguration).setAsyncExecutorMaxPoolSize(1);
         // Delete processed tasks
-        // ((ProcessEngineConfigurationImpl) processEngineConfiguration).setEnableHistoryCleaning(true);
-        ((ProcessEngineConfigurationImpl) processEngineConfiguration).setCleanInstancesEndedAfterNumberOfDays(5);
+        ((ProcessEngineConfigurationImpl) processEngineConfiguration).setEnableHistoryCleaning(true);
+        ((ProcessEngineConfigurationImpl) processEngineConfiguration).setCleanInstancesEndedAfterNumberOfDays(14);
     }
 }
