@@ -7,6 +7,8 @@ import com.mongodb.client.MongoDatabase
 import dk.bpas.wfmarchive.entity.FolderPolling
 import groovy.io.FileType
 import org.apache.commons.io.FileUtils
+import org.apache.commons.io.filefilter.AgeFileFilter
+import org.apache.commons.lang.time.DateUtils
 import org.apache.tika.Tika
 import org.bson.Document
 import org.bson.types.ObjectId
@@ -46,7 +48,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
         folderPollingList.each {FolderPolling folderPolling ->
 
-            log.debug("${folderPolling.name} - ${folderPolling.fromFolder}")
+            log.debug("${ folderPolling.name } - ${ folderPolling.fromFolder }")
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(folderPolling.database.name)
 
@@ -81,7 +83,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                             }
 
                             if (!pdfFile.exists()) {
-                                throw new RuntimeException("The file ${attachmentFile} does not exist")
+                                throw new RuntimeException("The file ${ attachmentFile } does not exist")
                             }
 
                             String contentType = tika.detect(pdfFile)
@@ -132,4 +134,36 @@ public class FolderPollingServiceBean implements FolderPollingService {
         return "Finished polling"
 
     }
+
+
+    @Override
+    def DeleteOldProcessedFiles(Integer olderThanDays) {
+
+        // Polling over every defined and enabled folder
+        def folderPollingList = dataManager.load(FolderPolling.class)
+                .query('select e from wfmarchive_FolderPolling e where e.enabled = true')
+                .view("folderPolling-view")
+                .list()
+
+        folderPollingList.each {FolderPolling folderPolling ->
+
+            log.debug("Deleting old files for ${ folderPolling.name } - ${ folderPolling.fromFolder }")
+
+            Date oldestAllowedFileDate = DateUtils.addDays(new Date(), -1 * olderThanDays); //minus days from current date
+            File targetDir = new File(path)
+            Iterator<File> filesToDelete = FileUtils.iterateFiles(targetDir, new AgeFileFilter(oldestAllowedFileDate), null)
+
+            while (filesToDelete.hasNext()) {
+                FileUtils.deleteQuietly(filesToDelete.next());
+            }
+
+
+        }
+
+
+        return "Finished deleting old files"
+
+    }
+
+
 }
