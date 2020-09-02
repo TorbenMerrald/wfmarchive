@@ -734,6 +734,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         // Prepare the XML file for mapping
         def xmlRelease = new XmlSlurper().parse(xml)
+
         GPathResult result = xmlRelease.Documents.Document.Fields
 
         FolderPolling folderPollingInstance = dataManager.reload(folderPolling, "folderPollingDocumentFields-view")
