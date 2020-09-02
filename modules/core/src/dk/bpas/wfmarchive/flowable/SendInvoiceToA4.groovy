@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.flowable
 
 import com.haulmont.cuba.core.global.AppBeans
+import dk.bpas.wfmarchive.core.utilities.GenericTools
 import dk.bpas.wfmarchive.service.PostProcessingService
 import groovy.util.logging.Slf4j
 import org.flowable.common.engine.api.delegate.Expression
@@ -40,10 +41,8 @@ public class SendInvoiceToA4 implements JavaDelegate {
                 (String) FIKID.getValue(execution)
         )
 
-        returnValues.each {field ->
-            execution.setVariable(field.key, field.value)
+        GenericTools.ProcessReturnValues(returnValues, execution)
 
-        }
 
     }
 }

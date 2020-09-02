@@ -1,0 +1,40 @@
+package dk.bpas.wfmarchive.flowable
+
+import com.haulmont.cuba.core.global.AppBeans
+import dk.bpas.wfmarchive.core.utilities.GenericTools
+import dk.bpas.wfmarchive.service.PostProcessingService
+import groovy.util.logging.Slf4j
+import org.flowable.common.engine.api.delegate.Expression
+import org.flowable.engine.delegate.DelegateExecution
+import org.flowable.engine.delegate.JavaDelegate
+
+import java.time.LocalDate;
+
+@Slf4j
+public class SendProcessedDocumentToA4 implements JavaDelegate {
+
+    private Expression ARKIV
+    private Expression KONCRN_NUM
+    private Expression FIRMA_NUM
+    private Expression BARCODE
+    private Expression FLOWNAME
+    private Expression DOCTYPE
+    private Expression ORIGIN
+    private Expression UNIQUEID_NUM
+
+    @Override
+    void execute(DelegateExecution execution) {
+
+        PostProcessingService postProcessingService = AppBeans.get(PostProcessingService.class)
+
+        def returnValues = [:]
+        returnValues = postProcessingService.SendProcessedDocumentToA4(
+                (String) ARKIV.getValue(execution), (String) KONCRN_NUM.getValue(execution), (String) FIRMA_NUM.getValue(execution),
+                (String) BARCODE.getValue(execution), (String) FLOWNAME.getValue(execution), (String) DOCTYPE.getValue(execution),
+                (String) ORIGIN.getValue(execution), (String) UNIQUEID_NUM.getValue(execution)
+        )
+
+        GenericTools.ProcessReturnValues(returnValues, execution)
+
+    }
+}

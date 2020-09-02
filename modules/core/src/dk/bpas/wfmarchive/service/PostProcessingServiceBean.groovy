@@ -39,7 +39,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
 
-            returnValues.put("procedure", selectSql)
+            returnValues.put("procedure_select", selectSql)
 
             // Now fire
             def record = sql.firstRow(selectSql)
@@ -93,7 +93,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
 
-            returnValues.put("procedure", procedure)
+            returnValues.put("procedure_spea43rb", procedure)
 
             // Now fire
             def update = sql.rows(procedure)
@@ -112,6 +112,56 @@ public class PostProcessingServiceBean implements PostProcessingService {
 
         catch (RuntimeException ex) {
            throw new FlowableException(ex.getMessage())
+        }
+
+        finally {
+            conn?.close()
+        }
+    }
+
+    @Override
+    def SendProcessedDocumentToA4(String ARKIV, String KONCRN_NUM, String FIRMA_NUM, String BARCODE, String FLOWNAME, String DOCTYPE, String ORIGIN, String UNIQUEID_NUM) {
+
+        def returnValues = [:]
+
+        Connection conn = null
+
+        try {
+
+            if (!FLOWNAME) FLOWNAME = ""
+            if (!DOCTYPE) DOCTYPE = ""
+            if (!ORIGIN) ORIGIN = ""
+
+            if (!ObjectUtils.allNotNull([ARKIV, KONCRN_NUM, FIRMA_NUM, BARCODE, UNIQUEID_NUM])) {
+                throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
+            }
+
+            String procedure = "call mltbpasutl.SPEA98RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM})"
+
+            log.info(procedure)
+
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            returnValues.put("procedure_spea98ra", procedure)
+
+            // Now fire
+            def update = sql.rows(procedure)
+            if (update.size() == 0) {
+                throw new RuntimeException("Fejl opstået ved kald af - ${procedure}")
+            }
+
+            update.each {row ->
+                returnValues.put("returkode", row.returkode.trim())
+                returnValues.put("errormessage", row.fejltext.trim())
+            }
+
+            return returnValues
+
+        }
+
+        catch (RuntimeException ex) {
+            throw new FlowableException(ex.getMessage())
         }
 
         finally {
@@ -144,7 +194,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
 
-            returnValues.put("procedure", procedure)
+            returnValues.put("procedure_spea43ra", procedure)
 
             // Now fire
             def update = sql.rows(procedure)
@@ -190,7 +240,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
 
-            returnValues.put("procedure", procedure)
+            returnValues.put("procedure_spea41ra", procedure)
 
             // Now fire
             def update = sql.rows(procedure)
@@ -240,7 +290,58 @@ public class PostProcessingServiceBean implements PostProcessingService {
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
 
-            returnValues.put("procedure", procedure)
+            returnValues.put("procedure_spea41rb", procedure)
+
+            // Now fire
+            def update = sql.rows(procedure)
+            if (update.size() == 0) {
+                throw new RuntimeException("Fejl opstået ved kald af - ${procedure}")
+            }
+
+            update.each {row ->
+                returnValues.put("returkode", row.returkode.trim())
+                returnValues.put("errormessage", row.fejltext.trim())
+                returnValues.put("wfmvalues", row.wfmvalues.trim())
+            }
+
+            return returnValues
+
+        }
+
+        catch (RuntimeException ex) {
+
+            throw new FlowableException(ex.getMessage())
+        }
+
+        finally {
+            conn?.close()
+        }
+
+    }
+
+    @Override
+    def HentBarcodeForEDIFakturaer(String ARKIV, String KONCRN_NUM, String FIRMA_NUM, String KREDNR_NUM, String KREDFAKNR, LocalDate INVDATE_DATE) {
+
+        def returnValues = [:]
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+        String INVDATE_NUM = INVDATE_DATE.format(formatter)
+
+        if (!ObjectUtils.allNotNull([ARKIV, KONCRN_NUM, FIRMA_NUM, KREDNR_NUM, KREDFAKNR, INVDATE_NUM])) {
+            throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
+        }
+
+        String procedure = "call mltbpasutl.SPEA99RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM})"
+
+        log.info(procedure)
+
+        Connection conn = null
+
+        try {
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            returnValues.put("procedure_spea99ra", procedure)
 
             // Now fire
             def update = sql.rows(procedure)

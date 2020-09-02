@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.flowable
 
 import com.haulmont.cuba.core.global.AppBeans
+import dk.bpas.wfmarchive.core.utilities.GenericTools
 import dk.bpas.wfmarchive.service.PostProcessingService
 import groovy.json.JsonParser
 import groovy.json.JsonSlurper
@@ -34,37 +35,7 @@ public class GetInvoiceDataFromA4 implements JavaDelegate {
                 (String) WORKFLOW.getValue(execution), (String) AGREEMENTID.getValue(execution), (String) APPROVER.getValue(execution)
         )
 
-
-
-        returnValues.each {field ->
-
-            if (field.key == 'wfmvalues' && (field.value)) {
-
-                def jsonSlurper = new JsonSlurper()
-                def obj = jsonSlurper.parseText(field.value)
-                obj.each { object ->
-
-                    switch(object.value.getClass().getName()) {
-                        case "java.math.BigDecimal":
-                            execution.setVariable(object.key, object.value.toDouble())
-                            break
-                        case "java.lang.String":
-                            execution.setVariable(object.key, object.value)
-                            break
-                        case "java.lang.Integer":
-                            execution.setVariable(object.key, object.value)
-                            break
-                    }
-
-                }
-
-
-            } else {
-                execution.setVariable(field.key, field.value)
-            }
-
-
-        }
+        GenericTools.ProcessReturnValues(returnValues, execution)
 
     }
 }

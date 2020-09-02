@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.flowable
 
 import com.haulmont.cuba.core.global.AppBeans
+import dk.bpas.wfmarchive.core.utilities.GenericTools
 import dk.bpas.wfmarchive.service.PostProcessingService
 import groovy.json.JsonSlurper
 import groovy.util.logging.Slf4j
@@ -21,9 +22,8 @@ public class SelectDataWithSql implements JavaDelegate {
         def returnValues = [:]
         returnValues = postProcessingService.SelectSql((String) SELECT.getValue(execution))
 
-        returnValues.each {field ->
-            execution.setVariable(field.key, field.value)
-        }
+        GenericTools.ProcessReturnValues(returnValues, execution)
+
     }
 }
 

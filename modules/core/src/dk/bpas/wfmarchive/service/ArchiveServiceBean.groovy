@@ -734,6 +734,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         // Prepare the XML file for mapping
         def xmlRelease = new XmlSlurper().parse(xml)
+
         GPathResult result = xmlRelease.Documents.Document.Fields
 
         FolderPolling folderPollingInstance = dataManager.reload(folderPolling, "folderPollingDocumentFields-view")
@@ -851,7 +852,7 @@ public class ArchiveServiceBean implements ArchiveService {
             Sql sql = new Sql(conn)
 
             // Define the SELECT for the documents which we want to retrieve
-            def selectChangeFlow = "SELECT ID, ARCHIVE, ORG1, ORG2, SEQNR, FLOWNAME, STATUS, MESSAGE FROM " + table + " WHERE STATUS = 0 FETCH FIRST " + nRows + " ROWS ONLY"
+            def selectChangeFlow = "SELECT ID, ARCHIVE, ORG1, ORG2, SEQNR, FLOWNAME, STATUS, MESSAGE FROM " + table + " WHERE STATUS = 10 FETCH FIRST " + nRows + " ROWS ONLY"
 
             // Now fire and treat each row
             log.info(selectChangeFlow)
@@ -901,7 +902,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 }
 
-                return "Migrated ${ counter } documents"
+                return "Changed flow on ${ counter } documents"
 
             }
 

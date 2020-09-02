@@ -72,6 +72,8 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
 
             if (!documentTypeInstance) throw new RuntimeException("The documentType: ${documentType} was not found in the configuration for ${database}")
 
+            log.info("Updating the fields in Mongo for the ${documentType} - documentid - ${documentid}")
+
             // Only update the fields which are defined on the documenttype
             documentTypeInstance.documentfields.each {DocumentFields documentFields ->
                 // Document fieldname
@@ -81,7 +83,7 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
                 if (variablesMap.containsKey(field)) {
                     def value = execution.getVariable(field)
 
-                    log.info("The field ${field} with value ${value.toString()} exist on the documenttype - Lets update it")
+                    log.debug("The field ${field} with value ${value.toString()} exist on the documenttype - Lets update it")
 
                     switch (documentFields.fieldtype) {
                         case FieldType.TEXT:
@@ -109,7 +111,7 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
                     }
 
                 } else {
-                    log.info("The field ${field} does not exist on the documenttype - Just ignoring it")
+                    log.debug("The field ${field} does not exist on the documenttype - Just ignoring it")
                 }
             }
 
