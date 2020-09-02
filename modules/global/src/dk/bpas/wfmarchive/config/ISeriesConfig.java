@@ -49,7 +49,7 @@ public interface ISeriesConfig extends Config {
     String getDocumentIntegrationBlobTable();
 
     @Property("iseries.integration.documentworkflowtable")
-    @Default("MLTBPASUTL.CHGFLWPA")
+    @Default("MLTBPASUTL.ALLITMPA")
     String getDocumentWorkflowTable();
 
     @Property("iseries.integration.documentworkflowvalidtypes")
