@@ -3,6 +3,7 @@
 
     <menu id="application-wfmarchive">
         <item screen="wfmarchive_Foldertypedisplay.browse" icon="font-icon:FOLDER_OPEN_O"/>
+        <item screen="wfmarchive_Document" caption="mainMsg://menu_config.wfmarchive_Document"/>
     </menu>
 
     <menu id="configuration">
@@ -24,7 +25,7 @@
             <separator/>
             <item screen="bproc_BpmnModelerScreen"/>
             <item screen="bproc_ProcessDefinitionData.browse"/>
-            <item screen="bproc_ProcessInstanceData.browse"/>
+            <item screen="ext-bproc_ProcessInstanceData.browse"/>
             <item screen="bproc_UserGroup.browse"/>
             <item screen="bproc_AllTasks.browse"/>
             <item screen="bproc_DmnDecisionTableBrowse"/>
