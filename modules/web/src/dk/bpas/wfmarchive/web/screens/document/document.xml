@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://document.caption"
+        messagesPack="dk.bpas.wfmarchive.web.screens">
+    <layout>
+        <vbox expand="image"
+              height="100%"
+              margin="true">
+
+            <browserFrame id="image" height="100%" width="100%">
+            </browserFrame>
+        </vbox>
+    </layout>
+</window>
