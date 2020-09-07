@@ -9,11 +9,13 @@ import com.haulmont.cuba.gui.screen.UiController;
 import com.haulmont.cuba.gui.screen.UiDescriptor;
 import com.haulmont.addon.bproc.web.screens.processinstance.ProcessInstanceBrowse;
 import dk.bpas.wfmarchive.entity.FolderKeys
-import dk.bpas.wfmarchive.service.DatabaseService;
-import dk.bpas.wfmarchive.web.screens.documents.Documents;
+import dk.bpas.wfmarchive.service.DatabaseService
+import dk.bpas.wfmarchive.web.screens.document.Document
+import groovy.util.logging.Slf4j;
 
 import javax.inject.Inject;
 
+@Slf4j
 @UiController("ext-bproc_ProcessInstanceData.browse")
 @UiDescriptor("ext-process-instance-browse.xml")
 public class ExtProcessInstanceBrowse extends ProcessInstanceBrowse {
@@ -28,12 +30,15 @@ public class ExtProcessInstanceBrowse extends ProcessInstanceBrowse {
     @Subscribe("processInstancesTable.displayDocument")
     public void onProcessInstancesTableDisplayDocument(Action.ActionPerformedEvent event) {
 
-        Documents screen = screens.create(Documents.class)
+        Document screen = screens.create(Document.class)
         ProcessInstanceData processInstanceData = processInstancesTable.getSingleSelected()
 
         if (processInstanceData) {
-            screen.database = databaseService.getCurrentDatabase()
+            screen.database = databaseService.getCurrentDatabase().name
             screen.id = processInstanceData.businessKey
+
+            log.info("Starting display document screen with database: ${screen.database} and id: ${screen.id}")
+
             screens.show(screen)
         }
 

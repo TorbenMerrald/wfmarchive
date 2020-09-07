@@ -18,6 +18,7 @@ class Document extends Screen {
 
     String database
     String id
+
     @Inject
     MongoService mongoService
     @Inject
