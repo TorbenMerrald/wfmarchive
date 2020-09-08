@@ -53,6 +53,9 @@ public class ActivityInstanceData extends BaseStringIdEntity implements HasUuid 
     private Long durationInMillis;
 
     @MetaProperty
+    private Integer processversion;
+
+    @MetaProperty
     private Date time;
 
     @MetaProperty
@@ -61,7 +64,59 @@ public class ActivityInstanceData extends BaseStringIdEntity implements HasUuid 
     @MetaProperty
     private String processDefinitionName;
 
+    @MetaProperty
+    private String businesskey;
+
+    @MetaProperty
+    private String archive;
+
+    @MetaProperty
+    private String invoicenumber;
+
+    @MetaProperty
+    private String vendornumber;
+
     private UUID uuid;
+
+    public void setProcessversion(Integer processversion) {
+        this.processversion = processversion;
+    }
+
+    public Integer getProcessversion() {
+        return processversion;
+    }
+
+    public String getBusinesskey() {
+        return businesskey;
+    }
+
+    public void setBusinesskey(String businesskey) {
+        this.businesskey = businesskey;
+    }
+
+    public String getVendornumber() {
+        return vendornumber;
+    }
+
+    public void setVendornumber(String vendornumber) {
+        this.vendornumber = vendornumber;
+    }
+
+    public String getInvoicenumber() {
+        return invoicenumber;
+    }
+
+    public void setInvoicenumber(String invoicenumber) {
+        this.invoicenumber = invoicenumber;
+    }
+
+    public String getArchive() {
+        return archive;
+    }
+
+    public void setArchive(String archive) {
+        this.archive = archive;
+    }
 
     public String getProcessDefinitionName() {
         return processDefinitionName;
