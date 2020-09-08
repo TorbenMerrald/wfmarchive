@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.web.screens;
 
+import com.haulmont.cuba.gui.Notifications;
 import com.haulmont.cuba.gui.Route;
 import com.haulmont.cuba.gui.components.*;
 import com.haulmont.cuba.gui.screen.*;
@@ -52,4 +53,6 @@ public class AppLoginScreen extends LoginScreen {
         logoImage.setSource(RelativePathResource.class)
                 .setPath("VAADIN/brand-login-screen/cuba-icon-login.svg");
     }
+
+
 }

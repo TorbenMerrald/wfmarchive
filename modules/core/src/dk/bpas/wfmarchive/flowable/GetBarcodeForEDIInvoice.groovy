@@ -33,7 +33,7 @@ public class GetBarcodeForEDIInvoice implements JavaDelegate {
         )
 
         GenericTools.ProcessReturnValues(returnValues, execution)
-        
+
         // Ofte findes agreementid ikke, men så skal den oprettes med blank
         if (! execution.hasVariable("agreementid")) {
             execution.setVariable("agreementid", "")
