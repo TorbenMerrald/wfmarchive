@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_FOLDER_TYPE_FIELDS drop column SORTORDER__U85852 ;

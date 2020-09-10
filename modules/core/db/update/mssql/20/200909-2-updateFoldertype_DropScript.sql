@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_FOLDERTYPE drop column SORTFIELD__U31785 ;
