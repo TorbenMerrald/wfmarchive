@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.service
 
 import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.entity.SortOrderEnum
 
 public interface MongoService {
     String NAME = "wfmarchive_MongoService"
@@ -9,7 +10,7 @@ public interface MongoService {
 
     Foldertype getFolderTypeFromKey(String keyName)
     def getMongoDataCount(String database, LinkedHashMap jsonFilter)
-    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter,int page, int pageSize)
+    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter,int page, int pageSize, SortOrderEnum sortOrderEnum)
     // def getMongoData(String database, LinkedHashMap filterMap)
     def getMongoDataOne(String database, String documentid)
     def getMongoDatabase(String database)
