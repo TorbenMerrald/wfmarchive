@@ -12,7 +12,6 @@ create table WFMARCHIVE_FOLDER_TYPE_FIELDS (
     TEXT varchar(255) not null,
     FIELDNAME varchar(255) not null,
     COLUMNORDER integer not null,
-    SORTORDER integer,
     FIELDTYPE varchar(50) not null,
     FOLDERTYPE_ID uniqueidentifier,
     --
@@ -204,7 +203,7 @@ create table WFMARCHIVE_FOLDERTYPE (
     DATABASE_ID uniqueidentifier not null,
     DISPLAYINFOLDER tinyint,
     NAME varchar(255) not null,
-    SORTFIELD varchar(255) not null,
+    SORT varchar(50) not null,
     CAPTIONKEY varchar(255),
     CAPTIONDESCRIPTION varchar(255),
     DESCRIPTION varchar(255),

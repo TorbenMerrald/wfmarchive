@@ -11,10 +11,14 @@ import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
+import com.mongodb.operation.OrderBy
+
+
 import com.mongodb.client.model.Filters
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.entity.SortOrderEnum
 import dk.bpas.wfmarchive.pojos.Field
 import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import dk.bpas.wfmarchive.pojos.MongoTempFields
@@ -220,7 +224,7 @@ public class MongoServiceBean implements MongoService {
         }
     }
 
-    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter, int start, int pageSize) {
+    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter, int start, int pageSize, SortOrderEnum sortOrderEnum) {
         def mongoDocuments = []
 
         try {
@@ -253,7 +257,13 @@ public class MongoServiceBean implements MongoService {
 
             log.debug(foldersRoot.toMapString())
 
-            MongoCursor<Document> iterator = mongoCollection.find(foldersRoot).skip(start).limit(pageSize).iterator()
+            MongoCursor<Document> iterator
+            if (sortOrderEnum == SortOrderEnum.DESCENDING ) {
+                iterator = mongoCollection.find(foldersRoot).sort(new BasicDBObject("_id", OrderBy.DESC.getIntRepresentation())).skip(start).limit(pageSize).iterator()
+            } else {
+                iterator = mongoCollection.find(foldersRoot).sort(new BasicDBObject("_id", OrderBy.ASC.getIntRepresentation())).skip(start).limit(pageSize).iterator()
+            }
+
 
             // Hent alle dokumenterne der er fundet
             while (iterator.hasNext()) {

@@ -31,6 +31,7 @@ import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.entity.SortOrderEnum
 import dk.bpas.wfmarchive.pojo.MyStreamResource
 import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.CustomControllerService
@@ -236,7 +237,7 @@ class Documents extends Screen {
 
             Foldertype folderType = mongoService.getFolderTypeFromKey(keyParam.getValue())
 
-            String sortField = folderType.sortfield
+         //   String sortField = folderType.sortfield
 
 
             // Undersøg hvilke felter der skal vises på skærmen
@@ -245,6 +246,7 @@ class Documents extends Screen {
             fieldNo = 0
 
 
+            // Hent den rækkefølge som kolonnerne skal vises i
             mongoService.getFieldsFromKey(keyParam.getValue()).each {FolderTypeFields key ->
 
                 fieldNo = fieldNo + 1
@@ -333,12 +335,14 @@ class Documents extends Screen {
     private List<KeyValueEntity> documentsDlLoadDelegate(ValueLoadContext valueLoadContext) {
         try {
 
+            Foldertype folderType = mongoService.getFolderTypeFromKey(keyParam.getValue())
+
             List<KeyValueEntity> keyValueEntityList = []
 
             int pageSize = documentsDl.getMaxResults()
             //  int page = documentsDl.getFirstResult() / pageSize + 1;
 
-            def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, searchObject, documentsDl.getFirstResult(), pageSize)
+            def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, searchObject, documentsDl.getFirstResult(), pageSize, folderType.sort)
 
             mongoDocuments.each {doc ->
 

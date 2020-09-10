@@ -21,17 +21,20 @@ public class SendProcessedDocumentToA4 implements JavaDelegate {
     private Expression DOCTYPE
     private Expression ORIGIN
     private Expression UNIQUEID_NUM
+    private Expression AGREEMENTID
 
     @Override
     void execute(DelegateExecution execution) {
 
         PostProcessingService postProcessingService = AppBeans.get(PostProcessingService.class)
 
+        String agreementid
+
         def returnValues = [:]
         returnValues = postProcessingService.SendProcessedDocumentToA4(
                 (String) ARKIV.getValue(execution), (String) KONCRN_NUM.getValue(execution), (String) FIRMA_NUM.getValue(execution),
                 (String) BARCODE.getValue(execution), (String) FLOWNAME.getValue(execution), (String) DOCTYPE.getValue(execution),
-                (String) ORIGIN.getValue(execution), (String) UNIQUEID_NUM.getValue(execution)
+                (String) ORIGIN.getValue(execution), (String) UNIQUEID_NUM.getValue(execution), (String) AGREEMENTID.getValue(execution)
         )
 
         GenericTools.ProcessReturnValues(returnValues, execution)

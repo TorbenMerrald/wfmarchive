@@ -29,6 +29,7 @@
                 <entry key="wfmarchive_DocumentTypeService" value="dk.bpas.wfmarchive.service.DocumentTypeService"/>
                 <entry key="wfmarchive_ActivityInstanceDataService"
                        value="dk.bpas.wfmarchive.service.ActivityInstanceDataService"/>
+                <entry key="wfmarchive_SchedulerService" value="dk.bpas.wfmarchive.service.SchedulerService"/>
             </map>
         </property>
     </bean>

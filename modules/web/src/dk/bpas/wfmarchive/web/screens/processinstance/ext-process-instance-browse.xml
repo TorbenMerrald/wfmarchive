@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd" messagesPack="dk.bpas.wfmarchive.web.screens.processinstance"
+        xmlns:ext="http://schemas.haulmont.com/cuba/window-ext.xsd"
+        extends="com/haulmont/addon/bproc/web/screens/processinstance/process-instance-browse.xml">
+    <layout>
+        <dataGrid height="100%">
+            <actions>
+                <action caption="msg://displayDocument" id="displayDocument" trackSelection="true"/>
+            </actions>
+            <buttonsPanel>
+                <button action="processInstancesTable.displayDocument"/>
+            </buttonsPanel>
+        </dataGrid>
+    </layout>
+</window>

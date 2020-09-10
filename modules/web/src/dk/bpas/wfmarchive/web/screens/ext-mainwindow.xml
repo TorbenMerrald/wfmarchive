@@ -4,6 +4,8 @@
         caption="mainMsg://application.caption"
         class="dk.bpas.wfmarchive.web.screens.ExtAppMainWindow"
         messagesPack="dk.bpas.wfmarchive.web.screens">
+
+
     <dsContext>
         <collectionDatasource id="databaseDs"
                               class="dk.bpas.wfmarchive.entity.Database" view="database-view">
@@ -12,6 +14,7 @@
             </query>
         </collectionDatasource>
     </dsContext>
+
     <layout>
         <hbox id="horizontalWrap"
               expand="workArea"

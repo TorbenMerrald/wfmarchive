@@ -24,7 +24,7 @@
             <separator/>
             <item screen="bproc_BpmnModelerScreen"/>
             <item screen="bproc_ProcessDefinitionData.browse"/>
-            <item screen="bproc_ProcessInstanceData.browse"/>
+            <item screen="ext-bproc_ProcessInstanceData.browse"/>
             <item screen="bproc_UserGroup.browse"/>
             <item screen="bproc_AllTasks.browse"/>
             <item screen="bproc_DmnDecisionTableBrowse"/>

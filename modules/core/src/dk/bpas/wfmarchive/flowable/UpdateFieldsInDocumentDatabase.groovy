@@ -88,7 +88,6 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
                     switch (documentFields.fieldtype) {
                         case FieldType.TEXT:
                             def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value.toString()))
-                            log.info(ret.dump())
                             break
                         case FieldType.DOUBLE:
                             mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value))
@@ -106,7 +105,6 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
 
                         default:
                             def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + field, value.toString()))
-                            log.info(ret.dump())
                             break
                     }
 

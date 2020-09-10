@@ -374,9 +374,9 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-                def today = LocalDateTime.now()
-                def documentsWithOldFolderStructure = today.minus(2, ChronoUnit.DAYS)
-                fsFilesCollection.updateMany(lt("updateFolderTimeStamp", documentsWithOldFolderStructure), set("updateFolderTimeStamp", today))
+           //     def today = LocalDateTime.now()
+           //     def documentsWithOldFolderStructure = today.minus(2, ChronoUnit.DAYS)
+           //     fsFilesCollection.updateMany(lt("updateFolderTimeStamp", documentsWithOldFolderStructure), set("updateFolderTimeStamp", today))
 
                 def nCount = fsFilesCollection.count()
                 def nStart = 0
@@ -384,8 +384,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 while (nStart <= nCount) {
 
-                    MongoCursor<Document> iterator = fsFilesCollection.find(gte("updateFolderTimeStamp", today)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
-                    // MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+             //       MongoCursor<Document> iterator = fsFilesCollection.find(gte("updateFolderTimeStamp", today)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                     MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
 
                     while (iterator.hasNext()) {
 

@@ -17,22 +17,27 @@
                     dataContainer="activityInstanceDatasDc" fixedGrouping="true">
             <actions>
                 <action id="openProcessInstance" caption="msg://openProcessInstance" trackSelection="true"/>
+                <action id="displayDocument" trackSelection="true"/>
+                <action id="refresh"/>
+                <action id="excel" type="excel"/>
             </actions>
             <columns>
-                <column id="processDefinitionKey"/>
                 <column id="processDefinitionName"/>
-                <column id="assignee"/>
-                <column id="activityType"/>
-                <column id="activityId"/>
+                <column id="processversion"/>
+                <column id="archive"/>
+                <column id="vendornumber"/>
+                <column id="invoicenumber"/>
                 <column id="activityName"/>
                 <column id="startTime"/>
-                <column id="processInstanceId"/>
-                <column id="executionId"/>
+                <column id="businesskey"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"
                           alwaysVisible="true">
                 <button action="activityInstanceDatasTable.openProcessInstance"/>
+                <button id="activityInstanceDatasTableDisplayDocumentBtn"
+                        action="activityInstanceDatasTable.displayDocument" caption="msg://displayDoc"/>
+                <button id="activityInstanceDatasTableExcelBtn" action="activityInstanceDatasTable.excel"/>
             </buttonsPanel>
         </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">

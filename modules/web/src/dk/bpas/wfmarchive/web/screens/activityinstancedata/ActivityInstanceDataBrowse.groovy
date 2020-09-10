@@ -4,21 +4,32 @@ import com.haulmont.addon.bproc.entity.ProcessInstanceData;
 import com.haulmont.addon.bproc.service.BprocRuntimeService;
 import com.haulmont.addon.bproc.web.screens.processinstance.ProcessInstanceEdit;
 import com.haulmont.cuba.gui.ScreenBuilders;
+import com.haulmont.cuba.gui.Screens;
 import com.haulmont.cuba.gui.components.Action;
+import com.haulmont.cuba.gui.components.Button;
 import com.haulmont.cuba.gui.components.GroupTable;
 import com.haulmont.cuba.gui.model.CollectionContainer;
 import com.haulmont.cuba.gui.screen.*;
 import dk.bpas.wfmarchive.entity.ActivityInstanceData;
-import dk.bpas.wfmarchive.service.ActivityInstanceDataService;
+import dk.bpas.wfmarchive.service.ActivityInstanceDataService
+import dk.bpas.wfmarchive.service.DatabaseService;
+import dk.bpas.wfmarchive.web.screens.document.Document
+import groovy.util.logging.Slf4j;
 
 import javax.inject.Inject;
 import java.util.List;
 
+@Slf4j
 @UiController("wfmarchive_ActivityInstanceData.browse")
 @UiDescriptor("activity-instance-data-browse.xml")
 @LookupComponent("activityInstanceDatasTable")
 @LoadDataBeforeShow
 public class ActivityInstanceDataBrowse extends StandardLookup<ActivityInstanceData> {
+
+    @Subscribe("activityInstanceDatasTable.refresh")
+    void onActivityInstanceDatasTableRefresh(Action.ActionPerformedEvent event) {
+        loadData()
+    }
 
     @Inject
     private ActivityInstanceDataService activityInstanceDataService;
@@ -34,6 +45,10 @@ public class ActivityInstanceDataBrowse extends StandardLookup<ActivityInstanceD
 
     @Inject
     private BprocRuntimeService bprocRuntimeService;
+    @Inject
+    private Screens screens;
+    @Inject
+    DatabaseService databaseService
 
     @Subscribe
     public void onBeforeShow(BeforeShowEvent event) {
@@ -57,5 +72,28 @@ public class ActivityInstanceDataBrowse extends StandardLookup<ActivityInstanceD
                 .editEntity(processInstanceData)
                 .build()
                 .show();
+
     }
+
+    @Subscribe("activityInstanceDatasTable.displayDocument")
+    public void onActivityInstanceDatasTableDisplayDocument(Action.ActionPerformedEvent event) {
+
+        Document screen = screens.create(Document.class);
+        ActivityInstanceData activityInstanceData = activityInstanceDatasTable.getSingleSelected();
+
+        if (activityInstanceData) {
+            screen.database = databaseService.getCurrentDatabase().name
+            screen.id = activityInstanceData.businesskey
+
+            log.info("Starting display document screen with database: ${screen.database} and id: ${screen.id}")
+
+            screens.show(screen)
+        }
+
+    }
+
+
+
+
+
 }
