@@ -28,6 +28,8 @@ public class SendProcessedDocumentToA4 implements JavaDelegate {
 
         PostProcessingService postProcessingService = AppBeans.get(PostProcessingService.class)
 
+        String agreementid
+
         def returnValues = [:]
         returnValues = postProcessingService.SendProcessedDocumentToA4(
                 (String) ARKIV.getValue(execution), (String) KONCRN_NUM.getValue(execution), (String) FIRMA_NUM.getValue(execution),

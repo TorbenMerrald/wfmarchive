@@ -10,7 +10,6 @@
             <property name="text"/>
             <property name="fieldname"/>
             <property name="columnorder"/>
-            <property name="sortorder"/>
             <property name="fieldtype"/>
         </property>
     </view>

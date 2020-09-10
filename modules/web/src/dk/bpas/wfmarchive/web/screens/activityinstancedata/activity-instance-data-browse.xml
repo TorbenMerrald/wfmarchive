@@ -27,7 +27,6 @@
                 <column id="archive"/>
                 <column id="vendornumber"/>
                 <column id="invoicenumber"/>
-                <column id="activityType"/>
                 <column id="activityName"/>
                 <column id="startTime"/>
                 <column id="businesskey"/>
@@ -38,7 +37,6 @@
                 <button action="activityInstanceDatasTable.openProcessInstance"/>
                 <button id="activityInstanceDatasTableDisplayDocumentBtn"
                         action="activityInstanceDatasTable.displayDocument" caption="msg://displayDoc"/>
-                <button id="activityInstanceDatasTableRefreshBtn" caption="msg://refresh"/>
                 <button id="activityInstanceDatasTableExcelBtn" action="activityInstanceDatasTable.excel"/>
             </buttonsPanel>
         </groupTable>

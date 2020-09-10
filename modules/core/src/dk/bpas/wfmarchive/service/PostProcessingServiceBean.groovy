@@ -137,7 +137,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
                 throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
             }
 
-            String procedure = "call mltbpasutl.SPEA98RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM}, '${AGREEMENTID})'"
+            String procedure = "call mltbpasutl.SPEA98RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM}, '${AGREEMENTID}')"
 
             log.info(procedure)
 
