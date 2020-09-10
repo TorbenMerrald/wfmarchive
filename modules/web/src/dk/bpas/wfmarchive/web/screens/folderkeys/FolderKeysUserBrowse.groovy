@@ -49,6 +49,7 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
         folderKeysCollectionDl.load()
 
         this.window.setCaption(selectedFoldertype.name)
+
     }
 
     @Subscribe("folderKeysTable.selectKey")
@@ -59,15 +60,19 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
         screen.database = selectedFoldertype.database.name
         screen.view = selectedFoldertype.name
         String name = selectedFoldertype.name
-        String organization = folderKeys.organization.externalkey
+        String organization
+        if (folderKeys.organization) {
+            organization = folderKeys.organization.externalkey
+        } else {
+            organization = null
+        }
         String key = folderKeys.key
-        screen.filterObject = ['maps.name':name, 'maps.org':organization, 'maps.key':key]
+        screen.filterObject = ['maps.name': name, 'maps.org': organization, 'maps.key': key]
         screen.caption = folderKeys.key
 
         screens.show(screen)
 
     }
-
 
 
 }

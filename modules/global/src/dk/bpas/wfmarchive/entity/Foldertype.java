@@ -41,8 +41,8 @@ public class Foldertype extends StandardEntity {
     protected String name;
 
     @NotNull
-    @Column(name = "SORTFIELD", nullable = false)
-    protected String sortfield;
+    @Column(name = "SORT", nullable = false)
+    private String sort;
 
     @Column(name = "CAPTIONKEY")
     protected String captionkey;
@@ -56,6 +56,14 @@ public class Foldertype extends StandardEntity {
     @Lob
     @Column(name = "URLSEARCH")
     protected String urlsearch;
+
+    public SortOrderEnum getSort() {
+        return sort == null ? null : SortOrderEnum.fromId(sort);
+    }
+
+    public void setSort(SortOrderEnum sort) {
+        this.sort = sort == null ? null : sort.getId();
+    }
 
     public String getCaptiondescription() {
         return captiondescription;
@@ -71,14 +79,6 @@ public class Foldertype extends StandardEntity {
 
     public void setCaptionkey(String captionkey) {
         this.captionkey = captionkey;
-    }
-
-    public String getSortfield() {
-        return sortfield;
-    }
-
-    public void setSortfield(String sortfield) {
-        this.sortfield = sortfield;
     }
 
     public Boolean getDisplayinfolder() {

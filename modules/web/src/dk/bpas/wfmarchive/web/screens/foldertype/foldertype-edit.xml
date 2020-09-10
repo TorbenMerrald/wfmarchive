@@ -29,9 +29,9 @@
                 <textField id="descriptionField" property="description"/>
                 <textArea id="urlsearchField" property="urlsearch" width="100%" description="msg://saveUrlsHere"/>
                 <checkBox id="displayinfolderField" property="displayinfolder"/>
-                <textField id="sortfieldField" property="sortfield"/>
-                <textField id="captionkeyField" property="captionkey"/>
-                <textField id="captiondescriptionField" property="captiondescription"/>
+                <lookupField id="sortField" property="sort"/>
+                <textField id="captionkeyField" property="captionkey" visible="false"/>
+                <textField id="captiondescriptionField" property="captiondescription" visible="false"/>
             </column>
         </form>
         <groupBox id="foldertypefieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Foldertype.foldertypefields">
@@ -45,7 +45,6 @@
                     <column id="text"/>
                     <column id="fieldname"/>
                     <column id="columnorder"/>
-                    <column id="sortorder"/>
                     <column id="fieldtype"/>
                 </columns>
                 <buttonsPanel>

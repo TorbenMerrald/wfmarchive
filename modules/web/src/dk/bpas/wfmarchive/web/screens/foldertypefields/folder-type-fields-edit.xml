@@ -18,7 +18,6 @@
                 <textField id="textField" property="text"/>
                 <textField id="fieldnameField" property="fieldname"/>
                 <textField id="columnorderField" property="columnorder"/>
-                <textField id="sortorderField" property="sortorder"/>
                 <lookupField id="fieldtypeField" property="fieldtype"/>
                 <pickerField id="foldertypeField" property="foldertype" visible="false">
                     <actions>
