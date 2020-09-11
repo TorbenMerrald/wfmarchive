@@ -103,4 +103,7 @@
     <view entity="wfmarchive_Organization" name="organization-view" extends="_local">
         <property name="database" view="_minimal"/>
     </view>
+    <view entity="wfmarchive_Workflows" name="workflows-view" extends="_local">
+        <property name="database" view="_minimal"/>
+    </view>
 </views>

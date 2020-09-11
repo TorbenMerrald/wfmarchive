@@ -2,15 +2,22 @@ package dk.bpas.wfmarchive.web.screens.documents
 
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.DataLoadContext
+import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.core.global.ValueLoadContext
+import com.haulmont.cuba.gui.Dialogs
 import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.Route
+import com.haulmont.cuba.gui.UiComponents
+import com.haulmont.cuba.gui.app.core.inputdialog.DialogActions
+import com.haulmont.cuba.gui.app.core.inputdialog.DialogOutcome
+import com.haulmont.cuba.gui.app.core.inputdialog.InputParameter
 import com.haulmont.cuba.gui.components.Action
 import com.haulmont.cuba.gui.components.BrowserFrame
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.components.GroupBoxLayout
+import com.haulmont.cuba.gui.components.LookupField
 import com.haulmont.cuba.gui.components.StreamResource
 import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.components.TextInputField
@@ -32,6 +39,7 @@ import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.SortOrderEnum
+import dk.bpas.wfmarchive.entity.Workflows
 import dk.bpas.wfmarchive.pojo.MyStreamResource
 import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.CustomControllerService
@@ -103,6 +111,12 @@ class Documents extends Screen {
     ISeriesConfig ISeriesConfig
     @Inject
     Messages messages
+    @Inject
+    Dialogs dialogs
+    @Inject
+    UiComponents uiComponents
+    @Inject
+    DataManager dataManager
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -181,7 +195,7 @@ class Documents extends Screen {
                 filterParam.setValue(filter.toMapString())
                 searchParam.setValue("")
 
-                log.info("Viewing document - json - Database ${database} - View ${view} - Filter - ${filterObject.toMapString()}")
+                log.info("Viewing document - json - Database ${ database } - View ${ view } - Filter - ${ filterObject.toMapString() }")
 
                 filterObject = filter
 
@@ -193,7 +207,7 @@ class Documents extends Screen {
                 def database = event.getParams().get("database")
                 def view = event.getParams().get("view")
 
-                log.debug("Database: ${database}, View: ${view}")
+                log.debug("Database: ${ database }, View: ${ view }")
 
                 def filter = [:]
                 event.getParams().each {param ->
@@ -202,7 +216,7 @@ class Documents extends Screen {
                     }
                 }
 
-                log.debug("Filter: ${filter.toMapString()}")
+                log.debug("Filter: ${ filter.toMapString() }")
 
                 databaseParam.setValue(database)
                 keyParam.setValue(view)
@@ -211,7 +225,7 @@ class Documents extends Screen {
 
                 filterObject = filter
 
-                log.info("Viewing document - params - Database ${database} - Key ${view} - Filter - ${filterObject.toMapString()}")
+                log.info("Viewing document - params - Database ${ database } - Key ${ view } - Filter - ${ filterObject.toMapString() }")
 
             }
 
@@ -237,7 +251,7 @@ class Documents extends Screen {
 
             Foldertype folderType = mongoService.getFolderTypeFromKey(keyParam.getValue())
 
-         //   String sortField = folderType.sortfield
+            //   String sortField = folderType.sortfield
 
 
             // Undersøg hvilke felter der skal vises på skærmen
@@ -391,12 +405,41 @@ class Documents extends Screen {
             // Er der egentlig markeret et dokument
             if (keyValueEntity) {
 
-                def caption = messages.formatMessage(getClass(), "docstartedonflow", ISeriesConfig.getWorkflowManagerWorkflow())
 
-                // Start dette dokument på O flow via preprocess "startonflow"
-                archiveService.StartDocumentOnPostProcess(databaseParam.getValue().toString(),
-                        keyValueEntity.getValue("ID").toString(), ISeriesConfig.getPreprocessName(), ISeriesConfig.getWorkflowManagerWorkflow())
-                notifications.create(Notifications.NotificationType.TRAY).withCaption( caption).show()
+                dialogs.createInputDialog(this)
+                        .withCaption(messages.formatMessage(getClass(), "chooseworkflowcaption"))
+                        .withParameters(
+
+                                InputParameter.parameter("workflow")
+                                        .withField {
+                                            LookupField<Workflows> field = uiComponents.create(LookupField.of(Workflows.class))
+                                            field.setRequired(true)
+                                            field.setOptionsList(dataManager.load(Workflows.class)
+                                                    .query("e.database.name = :database")
+                                                    .parameter("database", database)
+                                                    .list())
+                                            field.setCaption(messages.formatMessage(getClass(), "workflowfieldcaption"))
+                                            field.setWidthFull()
+                                            return field;
+                                        }
+                        )
+                        .withActions(DialogActions.OK_CANCEL)
+                        .withCloseListener {closeEvent ->
+                            if (closeEvent.closedWith(DialogOutcome.OK)) {
+
+                                // Hvilket flow blev valgt
+                                Workflows workflows = (Workflows) closeEvent.getValue("workflow");
+
+                                def caption = messages.formatMessage(getClass(), "docstartedonflow", workflows.name)
+
+                                // Start dette dokument på O flow via preprocess "startonflow"
+                                archiveService.StartDocumentOnPostProcess(database,
+                                        keyValueEntity.getValue("ID").toString(), ISeriesConfig.getPreprocessName(), workflows.name)
+                                notifications.create(Notifications.NotificationType.TRAY).withCaption(caption).show()
+
+                            }
+                        }
+                        .show();
 
             }
 

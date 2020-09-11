@@ -64,7 +64,7 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
         if (folderKeys.organization) {
             organization = folderKeys.organization.externalkey
         } else {
-            organization = null
+            organization = "null"
         }
         String key = folderKeys.key
         screen.filterObject = ['maps.name': name, 'maps.org': organization, 'maps.key': key]

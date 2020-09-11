@@ -6,10 +6,11 @@
         messagesPack="dk.bpas.wfmarchive.web.screens.workflows">
     <data readOnly="true">
         <collection id="workflowsCollectionDc"
-                    class="dk.bpas.wfmarchive.entity.Workflows" 
-        view="workflows-view"> <loader id="workflowsCollectionDl">
+                    class="dk.bpas.wfmarchive.entity.Workflows"
+                    view="workflows-view">
+            <loader id="workflowsCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Workflows e]]>
+                    <![CDATA[select e from wfmarchive_Workflows e where e.database = :database order by e.name]]>
                 </query>
             </loader>
         </collection>
@@ -23,41 +24,29 @@
                 dataLoader="workflowsCollectionDl">
             <properties include=".*"/>
         </filter>
-        
-<groupTable id="workflowsTable"
-        width="100%"
-        dataContainer="workflowsCollectionDc">
-    <actions>
-        <action id="create" type="create"/>
-    
-        <action id="edit" type="edit"/>
-    
-        <action id="remove" type="remove"/>
-    
-    </actions>
-    <columns>
-        <column  id="database"/>
-    
-        <column  id="name"/>
-    
-        <column  id="description"/>
-    
-    </columns>
-    <rowsCount/>
-    <buttonsPanel id="buttonsPanel"
-                  alwaysVisible="true">
-        
-            <button id="createBtn" action="workflowsTable.create"/>                
-        
-            <button id="editBtn" action="workflowsTable.edit"/>                
-        
-            <button id="removeBtn" action="workflowsTable.remove"/>                
-        
-    </buttonsPanel>
-</groupTable>
+        <groupTable id="workflowsTable"
+                    width="100%"
+                    dataContainer="workflowsCollectionDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+            </actions>
+            <columns>
+                <column id="name"/>
+                <column id="description"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="workflowsTable.create"/>
+                <button id="editBtn" action="workflowsTable.edit"/>
+                <button id="removeBtn" action="workflowsTable.remove"/>
+            </buttonsPanel>
+        </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">
             <button action="lookupSelectAction"/>
             <button action="lookupCancelAction"/>
         </hbox>
-    </layout>                
+    </layout>
 </window>
