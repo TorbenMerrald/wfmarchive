@@ -247,6 +247,7 @@ task buildUberJar(type: CubaUberJarBuilding) {
     logbackConfigurationFile = 'etc/uber-jar-logback.xml'
     singleJar = true
     appProperties = ['cuba.automaticDatabaseUpdate': true,
+                     'cuba.web.pushEnabled'        : true,
                      'cuba.dataSource.username'    : 'root',
                      'cuba.dataSource.password'    : '***REMOVED***',
                      'cuba.dataSource.dbName'      : 'wfmarchive',
