@@ -24,6 +24,22 @@
         </encoder>
     </appender>
 
+    <!-- https://www.baeldung.com/logback-send-email -->
+    <appender name="emailAppender" class="ch.qos.logback.classic.net.SMTPAppender">
+        <smtpHost>bpas-dk.mail.protection.outlook.com</smtpHost>
+        <!-- one or more recipients are possible -->
+        <to>merrald@bpas.dk</to>
+        <from><![CDATA[jem_&_fix_A/S<noreply@jemfix.com>]]></from>
+        <subject>WFMARCHIVE: %logger{20} - %msg</subject>
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{35} - %msg%n</pattern>
+        </layout>
+        <cyclicBufferTracker class="ch.qos.logback.core.spi.CyclicBufferTracker">
+            <bufferSize>5</bufferSize>
+        </cyclicBufferTracker>
+    </appender>
+
+
     <appender name="Console" class="ch.qos.logback.core.ConsoleAppender">
         <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
             <level>INFO</level>
@@ -37,6 +53,7 @@
     <root>
         <appender-ref ref="Console"/>
         <appender-ref ref="File"/>
+        <appender-ref ref="emailAppender"/>
     </root>
 
     <!-- Begin CUBA -->
