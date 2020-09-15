@@ -55,7 +55,7 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
         sideMenu.requestFocus()
 
-        Timer scheduleTimer = componentsFactory.createTimer()
+  /*      Timer scheduleTimer = componentsFactory.createTimer()
         addTimer(scheduleTimer)
         scheduleTimer.setDelay(5000)
         scheduleTimer.setRepeating(true)
@@ -69,9 +69,9 @@ class ExtAppMainWindow extends AbstractMainWindow {
                 sideMenu.getMenuItem("administration").setBadgeText("!")
             }
 
-        }
+        }*/
 
-        scheduleTimer.start()
+        // scheduleTimer.start()
 
         String database_id = userSettingService.loadSetting("database_id")
 
