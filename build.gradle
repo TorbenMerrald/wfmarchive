@@ -128,7 +128,7 @@ configure(globalModule) {
         compile 'com.github.ben-manes.caffeine:caffeine:2.5.5'
         compile 'com.squareup.okhttp3:okhttp:3.9.0'
         compile 'com.squareup.okhttp3:logging-interceptor:3.9.0'
-        compile "com.squareup.okhttp3:okhttp-urlconnection:3.9.0"
+        compile 'com.squareup.okhttp3:okhttp-urlconnection:3.9.0'
     }
 
     entitiesEnhancing {
@@ -247,6 +247,7 @@ task buildUberJar(type: CubaUberJarBuilding) {
     logbackConfigurationFile = 'etc/uber-jar-logback.xml'
     singleJar = true
     appProperties = ['cuba.automaticDatabaseUpdate': true,
+                     'cuba.web.pushEnabled'        : true,
                      'cuba.dataSource.username'    : 'root',
                      'cuba.dataSource.password'    : '***REMOVED***',
                      'cuba.dataSource.dbName'      : 'wfmarchive',

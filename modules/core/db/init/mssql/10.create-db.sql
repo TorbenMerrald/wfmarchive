@@ -250,3 +250,21 @@ create table WFMARCHIVE_ORGANIZATION (
     primary key nonclustered (ID)
 )^
 -- end WFMARCHIVE_ORGANIZATION
+-- begin WFMARCHIVE_WORKFLOWS
+create table WFMARCHIVE_WORKFLOWS (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    DATABASE_ID uniqueidentifier not null,
+    NAME varchar(255) not null,
+    DESCRIPTION varchar(255),
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_WORKFLOWS
