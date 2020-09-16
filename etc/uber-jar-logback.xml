@@ -24,10 +24,30 @@
         </encoder>
     </appender>
 
-    <!-- https://www.baeldung.com/logback-send-email -->
+    <appender name="Error" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${logDir}/error.log</file>
+
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>ERROR</level>
+        </filter>
+
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- daily rollover -->
+            <fileNamePattern>${logDir}/error.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- keep 30 days' worth of history -->
+            <maxHistory>30</maxHistory>
+            <cleanHistoryOnStart>true</cleanHistoryOnStart>
+        </rollingPolicy>
+
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread%X{cubaApp}%X{cubaUser}] %logger - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+ <!--   &lt;!&ndash; https://www.baeldung.com/logback-send-email &ndash;&gt;
     <appender name="emailAppender" class="ch.qos.logback.classic.net.SMTPAppender">
         <smtpHost>bpas-dk.mail.protection.outlook.com</smtpHost>
-        <!-- one or more recipients are possible -->
+        &lt;!&ndash; one or more recipients are possible &ndash;&gt;
         <to>merrald@bpas.dk</to>
         <from><![CDATA[jem_&_fix_A/S<noreply@jemfix.com>]]></from>
         <subject>WFMARCHIVE: %logger{20} - %msg</subject>
@@ -37,7 +57,7 @@
         <cyclicBufferTracker class="ch.qos.logback.core.spi.CyclicBufferTracker">
             <bufferSize>5</bufferSize>
         </cyclicBufferTracker>
-    </appender>
+    </appender>-->
 
 
     <appender name="Console" class="ch.qos.logback.core.ConsoleAppender">
@@ -53,7 +73,8 @@
     <root>
         <appender-ref ref="Console"/>
         <appender-ref ref="File"/>
-        <appender-ref ref="emailAppender"/>
+        <appender-ref ref="Error"/>
+<!--        <appender-ref ref="emailAppender"/>-->
     </root>
 
     <!-- Begin CUBA -->
