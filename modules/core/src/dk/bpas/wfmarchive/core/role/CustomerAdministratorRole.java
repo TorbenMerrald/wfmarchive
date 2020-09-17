@@ -1,23 +1,18 @@
 package dk.bpas.wfmarchive.core.role;
 
 import com.haulmont.cuba.security.app.role.AnnotatedRoleDefinition;
-import com.haulmont.cuba.security.app.role.annotation.EntityAccess;
-import com.haulmont.cuba.security.app.role.annotation.EntityAttributeAccess;
-import com.haulmont.cuba.security.app.role.annotation.Role;
-import com.haulmont.cuba.security.app.role.annotation.ScreenAccess;
+import com.haulmont.cuba.security.app.role.annotation.*;
 import com.haulmont.cuba.security.entity.EntityOp;
 import com.haulmont.cuba.security.entity.Group;
 import com.haulmont.cuba.security.entity.User;
 import com.haulmont.cuba.security.entity.UserRole;
-import com.haulmont.cuba.security.role.EntityAttributePermissionsContainer;
-import com.haulmont.cuba.security.role.EntityPermissionsContainer;
-import com.haulmont.cuba.security.role.ScreenPermissionsContainer;
+import com.haulmont.cuba.security.role.*;
 
 @Role(name = CustomerAdministratorRole.NAME, description = "A customer administrator can create users")
 public class CustomerAdministratorRole extends AnnotatedRoleDefinition {
     public final static String NAME = "CustomerAdministrator";
 
-    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "configuration", "wfmarchive_Database.browse", "wfmarchive_Organization.browse", "wfmarchive_DocumentType.browse", "wfmarchive_Foldertype.browse", "wfmarchive_Xml.browse", "wfmarchive_Mapping.browse", "wfmarchive_FolderPolling.browse", "administration", "sec$User.browse", "sec$Group.browse", "sec$Role.browse", "sec$Group.edit", "sec$Group.lookup", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "sec$UserSubstitution.edit", "serverLog", "wfmarchive_ActivityInstanceData.browse", "bproc", "help", "settings", "aboutWindow"})
+    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "configuration", "wfmarchive_Database.browse", "wfmarchive_Organization.browse", "wfmarchive_DocumentType.browse", "wfmarchive_Foldertype.browse", "wfmarchive_Xml.browse", "wfmarchive_Mapping.browse", "wfmarchive_FolderPolling.browse", "administration", "sec$User.browse", "sec$Group.browse", "sec$Role.browse", "sec$Group.edit", "sec$Group.lookup", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "sec$UserSubstitution.edit", "serverLog", "wfmarchive_ActivityInstanceData.browse", "bproc", "help", "settings", "aboutWindow", "wfmarchive_Documents"})
     @Override
     public ScreenPermissionsContainer screenPermissions() {
         return super.screenPermissions();
@@ -39,5 +34,16 @@ public class CustomerAdministratorRole extends AnnotatedRoleDefinition {
     @Override
     public EntityAttributePermissionsContainer entityAttributePermissions() {
         return super.entityAttributePermissions();
+    }
+
+    @Override
+    public ScreenComponentPermissionsContainer screenComponentPermissions() {
+        return super.screenComponentPermissions();
+    }
+
+    @SpecificAccess(permissions = "document.isStartDocumentOnWorkflow")
+    @Override
+    public SpecificPermissionsContainer specificPermissions() {
+        return super.specificPermissions();
     }
 }
