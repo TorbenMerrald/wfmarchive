@@ -2,18 +2,12 @@ package dk.bpas.wfmarchive.core.role;
 
 import com.haulmont.addon.bproc.entity.UserGroup;
 import com.haulmont.cuba.security.app.role.AnnotatedRoleDefinition;
-import com.haulmont.cuba.security.app.role.annotation.EntityAccess;
-import com.haulmont.cuba.security.app.role.annotation.EntityAttributeAccess;
-import com.haulmont.cuba.security.app.role.annotation.Role;
-import com.haulmont.cuba.security.app.role.annotation.ScreenAccess;
+import com.haulmont.cuba.security.app.role.annotation.*;
 import com.haulmont.cuba.security.entity.EntityOp;
 import com.haulmont.cuba.security.entity.User;
 import com.haulmont.cuba.security.entity.UserRole;
 import com.haulmont.cuba.security.entity.UserSessionEntity;
-import com.haulmont.cuba.security.role.EntityAttributePermissionsContainer;
-import com.haulmont.cuba.security.role.EntityPermissionsContainer;
-import com.haulmont.cuba.security.role.ScreenPermissionsContainer;
-import com.haulmont.cuba.security.role.SpecificPermissionsContainer;
+import com.haulmont.cuba.security.role.*;
 import dk.bpas.wfmarchive.entity.*;
 
 @Role(name = DisplayFolderRole.NAME, description = "Just display the folder content", isDefault = true)
@@ -62,5 +56,11 @@ public class DisplayFolderRole extends AnnotatedRoleDefinition {
     @Override
     public SpecificPermissionsContainer specificPermissions() {
         return super.specificPermissions();
+    }
+
+    @ScreenComponentAccess(screenId = "wfmarchive_Documents", deny = "startonflow")
+    @Override
+    public ScreenComponentPermissionsContainer screenComponentPermissions() {
+        return super.screenComponentPermissions();
     }
 }
