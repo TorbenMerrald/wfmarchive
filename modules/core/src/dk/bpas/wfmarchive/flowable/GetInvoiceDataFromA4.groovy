@@ -22,6 +22,7 @@ public class GetInvoiceDataFromA4 implements JavaDelegate {
     private Expression WORKFLOW
     private Expression AGREEMENTID
     private Expression APPROVER
+    private Expression FELTREKV
 
     @Override
     void execute(DelegateExecution execution) {
@@ -32,7 +33,8 @@ public class GetInvoiceDataFromA4 implements JavaDelegate {
         returnValues = postProcessingService.HentDataFraA4(
                 (String) ARKIV.getValue(execution), (String) ITEMTYPE.getValue(execution), (String) ITEMNBR_NUM.getValue(execution),
                 (String) KONCRN_NUM.getValue(execution), (String) FIRMA_NUM.getValue(execution), (String) BARCODE.getValue(execution),
-                (String) WORKFLOW.getValue(execution), (String) AGREEMENTID.getValue(execution), (String) APPROVER.getValue(execution)
+                (String) WORKFLOW.getValue(execution), (String) AGREEMENTID.getValue(execution), (String) APPROVER.getValue(execution),
+                (String) FELTREKV.getValue(execution)
         )
 
         GenericTools.ProcessReturnValues(returnValues, execution)

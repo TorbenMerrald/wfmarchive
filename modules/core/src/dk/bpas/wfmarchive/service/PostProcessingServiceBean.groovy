@@ -226,7 +226,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
     }
 
     @Override
-    def HentDataFraA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KONCRN_NUM, String FIRMA_NUM, String BARCODE, String WORKFLOW, String AGREEMENTID, String APPROVER) {
+    def HentDataFraA4(String ARKIV, String ITEMTYPE, String ITEMNBR_NUM, String KONCRN_NUM, String FIRMA_NUM, String BARCODE, String WORKFLOW, String AGREEMENTID, String APPROVER, String FELTREKV) {
 
         def returnValues = [:]
 
@@ -234,8 +234,9 @@ public class PostProcessingServiceBean implements PostProcessingService {
         if (!AGREEMENTID) AGREEMENTID = ""
         if (!WORKFLOW) WORKFLOW = ""
         if (!APPROVER) APPROVER = ""
+        if (!FELTREKV) FELTREKV = ""
 
-        String procedure = "call mltbpasutl.SPEA41RA ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${WORKFLOW}', '${AGREEMENTID}', '${APPROVER}')"
+        String procedure = "call mltbpasutl.SPEA41RA ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${WORKFLOW}', '${AGREEMENTID}', '${APPROVER}', '${FELTREKV}')"
 
         log.info(procedure)
 
