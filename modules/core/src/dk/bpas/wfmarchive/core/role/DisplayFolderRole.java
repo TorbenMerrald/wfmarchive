@@ -2,7 +2,10 @@ package dk.bpas.wfmarchive.core.role;
 
 import com.haulmont.addon.bproc.entity.UserGroup;
 import com.haulmont.cuba.security.app.role.AnnotatedRoleDefinition;
-import com.haulmont.cuba.security.app.role.annotation.*;
+import com.haulmont.cuba.security.app.role.annotation.EntityAccess;
+import com.haulmont.cuba.security.app.role.annotation.EntityAttributeAccess;
+import com.haulmont.cuba.security.app.role.annotation.Role;
+import com.haulmont.cuba.security.app.role.annotation.ScreenAccess;
 import com.haulmont.cuba.security.entity.EntityOp;
 import com.haulmont.cuba.security.entity.User;
 import com.haulmont.cuba.security.entity.UserRole;
@@ -58,7 +61,6 @@ public class DisplayFolderRole extends AnnotatedRoleDefinition {
         return super.specificPermissions();
     }
 
-    @ScreenComponentAccess(screenId = "wfmarchive_Documents", deny = "startonflow")
     @Override
     public ScreenComponentPermissionsContainer screenComponentPermissions() {
         return super.screenComponentPermissions();

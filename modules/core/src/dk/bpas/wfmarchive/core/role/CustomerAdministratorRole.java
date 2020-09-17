@@ -6,10 +6,7 @@ import com.haulmont.cuba.security.entity.EntityOp;
 import com.haulmont.cuba.security.entity.Group;
 import com.haulmont.cuba.security.entity.User;
 import com.haulmont.cuba.security.entity.UserRole;
-import com.haulmont.cuba.security.role.EntityAttributePermissionsContainer;
-import com.haulmont.cuba.security.role.EntityPermissionsContainer;
-import com.haulmont.cuba.security.role.ScreenComponentPermissionsContainer;
-import com.haulmont.cuba.security.role.ScreenPermissionsContainer;
+import com.haulmont.cuba.security.role.*;
 
 @Role(name = CustomerAdministratorRole.NAME, description = "A customer administrator can create users")
 public class CustomerAdministratorRole extends AnnotatedRoleDefinition {
@@ -39,9 +36,14 @@ public class CustomerAdministratorRole extends AnnotatedRoleDefinition {
         return super.entityAttributePermissions();
     }
 
-    @ScreenComponentAccess(screenId = "wfmarchive_Documents", view = "startonflow")
     @Override
     public ScreenComponentPermissionsContainer screenComponentPermissions() {
         return super.screenComponentPermissions();
+    }
+
+    @SpecificAccess(permissions = "document.isStartDocumentOnWorkflow")
+    @Override
+    public SpecificPermissionsContainer specificPermissions() {
+        return super.specificPermissions();
     }
 }

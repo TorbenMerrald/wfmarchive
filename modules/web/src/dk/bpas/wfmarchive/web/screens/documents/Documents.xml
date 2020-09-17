@@ -30,7 +30,7 @@
                     <dataGrid id="documentsDataGrid" height="100%" width="100%" dataContainer="documentsDc">
                         <actions>
                             <action id="fieldInfo"/>
-                            <action id="startonflow" caption="msg://startdoconflow"/>
+                            <action id="startonflow" caption="msg://startdoconflow" visible="false"/>
                         </actions>
 
                         <columns/>

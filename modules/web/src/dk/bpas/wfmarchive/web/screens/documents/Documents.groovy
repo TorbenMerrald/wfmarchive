@@ -4,6 +4,7 @@ import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.DataLoadContext
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Messages
+import com.haulmont.cuba.core.global.Security
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.Dialogs
@@ -14,6 +15,7 @@ import com.haulmont.cuba.gui.app.core.inputdialog.DialogActions
 import com.haulmont.cuba.gui.app.core.inputdialog.DialogOutcome
 import com.haulmont.cuba.gui.app.core.inputdialog.InputParameter
 import com.haulmont.cuba.gui.components.Action
+import com.haulmont.cuba.gui.components.ActionsAwareDialogFacet
 import com.haulmont.cuba.gui.components.BrowserFrame
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.components.GroupBoxLayout
@@ -21,6 +23,7 @@ import com.haulmont.cuba.gui.components.LookupField
 import com.haulmont.cuba.gui.components.StreamResource
 import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.components.TextInputField
+import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
 import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
@@ -48,6 +51,7 @@ import groovy.json.JsonSlurper
 import org.slf4j.Logger
 
 import javax.inject.Inject
+import javax.inject.Named
 import java.text.DecimalFormat
 
 @Route(path = "documents", root = true)
@@ -117,6 +121,11 @@ class Documents extends Screen {
     UiComponents uiComponents
     @Inject
     DataManager dataManager
+    @Inject
+    Security security
+
+    @Named("documentsDataGrid.startonflow")
+    BaseAction documentsDataGridStartonflow
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -127,6 +136,12 @@ class Documents extends Screen {
             if (caption) this.window.setCaption(caption)
             // fillGridWithData("", "")
             // documentsDl.load()
+        }
+
+        if (security.isSpecificPermitted("document.isStartDocumentOnWorkflow")) {
+            documentsDataGridStartonflow.setVisible(true)
+        } else {
+            documentsDataGridStartonflow.setVisible(false)
         }
     }
 

@@ -46,7 +46,6 @@ public class AnonymousRole extends AnnotatedRoleDefinition {
         return super.entityAttributePermissions();
     }
 
-    @ScreenComponentAccess(screenId = "wfmarchive_Documents", deny = "startonflow")
     @Override
     public ScreenComponentPermissionsContainer screenComponentPermissions() {
         return super.screenComponentPermissions();
