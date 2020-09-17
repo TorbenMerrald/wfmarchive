@@ -56,7 +56,7 @@
       </java>
       <includedFiles />
       <unextractableFiles />
-      <vmOptionsFile mode="content" overwriteMode="5" fileMode="644">
+      <vmOptionsFile mode="content" overwriteMode="1" fileMode="644">
         <content># Enter one VM parameter per line
 # For example, to adjust the maximum memory usage to 512 MB, uncomment the following line:
 -Xmx1024m
