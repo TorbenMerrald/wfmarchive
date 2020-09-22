@@ -1,8 +1,11 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.cuba.core.app.EmailerAPI
 import com.haulmont.cuba.core.app.Sequences
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.EmailInfo
+import com.haulmont.cuba.core.global.EmailInfoBuilder
 import com.mongodb.client.MongoDatabase
 import dk.bpas.wfmarchive.entity.FolderPolling
 import groovy.io.FileType
@@ -35,6 +38,8 @@ public class FolderPollingServiceBean implements FolderPollingService {
     UniqueNumbersAPI uniqueNumbersAPI
     @Inject
     ArchiveService archiveService
+    @Inject
+    EmailerAPI emailerAPI
 
 
     @Override
@@ -110,6 +115,14 @@ public class FolderPollingServiceBean implements FolderPollingService {
                             if (fileId) {
                                 archiveService.DeleteDocument(mongoDatabase, fileId)
                             }
+
+                            EmailInfo emailInfo = EmailInfoBuilder.create()
+                                    .setAddresses("support@bpas.dk")
+                                    .setCaption("XML Folderpolling failed for folder ${ doneFile.getParent() } - Please inspect the folder")
+                                    .setBody(e.getMessage())
+                                    .build()
+
+                            emailerAPI.sendEmailAsync(emailInfo)
 
                             FileUtils.copyFileToDirectory(doneFile, Paths.get(doneFile.getParent(), '.error').toFile())
                             FileUtils.deleteQuietly(doneFile)
