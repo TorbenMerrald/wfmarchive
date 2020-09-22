@@ -15,4 +15,5 @@
     <!-- Annotation-based beans -->
     <context:component-scan base-package="dk.bpas.wfmarchive"/>
 
+
 </beans>
