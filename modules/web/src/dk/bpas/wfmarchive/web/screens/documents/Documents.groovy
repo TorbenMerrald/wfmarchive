@@ -19,6 +19,7 @@ import com.haulmont.cuba.gui.components.ActionsAwareDialogFacet
 import com.haulmont.cuba.gui.components.BrowserFrame
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.components.GroupBoxLayout
+import com.haulmont.cuba.gui.components.HasValue
 import com.haulmont.cuba.gui.components.LookupField
 import com.haulmont.cuba.gui.components.StreamResource
 import com.haulmont.cuba.gui.components.TextField
@@ -35,6 +36,7 @@ import com.haulmont.cuba.gui.screen.Subscribe
 import com.haulmont.cuba.gui.screen.Target
 import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
+import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
@@ -52,6 +54,7 @@ import org.slf4j.Logger
 
 import javax.inject.Inject
 import javax.inject.Named
+import javax.lang.model.element.Element
 import java.text.DecimalFormat
 
 @Route(path = "documents", root = true)
@@ -59,6 +62,7 @@ import java.text.DecimalFormat
 @UiDescriptor("Documents.xml")
 @LoadDataBeforeShow
 class Documents extends Screen {
+
 
     String database
     String view
@@ -128,6 +132,28 @@ class Documents extends Screen {
     BaseAction documentsDataGridStartonflow
     @Inject
     LookupField fieldPicker
+/**
+ * @return screen settings
+ */
+
+
+    /**
+     * Applies screen settings to UI components.
+     *
+     * @param settings screen settings
+     */
+    @Override
+    protected void applySettings(Settings settings) {
+        super.applySettings(settings)
+    }
+
+    /**
+     * Saves screen settings.
+     */
+    @Override
+    protected void saveSettings() {
+        super.saveSettings()
+    }
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -146,8 +172,16 @@ class Documents extends Screen {
             documentsDataGridStartonflow.setVisible(false)
         }
 
+        // Feltet skal først vises hvis et søgefelt vælges
+        searchParam.setVisible(false)
+
+        // Id skal defineres udfra en keyParam i url, således at der kan være forskellige opsætninger
+        String currentId = documentsDataGrid.getId()
+        documentsDataGrid.setId(currentId + "-" + keyParam.getValue())
+
 
     }
+
 
     @Subscribe(id = "documentsDl", target = Target.DATA_LOADER)
     void onDocumentsDlPostLoad(KeyValueCollectionLoader.PostLoadEvent event) {
@@ -156,6 +190,18 @@ class Documents extends Screen {
         } catch (RuntimeException re) {
 
         }
+    }
+
+    @Subscribe("fieldPicker")
+    void onFieldPickerValueChange(HasValue.ValueChangeEvent event) {
+
+        if (event.value) {
+            searchParam.setVisible(true)
+        } else {
+            searchParam.setVisible(false)
+            searchParam.setValue("")
+        }
+
     }
 
     @Subscribe("searchParam")
@@ -279,11 +325,7 @@ class Documents extends Screen {
 
                 documentGroupBox.setCaption(folderType.description)
 
-                // Id skal defineres udfra en keyParam i url, således at der kan være forskellige opsætninger
-                documentsDataGrid.setId(keyParam.getValue())
-
                 def fieldname = key.fieldname
-
 
                 switch (key.fieldtype) {
                     case FieldType.TEXT:
@@ -291,7 +333,6 @@ class Documents extends Screen {
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
                         documentsDataGrid.getColumn(fieldname).setSortable(false)
-
                         searchableFields.put(key.text, fieldname)
 
                         break

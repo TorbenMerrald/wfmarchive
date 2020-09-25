@@ -23,7 +23,8 @@
                       margin="true"
                       spacing="true">
                     <hbox spacing="true">
-                        <lookupField id="fieldPicker" inputPrompt="msg://fieldPickerCaption"></lookupField>
+                        <lookupField id="fieldPicker" inputPrompt="msg://fieldPickerCaption"
+                                     nullName="msg://clearSearchField" filterMode="NO"></lookupField>
                         <textField id="searchParam" inputPrompt="msg://SearchInput"/>
                     </hbox>
                     <buttonsPanel visible="false">
