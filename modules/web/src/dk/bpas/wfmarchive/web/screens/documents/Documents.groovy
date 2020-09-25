@@ -126,6 +126,8 @@ class Documents extends Screen {
 
     @Named("documentsDataGrid.startonflow")
     BaseAction documentsDataGridStartonflow
+    @Inject
+    LookupField fieldPicker
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -143,6 +145,8 @@ class Documents extends Screen {
         } else {
             documentsDataGridStartonflow.setVisible(false)
         }
+
+
     }
 
     @Subscribe(id = "documentsDl", target = Target.DATA_LOADER)
@@ -162,17 +166,8 @@ class Documents extends Screen {
         if (event.getText().toString().trim() == "") {
             searchObject = searchFilter
         } else {
-            documentsDataGrid.columns.each {column ->
-                switch (column.type.getSimpleName()) {
-                    case "String":
-                        searchFilter.put("metadata." + column.id, event.getText())
-                        break
-                    case "Double":
-                        searchFilter.put("metadata." + column.id, event.getText().toDouble())
-                        break
-                }
 
-            }
+            searchFilter.put("metadata." + fieldPicker.getValue(), event.getText())
 
             searchObject = searchFilter
         }
@@ -275,6 +270,8 @@ class Documents extends Screen {
             fieldNo = 0
 
 
+            def searchableFields = [:]
+
             // Hent den rækkefølge som kolonnerne skal vises i
             mongoService.getFieldsFromKey(keyParam.getValue()).each {FolderTypeFields key ->
 
@@ -294,6 +291,9 @@ class Documents extends Screen {
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
                         documentsDataGrid.getColumn(fieldname).setSortable(false)
+
+                        searchableFields.put(key.text, fieldname)
+
                         break
                     case FieldType.DOUBLE:
                         documentsDc.addProperty(fieldname, Double.class)
@@ -310,6 +310,7 @@ class Documents extends Screen {
                         break
                 }
 
+                fieldPicker.setOptionsMap(searchableFields)
 
             }
 
