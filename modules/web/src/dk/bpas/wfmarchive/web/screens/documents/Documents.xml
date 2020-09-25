@@ -22,7 +22,11 @@
                       height="100%"
                       margin="true"
                       spacing="true">
-                    <textField id="searchParam" inputPrompt="msg://SearchInput" visible="false" caption="msg://search"/>
+                    <hbox spacing="true">
+                        <lookupField id="fieldPicker" inputPrompt="msg://fieldPickerCaption"
+                                     nullName="msg://clearSearchField" filterMode="NO"></lookupField>
+                        <textField id="searchParam" inputPrompt="msg://SearchInput"/>
+                    </hbox>
                     <buttonsPanel visible="false">
                         <button id="documentsDataGridFieldInfoBtn" action="documentsDataGrid.fieldInfo"
                                 caption="msg://fieldInfo"/>

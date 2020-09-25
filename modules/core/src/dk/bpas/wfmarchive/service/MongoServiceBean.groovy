@@ -31,6 +31,7 @@ import org.bson.types.ObjectId
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.util.regex.Pattern
 
 import static com.mongodb.client.model.Filters.*
 import static com.mongodb.client.model.Filters.or
@@ -242,6 +243,13 @@ public class MongoServiceBean implements MongoService {
 
             Document foldersRoot = new Document()
             Document folderKeysQuery = new Document()
+
+            // Hvis søgefilteret har en værdi, så tilføj til filteret
+            searchFilter.each{ entry ->
+                // Alle andre parametre opfattes som søgekriterier
+                Pattern regex = Pattern.compile(entry.value, Pattern.CASE_INSENSITIVE);
+                foldersRoot.append(entry.key.toString(), regex)
+            }
 
             // Opbygning af søgekriteriet for folderne
             jsonFilter.each {entry ->
