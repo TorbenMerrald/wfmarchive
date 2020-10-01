@@ -769,6 +769,11 @@ public class ArchiveServiceBean implements ArchiveService {
 
                         }
 
+                        // Gå i fejl hvis et krævet felt ikke har noget indhold
+                        if (documentField.required && xmlValue.toString() == "") {
+                            throw new RuntimeException("The required field ${ documentField.name } does not have any value")
+                        }
+
                         switch (documentField.fieldtype) {
                             case FieldType.TEXT:
                                 metaData.put(documentField.name, xmlValue)

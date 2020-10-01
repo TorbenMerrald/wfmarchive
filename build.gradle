@@ -1,9 +1,12 @@
+import com.install4j.gradle.Install4jTask
+
 buildscript {
     ext.cubaVersion = '7.2.8'
     repositories {
         maven {
             url 'https://dl.bintray.com/cuba-platform/main'
         }
+
 
         maven {
             url 'https://cuba-platform.bintray.com/premium'
@@ -13,10 +16,15 @@ buildscript {
             }
         }
 
+        maven {
+            url 'https://maven.ej-technologies.com/repository'
+        }
+
         jcenter()
     }
     dependencies {
         classpath "com.haulmont.gradle:cuba-plugin:$cubaVersion"
+        classpath "com.install4j:install4j-gradle:7.0.11"
     }
 }
 
@@ -29,6 +37,7 @@ def webModule = project(":${modulePrefix}-web")
 def servletApi = 'javax.servlet:javax.servlet-api:3.1.0'
 
 apply(plugin: 'cuba')
+apply(plugin:'install4j')
 
 cuba {
     artifact {
@@ -255,4 +264,17 @@ task buildUberJar(type: CubaUberJarBuilding) {
                      'cuba.dataSource.host'        : 'devsql2017',
                      'cuba.dataSource.port'        : '',
                      'cuba.dataSourceProvider'     : 'application']
+}
+
+if (!hasProperty('install4jHomeDir')) {
+    throw new RuntimeException("Specify install4jHomeDir in gradle.properties")
+}
+
+install4j {
+    installDir = file(install4jHomeDir)
+}
+
+task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
+    projectFile = 'install4j/wfmarchive.install4j'
+    release = "${cuba.artifact.version}-${System.getenv('bamboo.buildNumber')}"
 }
