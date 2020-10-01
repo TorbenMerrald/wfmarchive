@@ -118,8 +118,8 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
                             EmailInfo emailInfo = EmailInfoBuilder.create()
                                     .setAddresses("support@bpas.dk")
-                                    .setCaption("XML Folderpolling failed for folder ${ doneFile.getParent() } - Please inspect the folder")
-                                    .setBody(e.getMessage())
+                                    .setCaption("XML Folderpolling failed")
+                                    .setBody("XML Folderpolling failed for folder ${ doneFile.getParent() } - Please inspect the folder" + "\r\n" + e.getMessage())
                                     .build()
 
                             emailerAPI.sendEmailAsync(emailInfo)
