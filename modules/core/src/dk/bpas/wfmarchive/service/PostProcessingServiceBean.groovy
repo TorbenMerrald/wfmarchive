@@ -153,9 +153,11 @@ public class PostProcessingServiceBean implements PostProcessingService {
             }
 
             update.each {row ->
-                // Be sure to catch the situation where an error could occur dure to security issues
-                if (row.returkode.trim()!="1") {
-                    throw new RuntimeException("An error occurred during call of the stored procedure - Please try again")
+                // Be sure to catch the situation where an error could occur due to security issues
+                if (row.returkode.trim()=="0") {
+                    log.warn("returkode: " + row.returkode.trim())
+                    log.warn("errormessage: " + row.fejltext.trim())
+                    throw new RuntimeException("An error occurred during call of the stored procedure - ${procedure}")
                 }
                 returnValues.put("returkode", row.returkode.trim())
                 returnValues.put("errormessage", row.fejltext.trim())
