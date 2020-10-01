@@ -276,5 +276,5 @@ install4j {
 
 task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
-    release = "${cuba.artifact.version}-${System.getenv('bamboo.buildNumber')}"
+    release = "${cuba.artifact.version}-${System.getenv('bamboo_buildNumber')}"
 }
