@@ -42,8 +42,13 @@ apply(plugin:'install4j')
 cuba {
     artifact {
         group = 'dk.bpas.wfmarchive'
-        version = '0.1'
-        isSnapshot = true
+        version = '1.150'
+        if (System.getenv('bamboo_buildNumber')) {
+            isSnapshot = false
+        } else {
+            isSnapshot = true
+        }
+
     }
 }
 
@@ -276,5 +281,10 @@ install4j {
 
 task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
-    release = "${cuba.artifact.version}-${System.getenv('bamboo_buildNumber')}"
+    if (System.getenv('bamboo_buildNumber')) {
+        release = "${cuba.artifact.version}-${System.getenv('bamboo_buildNumber')}"
+    } else {
+        release = "${cuba.artifact.version}-development"
+    }
+
 }
