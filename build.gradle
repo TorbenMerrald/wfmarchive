@@ -42,9 +42,10 @@ apply(plugin:'install4j')
 cuba {
     artifact {
         group = 'dk.bpas.wfmarchive'
-        version = '1.150'
+        version = '1.151'
         if (System.getenv('bamboo_buildNumber')) {
             isSnapshot = false
+            version = version & "." & System.getenv('bamboo_buildNumber')
         } else {
             isSnapshot = true
         }

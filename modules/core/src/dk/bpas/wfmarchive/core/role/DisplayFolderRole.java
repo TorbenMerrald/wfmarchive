@@ -23,6 +23,7 @@ public class DisplayFolderRole extends AnnotatedRoleDefinition {
         return super.screenPermissions();
     }
 
+    @EntityAccess(entityClass = ExtUser.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = Organization.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = Foldertype.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = FolderTypeFields.class, operations = EntityOp.READ)
@@ -35,6 +36,7 @@ public class DisplayFolderRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = ExtUser.class, view = "*")
     @EntityAttributeAccess(entityClass = UserSessionEntity.class, view = "*")
     @EntityAttributeAccess(entityClass = UserRole.class, view = "*")
     @EntityAttributeAccess(entityClass = UserGroup.class, view = "*")
