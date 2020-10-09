@@ -7,6 +7,7 @@ import com.haulmont.cuba.security.entity.Group;
 import com.haulmont.cuba.security.entity.User;
 import com.haulmont.cuba.security.entity.UserRole;
 import com.haulmont.cuba.security.role.*;
+import dk.bpas.wfmarchive.entity.ExtUser;
 
 @Role(name = CustomerAdministratorRole.NAME, description = "A customer administrator can create users")
 public class CustomerAdministratorRole extends AnnotatedRoleDefinition {
@@ -18,6 +19,7 @@ public class CustomerAdministratorRole extends AnnotatedRoleDefinition {
         return super.screenPermissions();
     }
 
+    @EntityAccess(entityClass = ExtUser.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = com.haulmont.cuba.security.entity.Role.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = UserRole.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = User.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
@@ -27,6 +29,7 @@ public class CustomerAdministratorRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = ExtUser.class, modify = "*")
     @EntityAttributeAccess(entityClass = com.haulmont.cuba.security.entity.Role.class, view = "*")
     @EntityAttributeAccess(entityClass = UserRole.class, modify = "*")
     @EntityAttributeAccess(entityClass = User.class, modify = "*")

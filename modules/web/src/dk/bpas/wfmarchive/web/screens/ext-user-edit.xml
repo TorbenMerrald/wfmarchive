@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/window.xsd" class="dk.bpas.wfmarchive.web.screens.ExtUserEditor"
+        messagesPack="dk.bpas.wfmarchive.web.screens" xmlns:ext="http://schemas.haulmont.com/cuba/window-ext.xsd"
+        extends="com/haulmont/cuba/gui/app/security/user/edit/user-edit.xml">
+    <dsContext>
+        <datasource id="userDs" class="dk.bpas.wfmarchive.entity.ExtUser" view="extUser-view">
+            <collectionDatasource id="databasesDs" property="databases"/>
+        </datasource>
+        <collectionDatasource id="allDatabasesDs" class="dk.bpas.wfmarchive.entity.Database" view="database-view">
+            <query>select e from wfmarchive_Database e order by e.name</query>
+        </collectionDatasource>
+    </dsContext>
+    <layout>
+        <groupBox id="databasesBox" caption="msg://dk.bpas.wfmarchive.entity/ExtUser.databases">
+            <tokenList id="linesList" datasource="databasesDs" inline="true">
+                <lookup optionsDatasource="allDatabasesDs"/>
+            </tokenList>
+        </groupBox>
+    </layout>
+</window>

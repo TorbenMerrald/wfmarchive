@@ -1,0 +1,28 @@
+package dk.bpas.wfmarchive.entity;
+
+import com.haulmont.cuba.security.entity.User;
+
+import javax.persistence.Entity;
+import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
+import java.util.List;
+
+@Entity(name = "wfmarchive_ExtUser")
+public class ExtUser extends User {
+    private static final long serialVersionUID = 4933438756446743892L;
+
+    @JoinTable(name = "WFMARCHIVE_EXT_USER_DATABASE_LINK",
+            joinColumns = @JoinColumn(name = "EXT_USER_ID"),
+            inverseJoinColumns = @JoinColumn(name = "DATABASE_ID"))
+    @ManyToMany
+    private List<Database> databases;
+
+    public List<Database> getDatabases() {
+        return databases;
+    }
+
+    public void setDatabases(List<Database> databases) {
+        this.databases = databases;
+    }
+}

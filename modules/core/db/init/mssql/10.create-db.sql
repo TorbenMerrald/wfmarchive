@@ -268,3 +268,31 @@ create table WFMARCHIVE_WORKFLOWS (
     primary key nonclustered (ID)
 )^
 -- end WFMARCHIVE_WORKFLOWS
+-- begin WFMARCHIVE_USER_DATABASE
+create table WFMARCHIVE_USER_DATABASE (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    --
+    USER_ID uniqueidentifier not null,
+    DATABASE_ID uniqueidentifier not null,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_USER_DATABASE
+-- begin WFMARCHIVE_EXT_USER_DATABASE_LINK
+create table WFMARCHIVE_EXT_USER_DATABASE_LINK (
+    EXT_USER_ID uniqueidentifier,
+    DATABASE_ID uniqueidentifier,
+    primary key (EXT_USER_ID, DATABASE_ID)
+)^
+-- end WFMARCHIVE_EXT_USER_DATABASE_LINK
+-- begin SEC_USER
+alter table SEC_USER add DTYPE varchar(31) ^
+update SEC_USER set DTYPE = 'sec$User' where DTYPE is null ^
+-- end SEC_USER

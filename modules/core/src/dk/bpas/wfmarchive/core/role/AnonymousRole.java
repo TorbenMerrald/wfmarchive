@@ -22,6 +22,7 @@ public class AnonymousRole extends AnnotatedRoleDefinition {
         return super.specificPermissions();
     }
 
+    @EntityAccess(entityClass = ExtUser.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = Organization.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = FolderTypeFields.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = DocumentType.class, operations = EntityOp.READ)
@@ -34,6 +35,7 @@ public class AnonymousRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = ExtUser.class, view = "*")
     @EntityAttributeAccess(entityClass = Organization.class, view = "*")
     @EntityAttributeAccess(entityClass = FolderTypeFields.class, view = "*")
     @EntityAttributeAccess(entityClass = DocumentType.class, view = "*")

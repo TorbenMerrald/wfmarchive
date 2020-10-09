@@ -3,10 +3,9 @@ package dk.bpas.wfmarchive.entity;
 import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.StandardEntity;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Table;
+import javax.persistence.*;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 @NamePattern("%s|name")
 @Table(name = "WFMARCHIVE_DATABASE")
@@ -20,6 +19,19 @@ public class Database extends StandardEntity {
 
     @Column(name = "DESCRIPTION")
     protected String description;
+    @JoinTable(name = "WFMARCHIVE_EXT_USER_DATABASE_LINK",
+            joinColumns = @JoinColumn(name = "DATABASE_ID"),
+            inverseJoinColumns = @JoinColumn(name = "EXT_USER_ID"))
+    @ManyToMany
+    private List<ExtUser> extUser;
+
+    public List<ExtUser> getExtUser() {
+        return extUser;
+    }
+
+    public void setExtUser(List<ExtUser> extUser) {
+        this.extUser = extUser;
+    }
 
     public String getDescription() {
         return description;

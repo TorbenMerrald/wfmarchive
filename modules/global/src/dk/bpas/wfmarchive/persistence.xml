@@ -18,5 +18,7 @@
         <class>dk.bpas.wfmarchive.entity.FolderKeys</class>
         <class>dk.bpas.wfmarchive.entity.Organization</class>
         <class>dk.bpas.wfmarchive.entity.Workflows</class>
+        <class>dk.bpas.wfmarchive.entity.UserDatabase</class>
+        <class>dk.bpas.wfmarchive.entity.ExtUser</class>
     </persistence-unit>
 </persistence>

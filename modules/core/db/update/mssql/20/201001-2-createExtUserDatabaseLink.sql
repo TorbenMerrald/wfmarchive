@@ -1,0 +1,2 @@
+alter table WFMARCHIVE_EXT_USER_DATABASE_LINK add constraint FK_EXTUSEDAT_ON_EXT_USER foreign key (EXT_USER_ID) references SEC_USER(ID);
+alter table WFMARCHIVE_EXT_USER_DATABASE_LINK add constraint FK_EXTUSEDAT_ON_DATABASE foreign key (DATABASE_ID) references WFMARCHIVE_DATABASE(ID);
