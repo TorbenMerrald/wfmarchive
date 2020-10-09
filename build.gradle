@@ -45,6 +45,7 @@ cuba {
         version = '1.150'
         if (System.getenv('bamboo_buildNumber')) {
             isSnapshot = false
+            version = version & "." & System.getenv('bamboo_buildNumber')
         } else {
             isSnapshot = true
         }
