@@ -15,6 +15,7 @@ import dk.bpas.wfmarchive.entity.FolderPolling
 import groovy.sql.Sql
 import org.apache.commons.io.FileUtils
 import org.apache.commons.io.FilenameUtils
+import org.apache.tika.Tika
 import org.bson.Document
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service
@@ -78,8 +79,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             // Define the SELECT for the documents which we want to retrieve
             def selectDocuments = "SELECT " +
                     "ID, ARCHIVE, ITMREF, WFMDOCTYPE," +
-                    " WFMSTATUS, WFMVALUES, FILETYPE" +
-                    " FROM ${table} WHERE WFMSTATUS = 10 FETCH FIRST ${nRows} ROWS ONLY"
+                    " WFMSTATUS, WFMVALUES, WFMDATAB, FILETYPE" +
+                    " FROM ${table} WHERE WFMSTATUS = 10 AND WFMDATAB = '${database}' FETCH FIRST ${nRows} ROWS ONLY"
 
 
             // Now fire and treat each row
@@ -134,9 +135,9 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                                     String filename
                                     String contentType
-                                    if (row.FILETYPE.toString().trim().toUpperCase() == "PDF") {
-                                        filename = row.ITMREF + ".pdf"
-                                    } else if (row.FILETYPE.toString().trim().toUpperCase() == "TIF") {
+
+                                    // Converting TIF to PDF, if this is configured - Default it IS
+                                    if (row.FILETYPE.toString().trim().toUpperCase() == "TIF" && ISeriesConfig.isConvertAllTifToPdf()) {
 
                                         // Will then be TIF
                                         log.info("Converting TIF file to PDF for ID ${row.ID}")
@@ -156,10 +157,12 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                                     } else {
                                         def extension = row.FILETYPE.toString().trim().toUpperCase()
-                                        throw new RuntimeException("The extension ${extension} is not valid - only PDF and TIF is supported")
+                                        filename = row.ITMREF + "." + extension
                                     }
 
-                                    contentType = "application/pdf"
+                                    Tika tika = new Tika()
+                                    // Just detect mimetype from filename
+                                    contentType = tika.detect(filename)
 
                                     if (isDemo.toUpperCase() == "TRUE") {
                                         if (documentTypeInstance.getDemofile()) {
