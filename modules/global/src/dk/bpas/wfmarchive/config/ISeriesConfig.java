@@ -5,6 +5,7 @@ import com.haulmont.cuba.core.config.Property;
 import com.haulmont.cuba.core.config.Source;
 import com.haulmont.cuba.core.config.SourceType;
 import com.haulmont.cuba.core.config.defaults.Default;
+import com.haulmont.cuba.core.config.defaults.DefaultBoolean;
 import com.haulmont.cuba.core.config.type.Factory;
 import com.haulmont.cuba.core.config.type.StringListStringify;
 import com.haulmont.cuba.core.config.type.StringListTypeFactory;
@@ -51,6 +52,10 @@ public interface ISeriesConfig extends Config {
     @Property("iseries.integration.documentworkflowtable")
     @Default("MLTBPASUTL.ALLITMPA")
     String getDocumentWorkflowTable();
+
+    @Property("iseries.integration.isConvertAllTifToPdf")
+    @DefaultBoolean(true)
+    boolean isConvertAllTifToPdf();
 
     @Property("iseries.integration.documentworkflowvalidtypes")
 
