@@ -17,14 +17,20 @@ import com.haulmont.cuba.gui.app.core.inputdialog.InputParameter
 import com.haulmont.cuba.gui.components.Action
 import com.haulmont.cuba.gui.components.ActionsAwareDialogFacet
 import com.haulmont.cuba.gui.components.BrowserFrame
+import com.haulmont.cuba.gui.components.Button
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.components.GroupBoxLayout
 import com.haulmont.cuba.gui.components.HasValue
+import com.haulmont.cuba.gui.components.LayoutClickNotifier
 import com.haulmont.cuba.gui.components.LookupField
 import com.haulmont.cuba.gui.components.StreamResource
 import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.components.TextInputField
+import com.haulmont.cuba.gui.components.VBoxLayout
 import com.haulmont.cuba.gui.components.actions.BaseAction
+import com.haulmont.cuba.gui.export.ByteArrayDataProvider
+import com.haulmont.cuba.gui.export.ExportDisplay
+import com.haulmont.cuba.gui.export.ExportFormat
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
 import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
@@ -50,6 +56,7 @@ import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.CustomControllerService
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.json.JsonSlurper
+import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 
 import javax.inject.Inject
@@ -62,7 +69,6 @@ import java.text.DecimalFormat
 @UiDescriptor("Documents.xml")
 @LoadDataBeforeShow
 class Documents extends Screen {
-
 
     String database
     String view
@@ -132,6 +138,10 @@ class Documents extends Screen {
     BaseAction documentsDataGridStartonflow
     @Inject
     LookupField fieldPicker
+    @Inject
+    ExportDisplay exportDisplay
+    @Inject
+    Button downloadFile
 /**
  * @return screen settings
  */
@@ -380,6 +390,48 @@ class Documents extends Screen {
 
             File oFile = new File(tempFile)
 
+
+            if (tempFile.toUpperCase().contains(".PDF")) {
+
+                // Modificeret da der var en fejl i CUBA standard
+                StreamResource resource = new MyStreamResource();
+
+                // Write to screen
+                resource.setStreamSupplier() {->
+                    new FileInputStream(oFile)
+                }
+
+                resource.setFileName(oFile.getName())
+
+                image.setVisible(true)
+                downloadFile.setVisible(false)
+                image.setSource(resource)
+
+            } else {
+
+                image.setVisible(false)
+                downloadFile.setVisible(true)
+
+            }
+
+
+        }
+
+
+    }
+
+
+    @Subscribe("downloadFile")
+    void onDownloadFileClick(Button.ClickEvent event) {
+
+        KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+
+        if (keyValueEntity) {
+
+            String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+
+            File oFile = new File(tempFile)
+
             // Modificeret da der var en fejl i CUBA standard
             StreamResource resource = new MyStreamResource();
 
@@ -390,12 +442,12 @@ class Documents extends Screen {
 
             resource.setFileName(oFile.getName())
 
-            image.setSource(resource)
+            exportDisplay.show(new ByteArrayDataProvider(resource.getStreamSupplier().get().getBytes()), oFile.getName(), ExportFormat.getByExtension(FilenameUtils.getExtension(oFile.getName())))
 
         }
 
-
     }
+
 
     @Install(to = "documentsDataGrid", subject = "rowsCountTotalCountDelegate")
     private Long documentsDataGridRowsCountTotalCountDelegate(DataLoadContext dataLoadContext) {
