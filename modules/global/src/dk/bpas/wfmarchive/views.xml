@@ -112,5 +112,11 @@
     </view>
     <view entity="wfmarchive_ExtUser" name="extUser-view" extends="_local">
         <property name="databases" view="_minimal"/>
+        <property name="substitutions" view="_minimal"/>
+        <property name="userRoles" view="_minimal">
+            <property name="role" view="_minimal"/>
+            <property name="roleName"/>
+        </property>
+        <property name="group" view="_minimal"/>
     </view>
 </views>
