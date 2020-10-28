@@ -47,6 +47,7 @@
 
                     <browserFrame id="image" height="100%" width="100%">
                     </browserFrame>
+                    <button id="downloadFile" caption="Download File"></button>
                 </vbox>
             </split>
         </groupBox>
