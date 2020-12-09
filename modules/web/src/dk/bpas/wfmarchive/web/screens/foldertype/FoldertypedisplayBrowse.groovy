@@ -11,9 +11,11 @@ import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.model.CollectionContainer
 import com.haulmont.cuba.gui.model.CollectionLoader
 import com.haulmont.cuba.gui.screen.*
+import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.Mapping
 import dk.bpas.wfmarchive.service.DatabaseService
+import dk.bpas.wfmarchive.web.screens.folderkeys.FolderKeysNoOrgBrowse
 import dk.bpas.wfmarchive.web.screens.folderkeys.FolderKeysUserBrowse
 import dk.bpas.wfmarchive.web.screens.mappingfields.MappingFieldsEdit
 import org.slf4j.Logger
@@ -41,6 +43,8 @@ class FoldertypedisplayBrowse extends StandardLookup<Foldertype> {
     CollectionLoader<Foldertype> foldertypeCollectionDl
     @Inject
     DatabaseService databaseService
+    @Inject
+    WfmArchiveConfig wfmArchiveConfig
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -54,9 +58,15 @@ class FoldertypedisplayBrowse extends StandardLookup<Foldertype> {
     @Subscribe("foldertypeTable.keysAction")
     void onFoldertypeTableKeysAction(Action.ActionPerformedEvent event) {
 
-        FolderKeysUserBrowse folderKeysUserBrowse = screens.create(FolderKeysUserBrowse.class)
-        folderKeysUserBrowse.selectedFoldertype = foldertypeTable.getSingleSelected()
-        screens.show(folderKeysUserBrowse)
+        if (wfmArchiveConfig.displayOrganization) {
+            FolderKeysUserBrowse folderKeysUserBrowse = screens.create(FolderKeysUserBrowse.class)
+            folderKeysUserBrowse.selectedFoldertype = foldertypeTable.getSingleSelected()
+            screens.show(folderKeysUserBrowse)
+        } else {
+            FolderKeysNoOrgBrowse folderKeysNoOrgUserBrowse = screens.create(FolderKeysNoOrgBrowse.class)
+            folderKeysNoOrgUserBrowse.selectedFoldertype = foldertypeTable.getSingleSelected()
+            screens.show(folderKeysNoOrgUserBrowse)
+        }
 
     }
 

@@ -13,6 +13,7 @@ import com.haulmont.cuba.gui.Route
 import com.haulmont.cuba.gui.UiComponents
 import com.haulmont.cuba.gui.app.core.inputdialog.DialogActions
 import com.haulmont.cuba.gui.app.core.inputdialog.DialogOutcome
+import com.haulmont.cuba.gui.app.core.inputdialog.InputDialog
 import com.haulmont.cuba.gui.app.core.inputdialog.InputParameter
 import com.haulmont.cuba.gui.components.Action
 import com.haulmont.cuba.gui.components.ActionsAwareDialogFacet
@@ -136,6 +137,7 @@ class Documents extends Screen {
 
     @Named("documentsDataGrid.startonflow")
     BaseAction documentsDataGridStartonflow
+
     @Inject
     LookupField fieldPicker
     @Inject
@@ -560,5 +562,40 @@ class Documents extends Screen {
         }
 
 
+    }
+
+    @Subscribe("documentsDataGridFieldinfoBtn")
+    void onDocumentsDataGridFieldinfoBtnClick(Button.ClickEvent event) {
+        try {
+
+            // Hvilket dokument står vi på
+            def keyValueEntity = documentsDataGrid.getSingleSelected()
+
+            // Er der egentlig markeret et dokument
+            if (keyValueEntity) {
+
+                def props = keyValueEntity.metaPropertyValues
+
+                Dialogs.InputDialogBuilder builder = dialogs.createInputDialog(this)
+                        .withCaption(messages.formatMessage(getClass(), "chooseworkflowcaption"))
+                        .withActions(DialogActions.OK_CANCEL)
+
+                props.each { prop ->
+
+                    builder.build().parameters.add(InputParameter.stringParameter(prop.key).withCaption(prop.key).withDefaultValue(prop.value.toString()))
+
+
+                }
+
+                builder.show()
+
+            }
+
+        } catch (RuntimeException ex) {
+
+            // Der skete en fejl - Vis fejlmeldingen
+            notifications.create(Notifications.NotificationType.WARNING).withCaption(ex.getMessage()).show()
+
+        }
     }
 }

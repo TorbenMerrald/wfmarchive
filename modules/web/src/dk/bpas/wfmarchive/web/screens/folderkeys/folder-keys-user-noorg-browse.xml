@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        caption="msg://folderKeysNoOrgBrowse.caption"
+        focusComponent="folderKeysTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.folderkeys">
+    <data readOnly="true">
+        <collection id="folderKeysCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.FolderKeys"
+                    view="_local">
+            <loader id="folderKeysCollectionDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_FolderKeys e order by e.foldertype.id, e.key]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.foldertype=:foldertype</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="folderKeysTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="folderKeysTable"
+                dataLoader="folderKeysCollectionDl">
+            <properties include=".*"/>
+        </filter>
+        <dataGrid id="folderKeysTable"
+                  width="100%"
+                  dataContainer="folderKeysCollectionDc" reorderingAllowed="false" sortable="false">
+            <actions>
+                <action id="refresh" type="refresh"/>
+                <action id="selectKey"/>
+            </actions>
+            <columns>
+                <column id="key" property="key"/>
+                <column id="description" property="description"/>
+            </columns>
+            <rowsCount/>
+        </dataGrid>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

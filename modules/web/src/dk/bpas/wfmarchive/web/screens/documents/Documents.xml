@@ -35,8 +35,12 @@
                         <actions>
                             <action id="fieldInfo"/>
                             <action id="startonflow" caption="msg://startdoconflow" visible="false"/>
+                            <action id="fieldinfo"/>
                         </actions>
 
+                        <buttonsPanel>
+                            <button id="documentsDataGridFieldinfoBtn" action="documentsDataGrid.fieldinfo"/>
+                        </buttonsPanel>
                         <columns/>
                         <rowsCount/>
                     </dataGrid>
