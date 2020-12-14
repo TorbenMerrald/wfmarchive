@@ -92,13 +92,13 @@
         </property>
     </view>
     <view entity="wfmarchive_FolderKeys" name="folderKeys-view" extends="_local">
-        <property name="foldertype" view="_minimal"/>
-        <property name="organization" view="_minimal">
+        <property name="foldertype" view="_minimal" fetch="JOIN"/>
+        <property name="organization" view="_minimal" fetch="JOIN">
             <property name="externalkey"/>
         </property>
     </view>
     <view entity="wfmarchive_Foldertype" name="foldertypebrowse-view" extends="_local">
-        <property name="database" view="_minimal"/>
+        <property name="database" view="_minimal" fetch="JOIN"/>
     </view>
     <view entity="wfmarchive_Organization" name="organization-view" extends="_local">
         <property name="database" view="_minimal"/>
