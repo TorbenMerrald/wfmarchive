@@ -19,6 +19,7 @@ public class Database extends StandardEntity {
 
     @Column(name = "DESCRIPTION")
     protected String description;
+
     @JoinTable(name = "WFMARCHIVE_EXT_USER_DATABASE_LINK",
             joinColumns = @JoinColumn(name = "DATABASE_ID"),
             inverseJoinColumns = @JoinColumn(name = "EXT_USER_ID"))
