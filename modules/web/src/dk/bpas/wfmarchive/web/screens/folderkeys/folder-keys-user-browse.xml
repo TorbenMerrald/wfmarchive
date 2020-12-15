@@ -8,9 +8,9 @@
         <collection id="folderKeysCollectionDc"
                     class="dk.bpas.wfmarchive.entity.FolderKeys"
                     view="folderKeys-view">
-            <loader id="folderKeysCollectionDl" maxResults="50">
+            <loader id="folderKeysCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_FolderKeys e order by e.foldertype.id asc, e.organization.id asc, e.key asc]]>
+                    <![CDATA[select e from wfmarchive_FolderKeys e order by e.foldertype, e.organization, e.key]]>
                     <condition>
                         <and>
                             <c:jpql>
@@ -43,7 +43,7 @@
                 <column id="key" property="key"/>
                 <column id="description" property="description"/>
             </columns>
-            <rowsCount autoLoad="true"/>
+            <rowsCount/>
         </dataGrid>
         <hbox id="lookupActions" spacing="true" visible="false">
             <button action="lookupSelectAction"/>
