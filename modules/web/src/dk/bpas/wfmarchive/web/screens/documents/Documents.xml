@@ -33,9 +33,9 @@
                     </buttonsPanel>
                     <dataGrid id="documentsDataGrid" height="100%" width="100%" dataContainer="documentsDc">
                         <actions>
-                            <action id="fieldInfo"/>
+                            <action id="fieldInfo" enable="false" visible="false"/>
                             <action id="startonflow" caption="msg://startdoconflow" visible="false"/>
-                            <action id="fieldinfo"/>
+                            <action id="fieldinfo" visible="false" enable="false"/>
                         </actions>
 
                         <buttonsPanel>
