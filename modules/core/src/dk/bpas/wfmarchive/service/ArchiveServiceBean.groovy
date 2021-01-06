@@ -122,8 +122,9 @@ public class ArchiveServiceBean implements ArchiveService {
             fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
 
             // Now see if there are any archiving events to fire
+            log.info("update folder")
             UpdateFolder(documentTypeInstance, fsFilesCollection, fileId)
-
+            log.info("finished update folder")
             // See if there is any Post Processing involved
             if (documentTypeInstance.postprocessing) {
 
@@ -321,6 +322,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 throw new RuntimeException("Organization ${ org } was not found - Please verify that an organization has been created")
             }
 
+            log.info("select folderkeys med org")
+
             folderKeys = dataManager.load(FolderKeys.class)
                     .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.organization = :organization and e.key = :key")
                     .parameter("foldertype", archivingEvents.foldertype)
@@ -330,6 +333,8 @@ public class ArchiveServiceBean implements ArchiveService {
                     .list()
 
         } else {
+
+            log.info("select folderkeys uden org")
 
             folderKeys = dataManager.load(FolderKeys.class)
                     .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
