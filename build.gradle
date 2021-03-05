@@ -1,7 +1,7 @@
 import com.install4j.gradle.Install4jTask
 
 buildscript {
-    ext.cubaVersion = '7.2.10'
+    ext.cubaVersion = '7.2.11'
     repositories {
         maven {
             url 'https://dl.bintray.com/cuba-platform/main'
@@ -42,7 +42,7 @@ apply(plugin:'install4j')
 cuba {
     artifact {
         group = 'dk.bpas.wfmarchive'
-        version = '1.161'
+        version = '1.162'
         if (System.getenv('bamboo_buildNumber')) {
             isSnapshot = false
             version = version + "." + System.getenv('bamboo_buildNumber')

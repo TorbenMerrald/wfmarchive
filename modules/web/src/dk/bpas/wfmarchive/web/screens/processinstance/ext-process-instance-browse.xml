@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd" messagesPack="dk.bpas.wfmarchive.web.screens.processinstance"
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        messagesPack="dk.bpas.wfmarchive.web.screens.processinstance"
         xmlns:ext="http://schemas.haulmont.com/cuba/window-ext.xsd"
         extends="com/haulmont/addon/bproc/web/screens/processinstance/process-instance-browse.xml">
     <layout>
-        <dataGrid height="100%">
+        <dataGrid id="processInstancesTable">
             <actions>
                 <action caption="msg://displayDocument" id="displayDocument" trackSelection="true"/>
+                <action caption="msg://deleteProcessInstance" id="deleteProcessInstance" trackSelection="true"/>
             </actions>
-            <buttonsPanel>
+            <buttonsPanel id="buttonsPanel">
                 <button action="processInstancesTable.displayDocument"/>
+                <button action="processInstancesTable.deleteProcessInstance"/>
             </buttonsPanel>
         </dataGrid>
     </layout>
