@@ -19,5 +19,6 @@ public interface MongoService {
     def copyInternalField(String database, String internalFieldName, String folderFieldName)
     def copyDocumentsMultiple(String fromDatabaseList, String toDatabase, String nDocuments)
     def copyDocuments(String fromDatabase, String toDatabase, String nDocuments)
-
+    def createIndex(String database)
+    def createIndexForAllDatabases()
 }

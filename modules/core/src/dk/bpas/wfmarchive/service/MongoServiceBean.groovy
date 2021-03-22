@@ -1,7 +1,17 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.cuba.core.EntityManager
+import com.haulmont.cuba.core.Persistence
+import com.haulmont.cuba.core.Query
+import com.haulmont.cuba.core.Transaction
+import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.GlobalConfig
+import com.haulmont.cuba.core.sys.AppContext
+import com.haulmont.cuba.core.sys.SecurityContext
+import com.haulmont.cuba.security.app.Authentication
+import com.haulmont.cuba.security.app.TrustedClientService
+import com.haulmont.cuba.security.global.UserSession
 import com.mongodb.BasicDBObject
 import com.mongodb.DBObject
 import com.mongodb.MongoClient
@@ -11,11 +21,15 @@ import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
+import com.mongodb.client.internal.MongoDatabaseImpl
+import com.mongodb.client.model.IndexOptions
+import com.mongodb.client.model.Indexes
 import com.mongodb.operation.OrderBy
 
 
 import com.mongodb.client.model.Filters
 import dk.bpas.wfmarchive.config.MongoConfig
+import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.SortOrderEnum
@@ -60,6 +74,14 @@ public class MongoServiceBean implements MongoService {
 
     final FOLDERSFIELDDOT = "maps."
     final FOLDERSFIELD = "maps"
+    @Inject
+    Authentication authentication
+    @Inject
+    Persistence persistence
+    @Inject
+    TrustedClientService trustedClientService
+    @Inject
+    Configuration configuration
 
     @Override
     def getFieldsFromKey(String keyName) {
@@ -184,6 +206,57 @@ public class MongoServiceBean implements MongoService {
         }
     }
 
+    def createIndex(String database) {
+
+        MongoDatabase mongoDatabase = getMongoDatabase(database)
+
+        IndexOptions indexOptions = new IndexOptions()
+
+        // Name of the index
+        indexOptions.name("maps")
+        // Create the index in the background to prevent blocking operations
+        indexOptions.background(true)
+
+        log.info("Creating index for: ${database}")
+        // Create the index if it does not exist
+        mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps"), Indexes.descending("metadata.sortdate")), indexOptions)
+
+    }
+
+    def createIndexForAllDatabases() {
+
+        String trustedClientPassword = configuration.getConfig(WebAuthConfig.class).getTrustedClientPassword();
+        UserSession systemSession = trustedClientService.getSystemSession(trustedClientPassword);
+        SecurityContext securityContext = new SecurityContext(systemSession);
+        SecurityContext previousSecurityContext = AppContext.getSecurityContext();
+        AppContext.setSecurityContext(securityContext);
+
+        authentication.begin()
+        Transaction tx = persistence.createTransaction()
+
+        try {
+
+            // Forbindelse til CUBA
+            EntityManager em = persistence.getEntityManager()
+
+            Query query = em.createQuery('select e from wfmarchive_Database e', Database.class)
+
+            query.getResultList().each {database ->
+                createIndex(database.name)
+            }
+
+
+        } catch (Exception ex) {
+
+            log.error(ex.message)
+
+        } finally {
+
+            tx.end()
+            authentication.end()
+        }
+
+    }
 
     def getMongoDataCount(String database, LinkedHashMap jsonFilter) {
 
@@ -292,59 +365,6 @@ public class MongoServiceBean implements MongoService {
         }
 
     }
-
-//    def getMongoData(String database, LinkedHashMap jsonFilter) {
-//
-//        def mongoDocuments = []
-//
-//        try {
-//
-//            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
-//                log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
-//                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-//                mongoClient_From = new MongoClient(mongoClientURI_From)
-//            }
-//
-//
-//            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
-//
-//
-//            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
-//
-//            BasicDBObject basicDBObject = new BasicDBObject()
-//
-//            // Opbygning af søgekriteriet
-//            jsonFilter.each {entry ->
-//                basicDBObject.put(entry.key.toString(), entry.value)
-//            }
-//
-//
-//            // Implicit er der tale om en AND søgning
-//            DBObject query = new BasicDBObject(basicDBObject)
-//
-//            log.debug(query.toMapString())
-//
-//            MongoCursor<Document> iterator = mongoCollection.find(query).iterator()
-//
-//            // Hent alle dokumenterne der er fundet
-//            while (iterator.hasNext()) {
-//
-//                // Klasse som temporært opbevarer feltværdierne
-//                MongoTempDocument mongoDocument = new MongoTempDocument()
-//                Document doc = iterator.next()
-//                mongoDocuments.add(getMongoDocument(doc))
-//
-//            }
-//
-//            return mongoDocuments
-//
-//
-//        } catch (RuntimeException e) {
-//            mongoClient_From = null
-//            throw new RuntimeException(e.getMessage())
-//        }
-//
-//    }
 
     def getMongoDataOne(String database, String documentid) {
 
