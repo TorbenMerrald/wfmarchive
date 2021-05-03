@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         caption="msg://fieldinfoScreen.caption"
-        messagesPack="dk.bpas.wfmarchive.web.screens.documents">
+        messagesPack="dk.bpas.wfmarchive.web.screens.fieldinfo">
     <data readOnly="true">
         <keyValueCollection id="fieldValuesDc">
             <loader id="fieldValuesDl"  maxResults="25"/>

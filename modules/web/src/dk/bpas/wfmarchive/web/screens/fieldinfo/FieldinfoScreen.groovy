@@ -1,4 +1,4 @@
-package dk.bpas.wfmarchive.web.screens.documents
+package dk.bpas.wfmarchive.web.screens.fieldinfo
 
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.MessageTools
@@ -6,7 +6,6 @@ import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
-import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
 import com.haulmont.cuba.gui.screen.Install
 import com.haulmont.cuba.gui.screen.LoadDataBeforeShow
 import com.haulmont.cuba.gui.screen.Screen
@@ -14,7 +13,6 @@ import com.haulmont.cuba.gui.screen.Subscribe
 import com.haulmont.cuba.gui.screen.Target
 import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
-import dk.bpas.wfmarchive.pojos.Field
 import dk.bpas.wfmarchive.service.MongoService
 import org.bson.Document
 
@@ -80,9 +78,16 @@ class FieldinfoScreen extends Screen {
                     entity.setValue("Value", metaData.get(key).toString())
                     break
             }
+
             keyValueEntityList.add(entity)
 
         }
+
+/*
+        KeyValueEntity entity = new KeyValueEntity()
+        entity.setValue("id", doc.get("_id").toString())
+        keyValueEntityList.add(entity)
+*/
 
         return keyValueEntityList.sort{it.getValue("Name")}
     }

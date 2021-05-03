@@ -15,21 +15,17 @@ import com.haulmont.cuba.gui.Screens
 import com.haulmont.cuba.gui.UiComponents
 import com.haulmont.cuba.gui.app.core.inputdialog.DialogActions
 import com.haulmont.cuba.gui.app.core.inputdialog.DialogOutcome
-import com.haulmont.cuba.gui.app.core.inputdialog.InputDialog
 import com.haulmont.cuba.gui.app.core.inputdialog.InputParameter
 import com.haulmont.cuba.gui.components.Action
-import com.haulmont.cuba.gui.components.ActionsAwareDialogFacet
 import com.haulmont.cuba.gui.components.BrowserFrame
 import com.haulmont.cuba.gui.components.Button
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.components.GroupBoxLayout
 import com.haulmont.cuba.gui.components.HasValue
-import com.haulmont.cuba.gui.components.LayoutClickNotifier
 import com.haulmont.cuba.gui.components.LookupField
 import com.haulmont.cuba.gui.components.StreamResource
 import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.components.TextInputField
-import com.haulmont.cuba.gui.components.VBoxLayout
 import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.export.ByteArrayDataProvider
 import com.haulmont.cuba.gui.export.ExportDisplay
@@ -53,19 +49,18 @@ import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
-import dk.bpas.wfmarchive.entity.SortOrderEnum
 import dk.bpas.wfmarchive.entity.Workflows
 import dk.bpas.wfmarchive.pojo.MyStreamResource
 import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.CustomControllerService
 import dk.bpas.wfmarchive.service.MongoService
+import dk.bpas.wfmarchive.web.screens.fieldinfo.FieldinfoScreen
 import groovy.json.JsonSlurper
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 
 import javax.inject.Inject
 import javax.inject.Named
-import javax.lang.model.element.Element
 import java.text.DecimalFormat
 
 @Route(path = "documents", root = true)
