@@ -27,22 +27,20 @@
                                      nullName="msg://clearSearchField" filterMode="NO"></lookupField>
                         <textField id="searchParam" inputPrompt="msg://SearchInput"/>
                     </hbox>
-                    <buttonsPanel visible="false">
-                        <button id="documentsDataGridFieldInfoBtn" action="documentsDataGrid.fieldInfo"
-                                caption="msg://fieldInfo"/>
-                    </buttonsPanel>
+
                     <dataGrid id="documentsDataGrid" height="100%" width="100%" dataContainer="documentsDc">
                         <actions>
-                            <action id="fieldInfo" enable="false" visible="false"/>
                             <action id="startonflow" caption="msg://startdoconflow" visible="false"/>
-                            <action id="fieldinfo" visible="false" enable="false"/>
+                            <action id="fieldinfo" visible="true" enable="true" caption="msg://fieldinfo.caption"/>
+                            <action id="documentcomments" visible="true" enable="true"
+                                    caption="msg://documentcomments.caption"/>
                         </actions>
-
-                        <buttonsPanel>
-                            <button id="documentsDataGridFieldinfoBtn" action="documentsDataGrid.fieldinfo"/>
-                        </buttonsPanel>
                         <columns/>
                         <rowsCount/>
+                        <buttonsPanel alwaysVisible="true">
+                            <button id="btnFieldInfo" action="documentsDataGrid.fieldinfo" caption="msg://fieldinfo.caption"/>
+                            <button id="btnComments" action="documentsDataGrid.documentcomments" caption="msg://documentcomments.caption"/>
+                        </buttonsPanel>
                     </dataGrid>
                 </vbox>
                 <vbox expand="image"

@@ -10,6 +10,8 @@ import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.Dialogs
 import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.Route
+import com.haulmont.cuba.gui.ScreenBuilders
+import com.haulmont.cuba.gui.Screens
 import com.haulmont.cuba.gui.UiComponents
 import com.haulmont.cuba.gui.app.core.inputdialog.DialogActions
 import com.haulmont.cuba.gui.app.core.inputdialog.DialogOutcome
@@ -38,6 +40,7 @@ import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
 import com.haulmont.cuba.gui.screen.Install
 import com.haulmont.cuba.gui.screen.LoadDataBeforeShow
 import com.haulmont.cuba.gui.screen.MessageBundle
+import com.haulmont.cuba.gui.screen.OpenMode
 import com.haulmont.cuba.gui.screen.Screen
 import com.haulmont.cuba.gui.screen.Subscribe
 import com.haulmont.cuba.gui.screen.Target
@@ -70,6 +73,7 @@ import java.text.DecimalFormat
 @UiDescriptor("Documents.xml")
 @LoadDataBeforeShow
 class Documents extends Screen {
+
 
     String database
     String view
@@ -138,12 +142,20 @@ class Documents extends Screen {
     @Named("documentsDataGrid.startonflow")
     BaseAction documentsDataGridStartonflow
 
+    @Named("documentsDataGrid.documentcomments")
+    BaseAction documentsDataGridDocumentcomments
+
     @Inject
     LookupField fieldPicker
     @Inject
     ExportDisplay exportDisplay
     @Inject
     Button downloadFile
+    @Inject
+    Screens screens
+    @Inject
+    ScreenBuilders screenBuilders
+
 /**
  * @return screen settings
  */
@@ -422,6 +434,37 @@ class Documents extends Screen {
 
     }
 
+    @Subscribe("documentsDataGrid.documentcomments")
+    void onDocumentsDataGridDocumentcomments(Action.ActionPerformedEvent event) {
+
+
+        notifications.create()
+                .withCaption("Edit and display comments")
+                .show();
+
+
+    }
+
+    @Subscribe("documentsDataGrid.fieldinfo")
+    void onDocumentsDataGridFieldInfo(Action.ActionPerformedEvent event) {
+
+
+        // Hvilket dokument står vi på
+        KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+        if (keyValueEntity) {
+            FieldinfoScreen fieldinfoScreen = screenBuilders.screen(this)
+                    .withScreenClass(FieldinfoScreen.class)
+                    .withLaunchMode(OpenMode.DIALOG)
+                    .build()
+
+            fieldinfoScreen.setDatabase(database)
+            fieldinfoScreen.setDocumentid(keyValueEntity.getValue("ID").toString())
+            fieldinfoScreen.show()
+        }
+
+
+
+    }
 
     @Subscribe("downloadFile")
     void onDownloadFileClick(Button.ClickEvent event) {
@@ -480,6 +523,7 @@ class Documents extends Screen {
                 boolean searchHit = false
 
                 doc.mongoFields.each {field ->
+                    log.info("Field ${field.name}: value: ${field.value}")
                     entity.setValue(field.name, field.value)
                 }
 
@@ -504,6 +548,7 @@ class Documents extends Screen {
                 .withCaption(e.getMessage())
                 .show();
     }
+
 
     @Subscribe("documentsDataGrid.startonflow")
     void onDocumentsDataGridStartonflow(Action.ActionPerformedEvent event) {
@@ -564,7 +609,7 @@ class Documents extends Screen {
 
     }
 
-    @Subscribe("documentsDataGridFieldinfoBtn")
+/*    @Subscribe("documentsDataGridFieldinfoBtn")
     void onDocumentsDataGridFieldinfoBtnClick(Button.ClickEvent event) {
         try {
 
@@ -597,5 +642,5 @@ class Documents extends Screen {
             notifications.create(Notifications.NotificationType.WARNING).withCaption(ex.getMessage()).show()
 
         }
-    }
+    }*/
 }

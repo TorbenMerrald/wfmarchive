@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://fieldinfoScreen.caption"
+        messagesPack="dk.bpas.wfmarchive.web.screens.documents">
+    <data readOnly="true">
+        <keyValueCollection id="fieldValuesDc">
+            <loader id="fieldValuesDl"  maxResults="25"/>
+            <properties/>
+        </keyValueCollection>
+    </data>
+    <layout>
+        <dataGrid id="fieldsDataGrid" height="100%" width="100%" dataContainer="fieldValuesDc">
+            <columns/>
+            <rowsCount/>
+        </dataGrid>
+    </layout>
+</window>
