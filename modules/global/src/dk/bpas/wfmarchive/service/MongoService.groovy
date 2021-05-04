@@ -13,6 +13,7 @@ public interface MongoService {
     def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter,int page, int pageSize, SortOrderEnum sortOrderEnum)
     // def getMongoData(String database, LinkedHashMap filterMap)
     def getMongoDataOne(String database, String documentid)
+    def addCommentToDocument(String database, String documentid, String comment, String username)
     def getMongoDatabase(String database)
     def getTempFilePathFromMongo(String database, String id)
     def restructureFolders(String database, String topFolderName, String folderFieldName)

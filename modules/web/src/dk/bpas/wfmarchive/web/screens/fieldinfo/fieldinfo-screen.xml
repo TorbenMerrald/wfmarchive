@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         caption="msg://fieldinfoScreen.caption"
-        messagesPack="dk.bpas.wfmarchive.web.screens.fieldinfo">
+        messagesPack="dk.bpas.wfmarchive.web.screens.fieldinfo" focusComponent="fieldsDataGrid">
     <data readOnly="true">
         <keyValueCollection id="fieldValuesDc">
             <loader id="fieldValuesDl"  maxResults="25"/>
             <properties/>
         </keyValueCollection>
     </data>
-    <layout>
-        <dataGrid id="fieldsDataGrid" height="100%" width="100%" dataContainer="fieldValuesDc">
+    <layout expand="fieldsDataGrid">
+        <dataGrid id="fieldsDataGrid" width="100%" dataContainer="fieldValuesDc"
+                  reorderingAllowed="false" settingsEnabled="false" textSelectionEnabled="true">
             <columns/>
             <rowsCount/>
         </dataGrid>

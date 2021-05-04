@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://commentsScreen.caption"
+        messagesPack="dk.bpas.wfmarchive.web.screens.comments">
+    <data readOnly="true">
+        <keyValueCollection id="commentsDc">
+            <loader id="commentsDl" maxResults="25"/>
+            <properties/>
+        </keyValueCollection>
+    </data>
+
+    <layout spacing="true">
+
+        <vbox spacing="true" margin="true">
+            <table id="commentsTable" width="100%" dataContainer="commentsDc"
+                       textSelectionEnabled="true" multiLineCells="true">
+                <columns/>
+                <rowsCount/>
+            </table>
+            <vbox spacing="true">
+                <textArea id="newComment" width="25%" caption="msg://newComment.caption"/>
+            </vbox>
+            <buttonsPanel>
+                <button id="btnSave" caption="msg://btnSave.caption" invoke="onBtnSaveClick"/>
+                <button id="btnCancel" primary="true" caption="msg://btnCancel.caption" invoke="onBtnCancelClick"/>
+            </buttonsPanel>
+
+        </vbox>
+
+    </layout>
+</window>

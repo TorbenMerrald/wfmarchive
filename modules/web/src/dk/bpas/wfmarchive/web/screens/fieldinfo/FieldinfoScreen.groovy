@@ -6,6 +6,8 @@ import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
+import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
+import com.haulmont.cuba.gui.screen.DialogMode
 import com.haulmont.cuba.gui.screen.Install
 import com.haulmont.cuba.gui.screen.LoadDataBeforeShow
 import com.haulmont.cuba.gui.screen.Screen
@@ -21,7 +23,8 @@ import java.text.SimpleDateFormat
 
 @UiController("wfmarchive_FieldinfoScreen")
 @UiDescriptor("fieldinfo-screen.xml")
-@LoadDataBeforeShow
+@LoadDataBeforeShow(false)
+@DialogMode(width = "50%", height = "75%")
 class FieldinfoScreen extends Screen {
 
     String database
@@ -31,6 +34,9 @@ class FieldinfoScreen extends Screen {
     KeyValueCollectionContainer fieldValuesDc
 
     @Inject
+    KeyValueCollectionLoader fieldValuesDl
+
+    @Inject
     MongoService mongoService
     @Inject
     DataGrid fieldsDataGrid
@@ -38,6 +44,7 @@ class FieldinfoScreen extends Screen {
     MessageTools messageTools
     @Inject
     Messages messages
+
 
     @Install(to = "fieldValuesDl", target = Target.DATA_LOADER)
     private List<KeyValueEntity> fieldValuesDlLoadDelegate(ValueLoadContext valueLoadContext) {
@@ -83,26 +90,30 @@ class FieldinfoScreen extends Screen {
 
         }
 
-/*
-        KeyValueEntity entity = new KeyValueEntity()
-        entity.setValue("id", doc.get("_id").toString())
-        keyValueEntityList.add(entity)
-*/
+        // Tilføj documentets id
+        KeyValueEntity identity = new KeyValueEntity()
+        identity.setValue("Name", "_id")
+        identity.setValue("Datatype", "ObjectId")
+        identity.setValue("Value", doc.getObjectId("_id").toString())
+        keyValueEntityList.add(identity)
 
-        return keyValueEntityList.sort{it.getValue("Name")}
+
+        return keyValueEntityList.sort {it.getValue("Name")}
     }
 
     @Subscribe
-    void onAfterShow(AfterShowEvent event) {
+    void onBeforeShow(BeforeShowEvent event) {
 
         fieldValuesDc.addProperty("Name", String.class)
-        fieldsDataGrid.addColumn( messages.getMessage(getClass(),"fieldName"), fieldValuesDc.getEntityMetaClass().getPropertyPath("Name"))
+        fieldsDataGrid.addColumn(messages.getMessage(getClass(), "fieldName"), fieldValuesDc.getEntityMetaClass().getPropertyPath("Name"))
 
         fieldValuesDc.addProperty("Value", String.class)
         fieldsDataGrid.addColumn(messages.getMessage(getClass(), "fieldValue"), fieldValuesDc.getEntityMetaClass().getPropertyPath("Value"))
 
         fieldValuesDc.addProperty("Datatype", String.class)
         fieldsDataGrid.addColumn(messages.getMessage(getClass(), "fieldDatatype"), fieldValuesDc.getEntityMetaClass().getPropertyPath("Datatype"))
+
+        fieldValuesDl.load()
 
     }
 

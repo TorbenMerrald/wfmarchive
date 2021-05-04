@@ -54,6 +54,7 @@ import dk.bpas.wfmarchive.pojo.MyStreamResource
 import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.CustomControllerService
 import dk.bpas.wfmarchive.service.MongoService
+import dk.bpas.wfmarchive.web.screens.comments.CommentsScreen
 import dk.bpas.wfmarchive.web.screens.fieldinfo.FieldinfoScreen
 import groovy.json.JsonSlurper
 import org.apache.commons.io.FilenameUtils
@@ -433,9 +434,22 @@ class Documents extends Screen {
     void onDocumentsDataGridDocumentcomments(Action.ActionPerformedEvent event) {
 
 
-        notifications.create()
-                .withCaption("Edit and display comments")
-                .show();
+        // Hvilket dokument står vi på
+        KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+        if (keyValueEntity) {
+            CommentsScreen commentsScreen = screenBuilders.screen(this)
+
+                    .withScreenClass(CommentsScreen.class)
+                    .withLaunchMode(OpenMode.DIALOG)
+                    .build()
+
+            commentsScreen.setDatabase(database)
+            commentsScreen.setDocumentid(keyValueEntity.getValue("ID").toString())
+
+            commentsScreen.show()
+
+        }
+
 
 
     }
