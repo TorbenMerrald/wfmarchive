@@ -426,6 +426,12 @@ public class MongoServiceBean implements MongoService {
         mongoDocument.mimetype = doc.getString("contentType")
         mongoDocument.filename = doc.getString("filename")
 
+        if (doc.get("comments")) {
+            mongoDocument.isComments = true
+        } else {
+            mongoDocument.isComments = false
+        }
+
         mongoDocument.mongoFields = []
 
 

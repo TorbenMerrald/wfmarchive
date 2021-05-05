@@ -3,12 +3,13 @@
         messagesPack="dk.bpas.wfmarchive.web.screens.documents" caption="msg://documentsHeader">
     <data readOnly="true">
         <keyValueCollection id="documentsDc">
-            <loader id="documentsDl"  maxResults="25"/>
+            <loader id="documentsDl" maxResults="25"/>
             <properties/>
         </keyValueCollection>
     </data>
     <layout expand="documentGroupBox" margin="true">
-        <groupBox id="documentGroupBox" orientation="horizontal" spacing="true" caption="msg://Folder" expand="mainSplit">
+        <groupBox id="documentGroupBox" orientation="horizontal" spacing="true" caption="msg://Folder"
+                  expand="mainSplit">
             <hbox spacing="true" visible="false">
                 <textField id="filterParam"/>
                 <textField id="keyParam"/>
@@ -35,11 +36,18 @@
                             <action id="documentcomments" visible="true" enable="true"
                                     caption="msg://documentcomments.caption"/>
                         </actions>
-                        <columns/>
+                        <columns>
+                            <column sortable="false" id="icon" property="icon" width="35px"
+                                    caption="msg://icon.caption">
+                                <iconRenderer/>
+                            </column>
+                        </columns>
                         <rowsCount/>
                         <buttonsPanel alwaysVisible="true">
-                            <button id="btnFieldInfo" action="documentsDataGrid.fieldinfo" caption="msg://fieldinfo.caption"/>
-                            <button id="btnComments" action="documentsDataGrid.documentcomments" caption="msg://documentcomments.caption"/>
+                            <button id="btnFieldInfo" action="documentsDataGrid.fieldinfo"
+                                    caption="msg://fieldinfo.caption"/>
+                            <button id="btnComments" action="documentsDataGrid.documentcomments"
+                                    caption="msg://documentcomments.caption"/>
                         </buttonsPanel>
                     </dataGrid>
                 </vbox>

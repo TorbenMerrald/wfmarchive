@@ -19,9 +19,11 @@ import com.haulmont.cuba.gui.app.core.inputdialog.InputParameter
 import com.haulmont.cuba.gui.components.Action
 import com.haulmont.cuba.gui.components.BrowserFrame
 import com.haulmont.cuba.gui.components.Button
+import com.haulmont.cuba.gui.components.Component
 import com.haulmont.cuba.gui.components.DataGrid
 import com.haulmont.cuba.gui.components.GroupBoxLayout
 import com.haulmont.cuba.gui.components.HasValue
+import com.haulmont.cuba.gui.components.Label
 import com.haulmont.cuba.gui.components.LookupField
 import com.haulmont.cuba.gui.components.StreamResource
 import com.haulmont.cuba.gui.components.TextField
@@ -30,6 +32,8 @@ import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.export.ByteArrayDataProvider
 import com.haulmont.cuba.gui.export.ExportDisplay
 import com.haulmont.cuba.gui.export.ExportFormat
+import com.haulmont.cuba.gui.icons.CubaIcon
+import com.haulmont.cuba.gui.icons.Icons
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
 import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
@@ -51,6 +55,7 @@ import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.Workflows
 import dk.bpas.wfmarchive.pojo.MyStreamResource
+import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.CustomControllerService
 import dk.bpas.wfmarchive.service.MongoService
@@ -151,6 +156,8 @@ class Documents extends Screen {
     Screens screens
     @Inject
     ScreenBuilders screenBuilders
+    @Inject
+    Icons icons
 
 /**
  * @return screen settings
@@ -241,6 +248,19 @@ class Documents extends Screen {
         documentsDl.load()
 
     }
+
+    @Install(to = "documentsDataGrid.icon", subject = "columnGenerator")
+    private Object documentsDataGridIconColumnGenerator(DataGrid.ColumnGeneratorEvent event) {
+        return CubaIcon.valueOf(event.getItem().getValue("icon"))
+    }
+
+/*
+    @Install(to = "rendererEntitiesTable.iconRenderer", subject = "columnGenerator")
+    private Object rendererEntitiesTableIconRendererColumnGenerator(DataGrid.ColumnGeneratorEvent<RendererEntity> event) {
+        return CubaIcon.valueOf("AMAZON");
+    }
+
+*/
 
 
     @Subscribe
@@ -375,7 +395,6 @@ class Documents extends Screen {
 
             }
 
-
             documentsDl.load() //  fillGridWithData("", sortField)
 
 
@@ -441,6 +460,9 @@ class Documents extends Screen {
 
                     .withScreenClass(CommentsScreen.class)
                     .withLaunchMode(OpenMode.DIALOG)
+                    .withAfterCloseListener {e ->
+                        documentsDl.load()
+                    }
                     .build()
 
             commentsScreen.setDatabase(database)
@@ -448,8 +470,8 @@ class Documents extends Screen {
 
             commentsScreen.show()
 
-        }
 
+        }
 
 
     }
@@ -470,7 +492,6 @@ class Documents extends Screen {
             fieldinfoScreen.setDocumentid(keyValueEntity.getValue("ID").toString())
             fieldinfoScreen.show()
         }
-
 
 
     }
@@ -521,7 +542,7 @@ class Documents extends Screen {
 
             def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, searchObject, documentsDl.getFirstResult(), pageSize, folderType.sort)
 
-            mongoDocuments.each {doc ->
+            mongoDocuments.each {MongoTempDocument doc ->
 
                 KeyValueEntity entity = new KeyValueEntity()
 
@@ -529,10 +550,17 @@ class Documents extends Screen {
                 entity.setValue("mimetype", doc.mimetype)
                 entity.setValue("filename", doc.filename)
 
+                if (doc.isComments) {
+                    entity.setValue("icon", "COMMENTS_O")
+                } else {
+                    // Vigtigt at alle records får en værdi
+                    entity.setValue("icon", "DIALOG_CLOSE")
+                }
+
                 boolean searchHit = false
 
                 doc.mongoFields.each {field ->
-                    log.info("Field ${field.name}: value: ${field.value}")
+                    log.info("Field ${ field.name }: value: ${ field.value }")
                     entity.setValue(field.name, field.value)
                 }
 
