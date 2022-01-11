@@ -6,6 +6,11 @@
             <loader id="documentsDl" maxResults="25"/>
             <properties/>
         </keyValueCollection>
+        <collection id="folderTypeFieldsDc" class="dk.bpas.wfmarchive.entity.FolderTypeFields">
+            <view extends="_local"/>
+            <loader id="folderTypeFieldsDl">
+            </loader>
+        </collection>
     </data>
     <layout expand="documentGroupBox" margin="true">
         <groupBox id="documentGroupBox" orientation="horizontal" spacing="true" caption="msg://Folder"
@@ -25,7 +30,8 @@
                       spacing="true">
                     <hbox spacing="true">
                         <lookupField id="fieldPicker" inputPrompt="msg://fieldPickerCaption"
-                                     nullName="msg://clearSearchField" filterMode="NO"></lookupField>
+                                     nullName="msg://clearSearchField" filterMode="NO"
+                                     optionsContainer="folderTypeFieldsDc"></lookupField>
                         <textField id="searchParam" inputPrompt="msg://SearchInput"/>
                     </hbox>
 

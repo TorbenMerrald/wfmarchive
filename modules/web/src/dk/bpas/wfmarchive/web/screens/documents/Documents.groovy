@@ -1,51 +1,23 @@
 package dk.bpas.wfmarchive.web.screens.documents
 
 import com.haulmont.cuba.core.entity.KeyValueEntity
-import com.haulmont.cuba.core.global.DataLoadContext
-import com.haulmont.cuba.core.global.DataManager
-import com.haulmont.cuba.core.global.Messages
-import com.haulmont.cuba.core.global.Security
-import com.haulmont.cuba.core.global.UserSessionSource
-import com.haulmont.cuba.core.global.ValueLoadContext
-import com.haulmont.cuba.gui.Dialogs
-import com.haulmont.cuba.gui.Notifications
-import com.haulmont.cuba.gui.Route
-import com.haulmont.cuba.gui.ScreenBuilders
-import com.haulmont.cuba.gui.Screens
-import com.haulmont.cuba.gui.UiComponents
+import com.haulmont.cuba.core.global.*
+import com.haulmont.cuba.gui.*
 import com.haulmont.cuba.gui.app.core.inputdialog.DialogActions
 import com.haulmont.cuba.gui.app.core.inputdialog.DialogOutcome
 import com.haulmont.cuba.gui.app.core.inputdialog.InputParameter
-import com.haulmont.cuba.gui.components.Action
-import com.haulmont.cuba.gui.components.BrowserFrame
-import com.haulmont.cuba.gui.components.Button
-import com.haulmont.cuba.gui.components.Component
-import com.haulmont.cuba.gui.components.DataGrid
-import com.haulmont.cuba.gui.components.GroupBoxLayout
-import com.haulmont.cuba.gui.components.HasValue
-import com.haulmont.cuba.gui.components.Label
-import com.haulmont.cuba.gui.components.LookupField
-import com.haulmont.cuba.gui.components.StreamResource
-import com.haulmont.cuba.gui.components.TextField
-import com.haulmont.cuba.gui.components.TextInputField
+import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.export.ByteArrayDataProvider
 import com.haulmont.cuba.gui.export.ExportDisplay
 import com.haulmont.cuba.gui.export.ExportFormat
 import com.haulmont.cuba.gui.icons.CubaIcon
 import com.haulmont.cuba.gui.icons.Icons
+import com.haulmont.cuba.gui.model.CollectionLoader
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
 import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
-import com.haulmont.cuba.gui.screen.Install
-import com.haulmont.cuba.gui.screen.LoadDataBeforeShow
-import com.haulmont.cuba.gui.screen.MessageBundle
-import com.haulmont.cuba.gui.screen.OpenMode
-import com.haulmont.cuba.gui.screen.Screen
-import com.haulmont.cuba.gui.screen.Subscribe
-import com.haulmont.cuba.gui.screen.Target
-import com.haulmont.cuba.gui.screen.UiController
-import com.haulmont.cuba.gui.screen.UiDescriptor
+import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import dk.bpas.wfmarchive.config.ISeriesConfig
@@ -72,9 +44,9 @@ import java.text.DecimalFormat
 @Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
 @UiDescriptor("Documents.xml")
-@LoadDataBeforeShow
+// TODO - LoadDataBeforeShow giver en nullpointer fejl - Derfor disabled indtil videre
+// @LoadDataBeforeShow
 class Documents extends Screen {
-
 
     String database
     String view
@@ -85,7 +57,6 @@ class Documents extends Screen {
 
     @Inject
     KeyValueCollectionContainer documentsDc
-
 
     @Inject
     DataGrid documentsDataGrid
@@ -158,6 +129,9 @@ class Documents extends Screen {
     ScreenBuilders screenBuilders
     @Inject
     Icons icons
+
+    @Inject
+    CollectionLoader<FolderTypeFields> folderTypeFieldsDl
 
 /**
  * @return screen settings
@@ -358,10 +332,14 @@ class Documents extends Screen {
 
             def searchableFields = [:]
 
+            List<KeyValueEntity> keyValueEntityList = []
+
             // Hent den rækkefølge som kolonnerne skal vises i
             mongoService.getFieldsFromKey(keyParam.getValue()).each {FolderTypeFields key ->
 
                 fieldNo = fieldNo + 1
+
+                KeyValueEntity fieldEntity = new KeyValueEntity()
 
                 documentGroupBox.setCaption(folderType.description)
 
@@ -373,6 +351,13 @@ class Documents extends Screen {
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
                         documentsDataGrid.getColumn(fieldname).setSortable(false)
+
+
+                        fieldEntity.setValue("name", fieldname)
+                        fieldEntity.setValue("caption", key.text)
+                        fieldEntity.setValue("type", key.fieldtype)
+                        keyValueEntityList.add(fieldEntity)
+
                         searchableFields.put(key.text, fieldname)
 
                         break
@@ -391,7 +376,7 @@ class Documents extends Screen {
                         break
                 }
 
-                fieldPicker.setOptionsMap(searchableFields)
+             fieldPicker.setOptionsMap(searchableFields)
 
             }
 
@@ -529,6 +514,12 @@ class Documents extends Screen {
         return mongoService.getMongoDataCount(databaseParam.getValue(), filterObject)
     }
 
+    @Install(to = "folderTypeFieldsDl", target = Target.DATA_LOADER)
+    private List<FolderTypeFields> folderTypeFieldsDlLoadDelegate(LoadContext<FolderTypeFields> loadContext) {
+        return null
+    }
+
+
     @Install(to = "documentsDl", target = Target.DATA_LOADER)
     private List<KeyValueEntity> documentsDlLoadDelegate(ValueLoadContext valueLoadContext) {
         try {
@@ -569,7 +560,7 @@ class Documents extends Screen {
             }
 
             return keyValueEntityList
-
+// return []
 
         } catch (Exception e) {
             handleExceptionWithNotification(e);
