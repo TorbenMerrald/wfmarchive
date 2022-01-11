@@ -274,7 +274,7 @@ public class MongoServiceBean implements MongoService {
 
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
 
-            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files").noCursorTimeout(true)
 
             Document foldersRoot = new Document()
             Document folderKeysQuery = new Document()
@@ -344,9 +344,9 @@ public class MongoServiceBean implements MongoService {
 
             MongoCursor<Document> iterator
             if (sortOrderEnum == SortOrderEnum.DESCENDING) {
-                iterator = mongoCollection.find(foldersRoot).sort(new BasicDBObject("_id", OrderBy.DESC.getIntRepresentation())).skip(start).limit(pageSize).iterator()
+                iterator = mongoCollection.find(foldersRoot).sort(new BasicDBObject("_id", OrderBy.DESC.getIntRepresentation())).skip(start).limit(pageSize).noCursorTimeout(true).iterator()
             } else {
-                iterator = mongoCollection.find(foldersRoot).sort(new BasicDBObject("_id", OrderBy.ASC.getIntRepresentation())).skip(start).limit(pageSize).iterator()
+                iterator = mongoCollection.find(foldersRoot).sort(new BasicDBObject("_id", OrderBy.ASC.getIntRepresentation())).skip(start).limit(pageSize).noCursorTimeout(true).iterator()
             }
 
 
@@ -529,7 +529,7 @@ public class MongoServiceBean implements MongoService {
             // mongoDocumentCollection.updateMany(and(exists(folderFieldName), ne('convertedFromFolderStructure', true)), new Document('$unset', new Document(folderFieldName, '')))
 
             // Vi ønsker at finde den øverste folder
-            def iterator = mongoFolderCollection.find(eq("name", topFolderName)).iterator()
+            def iterator = mongoFolderCollection.find(eq("name", topFolderName)).noCursorTimeout(true).iterator()
 
             while (iterator.hasNext()) {
 
@@ -538,7 +538,7 @@ public class MongoServiceBean implements MongoService {
 
                 log.info("The top folder '${ topFolderName }' was found with ID: ${ topFolderId }")
 
-                MongoCursor<Document> subIterator = mongoFolderCollection.find(eq("parent", topFolderId)).iterator()
+                MongoCursor<Document> subIterator = mongoFolderCollection.find(eq("parent", topFolderId)).noCursorTimeout(true).iterator()
 
                 while (subIterator.hasNext()) {
 
@@ -548,7 +548,7 @@ public class MongoServiceBean implements MongoService {
 
                     log.info("The subfolder '${ subFolderName }' was found with ID: ${ subFolderId }")
 
-                    MongoCursor<Document> docIterator = mongoDocumentCollection.find(eq(getFOLDERSFIELD(), subFolderId)).iterator()
+                    MongoCursor<Document> docIterator = mongoDocumentCollection.find(eq(getFOLDERSFIELD(), subFolderId)).noCursorTimeout(true).iterator()
 
                     while (docIterator.hasNext()) {
 
@@ -602,7 +602,7 @@ public class MongoServiceBean implements MongoService {
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
             MongoCollection mongoDocumentCollection = mongoDatabase.getCollection("fs.files")
 
-            def docIterator = mongoDocumentCollection.find(and(exists('metadata.' + fieldName), ne('copyFromInternalToExternal', true))).iterator()
+            def docIterator = mongoDocumentCollection.find(and(exists('metadata.' + fieldName), ne('copyFromInternalToExternal', true))).noCursorTimeout(true).iterator()
 
             while (docIterator.hasNext()) {
 
@@ -667,7 +667,7 @@ public class MongoServiceBean implements MongoService {
         int nMaxDocuments = nDocuments.toInteger()
         int nCount = 0
 
-        def iterator = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.files").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).iterator()
+        def iterator = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.files").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
 
         def dbTo = mongoClient_To.getDatabase(ToDatabase)
         def dbFrom = mongoClient_From.getDatabase(FromDatabase)
@@ -688,7 +688,7 @@ public class MongoServiceBean implements MongoService {
             nCount = nCount + 1
         }
 
-        def iteratorFolder = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.chunks").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).iterator()
+        def iteratorFolder = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.chunks").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
 
         def collChunksTo = dbTo.getCollection("fs.chunks")
         def collChunksFrom = dbFrom.getCollection("fs.chunks")
