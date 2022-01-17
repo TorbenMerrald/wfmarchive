@@ -280,6 +280,7 @@ if (!hasProperty('install4jHomeDir')) {
 
 install4j {
     installDir = file(install4jHomeDir)
+    license = "L-W9-BPA_SOLUTIONS_A_S#50051370010001-yh2nedzgapq38#3596"
 }
 
 task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
