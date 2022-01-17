@@ -1,0 +1,3 @@
+# List of generated media files. The columns are tab-separated:
+# id | media file type | display name | media file path
+31	windows	Win64bit	C:\Users\tm.BPAS\StudioProjects\wfmarchive\install4j\wfmarchive_windows-x64_install.exe

@@ -283,20 +283,24 @@ install4j {
     license = "L-W9-BPA_SOLUTIONS_A_S#50051370010001-yh2nedzgapq38#3596"
 }
 
-task createVariablesForTeamCity(type: Exec) {
-    environment "XYZ", "********************************"
-    commandLine "cmd"
-}
 
-task buildInstall4JMedia(dependsOn: [createVariablesForTeamCity,buildUberJar], type: Install4jTask) {
+task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
     if (System.getenv('BUILD_NUMBER')) {
-        release = "build"
-       // release = "${cuba.artifact.version}"
+       release = "${cuba.artifact.version}"
     } else {
-        release = "build"
-      //  release = "${cuba.artifact.version}-development"
+       release = "${cuba.artifact.version}-development"
     }
 
+}
 
+task copyInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
+    projectFile = 'install4j/wfmarchive.install4j'
+    destination = 'deploy/install4j'
+    release = "install"
+}
+
+task runInstallFromMedia(dependsOn: [copyInstall4JMedia], type: Exec) {
+    workingDir 'deploy/install4j'
+    commandLine 'cmd', '/c', 'wfmarchive_windows-x64_install.exe -c -q'
 }
