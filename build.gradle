@@ -45,9 +45,9 @@ cuba {
     artifact {
         group = 'dk.bpas.wfmarchive'
         version = '1.163'
-        if (System.getenv('bamboo_buildNumber')) {
+        if (System.getenv('BUILD_NUMBER')) {
             isSnapshot = false
-            version = version + "." + System.getenv('bamboo_buildNumber')
+            version = version + "." + System.getenv('BUILD_NUMBER')
         } else {
             isSnapshot = true
         }
@@ -283,7 +283,12 @@ install4j {
     license = "L-W9-BPA_SOLUTIONS_A_S#50051370010001-yh2nedzgapq38#3596"
 }
 
-task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
+task createVariablesForTeamCity(type: Exec) {
+    environment "XYZ", "********************************"
+    commandLine "cmd"
+}
+
+task buildInstall4JMedia(dependsOn: [createVariablesForTeamCity,buildUberJar], type: Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
     if (System.getenv('BUILD_NUMBER')) {
         release = "build"
@@ -292,10 +297,6 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
         release = "build"
       //  release = "${cuba.artifact.version}-development"
     }
-
-    System.setProperty("TESTXYZ","${cuba.artifact.version}")
-
-   project.logger.lifecycle(System.getenv("TESTXYZ"))
 
 
 }
