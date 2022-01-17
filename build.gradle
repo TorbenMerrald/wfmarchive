@@ -292,5 +292,7 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
         release = "build"
       //  release = "${cuba.artifact.version}-development"
     }
+    
+   environment = ["TESTXYZ":"${cuba.artifact.version}"]
 
 }
