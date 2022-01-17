@@ -304,5 +304,5 @@ task copyInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
 // Used to upgrade the present version of wfmarchive on the build server
 task runInstallFromMedia(dependsOn: [copyInstall4JMedia], type: Exec) {
     workingDir 'deploy/install4j'
-    commandLine 'cmd', '/c', 'wfmarchive_windows-x64_install.exe -c -q -Dinstall4j.detailStdout=true'
+    commandLine 'cmd', '/c', 'wfmarchive_windows-x64_install.exe -c -q -Dinstall4j.detailStdout=true -varfile=etc/response.varfile'
 }
