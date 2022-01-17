@@ -286,9 +286,11 @@ install4j {
 task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
     if (System.getenv('BUILD_NUMBER')) {
-        release = "${cuba.artifact.version}"
+        release = "build"
+       // release = "${cuba.artifact.version}"
     } else {
-        release = "${cuba.artifact.version}-development"
+        release = "build"
+      //  release = "${cuba.artifact.version}-development"
     }
 
 }
