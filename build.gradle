@@ -283,7 +283,7 @@ install4j {
     license = "L-W9-BPA_SOLUTIONS_A_S#50051370010001-yh2nedzgapq38#3596"
 }
 
-
+// Creating the final installation version
 task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
     if (System.getenv('BUILD_NUMBER')) {
@@ -294,13 +294,15 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
 
 }
 
+// Create temporary install file used to upgrade the build server
 task copyInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
     destination = 'deploy/install4j'
     release = "install"
 }
 
+// Used to upgrade the present version of wfmarchive on the build server
 task runInstallFromMedia(dependsOn: [copyInstall4JMedia], type: Exec) {
     workingDir 'deploy/install4j'
-    commandLine 'cmd', '/c', 'wfmarchive_windows-x64_install.exe -c -q'
+    commandLine 'cmd', '/c', 'wfmarchive_windows-x64_install.exe -c -q -Dinstall4j.detailStdout=true'
 }
