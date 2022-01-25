@@ -12,7 +12,6 @@ pipelines:
         image: gradle:5.6.4-jdk11
         caches:
           - gradle
-          - git
         script:
           - gradle buildUberJar
         artifacts: # defining the artifacts to be passed to each future step.
@@ -24,27 +23,26 @@ pipelines:
         image: torbenmerrald/install4j
         caches:
           - gradle
-          - git
         script:
           - gradle buildInstall4JMedia
         artifacts: # defining the artifacts to be passed to each future step.
           - deploy/install4j/**
 
-#    - step:
-#        name: Upload installer to download area
-#        script:
-#          - pipe: atlassian/bitbucket-upload-file:0.1.2
-#        variables:
-#          BITBUCKET_USERNAME: $BITBUCKET_USERNAME
-#          BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
-#          FILENAME: "deploy/install4j/*.exe"
-
     - step:
-        name: Security Scan
+        name: Upload installer to download area
         script:
-          # Run a security scan for sensitive data.
-          # See more security tools at https://bitbucket.org/product/features/pipelines/integrations?&category=security
-          - pipe: atlassian/git-secrets-scan:0.5.1
+          - pipe: atlassian/bitbucket-upload-file:0.3.2
+        variables:
+          BITBUCKET_USERNAME: $BITBUCKET_USERNAME
+          BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
+          FILENAME: "deploy/install4j/*"
+
+#    - step:
+#        name: Security Scan
+#        script:
+#          # Run a security scan for sensitive data.
+#          # See more security tools at https://bitbucket.org/product/features/pipelines/integrations?&category=security
+#          - pipe: atlassian/git-secrets-scan:0.5.1
 
 definitions:
   caches:
