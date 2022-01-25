@@ -15,6 +15,7 @@ public interface MongoService {
     def getMongoDataOne(String database, String documentid)
     def addCommentToDocument(String database, String documentid, String comment, String username)
     def getMongoDatabase(String database)
+    def getCurrentClientSession()
     def getTempFilePathFromMongo(String database, String id)
     def restructureFolders(String database, String topFolderName, String folderFieldName)
     def copyInternalField(String database, String internalFieldName, String folderFieldName)

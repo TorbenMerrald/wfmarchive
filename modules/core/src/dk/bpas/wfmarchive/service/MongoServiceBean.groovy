@@ -14,6 +14,7 @@ import com.haulmont.cuba.security.app.TrustedClientService
 import com.haulmont.cuba.security.global.UserSession
 import com.mongodb.BasicDBObject
 import com.mongodb.DBObject
+import com.mongodb.client.ClientSession
 import com.mongodb.client.MongoClient
 import com.mongodb.client.MongoClients
 
@@ -67,7 +68,7 @@ public class MongoServiceBean implements MongoService {
 
     protected MongoClient mongoClient_From
     protected MongoClient mongoClient_To
-
+    protected ClientSession clientSession
 
     @Inject
     DataManager dataManager
@@ -195,15 +196,19 @@ public class MongoServiceBean implements MongoService {
             if (mongoClient_From == null) {
                 log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
                 mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
+                clientSession = mongoClient_From.startSession()
             }
-
-            return (MongoDatabase) mongoClient_From.getDatabase(database);
+            return (MongoDatabase) mongoClient_From.getDatabase(database).get;
         }
 
         catch (RuntimeException e) {
             mongoClient_From = null
             throw new RuntimeException(e.getMessage())
         }
+    }
+
+    ClientSession getCurrentClientSession() {
+        return clientSession
     }
 
     def createIndex(String database) {
@@ -397,7 +402,7 @@ public class MongoServiceBean implements MongoService {
 
         ObjectId objectId = new ObjectId(documentid)
 
-         // Document newComment = new Document().append("createdDate", new Date()).append("comment": comment).append("author", username)
+        // Document newComment = new Document().append("createdDate", new Date()).append("comment": comment).append("author", username)
         Document newComment = new Document()
         newComment.append("comment", comment)
         newComment.append("author", username)

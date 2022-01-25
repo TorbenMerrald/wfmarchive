@@ -11,6 +11,7 @@ import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.BasicDBObject
+import com.mongodb.client.ClientSession
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
@@ -32,6 +33,7 @@ import dk.bpas.wfmarchive.entity.Organization
 import groovy.json.JsonSlurper
 import groovy.sql.Sql
 import groovy.util.slurpersupport.GPathResult
+import org.bson.BsonDocument
 import org.bson.Document
 import org.bson.types.ObjectId
 import org.slf4j.Logger
@@ -439,13 +441,17 @@ public class ArchiveServiceBean implements ArchiveService {
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
 
+            // Grab the session in order to be able to refresh a long running session
+            ClientSession session = mongoService.getCurrentClientSession()
+            def refreshTimeStamp = new Date()
+
             count = 0
 
             if (mongoDatabase) {
 
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-                MongoCursor<Document> iterator = fsFilesCollection.find(combine([eq("metadata.documentType", documentTypeName), exists(existsFieldName, false)])).iterator()
+                MongoCursor<Document> iterator = fsFilesCollection.find(combine([eq("metadata.documentType", documentTypeName), exists(existsFieldName, false)])).noCursorTimeout(true).iterator()
 
                 while (iterator.hasNext()) {
 
@@ -461,6 +467,14 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     count = count + 1
                     countAll = countAll + 1
+
+                    // Check if more than 5 minutes have passed since the last refresh
+                    // https://docs.mongodb.com/manual/reference/method/cursor.maxTimeMS/
+                    if ((new Date() - refreshTimeStamp)/1000 > 300) {
+                        BsonDocument uuidDoc = session.getServerSession().getIdentifier()
+                        mongoDatabase.runCommand(new Document().append("refreshSessions", [uuidDoc]))
+                        refreshTimeStamp = new Date()
+                    }
 
                 }
 
