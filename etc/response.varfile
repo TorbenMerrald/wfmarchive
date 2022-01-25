@@ -1,0 +1,7 @@
+# install4j response file for Workflow Manager Archive install
+sys.adminRights$Boolean=true
+sys.installationDir=C\:\\Program Files\\WfmArchive
+sys.languageId=en
+sys.programGroupAllUsers$Boolean=true
+sys.programGroupDisabled$Boolean=false
+sys.programGroupName=Workflow Manager Archive

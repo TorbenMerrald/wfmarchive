@@ -138,7 +138,7 @@ configure(globalModule) {
         compile 'org.apache.commons:commons-csv:1.8'
         compile 'org.codehaus.groovy.modules.http-builder:http-builder:0.7'
         compile 'org.apache.tika:tika-core:1.12'
-        compile 'org.mongodb:mongo-java-driver:3.12.6'
+        compile 'org.mongodb:mongo-java-driver:3.12.10'
         compile 'net.sf.jt400:jt400:9.3'
         compile 'com.itextpdf:itextpdf:5.5.10'
         compile 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.11.0'
@@ -280,14 +280,29 @@ if (!hasProperty('install4jHomeDir')) {
 
 install4j {
     installDir = file(install4jHomeDir)
+    license = "L-W9-BPA_SOLUTIONS_A_S#50051370010001-yh2nedzgapq38#3596"
 }
 
+// Creating the final installation version
 task buildInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
-    if (System.getenv('bamboo_buildNumber')) {
-        release = "${cuba.artifact.version}"
+    if (System.getenv('BUILD_NUMBER')) {
+       release = "${cuba.artifact.version}"
     } else {
-        release = "${cuba.artifact.version}-development"
+       release = "${cuba.artifact.version}-development"
     }
 
+}
+
+// Create temporary install file used to upgrade the build server
+task copyInstall4JMedia(dependsOn: [buildUberJar], type: Install4jTask) {
+    projectFile = 'install4j/wfmarchive.install4j'
+    destination = 'deploy/install4j'
+    release = "install"
+}
+
+// Used to upgrade the present version of wfmarchive on the build server
+task runInstallFromMedia(dependsOn: [copyInstall4JMedia], type: Exec) {
+    workingDir 'deploy/install4j'
+    commandLine 'cmd', '/c', 'wfmarchive_windows-x64_install.exe -c -q -Dinstall4j.detailStdout=true -varfile=etc/response.varfile'
 }

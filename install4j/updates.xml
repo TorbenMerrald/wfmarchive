@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<updateDescriptor baseUrl="">
+  <entry targetMediaFileId="31" updatableVersionMin="" updatableVersionMax="" fileName="wfmarchive_windows-x64_install.exe" newVersion="install" newMediaFileId="31" fileSize="157270528" md5Sum="8a7c396d76b255c152e5f1c7b60b7207" sha256Sum="126c24457c37823637b9e1388e41262e99bbae5824f5cf01eb562b4cecfa02ff" bundledJre="windows-amd64-1.8.0_312.tar.gz" archive="false" singleBundle="false">
+    <comment language="en" />
+  </entry>
+</updateDescriptor>
