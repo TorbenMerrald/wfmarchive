@@ -14,8 +14,10 @@ import com.haulmont.cuba.security.app.TrustedClientService
 import com.haulmont.cuba.security.global.UserSession
 import com.mongodb.BasicDBObject
 import com.mongodb.DBObject
-import com.mongodb.MongoClient
-import com.mongodb.MongoClientURI
+import com.mongodb.client.MongoClient
+import com.mongodb.client.MongoClients
+
+// import com.mongodb.MongoClientURI
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
@@ -64,11 +66,7 @@ public class MongoServiceBean implements MongoService {
     private MongoConfig mongoConfig;
 
     protected MongoClient mongoClient_From
-    protected MongoClientURI mongoClientURI_From
-
-
     protected MongoClient mongoClient_To
-    protected MongoClientURI mongoClientURI_To
 
 
     @Inject
@@ -157,10 +155,9 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+            if (mongoClient_From == null) {
                 log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-                mongoClient_From = new MongoClient(mongoClientURI_From)
+                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
             }
 
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database)
@@ -195,10 +192,9 @@ public class MongoServiceBean implements MongoService {
     MongoDatabase getMongoDatabase(String database) {
         try {
 
-            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+            if (mongoClient_From == null) {
                 log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-                mongoClient_From = new MongoClient(mongoClientURI_From)
+                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
             }
 
             return (MongoDatabase) mongoClient_From.getDatabase(database);
@@ -266,10 +262,9 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+            if (mongoClient_From == null) {
                 log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-                mongoClient_From = new MongoClient(mongoClientURI_From)
+                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
             }
 
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
@@ -307,10 +302,9 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+            if (mongoClient_From == null) {
                 log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-                mongoClient_From = new MongoClient(mongoClientURI_From)
+                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
             }
 
 
@@ -376,10 +370,9 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+            if (mongoClient_From == null) {
                 log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-                mongoClient_From = new MongoClient(mongoClientURI_From)
+                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
             }
 
             MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
@@ -512,10 +505,9 @@ public class MongoServiceBean implements MongoService {
 
             log.info("Running restructureFolders for ${ database }, ${ topFolderName }")
 
-            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+            if (mongoClient_From == null) {
                 log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-                mongoClient_From = new MongoClient(mongoClientURI_From)
+                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
             }
 
 
@@ -588,10 +580,9 @@ public class MongoServiceBean implements MongoService {
 
             log.info("Copy internal field from ${ internalFieldName } to ${ folderFieldName }")
 
-            if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+            if (mongoClient_From == null) {
                 log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-                mongoClient_From = new MongoClient(mongoClientURI_From)
+                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
             }
 
             def countDocuments = 0
@@ -652,16 +643,14 @@ public class MongoServiceBean implements MongoService {
 
         log.info("Running copy documents from ${ FromDatabase }, ${ ToDatabase }")
 
-        if (mongoClient_From == null || (!mongoClientURI_From.getURI().equalsIgnoreCase(mongoConfig.getMongoUri()))) {
+        if (mongoClient_From == null) {
             log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-            mongoClientURI_From = new MongoClientURI(mongoConfig.getMongoUri())
-            mongoClient_From = new MongoClient(mongoClientURI_From)
+            mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
         }
 
-        if (mongoClient_To == null || (!mongoClientURI_To.getURI().equalsIgnoreCase(mongoConfig.getMongoUri_To()))) {
+        if (mongoClient_To == null) {
             log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri_To() }")
-            mongoClientURI_To = new MongoClientURI(mongoConfig.getMongoUri_To())
-            mongoClient_To = new MongoClient(mongoClientURI_To)
+            mongoClient_To = MongoClients.create(mongoConfig.getMongoUri_To())
         }
 
         int nMaxDocuments = nDocuments.toInteger()
