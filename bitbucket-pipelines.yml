@@ -9,7 +9,7 @@ pipelines:
   default:
       - step:
           name: Build uber jar
-          image: gradle:6.8.0-jdk11
+          image: gradle:5.6.4-jdk11
           caches:
             - gradle
           script:
@@ -29,6 +29,7 @@ pipelines:
             - deploy/install4j/**
 
       - step:
+          name: Upload installer to download area
           script:
           - pipe: atlassian/bitbucket-upload-file:0.1.2
           variables:
