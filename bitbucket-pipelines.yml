@@ -30,6 +30,7 @@ pipelines:
 
     - step:
         name: Upload installer to download area
+        deployment: Test
         script:
           - pipe: atlassian/bitbucket-upload-file:0.3.2
         variables:
