@@ -1,36 +1,35 @@
-#  Template Java Gradle build
+# This is an example Starter pipeline configuration
+# Use a skeleton to build, test and deploy using manual and parallel steps
+# -----
+# You can specify a custom docker image from Docker Hub as your build environment.
 
-#  This template allows you to test and build your Java project with Gradle.
-#  The workflow allows running tests, code checkstyle and security scans on the default branch.
-
-# Prerequisites: appropriate project structure should exist in the repository.
+image: atlassian/default-image:3
 
 pipelines:
   default:
+    - parallel:
       - step:
-          name: Build uber jar
-          image: gradle:6.8.0-jdk11
-          caches:
-            - gradle
+          name: 'Build and Test'
           script:
-            - gradle buildUberJar
-          artifacts: # defining the artifacts to be passed to each future step.
-            - build/distributions/uberJar/**
+            - echo "Your build and test goes here..."
+      - step:
+          name: 'Lint'
+          script:
+            - echo "Your linting goes here..."
+      - step:
+          name: 'Security scan'
+          script:
+            - echo "Your security scan goes here..."
 
-      - step:
-          name: Create install4j file
-          deployment: Test
-          image: torbenmerrald/install4j
-          caches:
-            - gradle
-          script:
-            - gradle buildInstall4JMedia
-          artifacts: # defining the artifacts to be passed to each future step.
-            - deploy/install4j/**
-
-      - step:
-          name: Security Scan
-          script:
-            # Run a security scan for sensitive data.
-            # See more security tools at https://bitbucket.org/product/features/pipelines/integrations?&category=security
-            - pipe: atlassian/git-secrets-scan:0.5.1
+    # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
+    - step:
+        name: 'Deployment to Staging'
+        deployment: staging
+        script:
+          - echo "Your deployment to staging script goes here..."
+    - step:
+        name: 'Deployment to Production'
+        deployment: production
+        trigger: 'manual'
+        script:
+          - echo "Your deployment to production script goes here..."
