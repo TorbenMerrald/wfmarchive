@@ -198,7 +198,7 @@ public class MongoServiceBean implements MongoService {
                 mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
                 clientSession = mongoClient_From.startSession()
             }
-            return (MongoDatabase) mongoClient_From.getDatabase(database).get;
+            return (MongoDatabase) mongoClient_From.getDatabase(database)
         }
 
         catch (RuntimeException e) {
