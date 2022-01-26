@@ -32,6 +32,7 @@ import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.Organization
 import groovy.json.JsonSlurper
 import groovy.sql.Sql
+import groovy.time.TimeCategory
 import groovy.util.slurpersupport.GPathResult
 import org.bson.BsonDocument
 import org.bson.Document
@@ -470,10 +471,13 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     // Check if more than 5 minutes have passed since the last refresh
                     // https://docs.mongodb.com/manual/reference/method/cursor.maxTimeMS/
-                    if ((new Date() - refreshTimeStamp)/1000 > 300) {
-                        BsonDocument uuidDoc = session.getServerSession().getIdentifier()
-                        mongoDatabase.runCommand(new Document().append("refreshSessions", [uuidDoc]))
-                        refreshTimeStamp = new Date()
+                    use(TimeCategory) {
+                        def duration = new Date() - refreshTimeStamp
+                        if ((duration.seconds)/1000 > 300) {
+                            BsonDocument uuidDoc = session.getServerSession().getIdentifier()
+                            mongoDatabase.runCommand(new Document().append("refreshSessions", [uuidDoc]))
+                            refreshTimeStamp = new Date()
+                        }
                     }
 
                 }
