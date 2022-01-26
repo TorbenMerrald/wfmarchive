@@ -29,16 +29,21 @@ pipelines:
           - deploy/install4j/**
 
     - step:
-        name: Upload installer to download area again
+        name: Upload with curl
         script:
-          - pipe: atlassian/bitbucket-upload-file:0.3.2
-            variables:
-              BITBUCKET_USERNAME: $BITBUCKET_USERNAME
-              BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
-              FILENAME: "deploy/install4j/*"
-              # ACCOUNT: '<string>' # Optional
-              # REPOSITORY: '<string>' # Optional
-              DEBUG: 'true' # Optional
+          - curl -X POST "https://${BITBUCKET_USERNAME}:${BITBUCKET_APP_PASSWORD}@api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}/downloads" --form files=@"deploy/install4j/**"
+
+#    - step:
+#        name: Upload installer to download area again
+#        script:
+#          - pipe: atlassian/bitbucket-upload-file:0.3.2
+#            variables:
+#              BITBUCKET_USERNAME: $BITBUCKET_USERNAME
+#              BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
+#              FILENAME: "deploy/install4j/*"
+#              # ACCOUNT: '<string>' # Optional
+#              # REPOSITORY: '<string>' # Optional
+#              DEBUG: 'true' # Optional
 
 #    - step:
 #        name: Security Scan
