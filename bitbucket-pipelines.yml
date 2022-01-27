@@ -28,12 +28,12 @@ pipelines:
         artifacts: # defining the artifacts to be passed to each future step.
           - deploy/install4j/**
 
-  - step:
-      script:
-        - >-
-          curl -X POST --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}/downloads"
-          --form files=@\'deploy/install4j/**'
-          -H "Authorization: Bearer ${BITBUCKET_APP_PASSWORD}"
+    - step:
+        script:
+          - >-
+            curl -X POST --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}/downloads"
+            --form files=@\'deploy/install4j/**'
+            -H "Authorization: Bearer ${BITBUCKET_APP_PASSWORD}"
 
     #  - step:
     #      script:
