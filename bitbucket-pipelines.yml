@@ -29,6 +29,7 @@ pipelines:
           - deploy/install4j/**
 
     - step:
+        name: Upload of EXE to download area
         script:
           - pipe: atlassian/bitbucket-upload-file:0.3.2
             variables:
