@@ -30,15 +30,12 @@ pipelines:
 
     - step:
         script:
-          - >-
-            curl -X POST --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}/downloads"
-            --form files=@'deploy/install4j/**'
-            -H "Authorization: Bearer ${BITBUCKET_APP_PASSWORD}"
+          - pipe: atlassian/bitbucket-upload-file:0.3.2
+            variables:
+              BITBUCKET_USERNAME: $BITBUCKET_USERNAME
+              BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
+              FILENAME: 'deploy/install4j/*.exe'
 
-
-    #  - step:
-    #      script:
-    #        - curl -X POST --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}/downloads" --form files=@"deploy/install4j/**" --header "Authorization: Bearer ${BITBUCKET_APP_PASSWORD}"
 
 #    - step:
 #        name: Upload installer to download area again
