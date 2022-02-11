@@ -291,4 +291,10 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.I
     release = "${ cuba.artifact.version }" + "-" + System.getenv("BITBUCKET_BUILD_NUMBER")
 }
 
-
+task updateBitbucketDatabase(type: CubaDbUpdate) {
+    dbms = 'mssql'
+    dbName = 'wfmarchive'
+    dbUser = 'sa'
+    dbPassword = '***REMOVED***'
+    host = 'mssql:1433'
+}
