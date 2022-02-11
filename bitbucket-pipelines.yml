@@ -5,6 +5,17 @@
 
 # Prerequisites: appropriate project structure should exist in the repository.
 
+definitions:
+  caches:
+    git: /opt/atlassian/pipelines/agent/build
+  services:
+    mssql:
+      image:
+        name: torbenmerrald/wfmarchivedatabase
+        username: torbenmerrald
+        password: $DOCKER_PASSWORD
+
+
 pipelines:
   default:
     - step:
@@ -14,6 +25,8 @@ pipelines:
           - gradle
         script:
           - gradle buildUberJar
+        services:
+          - mssql
         artifacts: # defining the artifacts to be passed to each future step.
           - build/distributions/uberJar/**
 
@@ -38,25 +51,3 @@ pipelines:
               FILENAME: 'deploy/install4j/*.exe'
 
 
-#    - step:
-#        name: Upload installer to download area again
-#        script:
-#          - pipe: atlassian/bitbucket-upload-file:0.3.2
-#            variables:
-#              BITBUCKET_USERNAME: $BITBUCKET_USERNAME
-#              BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
-#              FILENAME: "deploy/install4j/*"
-#              # ACCOUNT: '<string>' # Optional
-#              # REPOSITORY: '<string>' # Optional
-#              DEBUG: 'true' # Optional
-
-#    - step:
-#        name: Security Scan
-#        script:
-#          # Run a security scan for sensitive data.
-#          # See more security tools at https://bitbucket.org/product/features/pipelines/integrations?&category=security
-#          - pipe: atlassian/git-secrets-scan:0.5.1
-
-definitions:
-  caches:
-    git: /opt/atlassian/pipelines/agent/build
