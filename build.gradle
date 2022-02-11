@@ -296,5 +296,5 @@ task updateBitbucketDatabase(type: CubaDbUpdate) {
     dbName = 'wfmarchive'
     dbUser = 'sa'
     dbPassword = '***REMOVED***'
-    host = 'mssql:1433'
+    host = '127.0.0.1:1433'
 }
