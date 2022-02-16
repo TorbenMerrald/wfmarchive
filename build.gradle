@@ -186,6 +186,17 @@ configure(coreModule) {
 
     task updateDb(dependsOn: assembleDbScripts, description: 'Updates local database', type: CubaDbUpdate) {
     }
+
+    task updateBitbucketDatabase(dependsOn: assembleDbScripts, description: 'Updates docker sql database', type: CubaDbUpdate) {
+        dbms = 'mssql'
+        dbmsVersion = '2012'
+        dbName = 'wfmarchive'
+        dbUser = 'sa'
+        dbPassword = '***REMOVED***'
+        host = '127.0.0.1'
+    }
+
+
 }
 
 configure(webModule) {
@@ -289,12 +300,4 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.I
     projectFile = 'install4j/wfmarchive.install4j'
     destination = 'deploy/install4j'
     release = "${ cuba.artifact.version }" + "-" + System.getenv("BITBUCKET_BUILD_NUMBER")
-}
-
-task updateBitbucketDatabase(type: CubaDbUpdate) {
-    dbms = 'mssql'
-    dbName = 'wfmarchive'
-    dbUser = 'sa'
-    dbPassword = '***REMOVED***'
-    host = '127.0.0.1:1433'
 }
