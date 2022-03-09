@@ -40,10 +40,6 @@ pipelines:
           - gradle updateBitbucketDatabase
         services:
           - mssql
-        artifacts: # defining the artifacts to be passed to each future step.
-          - build/**
-          - deploy/**
-
 
     - step:
         name: Create install4j file
