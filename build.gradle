@@ -286,6 +286,20 @@ task buildUberJar(type: CubaUberJarBuilding) {
                      'cuba.dataSourceProvider'     : 'application']
 }
 
+task buildUberJarForDocker(type: CubaUberJarBuilding) {
+    appName = "app-docker"
+    logbackConfigurationFile = 'etc/uber-jar-logback.xml'
+    singleJar = true
+    appProperties = ['cuba.automaticDatabaseUpdate': true,
+                     'cuba.web.pushEnabled'        : true,
+                     'cuba.dataSource.username'    : System.getenv("SQL_USERNAME"),
+                     'cuba.dataSource.password'    : System.getenv("SQL_PASSWORD"),
+                     'cuba.dataSource.dbName'      : System.getenv("SQL_DBNAME"),
+                     'cuba.dataSource.host'        : System.getenv("SQL_HOSTNAME"),
+                     'cuba.dataSource.port'        : System.getenv("SQL_PORT"),
+                     'cuba.dataSourceProvider'     : 'application']
+}
+
 if (!hasProperty('install4jHomeDir')) {
     throw new RuntimeException("Specify install4jHomeDir in gradle.properties")
 }
