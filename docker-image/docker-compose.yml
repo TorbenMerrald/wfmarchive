@@ -1,0 +1,14 @@
+
+services:
+
+  sqlserver:
+    image: torbenmerrald/wfmarchivedatabase:latest
+
+#    healthcheck:
+#      test: [ "CMD", "curl", "-v", "telnet://127.0.0.1:1433" ]
+#      interval: 30s
+#      timeout: 10s
+#      retries: 5
+
+  application:
+    image: wfmarchive:latest
