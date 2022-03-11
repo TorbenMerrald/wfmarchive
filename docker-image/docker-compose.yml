@@ -3,7 +3,8 @@ services:
 
   sqlserver:
     image: torbenmerrald/wfmarchivedatabase:latest
-
+    ports:
+      - "1433:1433"
 #    healthcheck:
 #      test: [ "CMD", "curl", "-v", "telnet://127.0.0.1:1433" ]
 #      interval: 30s
@@ -12,3 +13,5 @@ services:
 
   application:
     image: wfmarchive:latest
+    ports:
+      - "8080:8080"

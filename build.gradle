@@ -277,7 +277,8 @@ task buildUberJar(type: CubaUberJarBuilding) {
     logbackConfigurationFile = 'etc/uber-jar-logback.xml'
     singleJar = true
     appProperties = ['cuba.automaticDatabaseUpdate': true,
-                     'cuba.web.pushEnabled'        : true]
+                     'cuba.web.pushEnabled'        : true,
+                     'cuba.dataSourceProvider'     : 'application']
 }
 
 
