@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.StandardEntity;
 
@@ -9,7 +10,7 @@ import javax.validation.constraints.NotNull;
 @NamePattern("%s|xmltag")
 @Table(name = "WFMARCHIVE_MAPPING_FIELDS")
 @Entity(name = "wfmarchive_MappingFields")
-public class MappingFields extends StandardEntity {
+public class MappingFields extends StandardTenantEntity {
     private static final long serialVersionUID = -770449205451439346L;
 
     @NotNull

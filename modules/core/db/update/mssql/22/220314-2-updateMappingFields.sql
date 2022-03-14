@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_MAPPING_FIELDS add TENANT_ID varchar(255) ;

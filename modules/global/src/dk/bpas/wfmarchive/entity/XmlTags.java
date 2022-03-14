@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.StandardEntity;
 
@@ -9,7 +10,7 @@ import javax.validation.constraints.NotNull;
 @NamePattern("%s|tag")
 @Table(name = "WFMARCHIVE_XML_TAGS")
 @Entity(name = "wfmarchive_XmlTags")
-public class XmlTags extends StandardEntity {
+public class XmlTags extends StandardTenantEntity {
     private static final long serialVersionUID = 6647053822114698406L;
 
     @NotNull

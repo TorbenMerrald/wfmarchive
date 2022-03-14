@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.Composition;
 import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.StandardEntity;
@@ -15,7 +16,7 @@ import java.util.List;
         @Index(name = "IDX_WFMARCHIVE_FOLDERTYPE_UNQ", columnList = "DATABASE_ID, NAME", unique = true)
 })
 @Entity(name = "wfmarchive_Foldertype")
-public class Foldertype extends StandardEntity {
+public class Foldertype extends StandardTenantEntity {
     private static final long serialVersionUID = 4080227330170908206L;
 
     @NotNull

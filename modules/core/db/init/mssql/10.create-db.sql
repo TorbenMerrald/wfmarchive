@@ -8,6 +8,7 @@ create table WFMARCHIVE_FOLDER_TYPE_FIELDS (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     TEXT varchar(255) not null,
     FIELDNAME varchar(255) not null,
@@ -28,6 +29,7 @@ create table WFMARCHIVE_DATABASE (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     NAME varchar(255) not null,
     DESCRIPTION varchar(255),
@@ -45,6 +47,7 @@ create table WFMARCHIVE_MAPPING_FIELDS (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     MAPPING_ID uniqueidentifier not null,
     FIXED varchar(255),
@@ -64,6 +67,7 @@ create table WFMARCHIVE_DOCUMENT_FIELDS (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     DOCUMENTTYPE_ID uniqueidentifier not null,
     NAME varchar(255) not null,
@@ -83,6 +87,7 @@ create table WFMARCHIVE_MAPPING (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     DATABASE_ID uniqueidentifier not null,
     NAME varchar(255) not null,
@@ -122,6 +127,7 @@ create table WFMARCHIVE_XML (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     DATABASE_ID uniqueidentifier not null,
     NAME varchar(255) not null,
@@ -143,6 +149,7 @@ create table WFMARCHIVE_XML_TAGS (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     XML_ID uniqueidentifier not null,
     TESTVALUE varchar(max),
@@ -178,6 +185,7 @@ create table WFMARCHIVE_DOCUMENT_TYPE (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     NAME varchar(255) not null,
     POSTPROCESSING varchar(255),
@@ -199,6 +207,7 @@ create table WFMARCHIVE_FOLDERTYPE (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     DATABASE_ID uniqueidentifier not null,
     DISPLAYINFOLDER tinyint,
@@ -222,6 +231,7 @@ create table WFMARCHIVE_FOLDER_POLLING (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     DATABASE_ID uniqueidentifier not null,
     NAME varchar(255),
@@ -242,6 +252,7 @@ create table WFMARCHIVE_ORGANIZATION (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     DATABASE_ID uniqueidentifier not null,
     NAME varchar(255) not null,
@@ -260,6 +271,7 @@ create table WFMARCHIVE_WORKFLOWS (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     DATABASE_ID uniqueidentifier not null,
     NAME varchar(255) not null,
@@ -278,6 +290,7 @@ create table WFMARCHIVE_USER_DATABASE (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     USER_ID uniqueidentifier not null,
     DATABASE_ID uniqueidentifier not null,

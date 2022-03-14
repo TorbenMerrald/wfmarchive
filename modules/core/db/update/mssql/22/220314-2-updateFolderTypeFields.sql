@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_FOLDER_TYPE_FIELDS add TENANT_ID varchar(255) ;

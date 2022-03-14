@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.StandardEntity;
 
@@ -11,7 +12,7 @@ import javax.validation.constraints.NotNull;
 })
 @Entity(name = "wfmarchive_Workflows")
 @NamePattern("%s|name")
-public class Workflows extends StandardEntity {
+public class Workflows extends StandardTenantEntity {
     private static final long serialVersionUID = -2893510920309250811L;
 
     @NotNull
