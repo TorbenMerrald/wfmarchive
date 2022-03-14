@@ -36,6 +36,7 @@
                   caption="mainMsg://menu_config.wfmarchive_ActivityInstanceData.browse"/>
         </menu>
         <separator/>
+        <item id="cubasdbmt$Tenant.browse"/>
         <item id="sec$User.browse"/>
         <item id="sec$Group.browse"/>
         <item id="sec$Role.browse"/>

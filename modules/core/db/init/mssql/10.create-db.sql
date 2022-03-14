@@ -107,6 +107,7 @@ create table WFMARCHIVE_ARCHIVING_EVENTS (
     UPDATED_BY varchar(50),
     DELETE_TS datetime2,
     DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
     --
     DOCUMENTTYPE_ID uniqueidentifier not null,
     FOLDERTYPE_ID uniqueidentifier not null,
@@ -167,6 +168,7 @@ create table WFMARCHIVE_FOLDER_KEYS (
     CREATED_BY varchar(50),
     VERSION integer not null,
     --
+    TENANT_ID varchar(255),
     FOLDERTYPE_ID uniqueidentifier not null,
     ORGANIZATION_ID uniqueidentifier,
     KEY_ varchar(255) not null,

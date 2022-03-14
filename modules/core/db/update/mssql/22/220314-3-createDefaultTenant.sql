@@ -1,0 +1,16 @@
+update WFMARCHIVE_DATABASE set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_ARCHIVING_EVENTS set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_DOCUMENT_FIELDS set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_DOCUMENT_TYPE set TENANT_ID = 'default' where TENANT_ID is null;
+-- update WFMARCHIVE_EXT_USER_DATABASE_LINK set TENANT_ID = 'default' where TENANT_ID is not null;
+update WFMARCHIVE_FOLDER_KEYS set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_FOLDER_POLLING set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_FOLDER_TYPE_FIELDS set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_FOLDERTYPE set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_MAPPING set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_MAPPING_FIELDS set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_ORGANIZATION set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_USER_DATABASE set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_WORKFLOWS set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_XML set TENANT_ID = 'default' where TENANT_ID is null;
+update WFMARCHIVE_XML_TAGS set TENANT_ID = 'default' where TENANT_ID is null;
