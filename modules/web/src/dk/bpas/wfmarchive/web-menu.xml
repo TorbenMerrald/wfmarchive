@@ -20,6 +20,9 @@
     </menu>
 
     <menu id="administration">
+        <item id="sec$User.browse"/>
+        <item id="sec$Group.browse"/>
+        <item id="sec$Role.browse"/>
         <menu id="bproc">
             <item screen="bproc_StartProcessScreen"/>
             <item screen="bproc_MyTasks.browse"/>
@@ -35,12 +38,9 @@
             <item screen="wfmarchive_ActivityInstanceData.browse"
                   caption="mainMsg://menu_config.wfmarchive_ActivityInstanceData.browse"/>
         </menu>
-        <separator/>
+    </menu>
+    <menu id="globaladmin" caption="mainMsg://menu_config.globaladmin" insertAfter="administration">
         <item id="cubasdbmt$Tenant.browse"/>
-        <item id="sec$User.browse"/>
-        <item id="sec$Group.browse"/>
-        <item id="sec$Role.browse"/>
-        <separator/>
         <item id="sys$ScheduledTask.browse"/>
         <item id="appProperties"/>
         <item id="serverLog"/>
@@ -59,11 +59,9 @@
             <item id="performanceStatistics"/>
         </menu>
     </menu>
-
     <menu id="help">
         <item id="aboutWindow" openType="DIALOG"/>
-        <item id="printDomain"
-              class="com.haulmont.cuba.web.app.domain.DomainProvider"/>
+        <item class="com.haulmont.cuba.web.app.domain.DomainProvider" id="printDomain"/>
         <separator/>
         <item id="settings"/>
     </menu>
