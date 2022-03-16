@@ -32,7 +32,7 @@ pipelines:
           - deploy/**
 
     - step:
-        name: Update test database
+        name: updateDb on test database
         image: gradle:5.6.4-jdk11
         caches:
           - gradle
