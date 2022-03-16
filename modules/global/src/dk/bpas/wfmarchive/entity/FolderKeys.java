@@ -1,11 +1,10 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.addon.sdbmt.core.TenantId;
 import com.haulmont.chile.core.annotations.NamePattern;
-import com.haulmont.cuba.core.entity.BaseUuidEntity;
-import com.haulmont.cuba.core.entity.Creatable;
-import com.haulmont.cuba.core.entity.Updatable;
-import com.haulmont.cuba.core.entity.Versioned;
+import com.haulmont.cuba.core.entity.*;
 
+import javax.persistence.Entity;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
@@ -16,8 +15,12 @@ import java.util.Date;
         @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS", columnList = "FOLDERTYPE_ID, KEY_")
 })
 @Entity(name = "wfmarchive_FolderKeys")
-public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, Creatable {
+public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, Creatable, TenantEntity {
     private static final long serialVersionUID = 1486770495216989425L;
+
+    @TenantId
+    @Column(name = "TENANT_ID")
+    private String tenant_id;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -50,6 +53,14 @@ public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, 
     @Version
     @Column(name = "VERSION", nullable = false)
     protected Integer version;
+
+    public String getTenant_id() {
+        return tenant_id;
+    }
+
+    public void setTenant_id(String tenant_id) {
+        this.tenant_id = tenant_id;
+    }
 
     @Override
     public Integer getVersion() {

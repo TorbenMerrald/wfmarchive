@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.cuba.core.entity.StandardEntity;
 
 import javax.persistence.*;
@@ -7,7 +8,7 @@ import javax.validation.constraints.NotNull;
 
 @Table(name = "WFMARCHIVE_FOLDER_TYPE_FIELDS")
 @Entity(name = "wfmarchive_FolderTypeFields")
-public class FolderTypeFields extends StandardEntity {
+public class FolderTypeFields extends StandardTenantEntity {
     private static final long serialVersionUID = -5019160108922017404L;
 
     @NotNull

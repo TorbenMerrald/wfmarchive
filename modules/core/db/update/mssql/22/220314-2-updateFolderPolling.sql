@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_FOLDER_POLLING add TENANT_ID varchar(255) ;

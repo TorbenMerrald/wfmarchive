@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_ORGANIZATION add TENANT_ID varchar(255) ;

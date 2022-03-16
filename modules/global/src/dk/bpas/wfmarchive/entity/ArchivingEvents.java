@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.StandardEntity;
 
@@ -9,7 +10,7 @@ import javax.validation.constraints.NotNull;
 @NamePattern("%s %s|documenttype,foldertype")
 @Table(name = "WFMARCHIVE_ARCHIVING_EVENTS")
 @Entity(name = "wfmarchive_ArchivingEvents")
-public class ArchivingEvents extends StandardEntity {
+public class ArchivingEvents extends StandardTenantEntity {
     private static final long serialVersionUID = -2783784909230661611L;
 
     @NotNull

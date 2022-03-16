@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.StandardEntity;
 
@@ -11,7 +12,7 @@ import javax.validation.constraints.NotNull;
         @Index(name = "IDX_WFMARCHIVE_ORGANIZATION_UNQ", columnList = "DATABASE_ID, EXTERNALKEY", unique = true)
 })
 @Entity(name = "wfmarchive_Organization")
-public class Organization extends StandardEntity {
+public class Organization extends StandardTenantEntity {
     private static final long serialVersionUID = -4937684074033439425L;
 
     @NotNull

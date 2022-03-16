@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.entity;
 
+import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.Composition;
 import com.haulmont.chile.core.annotations.NamePattern;
 import com.haulmont.cuba.core.entity.FileDescriptor;
@@ -14,7 +15,7 @@ import java.util.List;
 @NamePattern("%s|name")
 @Table(name = "WFMARCHIVE_XML")
 @Entity(name = "wfmarchive_Xml")
-public class Xml extends StandardEntity {
+public class Xml extends StandardTenantEntity {
     private static final long serialVersionUID = -5702082290207112770L;
 
     @NotNull
