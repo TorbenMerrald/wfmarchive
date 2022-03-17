@@ -41,6 +41,14 @@
                     </column>
                 </form>
             </tab>
+            <tab id="agents" caption="msg://agents.caption" spacing="true" margin="true">
+                <form id="databaseAgentsForm" dataContainer="databaseDc">
+                    <column width="350px">
+                        <checkBox id="isRunMigrationAgentsField" property="isRunMigrationAgents"/>
+                        <checkBox id="isRunIntegrationAgentsField" property="isRunIntegrationAgents"/>
+                    </column>
+                </form>
+            </tab>
         </tabSheet>
         <hbox id="editActions" spacing="true">
             <button id="commitAndCloseBtn" action="windowCommitAndClose"/>

@@ -44,43 +44,49 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
             Sql sql = new Sql(conn)
 
             Database thisDatabase = databaseService.getDatabase(database)
-            String table = thisDatabase.iseriesDocumentIntegrationtable()
-            // Define the SELECT for the documents which we want to retrieve
-            def selectDocuments = "SELECT ID, ARCHIVE, BARCODE, WORKFLOW, STATUS FROM ${table} WHERE STATUS = 0"
 
-            // Now fire and treat each row
-            log.info(selectDocuments)
+            if (thisDatabase.getIsRunIntegrationAgents()) {
 
-            def rows = sql.rows(selectDocuments.toString())
+                String table = thisDatabase.iseriesDocumentIntegrationtable()
+                // Define the SELECT for the documents which we want to retrieve
+                def selectDocuments = "SELECT ID, ARCHIVE, BARCODE, WORKFLOW, STATUS FROM ${table} WHERE STATUS = 0"
 
-            String message = "Found ${rows.size()} records to process"
+                // Now fire and treat each row
+                log.info(selectDocuments)
 
-            rows.each {row ->
+                def rows = sql.rows(selectDocuments.toString())
 
-                try {
+                String message = "Found ${rows.size()} records to process"
 
-                    archiveService.StartDocumentOnPostProcess(database, row.ARCHIVE.trim(), row.BARCODE.trim(), thisDatabase.iseriesPreprocess(), row.WORKFLOW.trim())
-                    counter = counter + 1
+                rows.each {row ->
 
-                    // Now update the status, so that we know that the file has been migrated
-                    String updateSql = "UPDATE ${table} SET STATUS = 10 WHERE ID = ${row.ID}"
-                    log.info(updateSql)
-                    sql.execute(updateSql)
+                    try {
+
+                        archiveService.StartDocumentOnPostProcess(database, row.ARCHIVE.trim(), row.BARCODE.trim(), thisDatabase.iseriesPreprocess(), row.WORKFLOW.trim())
+                        counter = counter + 1
+
+                        // Now update the status, so that we know that the file has been migrated
+                        String updateSql = "UPDATE ${table} SET STATUS = 10 WHERE ID = ${row.ID}"
+                        log.info(updateSql)
+                        sql.execute(updateSql)
 
 
-                } catch (RuntimeException ex) {
-                    log.warn(ex.getMessage())
+                    } catch (RuntimeException ex) {
+                        log.warn(ex.getMessage())
+                    }
+
                 }
 
+                if (counter > 0) {
+                    message = "Started ${counter} documents on workflow"
+                }
+
+                log.info(message)
+
+                return message
+
             }
 
-            if (counter > 0) {
-                message = "Started ${counter} documents on workflow"
-            }
-
-            log.info(message)
-
-            return message
 
         }
 

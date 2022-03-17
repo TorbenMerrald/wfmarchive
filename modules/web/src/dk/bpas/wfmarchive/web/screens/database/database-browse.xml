@@ -36,6 +36,8 @@
                 <column id="tenantId"/>
                 <column id="name"/>
                 <column id="description"/>
+                <column id="isRunMigrationAgents"/>
+                <column id="isRunIntegrationAgents"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

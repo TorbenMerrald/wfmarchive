@@ -53,6 +53,28 @@ public class Database extends StandardTenantEntity {
     @Column(name = "ISERIES_DOCUMENT_INTEGRATIONBLOBTABLE")
     private String iseriesDocumentIntegrationblobtable;
 
+    @Column(name = "IS_RUN_MIGRATION_AGENTS")
+    private Boolean isRunMigrationAgents;
+
+    @Column(name = "IS_RUN_INTEGRATION_AGENTS")
+    private Boolean isRunIntegrationAgents;
+
+    public Boolean getIsRunIntegrationAgents() {
+        return isRunIntegrationAgents;
+    }
+
+    public void setIsRunIntegrationAgents(Boolean isRunIntegrationAgents) {
+        this.isRunIntegrationAgents = isRunIntegrationAgents;
+    }
+
+    public Boolean getIsRunMigrationAgents() {
+        return isRunMigrationAgents;
+    }
+
+    public void setIsRunMigrationAgents(Boolean isRunMigrationAgents) {
+        this.isRunMigrationAgents = isRunMigrationAgents;
+    }
+
     public String getIseriesDocumentIntegrationblobtable() {
         return iseriesDocumentIntegrationblobtable;
     }

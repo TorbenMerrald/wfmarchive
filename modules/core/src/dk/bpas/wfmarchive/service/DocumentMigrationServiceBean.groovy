@@ -60,7 +60,13 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
     def Exec(String database, String nRows, String isDemo) {
 
         Database thisDatabase = databaseService.getDatabase(database)
-        ExecOnSpecifiedTables(database, nRows, isDemo, thisDatabase.iseriesDocumentMigrationtable(),thisDatabase.iseriesDocumentMigrationblobtable() )
+
+        if (thisDatabase.getIsRunMigrationAgents()) {
+
+            ExecOnSpecifiedTables(database, nRows, isDemo, thisDatabase.iseriesDocumentMigrationtable(),thisDatabase.iseriesDocumentMigrationblobtable() )
+        }
+
+
     }
 
     @Override
