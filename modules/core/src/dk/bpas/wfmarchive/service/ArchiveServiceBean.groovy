@@ -92,6 +92,8 @@ public class ArchiveServiceBean implements ArchiveService {
     ISeriesConfig iSeriesConfig
     @Inject
     SqlDataService sqlDataService
+    @Inject
+    DatabaseService databaseService
 
 
     @Override
@@ -167,7 +169,10 @@ public class ArchiveServiceBean implements ArchiveService {
 
     @Override
     def PollIntegrationTablesForDocuments(String database, String nRows) {
-        documentMigrationService.ExecOnSpecifiedTables(database, nRows, "false", iSeriesConfig.getDocumentIntegrationTable(), iSeriesConfig.getDocumentIntegrationBlobTable())
+
+        Database thisDatabase = databaseService.getDatabase(database)
+        documentMigrationService.ExecOnSpecifiedTables(database, nRows, "false", thisDatabase.iseriesDocumentIntegrationtable(), thisDatabase.iseriesDocumentIntegrationblobtable())
+
     }
 
     def UpdateFolder(String database, String fileId) {
@@ -579,8 +584,9 @@ public class ArchiveServiceBean implements ArchiveService {
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
             MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
+            Database thisDatabase = databaseService.getDatabase(database)
             // Find the last document among valid documentTypes with this id
-            Document doc = (Document) fsFilesCollection.find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode), Filters.in('metadata.documentType', iSeriesConfig.getValidDocumentList()))).sort(new BasicDBObject("dateCreated", 1)).first()
+            Document doc = (Document) fsFilesCollection.find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode), Filters.in('metadata.documentType', thisDatabase.iseriesDocumentWorkflowValidtypes().split("|")))).sort(new BasicDBObject("dateCreated", 1)).first()
 
             if (doc) {
 
@@ -870,8 +876,9 @@ public class ArchiveServiceBean implements ArchiveService {
         Connection conn = null
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+        Database thisDatabase = databaseService.getDatabase(database)
 
-        def table = iSeriesConfig.getDocumentWorkflowTable()
+        def table = databaseService.getDatabase(database).iseriesWfmWorkflow()
         def counter = 0
 
         try {
@@ -909,7 +916,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     // Opbygger barkoden, da J&F ikke har den tilgængelig
                     String barcode = "3${ org1.padLeft(3, '0') }${ org2.padLeft(3, '0') }${ seqnr.padLeft(15, '0') }"
 
-                    StartDocumentOnPostProcess(database, archive, barcode, iSeriesConfig.getPreprocessName(), flowname)
+                    StartDocumentOnPostProcess(database, archive, barcode, thisDatabase.iseriesPreprocess(), flowname)
 
                     // Now update the status
                     String updateSql = "UPDATE ${ table } SET STATUS = 20, MESSAGE = '' WHERE ID = ${ row.ID }"

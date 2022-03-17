@@ -22,6 +22,7 @@ import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
+import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
@@ -30,6 +31,7 @@ import dk.bpas.wfmarchive.pojo.MyStreamResource
 import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.CustomControllerService
+import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.service.MongoService
 import dk.bpas.wfmarchive.web.screens.comments.CommentsScreen
 import dk.bpas.wfmarchive.web.screens.fieldinfo.FieldinfoScreen
@@ -132,6 +134,8 @@ class Documents extends Screen {
 
     @Inject
     CollectionLoader<FolderTypeFields> folderTypeFieldsDl
+    @Inject
+    DatabaseService databaseService
 
 /**
  * @return screen settings
@@ -616,9 +620,11 @@ class Documents extends Screen {
 
                                 def caption = messages.formatMessage(getClass(), "docstartedonflow", workflows.name)
 
+                                Database thisDatabase = databaseService.getDatabase(database)
+
                                 // Start dette dokument på O flow via preprocess "startonflow"
                                 archiveService.StartDocumentOnPostProcess(database,
-                                        keyValueEntity.getValue("ID").toString(), ISeriesConfig.getPreprocessName(), workflows.name)
+                                        keyValueEntity.getValue("ID").toString(), thisDatabase.iseriesPreprocess(), workflows.name)
                                 notifications.create(Notifications.NotificationType.TRAY).withCaption(caption).show()
 
                             }

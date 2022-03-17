@@ -60,6 +60,36 @@ public class DatabaseServiceBean implements DatabaseService {
     }
 
     @Override
+    Database getDatabase(String database) {
+
+        authentication.begin()
+
+        Transaction tx = persistence.createTransaction()
+
+        try {
+
+            // Forbindelse til CUBA
+            EntityManager em = persistence.getEntityManager()
+
+            Query query = em.createQuery('select e from wfmarchive_Database e where e.name=:database', Database.class)
+            query.setParameter("database", database)
+            query.setViewName("database-view")
+
+            return query.getFirstResult()
+
+
+        } catch (Exception ex) {
+
+            throw ex
+
+        } finally {
+
+            tx.end()
+            authentication.end()
+        }
+    }
+
+    @Override
     Database getFirstDatabase() {
         authentication.begin()
 

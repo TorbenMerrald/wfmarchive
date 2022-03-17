@@ -40,8 +40,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
     Logger log
     @Inject
     MongoService mongoService
-    @Inject
-    ISeriesConfig ISeriesConfig
+
     @Inject
     PdfService pdfService
     @Inject
@@ -59,7 +58,9 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
      */
     @Override
     def Exec(String database, String nRows, String isDemo) {
-        ExecOnSpecifiedTables(database, nRows, isDemo, ISeriesConfig.getDocumentMigrationTable(),ISeriesConfig.getDocumentMigrationBlobTable() )
+
+        Database thisDatabase = databaseService.getDatabase(database)
+        ExecOnSpecifiedTables(database, nRows, isDemo, thisDatabase.iseriesDocumentMigrationtable(),thisDatabase.iseriesDocumentMigrationblobtable() )
     }
 
     @Override
@@ -68,6 +69,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
         Connection conn = null
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+        Database thisDatabase = databaseService.getDatabase(database)
 
         def counter = 0
 
@@ -137,7 +139,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                     String contentType
 
                                     // Converting TIF to PDF, if this is configured - Default it IS
-                                    if (row.FILETYPE.toString().trim().toUpperCase() == "TIF" && ISeriesConfig.isConvertAllTifToPdf()) {
+                                    if (row.FILETYPE.toString().trim().toUpperCase() == "TIF" && thisDatabase.iseriesIsConvertAllTifToPdf()) {
 
                                         // Will then be TIF
                                         log.info("Converting TIF file to PDF for ID ${row.ID}")

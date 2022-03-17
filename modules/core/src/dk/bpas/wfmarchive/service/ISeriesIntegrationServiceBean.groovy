@@ -3,6 +3,7 @@ package dk.bpas.wfmarchive.service
 
 import com.haulmont.cuba.core.global.Configuration
 import dk.bpas.wfmarchive.config.ISeriesConfig
+import dk.bpas.wfmarchive.entity.Database
 import groovy.sql.Sql
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
@@ -22,9 +23,9 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
     @Inject
     MongoService mongoService
     @Inject
-    ISeriesConfig iSeriesConfig
-    @Inject
     Configuration configuration
+    @Inject
+    DatabaseService databaseService
 
     /**
      * Start documents on a workflow in Workflow Manager
@@ -42,7 +43,8 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
 
-            String table = iSeriesConfig.getDocumentIntegrationTable()
+            Database thisDatabase = databaseService.getDatabase(database)
+            String table = thisDatabase.iseriesDocumentIntegrationtable()
             // Define the SELECT for the documents which we want to retrieve
             def selectDocuments = "SELECT ID, ARCHIVE, BARCODE, WORKFLOW, STATUS FROM ${table} WHERE STATUS = 0"
 
@@ -57,7 +59,7 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
 
                 try {
 
-                    archiveService.StartDocumentOnPostProcess(database, row.ARCHIVE.trim(), row.BARCODE.trim(), iSeriesConfig.getPreprocessName(), row.WORKFLOW.trim())
+                    archiveService.StartDocumentOnPostProcess(database, row.ARCHIVE.trim(), row.BARCODE.trim(), thisDatabase.iseriesPreprocess(), row.WORKFLOW.trim())
                     counter = counter + 1
 
                     // Now update the status, so that we know that the file has been migrated

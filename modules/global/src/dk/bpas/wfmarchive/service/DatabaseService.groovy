@@ -6,6 +6,7 @@ public interface DatabaseService {
     String NAME = "wfmarchive_DatabaseService"
 
     Database getDatabase(UUID database_id)
+    Database getDatabase(String database)
     Database getFirstDatabase()
     Database getCurrentDatabase()
 
