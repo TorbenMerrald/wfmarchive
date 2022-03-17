@@ -33,6 +33,17 @@ create table WFMARCHIVE_DATABASE (
     --
     NAME varchar(255) not null,
     DESCRIPTION varchar(255),
+    ISERIES_USERNAME varchar(255),
+    ISERIES_PASSWORD varchar(255),
+    ISERIES_JDBCURL varchar(255),
+    ISERIES_DRIVER_CLASSNAME varchar(255),
+    ISERIES_DOCUMENT_MIGRATIONTABLE varchar(255),
+    ISERIES_DOCUMENT_MIGRATIONBLOBTABLE varchar(255),
+    ISERIES_DOCUMENT_WORKFLOWTABLE varchar(255),
+    ISERIES_IS_CONVERT_ALL_TIF_TO_PDF tinyint,
+    ISERIES_DOCUMENT_WORKFLOW_VALIDTYPES varchar(255),
+    ISERIES_PREPROCESS varchar(255),
+    ISERIES_WFM_WORKFLOW varchar(255),
     --
     primary key nonclustered (ID)
 )^

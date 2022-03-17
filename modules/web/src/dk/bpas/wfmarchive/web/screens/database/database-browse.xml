@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
-        caption="msg://browseCaption"
+        caption="msg://databaseBrowse.caption"
         focusComponent="databaseTable"
         messagesPack="dk.bpas.wfmarchive.web.screens.database">
     <data readOnly="true">
         <collection id="databaseCollectionDc"
-                    class="dk.bpas.wfmarchive.entity.Database"
-                    view="database-view">
+                    class="dk.bpas.wfmarchive.entity.Database">
+            <view extends="_local"/>
             <loader id="databaseCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_Database e order by e.name]]>
+                    <![CDATA[select e from wfmarchive_Database e]]>
                 </query>
             </loader>
         </collection>
@@ -21,7 +21,7 @@
             spacing="true">
         <filter id="filter"
                 applyTo="databaseTable"
-                dataLoader="databaseCollectionDl" visible="false">
+                dataLoader="databaseCollectionDl">
             <properties include=".*"/>
         </filter>
         <groupTable id="databaseTable"
@@ -33,6 +33,7 @@
                 <action id="remove" type="remove"/>
             </actions>
             <columns>
+                <column id="tenantId"/>
                 <column id="name"/>
                 <column id="description"/>
             </columns>

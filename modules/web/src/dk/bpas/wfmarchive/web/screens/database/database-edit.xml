@@ -1,28 +1,57 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
-        caption="msg://editorCaption"
-        focusComponent="form"
+        caption="msg://databaseEdit.caption"
         messagesPack="dk.bpas.wfmarchive.web.screens.database">
     <data>
         <instance id="databaseDc"
-                  class="dk.bpas.wfmarchive.entity.Database"
-                  view="database-view">
+                  class="dk.bpas.wfmarchive.entity.Database">
+            <view extends="_local"/>
             <loader/>
         </instance>
     </data>
     <dialogMode height="600"
                 width="800"/>
-    <layout expand="editActions" spacing="true">
-        <form id="form" dataContainer="databaseDc">
-            <column width="250px">
-                <textField id="nameField" property="name"/>
-                <textField id="descriptionField" property="description"/>
-            </column>
-        </form>
+    <layout expand="" spacing="true">
+        <tabSheet>
+            <tab id="database" caption="Database" spacing="true" margin="true">
+                <form id="databaseForm" dataContainer="databaseDc">
+                    <column width="350px">
+                        <textField id="tenantIdField" property="tenantId"/>
+                        <textField id="nameField" property="name"/>
+                        <textField id="descriptionField" property="description"/>
+                    </column>
+                </form>
+            </tab>
+            <tab id="iseries" caption="msg://iseries.caption" spacing="true" margin="true">
+                <form id="databaseISeriesForm" dataContainer="databaseDc">
+                    <column width="350px">
+                        <textField id="iseriesUsernameField" property="iseriesUsername"/>
+
+                        <textField id="iseriesPasswordField" property="iseriesPassword"/>
+
+                        <textField id="iseriesJdbcurlField" property="iseriesJdbcurl"
+
+                                   contextHelpText="jdbc:as400://***REMOVED_IP***;prompt=false"/>
+                        <textField id="iseriesDriverClassnameField" property="iseriesDriverClassname"
+
+                                   contextHelpText="msg://iseriesDriverClassnameField.contextHelpText"/>
+                        <textField id="iseriesDocumentMigrationtableField" property="iseriesDocumentMigrationtable"/>
+
+                        <textField id="iseriesDocumentMigrationblobtableField"
+                                   property="iseriesDocumentMigrationblobtable"/>
+                        <textField id="iseriesDocumentWorkflowtableField" property="iseriesDocumentWorkflowtable"/>
+                        <checkBox id="iseriesIsConvertAllTifToPdfField" property="iseriesIsConvertAllTifToPdf"/>
+                        <textField id="iseriesDocumentWorkflowValidtypesField"
+                                   property="iseriesDocumentWorkflowValidtypes"/>
+                        <textField id="iseriesPreprocessField" property="iseriesPreprocess"/>
+                        <textField id="iseriesWfmWorkflowField" property="iseriesWfmWorkflow"/>
+                    </column>
+                </form>
+            </tab>
+        </tabSheet>
         <hbox id="editActions" spacing="true">
-            <button action="windowCommitAndClose"/>
-            <button action="windowCommit"/>
-            <button action="windowClose"/>
+            <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
+            <button id="closeBtn" action="windowClose"/>
         </hbox>
     </layout>
 </window>

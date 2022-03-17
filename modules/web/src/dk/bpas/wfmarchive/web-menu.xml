@@ -6,7 +6,8 @@
     </menu>
 
     <menu id="configuration">
-        <item screen="wfmarchive_Database.browse" icon="DATABASE"/>
+        <item screen="wfmarchive_Database.browse" caption="mainMsg://menu_config.wfmarchive_Database.browse"
+              icon="DATABASE"/>
         <item screen="wfmarchive_Organization.browse" icon="BUILDING_O"/>
         <item screen="wfmarchive_DocumentType.browse" icon="FILE_TEXT_O"/>
         <item screen="wfmarchive_Foldertype.browse" icon="FILES_O"/>
