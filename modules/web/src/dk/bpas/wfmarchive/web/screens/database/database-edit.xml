@@ -25,18 +25,7 @@
             <tab id="iseries" caption="msg://iseries.caption" spacing="true" margin="true">
                 <form id="databaseISeriesForm" dataContainer="databaseDc">
                     <column width="350px">
-                        <textField id="iseriesUsernameField" property="iseriesUsername"/>
-
-                        <textField id="iseriesPasswordField" property="iseriesPassword"/>
-
-                        <textField id="iseriesJdbcurlField" property="iseriesJdbcurl"
-
-                                   contextHelpText="jdbc:as400://***REMOVED_IP***;prompt=false"/>
-                        <textField id="iseriesDriverClassnameField" property="iseriesDriverClassname"
-
-                                   contextHelpText="msg://iseriesDriverClassnameField.contextHelpText"/>
                         <textField id="iseriesDocumentMigrationtableField" property="iseriesDocumentMigrationtable"/>
-
                         <textField id="iseriesDocumentMigrationblobtableField"
                                    property="iseriesDocumentMigrationblobtable"/>
                         <textField id="iseriesDocumentWorkflowtableField" property="iseriesDocumentWorkflowtable"/>
@@ -45,6 +34,10 @@
                                    property="iseriesDocumentWorkflowValidtypes"/>
                         <textField id="iseriesPreprocessField" property="iseriesPreprocess"/>
                         <textField id="iseriesWfmWorkflowField" property="iseriesWfmWorkflow"/>
+                        <textField id="iseriesDocumentIntegrationtableField"
+                                   property="iseriesDocumentIntegrationtable"/>
+                        <textField id="iseriesDocumentIntegrationblobtableField"
+                                   property="iseriesDocumentIntegrationblobtable"/>
                     </column>
                 </form>
             </tab>

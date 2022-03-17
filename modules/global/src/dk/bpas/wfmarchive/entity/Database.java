@@ -26,18 +26,6 @@ public class Database extends StandardTenantEntity {
     @ManyToMany
     private List<ExtUser> extUser;
 
-    @Column(name = "ISERIES_USERNAME")
-    private String iseriesUsername;
-
-    @Column(name = "ISERIES_PASSWORD")
-    private String iseriesPassword;
-
-    @Column(name = "ISERIES_JDBCURL")
-    private String iseriesJdbcurl;
-
-    @Column(name = "ISERIES_DRIVER_CLASSNAME")
-    private String iseriesDriverClassname;
-
     @Column(name = "ISERIES_DOCUMENT_MIGRATIONTABLE")
     private String iseriesDocumentMigrationtable;
 
@@ -58,6 +46,28 @@ public class Database extends StandardTenantEntity {
 
     @Column(name = "ISERIES_WFM_WORKFLOW")
     private String iseriesWfmWorkflow;
+
+    @Column(name = "ISERIES_DOCUMENT_INTEGRATIONTABLE")
+    private String iseriesDocumentIntegrationtable;
+
+    @Column(name = "ISERIES_DOCUMENT_INTEGRATIONBLOBTABLE")
+    private String iseriesDocumentIntegrationblobtable;
+
+    public String getIseriesDocumentIntegrationblobtable() {
+        return iseriesDocumentIntegrationblobtable;
+    }
+
+    public void setIseriesDocumentIntegrationblobtable(String iseriesDocumentIntegrationblobtable) {
+        this.iseriesDocumentIntegrationblobtable = iseriesDocumentIntegrationblobtable;
+    }
+
+    public String getIseriesDocumentIntegrationtable() {
+        return iseriesDocumentIntegrationtable;
+    }
+
+    public void setIseriesDocumentIntegrationtable(String iseriesDocumentIntegrationtable) {
+        this.iseriesDocumentIntegrationtable = iseriesDocumentIntegrationtable;
+    }
 
     public void setIseriesIsConvertAllTifToPdf(Boolean iseriesIsConvertAllTifToPdf) {
         this.iseriesIsConvertAllTifToPdf = iseriesIsConvertAllTifToPdf;
@@ -113,38 +123,6 @@ public class Database extends StandardTenantEntity {
 
     public void setIseriesDocumentMigrationtable(String iseriesDocumentMigrationtable) {
         this.iseriesDocumentMigrationtable = iseriesDocumentMigrationtable;
-    }
-
-    public String getIseriesDriverClassname() {
-        return iseriesDriverClassname;
-    }
-
-    public void setIseriesDriverClassname(String iseriesDriverClassname) {
-        this.iseriesDriverClassname = iseriesDriverClassname;
-    }
-
-    public String getIseriesJdbcurl() {
-        return iseriesJdbcurl;
-    }
-
-    public void setIseriesJdbcurl(String iseriesJdbcurl) {
-        this.iseriesJdbcurl = iseriesJdbcurl;
-    }
-
-    public String getIseriesPassword() {
-        return iseriesPassword;
-    }
-
-    public void setIseriesPassword(String iseriesPassword) {
-        this.iseriesPassword = iseriesPassword;
-    }
-
-    public String getIseriesUsername() {
-        return iseriesUsername;
-    }
-
-    public void setIseriesUsername(String iseriesUsername) {
-        this.iseriesUsername = iseriesUsername;
     }
 
     public List<ExtUser> getExtUser() {
