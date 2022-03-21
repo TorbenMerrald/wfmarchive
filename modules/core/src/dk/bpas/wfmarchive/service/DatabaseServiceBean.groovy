@@ -60,7 +60,7 @@ public class DatabaseServiceBean implements DatabaseService {
     }
 
     @Override
-    Database getDatabase(String database) {
+    Database getDatabase(String tenant, String database) {
 
         authentication.begin()
 
@@ -68,10 +68,10 @@ public class DatabaseServiceBean implements DatabaseService {
 
         try {
 
-            // Forbindelse til CUBA
             EntityManager em = persistence.getEntityManager()
 
-            Query query = em.createQuery('select e from wfmarchive_Database e where e.name=:database', Database.class)
+            Query query = em.createQuery('select e from wfmarchive_Database e where e.tenant_id=:tenant and e.name=:database', Database.class)
+            query.setParameter("tenant", tenant)
             query.setParameter("database", database)
             query.setViewName("database-view")
 

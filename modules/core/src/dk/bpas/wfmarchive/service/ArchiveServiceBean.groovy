@@ -168,10 +168,15 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
     @Override
-    def PollIntegrationTablesForDocuments(String database, String nRows) {
+    def PollIntegrationTablesForDocuments(String tenant, String database, String nRows) {
 
-        Database thisDatabase = databaseService.getDatabase(database)
-        documentMigrationService.ExecOnSpecifiedTables(database, nRows, "false", thisDatabase.iseriesDocumentIntegrationtable(), thisDatabase.iseriesDocumentIntegrationblobtable())
+        Database thisDatabase = databaseService.getDatabase(tenant, database)
+
+        if (!thisDatabase) {
+            throw new RuntimeException("The database was not found when looking up: tenant ${tenant}, database: ${database}")
+        }
+
+        documentMigrationService.ExecOnSpecifiedTables(tenant, database, nRows, "false", thisDatabase.iseriesDocumentIntegrationtable(), thisDatabase.iseriesDocumentIntegrationblobtable())
 
     }
 
