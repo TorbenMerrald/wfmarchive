@@ -32,7 +32,7 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
      * @param database - Like "Invoice"
      */
     @Override
-    def Exec(String database) {
+    def Exec(String tenant, String database) {
 
         Connection conn = null
 
@@ -43,7 +43,11 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
 
-            Database thisDatabase = databaseService.getDatabase(database)
+            Database thisDatabase = databaseService.getDatabase(tenant, database)
+
+            if (!thisDatabase) {
+                throw new RuntimeException("The database was not found using: tenant ${tenant}, database ${database}")
+            }
 
             if (thisDatabase.getIsRunIntegrationAgents()) {
 

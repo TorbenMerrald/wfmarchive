@@ -1,6 +1,8 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.app.FileStorageAPI
+import com.haulmont.cuba.core.entity.TenantEntity
 import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.GlobalConfig
@@ -50,19 +52,54 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
     @Inject
     FileStorageAPI fileStorageAPI
 
+    def ExecAllTenants(String nRows, String isDemo) {
+
+        // Polling over all tenants
+        def tenantList = dataManager.load(Tenant.class)
+                .query('select e from cubasdbmt$Tenant e')
+                .list()
+
+        tenantList.each { Tenant tenantEntity ->
+
+            // Polling over all databases for this tenants
+            def databaseList = dataManager.load(Database.class)
+                    .query('select e from wfmarchive_Database e where e.tenantId = :tenant')
+                    .parameter("tenant", tenantEntity.name)
+                    .list()
+
+            databaseList.each { Database database->
+
+                if (database.isRunMigrationAgents) {
+                    log.info("Migrating tenant: ${tenantEntity.name}, database: ${database.name}, nRows: ${nRows}")
+                    Exec(tenantEntity.name, database.name, nRows, isDemo)
+                    log.info("Finished migrating tenant: ${tenantEntity.name}, database: ${database.name}")
+                }
+
+            }
+
+
+        }
+
+
+    }
+
     /**
      * Migrate archived files from iSeries
+     * @param tenant - Like "default"
      * @param database - Like "Invoice"
      * @param nRows - Like "1000"
      * @param isDemo - Set to TRUE if demo attachments should be used instead of the original file
      */
     @Override
-    def Exec(String database, String nRows, String isDemo) {
+    def Exec(String tenant, String database, String nRows, String isDemo) {
 
-        Database thisDatabase = databaseService.getDatabase(database)
+        if (!tenant) {
+            throw new RuntimeException("Tenant is empty - You need to specify a tenant")
+        }
+
+        Database thisDatabase = databaseService.getDatabase(tenant, database)
 
         if (thisDatabase.getIsRunMigrationAgents()) {
-
             ExecOnSpecifiedTables(database, nRows, isDemo, thisDatabase.iseriesDocumentMigrationtable(),thisDatabase.iseriesDocumentMigrationblobtable() )
         }
 
@@ -70,12 +107,16 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
     }
 
     @Override
-    def ExecOnSpecifiedTables(String database, String nRows, String isDemo, String table, String tableBlob) {
+    def ExecOnSpecifiedTables(String tenant, String database, String nRows, String isDemo, String table, String tableBlob) {
 
         Connection conn = null
 
+        if (!tenant) {
+            throw new RuntimeException("Tenant is empty - You need to specify a tenant")
+        }
+
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
-        Database thisDatabase = databaseService.getDatabase(database)
+        Database thisDatabase = databaseService.getDatabase(tenant, database)
 
         def counter = 0
 
@@ -108,7 +149,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                     // Polling over every defined
                     Database databaseInstance = dataManager.load(Database.class)
-                            .query('select e from wfmarchive_Database e where e.name = :database')
+                            .query('select e from wfmarchive_Database e where e.tenant_id = :tenant and e.name = :database')
+                            .parameter("tenant", tenant)
                             .parameter("database", database)
                             .view("database-view")
                             .one()
@@ -118,7 +160,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                     }
 
                     def documentTypeList = dataManager.load(DocumentType.class)
-                            .query('select e from wfmarchive_DocumentType e where e.database = :database and e.name = :documenttype')
+                            .query('select e from wfmarchive_DocumentType e where e.tenant_id = :tenant and e.database = :database and e.name = :documenttype')
+                            .parameter("tenant", tenant)
                             .parameter("database", databaseInstance)
                             .parameter("documenttype", docType)
                             .view("documentType-view")
@@ -208,6 +251,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                         // Creating a disabled documentType, so that it is easy to move on
                         DocumentType documentType = dataManager.create(DocumentType.class)
+                        documentType.tenantId = tenant
                         documentType.database = databaseInstance
                         documentType.name = docType
                         documentType.enabled = false
@@ -218,6 +262,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                         metaData.each {field ->
 
                             DocumentFields documentFields = dataManager.create(DocumentFields.class)
+                            documentFields.tenantId = tenant
                             documentFields.documenttype = documentType
                             documentFields.name = field.key
                             documentFields.required = false
