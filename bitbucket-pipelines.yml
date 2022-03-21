@@ -48,7 +48,7 @@ pipelines:
           - VERSION="${BITBUCKET_BUILD_NUMBER}"
           - echo ${DOCKER_PASSWORD} | docker login --username "${DOCKER_USERNAME}" --password-stdin
           - docker build -t ${IMAGE} .
-          - docker tag ${IMAGE} ${IMAGE}:${VERSION}
+          - docker tag ${IMAGE} ${IMAGE}:'1.164.'${VERSION}
           - docker push ${IMAGE}
         services:
           - docker

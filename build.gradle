@@ -46,12 +46,7 @@ cuba {
     artifact {
         group = 'dk.bpas.wfmarchive'
         version = '1.164'
-        if (System.getenv('bamboo_buildNumber')) {
-            isSnapshot = false
-            version = version + "." + System.getenv('bamboo_buildNumber')
-        } else {
-            isSnapshot = true
-        }
+        isSnapshot = false
 
     }
 }
@@ -98,13 +93,13 @@ configure([globalModule, coreModule, webModule]) {
 
     sourceSets {
         main {
-            groovy {srcDirs = ["src"]}
+            groovy { srcDirs = ["src"] }
             // new config
             java.outputDir = new File(project.buildDir, "classes/main")
             groovy.outputDir = new File(project.buildDir, "classes/main")
         }
         test {
-            groovy {srcDirs = ["test"]}
+            groovy { srcDirs = ["test"] }
             // new config
             java.outputDir = new File(project.buildDir, "classes/test")
             groovy.outputDir = new File(project.buildDir, "classes/test")
@@ -168,8 +163,8 @@ configure(coreModule) {
     dependencies {
         compile(globalModule)
         compileOnly(servletApi)
-        jdbc(mssql) {exclude(group: 'com.microsoft.azure', module: 'azure-keyvault')}
-        testRuntime(mssql) {exclude(group: 'com.microsoft.azure', module: 'azure-keyvault')}
+        jdbc(mssql) { exclude(group: 'com.microsoft.azure', module: 'azure-keyvault') }
+        testRuntime(mssql) { exclude(group: 'com.microsoft.azure', module: 'azure-keyvault') }
 
     }
 
@@ -298,3 +293,4 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.I
     destination = 'deploy/install4j'
     release = "${ cuba.artifact.version }" + "-" + System.getenv("BITBUCKET_BUILD_NUMBER")
 }
+
