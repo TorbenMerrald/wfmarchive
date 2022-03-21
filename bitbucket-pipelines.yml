@@ -42,6 +42,16 @@ pipelines:
           - mssql
 
     - step:
+        name: build and upload docker image
+        script:
+          - docker build -t torbenmerrald/wfmarchive .
+          - docker login --username $DOCKER_USERNAME --password $DOCKER_PASSWORD
+        services:
+          - docker
+        caches:
+          - docker # adds docker layer caching
+
+    - step:
         name: Create install4j file
         deployment: Test
         image: torbenmerrald/install4j
