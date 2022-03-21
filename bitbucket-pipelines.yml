@@ -12,7 +12,7 @@ definitions:
     mssql:
       image:
         name: torbenmerrald/wfmarchivedatabase
-        username: torbenmerrald
+        username: $DOCKER_USERNAME
         password: $DOCKER_PASSWORD
 
 
@@ -44,8 +44,12 @@ pipelines:
     - step:
         name: build and upload docker image
         script:
-          - docker build -t torbenmerrald/wfmarchive .
-          - docker login --username $DOCKER_USERNAME --password $DOCKER_PASSWORD
+          - IMAGE="torbenmerrald/wfmarchive"
+          - VERSION="${BITBUCKET_BUILD_NUMBER}"
+          - echo ${DOCKER_PASSWORD} | docker login --username "${DOCKER_USERNAME}" --password-stdin
+          - docker build -t ${IMAGE} .
+          - docker tag ${IMAGE} ${IMAGE}:${VERSION}
+          - docker push ${IMAGE}
         services:
           - docker
         caches:
