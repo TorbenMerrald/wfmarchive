@@ -8,30 +8,6 @@
         <option name="command" value="" />
         <option name="containerName" value="wfmarchive" />
         <option name="entrypoint" value="" />
-        <option name="envVars">
-          <list>
-            <DockerEnvVarImpl>
-              <option name="name" value="SQL_USERNAME" />
-              <option name="value" value="sa" />
-            </DockerEnvVarImpl>
-            <DockerEnvVarImpl>
-              <option name="name" value="SQL_PASSWORD" />
-              <option name="value" value="***REMOVED***" />
-            </DockerEnvVarImpl>
-            <DockerEnvVarImpl>
-              <option name="name" value="SQL_DBNAME" />
-              <option name="value" value="wfmarchive" />
-            </DockerEnvVarImpl>
-            <DockerEnvVarImpl>
-              <option name="name" value="SQL_HOSTNAME" />
-              <option name="value" value="127.0.0.1" />
-            </DockerEnvVarImpl>
-            <DockerEnvVarImpl>
-              <option name="name" value="SQL_PORT" />
-              <option name="value" value="1433" />
-            </DockerEnvVarImpl>
-          </list>
-        </option>
         <option name="commandLineOptions" value="" />
         <option name="sourceFilePath" value="Dockerfile" />
       </settings>
