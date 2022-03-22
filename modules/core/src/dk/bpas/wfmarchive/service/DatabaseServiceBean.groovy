@@ -123,8 +123,18 @@ public class DatabaseServiceBean implements DatabaseService {
     Database getCurrentDatabase() {
 
         String database_id = userSettingService.loadSetting("database_id")
-        UUID database_uuid = UUID.fromString(database_id)
-        return this.getDatabase(database_uuid)
+
+        if (database_id) {
+
+            UUID database_uuid = UUID.fromString(database_id)
+            return this.getDatabase(database_uuid)
+
+        } else {
+
+            return null
+
+        }
+
 
     }
 }

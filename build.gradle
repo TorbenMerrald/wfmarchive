@@ -178,9 +178,21 @@ configure(coreModule) {
     }
 
     task createDb(dependsOn: assembleDbScripts, description: 'Creates local database', type: CubaDbCreation) {
+        host = 'devsql2017'
+        dbName = 'wfmarchive'
+        dbms = 'mssql'
+        dbmsVersion = '2012'
+        dbUser = 'root'
+        dbPassword = '***REMOVED***'
     }
 
     task updateDb(dependsOn: assembleDbScripts, description: 'Updates local database', type: CubaDbUpdate) {
+        host = 'devsql2017'
+        dbName = 'wfmarchive'
+        dbms = 'mssql'
+        dbmsVersion = '2012'
+        dbUser = 'root'
+        dbPassword = '***REMOVED***'
     }
 
     task updateBitbucketDatabase(dependsOn: assembleDbScripts, description: 'Updates docker sql database', type: CubaDbUpdate) {

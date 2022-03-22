@@ -6,14 +6,13 @@
     <option name="savedDbProperties">
       <list>
         <SavedDbProperties>
-          <option name="databaseName" value="wfmarchive-IEuR7fTMw" />
+          <option name="databaseName" value="wfmarchive" />
           <option name="dbType" value="hsql" />
           <option name="dbmsVersion" />
           <option name="host" value="localhost" />
-          <option name="port" value="9010" />
           <option name="systemPassword" value="" />
           <option name="systemUser" value="" />
-          <option name="url" value="jdbc:hsqldb:hsql://localhost:9010/wfmarchive-IEuR7fTMw" />
+          <option name="url" value="jdbc:hsqldb:hsql://localhost/wfmarchive" />
           <option name="user" value="sa" />
         </SavedDbProperties>
       </list>

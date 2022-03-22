@@ -2,5 +2,16 @@
     
     <!-- Switch off session serialization -->
     <Manager pathname=""/>
+    <!-- Database connection-->
+    <!-- Database connection-->
+    <Resource driverClassName="com.microsoft.sqlserver.jdbc.SQLServerDriver"
+              maxIdle="2"
+              maxTotal="20"
+              maxWaitMillis="5000"
+              name="jdbc/CubaDS"
+              password="***REMOVED***"
+              type="javax.sql.DataSource"
+              url="jdbc:sqlserver://devsql2017;databaseName=wfmarchive"
+              username="root"/>
 
 </Context>
