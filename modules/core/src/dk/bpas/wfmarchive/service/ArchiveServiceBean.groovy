@@ -168,21 +168,21 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
     @Override
-    def PollIntegrationTablesForDocuments(String tenant, String database, String nRows) {
+    def PollIntegrationTablesForDocuments(String tenant, String databaseName, String nRows) {
 
-        Database thisDatabase = databaseService.getDatabase(tenant, database)
+        Database thisDatabase = databaseService.getDatabase(tenant, databaseName)
 
         if (!thisDatabase) {
-            throw new RuntimeException("The database was not found when looking up: tenant ${tenant}, database: ${database}")
+            throw new RuntimeException("The database was not found when looking up: tenant ${tenant}, database: ${databaseName}")
         }
 
-        documentMigrationService.ExecOnSpecifiedTables(tenant, database, nRows, "false", thisDatabase.iseriesDocumentIntegrationtable(), thisDatabase.iseriesDocumentIntegrationblobtable())
+        documentMigrationService.ExecOnSpecifiedTables(tenant, databaseName, nRows, "false", thisDatabase.iseriesDocumentIntegrationtable, thisDatabase.iseriesDocumentIntegrationblobtable)
 
     }
 
-    def UpdateFolder(String database, String fileId) {
+    def UpdateFolder(String databaseName, String fileId) {
 
-        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(databaseName)
         MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
         Document doc = (Document) fsFilesCollection.find(eq("_id", new ObjectId(fileId))).first()
@@ -298,6 +298,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
                 folderKeysInstance.foldertype = archivingEvents.foldertype
+                folderKeysInstance.tenant_id = archivingEvents.tenantId
                 folderKeysInstance.organization = organization
                 folderKeysInstance.key = key
                 folderKeysInstance.description = description
@@ -361,10 +362,12 @@ public class ArchiveServiceBean implements ArchiveService {
         return [folderKeys, organization]
     }
 
-    def RecalculateAllFolders() {
+    def RecalculateAllFolders(String tenant, String databaseName) {
 
         List<Database> databaseList = dataManager.load(Database.class)
-                .query("select e from wfmarchive_Database e")
+                .query("select e from wfmarchive_Database e where e.tenantId=:tenant and e.name=:db")
+                .parameter("tenant", tenant)
+                .parameter("db", databaseName)
                 .view("database-view")
                 .list()
 
@@ -379,7 +382,8 @@ public class ArchiveServiceBean implements ArchiveService {
             Transaction tx = persistence.createTransaction()
             EntityManager em = persistence.getEntityManager()
 
-            Query query = em.createQuery("delete from wfmarchive_FolderKeys e")
+            Query query = em.createQuery("delete from wfmarchive_FolderKeys e where e.database = :db")
+            query.setParameter("db", database)
             query.executeUpdate()
 
             tx.commit()
@@ -436,10 +440,12 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
 
-    def CalculateFolderOnSelectedDocuments(String documentTypeName, String existsFieldName) {
+    def CalculateFolderOnSelectedDocuments(String tenant, String databaseName, String documentTypeName, String existsFieldName) {
 
         List<Database> databaseList = dataManager.load(Database.class)
-                .query("select e from wfmarchive_Database e")
+                .query("select e from wfmarchive_Database e where e.tenantId=:tenant and e.name=:db")
+                .parameter("tenant", tenant)
+                .parameter("db", databaseName)
                 .view("database-view")
                 .list()
 
@@ -502,10 +508,12 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    def CalculateFolderOnExistingDocuments(String existsFieldName, String notExistsStampFieldName) {
+    def CalculateFolderOnExistingDocuments(String tenant, String databaseName, String existsFieldName, String notExistsStampFieldName) {
 
         List<Database> databaseList = dataManager.load(Database.class)
-                .query("select e from wfmarchive_Database e")
+                .query("select e from wfmarchive_Database e where e.tenantId = :tenant and e.name=:db")
+                .parameter("tenant", tenant)
+                .parameter("db", databaseName)
                 .view("database-view")
                 .list()
 

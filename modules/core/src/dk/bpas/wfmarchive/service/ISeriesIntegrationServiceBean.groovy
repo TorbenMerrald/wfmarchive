@@ -29,10 +29,10 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
 
     /**
      * Start documents on a workflow in Workflow Manager
-     * @param database - Like "Invoice"
+     * @param databaseName - Like "Invoice"
      */
     @Override
-    def Exec(String tenant, String database) {
+    def Exec(String tenant, String databaseName) {
 
         Connection conn = null
 
@@ -43,15 +43,15 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
             conn = sqlDataService.getConnection()
             Sql sql = new Sql(conn)
 
-            Database thisDatabase = databaseService.getDatabase(tenant, database)
+            Database thisDatabase = databaseService.getDatabase(tenant, databaseName)
 
             if (!thisDatabase) {
-                throw new RuntimeException("The database was not found using: tenant ${tenant}, database ${database}")
+                throw new RuntimeException("The database was not found using: tenant ${tenant}, database ${databaseName}")
             }
 
             if (thisDatabase.getIsRunIntegrationAgents()) {
 
-                String table = thisDatabase.iseriesDocumentIntegrationtable()
+                String table = thisDatabase.iseriesDocumentIntegrationtable
                 // Define the SELECT for the documents which we want to retrieve
                 def selectDocuments = "SELECT ID, ARCHIVE, BARCODE, WORKFLOW, STATUS FROM ${table} WHERE STATUS = 0"
 
@@ -66,7 +66,7 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
 
                     try {
 
-                        archiveService.StartDocumentOnPostProcess(database, row.ARCHIVE.trim(), row.BARCODE.trim(), thisDatabase.iseriesPreprocess(), row.WORKFLOW.trim())
+                        archiveService.StartDocumentOnPostProcess(databaseName, row.ARCHIVE.trim(), row.BARCODE.trim(), thisDatabase.iseriesPreprocess, row.WORKFLOW.trim())
                         counter = counter + 1
 
                         // Now update the status, so that we know that the file has been migrated

@@ -86,28 +86,28 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
     /**
      * Migrate archived files from iSeries
      * @param tenant - Like "default"
-     * @param database - Like "Invoice"
+     * @param databaseName - Like "Invoice"
      * @param nRows - Like "1000"
      * @param isDemo - Set to TRUE if demo attachments should be used instead of the original file
      */
     @Override
-    def Exec(String tenant, String database, String nRows, String isDemo) {
+    def Exec(String tenant, String databaseName, String nRows, String isDemo) {
 
         if (!tenant) {
             throw new RuntimeException("Tenant is empty - You need to specify a tenant")
         }
 
-        Database thisDatabase = databaseService.getDatabase(tenant, database)
+        Database thisDatabase = databaseService.getDatabase(tenant, databaseName)
 
         if (thisDatabase.getIsRunMigrationAgents()) {
-            ExecOnSpecifiedTables(database, nRows, isDemo, thisDatabase.iseriesDocumentMigrationtable(),thisDatabase.iseriesDocumentMigrationblobtable() )
+            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, thisDatabase.iseriesDocumentMigrationtable,thisDatabase.iseriesDocumentMigrationblobtable )
         }
 
 
     }
 
     @Override
-    def ExecOnSpecifiedTables(String tenant, String database, String nRows, String isDemo, String table, String tableBlob) {
+    def ExecOnSpecifiedTables(String tenant, String databaseName, String nRows, String isDemo, String table, String tableBlob) {
 
         Connection conn = null
 
@@ -115,8 +115,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             throw new RuntimeException("Tenant is empty - You need to specify a tenant")
         }
 
-        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
-        Database thisDatabase = databaseService.getDatabase(tenant, database)
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(databaseName)
+        Database thisDatabase = databaseService.getDatabase(tenant, databaseName)
 
         def counter = 0
 
@@ -129,7 +129,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             def selectDocuments = "SELECT " +
                     "ID, ARCHIVE, ITMREF, WFMDOCTYPE," +
                     " WFMSTATUS, WFMVALUES, WFMDATAB, FILETYPE" +
-                    " FROM ${table} WHERE WFMSTATUS = 10 AND WFMDATAB = '${database}' ORDER BY WFMSTATUS, WFMDATAB, SORTDATE ASC FETCH FIRST ${nRows} ROWS ONLY"
+                    " FROM ${table} WHERE WFMSTATUS = 10 AND WFMDATAB = '${databaseName}' ORDER BY WFMSTATUS, WFMDATAB, SORTDATE ASC FETCH FIRST ${nRows} ROWS ONLY"
 
 
             // Now fire and treat each row
@@ -151,16 +151,16 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                     Database databaseInstance = dataManager.load(Database.class)
                             .query('select e from wfmarchive_Database e where e.tenant_id = :tenant and e.name = :database')
                             .parameter("tenant", tenant)
-                            .parameter("database", database)
+                            .parameter("database", databaseName)
                             .view("database-view")
                             .one()
 
                     if (!databaseInstance) {
-                        throw new RuntimeException("The database ${database} has not been configured ...")
+                        throw new RuntimeException("The database ${databaseName} has not been configured ...")
                     }
 
                     def documentTypeList = dataManager.load(DocumentType.class)
-                            .query('select e from wfmarchive_DocumentType e where e.tenant_id = :tenant and e.database = :database and e.name = :documenttype')
+                            .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database = :database and e.name = :documenttype')
                             .parameter("tenant", tenant)
                             .parameter("database", databaseInstance)
                             .parameter("documenttype", docType)
