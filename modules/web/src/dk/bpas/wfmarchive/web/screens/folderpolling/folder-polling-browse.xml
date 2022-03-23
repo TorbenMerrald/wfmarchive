@@ -10,7 +10,7 @@
                     view="folderPolling-view">
             <loader id="folderPollingCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_FolderPolling e order by e.name]]>
+                    <![CDATA[select e from wfmarchive_FolderPolling e where e.database = :database order by e.name]]>
                 </query>
             </loader>
         </collection>

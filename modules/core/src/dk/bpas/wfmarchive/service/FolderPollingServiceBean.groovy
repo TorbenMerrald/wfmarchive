@@ -7,6 +7,7 @@ import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.EmailInfo
 import com.haulmont.cuba.core.global.EmailInfoBuilder
 import com.mongodb.client.MongoDatabase
+import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.FolderPolling
 import groovy.io.FileType
 import org.apache.commons.io.FileUtils
@@ -40,14 +41,28 @@ public class FolderPollingServiceBean implements FolderPollingService {
     ArchiveService archiveService
     @Inject
     EmailerAPI emailerAPI
-
+    @Inject
+    DatabaseService databaseService
 
     @Override
-    def Exec() {
+    def ExecAllTenants() {
+        return null
+    }
+
+    @Override
+    def Exec(String tenant, String database) {
+
+        Database thisDatabase = databaseService.getDatabase(tenant, database)
+
+        if (!thisDatabase) {
+            throw new RuntimeException("Could not find the database for $tenant, $database")
+        }
 
         // Polling over every defined and enabled folder
         def folderPollingList = dataManager.load(FolderPolling.class)
-                .query('select e from wfmarchive_FolderPolling e where e.enabled = true')
+                .query('select e from wfmarchive_FolderPolling e where e.tenantId = :tenant and e.database = :database and e.enabled = true')
+                .parameter("tenant", tenant)
+                .parameter("database", thisDatabase)
                 .view("folderPolling-view")
                 .list()
 
