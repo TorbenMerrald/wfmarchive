@@ -60,7 +60,7 @@ public class DatabaseServiceBean implements DatabaseService {
     }
 
     @Override
-    Database getDatabase(String tenant, String database) {
+    Database getDatabase(String tenantName, String databaseName) {
 
         authentication.begin()
 
@@ -70,9 +70,9 @@ public class DatabaseServiceBean implements DatabaseService {
 
             EntityManager em = persistence.getEntityManager()
 
-            Query query = em.createQuery('select e from wfmarchive_Database e where e.tenant_id=:tenant and e.name=:database', Database.class)
-            query.setParameter("tenant", tenant)
-            query.setParameter("database", database)
+            Query query = em.createQuery('select e from wfmarchive_Database e where e.tenantId = :tenant and e.name = :database', Database.class)
+            query.setParameter("tenant", tenantName)
+            query.setParameter("database", databaseName)
             query.setViewName("database-view")
 
             return query.getFirstResult()
