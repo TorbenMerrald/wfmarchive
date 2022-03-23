@@ -46,7 +46,7 @@ cuba {
     artifact {
         group = 'dk.bpas.wfmarchive'
         version = '1.164'
-        isSnapshot = false
+        isSnapshot = true
 
     }
 }
