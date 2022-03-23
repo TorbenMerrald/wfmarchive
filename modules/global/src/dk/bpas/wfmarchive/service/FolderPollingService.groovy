@@ -5,5 +5,7 @@ public interface FolderPollingService {
 
     def ExecAllTenants()
     def Exec(String tenant, String database)
-    def DeleteOldProcessedFiles(Integer olderThanDays)
+    def DeleteOldProcessedFilesAllTenants(Integer olderThanDays)
+    def DeleteOldProcessedFiles(String tenant, String database, Integer olderThanDays)
+
 }

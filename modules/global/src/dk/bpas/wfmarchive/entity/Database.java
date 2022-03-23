@@ -59,6 +59,17 @@ public class Database extends StandardTenantEntity {
     @Column(name = "IS_RUN_INTEGRATION_AGENTS")
     private Boolean isRunIntegrationAgents;
 
+    @Column(name = "IS_RUN_FOLDER_AGENTS")
+    private Boolean isRunFolderAgents;
+
+    public Boolean getIsRunFolderAgents() {
+        return isRunFolderAgents;
+    }
+
+    public void setIsRunFolderAgents(Boolean isRunFolderAgents) {
+        this.isRunFolderAgents = isRunFolderAgents;
+    }
+
     public Boolean getIsRunIntegrationAgents() {
         return isRunIntegrationAgents;
     }

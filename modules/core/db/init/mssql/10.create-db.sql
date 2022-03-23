@@ -44,6 +44,7 @@ create table WFMARCHIVE_DATABASE (
     ISERIES_DOCUMENT_INTEGRATIONBLOBTABLE varchar(255),
     IS_RUN_MIGRATION_AGENTS tinyint,
     IS_RUN_INTEGRATION_AGENTS tinyint,
+    IS_RUN_FOLDER_AGENTS tinyint,
     --
     primary key nonclustered (ID)
 )^

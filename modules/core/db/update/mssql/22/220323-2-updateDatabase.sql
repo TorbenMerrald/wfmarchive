@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_DATABASE add IS_RUN_FOLDER_AGENTS tinyint ;

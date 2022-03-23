@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.app.EmailerAPI
 import com.haulmont.cuba.core.app.Sequences
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
@@ -46,7 +47,30 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
     @Override
     def ExecAllTenants() {
-        return null
+        // Polling over all tenants
+        def tenantList = dataManager.load(Tenant.class)
+                .query('select e from cubasdbmt$Tenant e')
+                .list()
+
+        tenantList.each { Tenant tenantEntity ->
+
+            // Polling over all databases for this tenants
+            def databaseList = dataManager.load(Database.class)
+                    .query('select e from wfmarchive_Database e where e.tenantId = :tenant')
+                    .parameter("tenant", tenantEntity.name)
+                    .list()
+
+            databaseList.each { Database database->
+
+                if (database.isRunFolderAgents) {
+                    log.info("Folder polling for tenant: ${tenantEntity.name}, database: ${database.name}")
+                    Exec(tenantEntity.name, database.name)
+                    log.info("Finished folder polling for tenant: ${tenantEntity.name}, database: ${database.name}")
+                }
+
+            }
+
+        }
     }
 
     @Override
@@ -163,13 +187,47 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
     }
 
+    @Override
+    def DeleteOldProcessedFilesAllTenants(Integer olderThanDays) {
+        // Polling over all tenants
+        def tenantList = dataManager.load(Tenant.class)
+                .query('select e from cubasdbmt$Tenant e')
+                .list()
+
+        tenantList.each { Tenant tenantEntity ->
+
+            // Polling over all databases for this tenants
+            def databaseList = dataManager.load(Database.class)
+                    .query('select e from wfmarchive_Database e where e.tenantId = :tenant')
+                    .parameter("tenant", tenantEntity.name)
+                    .list()
+
+            databaseList.each { Database database->
+
+                if (database.isRunFolderAgents) {
+                    log.info("Cleaning up old files for tenant: ${tenantEntity.name}, database: ${database.name}")
+                    DeleteOldProcessedFiles(tenantEntity.name, database.name, olderThanDays)
+                    log.info("Finished cleaning up old files for tenant: ${tenantEntity.name}, database: ${database.name}")
+                }
+
+            }
+
+        }
+    }
 
     @Override
-    def DeleteOldProcessedFiles(Integer olderThanDays) {
+    def DeleteOldProcessedFiles(String tenant, String database, Integer olderThanDays) {
+
+        Database thisDatabase = databaseService.getDatabase(tenant, database)
+
+        if (!thisDatabase) {
+            throw new RuntimeException("Could not find the database for $tenant, $database")
+        }
 
         // Polling over every defined and enabled folder
         def folderPollingList = dataManager.load(FolderPolling.class)
                 .query('select e from wfmarchive_FolderPolling e where e.enabled = true')
+                .parameter("database", thisDatabase)
                 .view("folderPolling-view")
                 .list()
 
