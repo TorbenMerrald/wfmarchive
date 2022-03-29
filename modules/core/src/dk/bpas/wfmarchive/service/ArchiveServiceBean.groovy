@@ -142,6 +142,7 @@ public class ArchiveServiceBean implements ArchiveService {
                         processVariables.put(field.key, field.value)
                     }
 
+                    // TODO Husk tenant
                     log.info("Trying to start document on postprocess: ${ documentTypeInstance.postprocessing }")
                     bprocRuntimeService.startProcessInstanceByKey(documentTypeInstance.postprocessing, fileId.toString(), processVariables)
 
@@ -921,13 +922,14 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     // Polling over every defined
                     Database databaseInstance = dataManager.load(Database.class)
-                            .query('select e from wfmarchive_Database e where e.name = :database')
+                            .query('select e from wfmarchive_Database e where e.tenantid = :tenant and e.name = :database')
+                            .parameter("tenant", tenant)
                             .parameter("database", database)
                             .view("database-view")
                             .one()
 
                     if (!databaseInstance) {
-                        throw new RuntimeException("The database ${ database } has not been configured ...")
+                        throw new RuntimeException("The tenant ${tenant} with database ${ database } has not been configured ...")
                     }
 
                     // Opbygger barkoden, da J&F ikke har den tilgængelig
