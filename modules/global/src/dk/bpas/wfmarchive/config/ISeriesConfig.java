@@ -34,23 +34,23 @@ public interface ISeriesConfig extends Config {
     String getJdbcDriverClassName();
 
     @Property("iseries.migration.documentmigrationtable")
-    @Default("MLTBPASCPY.RTVITMPB")
+    @Default("RTVITMPB")
     String getDocumentMigrationTable();
 
     @Property("iseries.migration.documentmigrationblobtable")
-    @Default("MLTBPASCPY.RTVBLBPB")
+    @Default("RTVBLBPB")
     String getDocumentMigrationBlobTable();
 
     @Property("iseries.integration.documentintegrationtable")
-    @Default("MLTBPASUTL.ARCITMPA")
+    @Default("ARCITMPA")
     String getDocumentIntegrationTable();
 
     @Property("iseries.integration.documentintegrationblobtable")
-    @Default("MLTBPASUTL.ARCBLBPA")
+    @Default("ARCBLBPA")
     String getDocumentIntegrationBlobTable();
 
     @Property("iseries.integration.documentworkflowtable")
-    @Default("MLTBPASUTL.ALLITMPA")
+    @Default("ALLITMPA")
     String getDocumentWorkflowTable();
 
     @Property("iseries.integration.isConvertAllTifToPdf")

@@ -38,6 +38,7 @@
                 <column id="description"/>
                 <column id="isRunMigrationAgents"/>
                 <column id="isRunIntegrationAgents"/>
+                <column id="iseriesLibrary"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

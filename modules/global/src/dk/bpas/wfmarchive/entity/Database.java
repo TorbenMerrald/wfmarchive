@@ -26,14 +26,8 @@ public class Database extends StandardTenantEntity {
     @ManyToMany
     private List<ExtUser> extUser;
 
-    @Column(name = "ISERIES_DOCUMENT_MIGRATIONTABLE")
-    private String iseriesDocumentMigrationtable;
-
-    @Column(name = "ISERIES_DOCUMENT_MIGRATIONBLOBTABLE")
-    private String iseriesDocumentMigrationblobtable;
-
-    @Column(name = "ISERIES_DOCUMENT_WORKFLOWTABLE")
-    private String iseriesDocumentWorkflowtable;
+    @Column(name = "ISERIES_LIBRARY")
+    private String iseriesLibrary;
 
     @Column(name = "ISERIES_IS_CONVERT_ALL_TIF_TO_PDF")
     private Boolean iseriesIsConvertAllTifToPdf;
@@ -47,12 +41,6 @@ public class Database extends StandardTenantEntity {
     @Column(name = "ISERIES_WFM_WORKFLOW")
     private String iseriesWfmWorkflow;
 
-    @Column(name = "ISERIES_DOCUMENT_INTEGRATIONTABLE")
-    private String iseriesDocumentIntegrationtable;
-
-    @Column(name = "ISERIES_DOCUMENT_INTEGRATIONBLOBTABLE")
-    private String iseriesDocumentIntegrationblobtable;
-
     @Column(name = "IS_RUN_MIGRATION_AGENTS")
     private Boolean isRunMigrationAgents;
 
@@ -61,6 +49,14 @@ public class Database extends StandardTenantEntity {
 
     @Column(name = "IS_RUN_FOLDER_AGENTS")
     private Boolean isRunFolderAgents;
+
+    public String getIseriesLibrary() {
+        return iseriesLibrary;
+    }
+
+    public void setIseriesLibrary(String iseriesLibrary) {
+        this.iseriesLibrary = iseriesLibrary;
+    }
 
     public Boolean getIsRunFolderAgents() {
         return isRunFolderAgents;
@@ -84,22 +80,6 @@ public class Database extends StandardTenantEntity {
 
     public void setIsRunMigrationAgents(Boolean isRunMigrationAgents) {
         this.isRunMigrationAgents = isRunMigrationAgents;
-    }
-
-    public String getIseriesDocumentIntegrationblobtable() {
-        return iseriesDocumentIntegrationblobtable;
-    }
-
-    public void setIseriesDocumentIntegrationblobtable(String iseriesDocumentIntegrationblobtable) {
-        this.iseriesDocumentIntegrationblobtable = iseriesDocumentIntegrationblobtable;
-    }
-
-    public String getIseriesDocumentIntegrationtable() {
-        return iseriesDocumentIntegrationtable;
-    }
-
-    public void setIseriesDocumentIntegrationtable(String iseriesDocumentIntegrationtable) {
-        this.iseriesDocumentIntegrationtable = iseriesDocumentIntegrationtable;
     }
 
     public void setIseriesIsConvertAllTifToPdf(Boolean iseriesIsConvertAllTifToPdf) {
@@ -132,30 +112,6 @@ public class Database extends StandardTenantEntity {
 
     public void setIseriesDocumentWorkflowValidtypes(String iseriesDocumentWorkflowValidtypes) {
         this.iseriesDocumentWorkflowValidtypes = iseriesDocumentWorkflowValidtypes;
-    }
-
-    public String getIseriesDocumentWorkflowtable() {
-        return iseriesDocumentWorkflowtable;
-    }
-
-    public void setIseriesDocumentWorkflowtable(String iseriesDocumentWorkflowtable) {
-        this.iseriesDocumentWorkflowtable = iseriesDocumentWorkflowtable;
-    }
-
-    public String getIseriesDocumentMigrationblobtable() {
-        return iseriesDocumentMigrationblobtable;
-    }
-
-    public void setIseriesDocumentMigrationblobtable(String iseriesDocumentMigrationblobtable) {
-        this.iseriesDocumentMigrationblobtable = iseriesDocumentMigrationblobtable;
-    }
-
-    public String getIseriesDocumentMigrationtable() {
-        return iseriesDocumentMigrationtable;
-    }
-
-    public void setIseriesDocumentMigrationtable(String iseriesDocumentMigrationtable) {
-        this.iseriesDocumentMigrationtable = iseriesDocumentMigrationtable;
     }
 
     public List<ExtUser> getExtUser() {

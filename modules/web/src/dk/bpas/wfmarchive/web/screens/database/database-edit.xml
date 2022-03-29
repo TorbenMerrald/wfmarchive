@@ -25,19 +25,13 @@
             <tab id="iseries" caption="msg://iseries.caption" spacing="true" margin="true">
                 <form id="databaseISeriesForm" dataContainer="databaseDc">
                     <column width="350px">
-                        <textField id="iseriesDocumentMigrationtableField" property="iseriesDocumentMigrationtable"/>
-                        <textField id="iseriesDocumentMigrationblobtableField"
-                                   property="iseriesDocumentMigrationblobtable"/>
-                        <textField id="iseriesDocumentWorkflowtableField" property="iseriesDocumentWorkflowtable"/>
                         <checkBox id="iseriesIsConvertAllTifToPdfField" property="iseriesIsConvertAllTifToPdf"/>
                         <textField id="iseriesDocumentWorkflowValidtypesField"
                                    property="iseriesDocumentWorkflowValidtypes"/>
                         <textField id="iseriesPreprocessField" property="iseriesPreprocess"/>
                         <textField id="iseriesWfmWorkflowField" property="iseriesWfmWorkflow"/>
-                        <textField id="iseriesDocumentIntegrationtableField"
-                                   property="iseriesDocumentIntegrationtable"/>
-                        <textField id="iseriesDocumentIntegrationblobtableField"
-                                   property="iseriesDocumentIntegrationblobtable"/>
+                        <textField id="iseriesLibraryField" property="iseriesLibrary"
+                        />
                     </column>
                 </form>
             </tab>
@@ -53,6 +47,7 @@
         <hbox id="editActions" spacing="true">
             <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
             <button id="closeBtn" action="windowClose"/>
+            <button id="testConnection" caption="msg://testConnection.caption"/>
         </hbox>
     </layout>
 </window>

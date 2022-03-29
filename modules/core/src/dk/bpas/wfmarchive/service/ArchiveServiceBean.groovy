@@ -588,16 +588,16 @@ public class ArchiveServiceBean implements ArchiveService {
  * @return
  */
     @Override
-    def StartDocumentOnPostProcess(String database, String metadata_archive, String metadata_barcode, String preprocess, String workflow) {
+    def StartDocumentOnPostProcess(String tenant, String database, String metadata_archive, String metadata_barcode, String preprocess, String workflow) {
 
         try {
 
-            log.info("Database: ${ database }, Archive: ${ metadata_archive }, Barcode: ${ metadata_barcode }, Preprocess: ${ preprocess }, Workflow: $workflow")
+            log.info("Tenant: ${tenant}, Database: ${ database }, Archive: ${ metadata_archive }, Barcode: ${ metadata_barcode }, Preprocess: ${ preprocess }, Workflow: $workflow")
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
             MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-            Database thisDatabase = databaseService.getDatabase(database)
+            Database thisDatabase = databaseService.getDatabase(tenant, database)
             // Find the last document among valid documentTypes with this id
             Document doc = (Document) fsFilesCollection.find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode), Filters.in('metadata.documentType', thisDatabase.iseriesDocumentWorkflowValidtypes().split("|")))).sort(new BasicDBObject("dateCreated", 1)).first()
 
@@ -605,7 +605,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 Object fileId = doc.getObjectId("_id")
                 log.info("A document was found with id: ${ fileId.toString() }")
-                StartDocumentOnPostProcess(database, fileId.toString(), preprocess, workflow)
+                StartDocumentOnPostProcess(tenant, database, fileId.toString(), preprocess, workflow)
 
             } else {
 
@@ -623,9 +623,9 @@ public class ArchiveServiceBean implements ArchiveService {
 
 
     @Override
-    def StartDocumentOnPostProcess(String database, String fileId, String preprocess, String workflow) {
+    def StartDocumentOnPostProcess(String tenant, String database, String fileId, String preprocess, String workflow) {
 
-        log.info("Database: ${ database }, Fileid: ${ fileId }, Preprocess: ${ preprocess }, Workflow: $workflow")
+        log.info("Tenant: ${tenant}, Database: ${ database }, Fileid: ${ fileId }, Preprocess: ${ preprocess }, Workflow: $workflow")
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
         MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
@@ -635,21 +635,23 @@ public class ArchiveServiceBean implements ArchiveService {
 
         String documentType = metaData.getString("documentType")
 
-        StartDocumentOnPostProcess(documentType, fsFilesCollection, new ObjectId(fileId), preprocess, workflow)
+        StartDocumentOnPostProcess(tenant, database, documentType, fsFilesCollection, new ObjectId(fileId), preprocess, workflow)
 
     }
 
     @Override
-    def StartDocumentOnPostProcess(String documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow) {
+    def StartDocumentOnPostProcess(String tenant, String database, String documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow) {
 
         List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
-                .query("select e from wfmarchive_DocumentType e where e.name = :doctype")
+                .query("select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :doctype")
+                .parameter("tenant", tenant)
+                .parameter("database", database)
                 .parameter("doctype", documentType)
                 .view("documentType-view")
                 .list()
 
         if (docTypeList[0]) {
-            StartDocumentOnPostProcess(docTypeList[0], fsFilesCollection, fileId, preprocess, workflow)
+            StartDocumentOnPostProcess(tenant, database, docTypeList[0], fsFilesCollection, fileId, preprocess, workflow)
         } else {
             log.warn("The documenttype ${ documentType } was not found - unable to start document on preprocess")
         }
@@ -657,7 +659,7 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
     @Override
-    def StartDocumentOnPostProcess(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String postprocess, String workflow) {
+    def StartDocumentOnPostProcess(String tenant, String database, DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String postprocess, String workflow) {
 
         try {
 
@@ -670,7 +672,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 try {
 
                     Map<String, Object> processVariables = new HashMap<>()
-                    processVariables.put("database", documentType.database.name)
+                    processVariables.put("tenant", tenant)
+                    processVariables.put("database", database)
                     processVariables.put("documentid", fileId.toString())
                     processVariables.put("workflow", fileId.toString())
                     // Send all other fields on the document as processVariables
@@ -678,6 +681,7 @@ public class ArchiveServiceBean implements ArchiveService {
                         processVariables.put(field.key, field.value)
                     }
 
+                    // TODO - Hvordan tager vi højde for tenant her
                     bprocRuntimeService.startProcessInstanceByKey(postprocess, fileId.toString(), processVariables)
 
                 } catch (RuntimeException ex) {
@@ -884,14 +888,14 @@ public class ArchiveServiceBean implements ArchiveService {
 
 
     @Override
-    def PollChangeWorkflowTable(String database, String nRows) {
+    def PollChangeWorkflowTable(String tenant, String database, String nRows) {
 
         Connection conn = null
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
-        Database thisDatabase = databaseService.getDatabase(database)
+        Database thisDatabase = databaseService.getDatabase(tenant, database)
 
-        def table = databaseService.getDatabase(database).iseriesWfmWorkflow()
+        def table = thisDatabase.iseriesWfmWorkflow
         def counter = 0
 
         try {
@@ -929,7 +933,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     // Opbygger barkoden, da J&F ikke har den tilgængelig
                     String barcode = "3${ org1.padLeft(3, '0') }${ org2.padLeft(3, '0') }${ seqnr.padLeft(15, '0') }"
 
-                    StartDocumentOnPostProcess(database, archive, barcode, thisDatabase.iseriesPreprocess(), flowname)
+                    StartDocumentOnPostProcess(tenant, database, archive, barcode, thisDatabase.iseriesPreprocess, flowname)
 
                     // Now update the status
                     String updateSql = "UPDATE ${ table } SET STATUS = 20, MESSAGE = '' WHERE ID = ${ row.ID }"

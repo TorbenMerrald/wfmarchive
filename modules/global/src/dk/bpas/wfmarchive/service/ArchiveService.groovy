@@ -24,11 +24,11 @@ public interface ArchiveService {
     def RecalculateAllFolders(String tenant, String database)
     def CalculateFolderOnSelectedDocuments(String tenant, String databaseName, String documentTypeName, String existsFieldName)
     def CalculateFolderOnExistingDocuments(String tenant, String databaseName, String existsFieldName, String notExistsStampFieldName)
-    def StartDocumentOnPostProcess(String database, String archive, String barcode, String preprocess, String workflow)
-    def StartDocumentOnPostProcess(String database, String fileId, String preprocess, String workflow)
-    def StartDocumentOnPostProcess(String documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
-    def StartDocumentOnPostProcess(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
+    def StartDocumentOnPostProcess(String tenant, String database, String archive, String barcode, String preprocess, String workflow)
+    def StartDocumentOnPostProcess(String tenant, String database, String fileId, String preprocess, String workflow)
+    def StartDocumentOnPostProcess(String tenant, String database, String documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
+    def StartDocumentOnPostProcess(String tenant, String database, DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
 
-    def PollChangeWorkflowTable(String database, String nRows)
+    def PollChangeWorkflowTable(String tenant, String database, String nRows)
 
 }

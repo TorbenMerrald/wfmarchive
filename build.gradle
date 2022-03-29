@@ -32,9 +32,9 @@ buildscript {
 
 def modulePrefix = 'app'
 
-def globalModule = project(":${ modulePrefix }-global")
-def coreModule = project(":${ modulePrefix }-core")
-def webModule = project(":${ modulePrefix }-web")
+def globalModule = project(":${modulePrefix}-global")
+def coreModule = project(":${modulePrefix}-core")
+def webModule = project(":${modulePrefix}-web")
 
 def servletApi = 'javax.servlet:javax.servlet-api:3.1.0'
 
@@ -169,16 +169,16 @@ configure(coreModule) {
     }
 
     task cleanConf(description: 'Cleans up conf directory', type: Delete) {
-        delete "$cuba.appHome/${ modulePrefix }-core/conf"
+        delete "$cuba.appHome/${modulePrefix}-core/conf"
     }
 
     task deploy(dependsOn: [assemble, cleanConf], type: CubaDeployment) {
-        appName = "${ modulePrefix }-core"
+        appName = "${modulePrefix}-core"
         appJars(modulePrefix + '-global', modulePrefix + '-core')
     }
 
     task createDb(dependsOn: assembleDbScripts, description: 'Creates local database', type: CubaDbCreation) {
-        host = 'devsql2017'
+        host = '***REMOVED_HOST***'
         dbName = 'wfmarchive'
         dbms = 'mssql'
         dbmsVersion = '2012'
@@ -187,7 +187,7 @@ configure(coreModule) {
     }
 
     task updateDb(dependsOn: assembleDbScripts, description: 'Updates local database', type: CubaDbUpdate) {
-        host = 'devsql2017'
+        host = '***REMOVED_HOST***'
         dbName = 'wfmarchive'
         dbms = 'mssql'
         dbmsVersion = '2012'
@@ -230,20 +230,20 @@ configure(webModule) {
     task deployConf(type: Copy) {
         from file('src')
         include "dk/bpas/wfmarchive/**"
-        into "$cuba.appHome/${ modulePrefix }/conf"
+        into "$cuba.appHome/${modulePrefix}/conf"
     }
 
     task clearMessagesCache(type: CubaClearMessagesCache) {
-        appName = "${ modulePrefix }"
+        appName = "${modulePrefix}"
     }
     deployConf.dependsOn clearMessagesCache
 
     task cleanConf(description: 'Cleans up conf directory', type: Delete) {
-        delete "$cuba.appHome/${ modulePrefix }/conf"
+        delete "$cuba.appHome/${modulePrefix}/conf"
     }
 
     task deploy(dependsOn: [assemble, cleanConf], type: CubaDeployment) {
-        appName = "${ modulePrefix }"
+        appName = "${modulePrefix}"
         appJars(modulePrefix + '-global', modulePrefix + '-web')
     }
 
@@ -264,13 +264,13 @@ configure(webModule) {
 }
 
 
-task undeploy(type: Delete, dependsOn: ":${ modulePrefix }-web:cleanConf") {
+task undeploy(type: Delete, dependsOn: ":${modulePrefix}-web:cleanConf") {
     delete("$cuba.tomcat.dir/shared")
-    delete("$cuba.tomcat.dir/webapps/${ modulePrefix }-core")
-    delete("$cuba.tomcat.dir/webapps/${ modulePrefix }")
+    delete("$cuba.tomcat.dir/webapps/${modulePrefix}-core")
+    delete("$cuba.tomcat.dir/webapps/${modulePrefix}")
 }
 
-task restart(dependsOn: ['stop', ":${ modulePrefix }-core:deploy", ":${ modulePrefix }-web:deploy"], description: 'Redeploys applications and restarts local Tomcat') {
+task restart(dependsOn: ['stop', ":${modulePrefix}-core:deploy", ":${modulePrefix}-web:deploy"], description: 'Redeploys applications and restarts local Tomcat') {
     doLast {
         ant.waitfor(maxwait: 6, maxwaitunit: 'second', checkevery: 2, checkeveryunit: 'second') {
             not {
@@ -303,6 +303,6 @@ install4j {
 task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
     destination = 'deploy/install4j'
-    release = "${ cuba.artifact.version }" + "-" + System.getenv("BITBUCKET_BUILD_NUMBER")
+    release = "${cuba.artifact.version}" + "-" + System.getenv("BITBUCKET_BUILD_NUMBER")
 }
 

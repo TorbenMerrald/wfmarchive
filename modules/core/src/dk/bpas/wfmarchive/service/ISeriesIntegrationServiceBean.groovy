@@ -26,6 +26,9 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
     Configuration configuration
     @Inject
     DatabaseService databaseService
+    @Inject
+    ISeriesConfig iSeriesConfig
+
 
     /**
      * Start documents on a workflow in Workflow Manager
@@ -51,9 +54,9 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
 
             if (thisDatabase.getIsRunIntegrationAgents()) {
 
-                String table = thisDatabase.iseriesDocumentIntegrationtable
+                String table = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentWorkflowTable
                 // Define the SELECT for the documents which we want to retrieve
-                def selectDocuments = "SELECT ID, ARCHIVE, BARCODE, WORKFLOW, STATUS FROM ${table} WHERE STATUS = 0"
+                def selectDocuments = "SELECT ID, ARCHIVE, BARCODE, FLOWNAME, STATUS FROM ${table} WHERE STATUS = 0"
 
                 // Now fire and treat each row
                 log.info(selectDocuments)
@@ -66,7 +69,7 @@ public class ISeriesIntegrationServiceBean implements ISeriesIntegrationService 
 
                     try {
 
-                        archiveService.StartDocumentOnPostProcess(databaseName, row.ARCHIVE.trim(), row.BARCODE.trim(), thisDatabase.iseriesPreprocess, row.WORKFLOW.trim())
+                        archiveService.StartDocumentOnPostProcess(databaseName, row.ARCHIVE.trim(), row.BARCODE.trim(), thisDatabase.iseriesPreprocess, row.FLOWNAME.trim())
                         counter = counter + 1
 
                         // Now update the status, so that we know that the file has been migrated
