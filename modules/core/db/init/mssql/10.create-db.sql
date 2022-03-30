@@ -315,7 +315,3 @@ create table WFMARCHIVE_EXT_USER_DATABASE_LINK (
     primary key (EXT_USER_ID, DATABASE_ID)
 )^
 -- end WFMARCHIVE_EXT_USER_DATABASE_LINK
--- begin SEC_USER
-alter table SEC_USER add DTYPE varchar(31) ^
-update SEC_USER set DTYPE = 'sec$User' where DTYPE is null ^
--- end SEC_USER
