@@ -142,7 +142,7 @@ public class ArchiveServiceBean implements ArchiveService {
                         processVariables.put(field.key, field.value)
                     }
 
-                    // TODO Husk tenant
+                    // TODO Husk tenant ved oprettelse af process
                     log.info("Trying to start document on postprocess: ${ documentTypeInstance.postprocessing }")
                     bprocRuntimeService.startProcessInstanceByKey(documentTypeInstance.postprocessing, fileId.toString(), processVariables)
 
@@ -673,7 +673,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 try {
 
                     Map<String, Object> processVariables = new HashMap<>()
-                    processVariables.put("tenant", tenant)
+                    processVariables.put("tenantId", tenant)
                     processVariables.put("database", database)
                     processVariables.put("documentid", fileId.toString())
                     processVariables.put("workflow", fileId.toString())
