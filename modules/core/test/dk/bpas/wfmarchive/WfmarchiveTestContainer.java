@@ -14,9 +14,9 @@ public class WfmarchiveTestContainer extends TestContainer {
         appComponents = Arrays.asList(
                 "com.haulmont.cuba",
                 "com.haulmont.addon.helium",
-                "com.haulmont.addon.bproc",
+                "com.haulmont.addon.sdbmt",
                 "com.haulmont.addon.restapi",
-                "com.haulmont.addon.sdbmt");
+                "com.haulmont.addon.bproc");
         appPropertiesFiles = Arrays.asList(
                 // List the files defined in your web.xml
                 // in appPropertiesConfig context parameter of the core module

@@ -42,6 +42,16 @@ pipelines:
           - mssql
 
     - step:
+        name: createDb on empty test database
+        image: gradle:5.6.4-jdk11
+        caches:
+          - gradle
+        script:
+          - gradle createBitbucketDatabase
+        services:
+          - mssql
+
+    - step:
         name: build and upload docker image
         script:
           - IMAGE="torbenmerrald/wfmarchive"
