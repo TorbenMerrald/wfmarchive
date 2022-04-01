@@ -1,0 +1,591 @@
+package dk.bpas.wfmarchive.service
+
+import com.haulmont.addon.sdbmt.entity.Tenant
+import com.haulmont.cuba.core.EntityManager
+import com.haulmont.cuba.core.Persistence
+import com.haulmont.cuba.core.Query
+import com.haulmont.cuba.core.Transaction
+import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.Metadata
+import com.haulmont.cuba.security.app.Authentication
+import dk.bpas.wfmarchive.entity.ArchivingEvents
+import dk.bpas.wfmarchive.entity.Database
+import dk.bpas.wfmarchive.entity.DocumentFields
+import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.entity.FolderKeys
+import dk.bpas.wfmarchive.entity.FolderTypeFields
+import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.entity.Mapping
+import dk.bpas.wfmarchive.entity.Organization
+import dk.bpas.wfmarchive.entity.Xml
+import dk.bpas.wfmarchive.entity.XmlTags
+import groovy.util.logging.Slf4j;
+import org.springframework.stereotype.Service
+
+import javax.inject.Inject;
+
+@Slf4j
+@Service(CopyDatabaseService.NAME)
+public class CopyDatabaseServiceBean implements CopyDatabaseService {
+
+
+    @Inject
+    Metadata metadata
+    @Inject
+    DataManager dataManager
+    @Inject
+    DatabaseService databaseService
+    @Inject
+    Authentication authentication
+    @Inject
+    Persistence persistence
+
+
+    /**
+     * CopyDatabase
+     *
+     * Copy all configuration related to a database - between tenants and databases
+     *
+     * @param fromTenantId - Has to exist
+     * @param fromDatabaseName - Has to exist
+     * @param toTenantId - Has to exist
+     * @param toDatabaseName - Will be created during copy
+     * @return
+     */
+    @Override
+    def CopyDatabase(String fromTenantId, String fromDatabaseName, String toTenantId, String toDatabaseName) {
+
+        authentication.begin()
+
+        try {
+
+
+            Transaction tx = persistence.createTransaction()
+
+            try {
+
+                // Forbindelse til CUBA
+                EntityManager em = persistence.getEntityManager()
+
+                Database fromDatabase = databaseService.getDatabase(fromTenantId, fromDatabaseName)
+                if (!fromDatabase) throw new RuntimeException("The tenant: ${fromTenantId}, with database ${fromDatabaseName} combination does not exist")
+
+                Query tenantQuery = em.createQuery('select e from cubasdbmt$Tenant e where e.tenantId = :tenant', Tenant.class)
+                tenantQuery.setParameter("tenant", toTenantId)
+                Tenant toTenant = tenantQuery.getFirstResult()
+
+                if (!toTenant) throw new RuntimeException("The tenant: ${toTenant}, does not exist")
+
+                Database toDatabase = metadata.getTools().copy(fromDatabase)
+
+                toDatabase.setId(UUID.randomUUID())
+                toDatabase.setTenantId(toTenantId)
+                toDatabase.name = toDatabaseName
+
+                em.persist(toDatabase)
+
+                log.info("Copying the database entity")
+
+                Query folderTypesQuery = em.createQuery('select e from wfmarchive_Foldertype e where e.tenantId = :tenant and e.database = :database', Foldertype.class)
+                folderTypesQuery.setView(Foldertype.class, 'foldertype-view')
+                folderTypesQuery.setParameter("tenant", fromTenantId)
+                folderTypesQuery.setParameter("database", fromDatabase)
+
+                def listOfFoldertypes = folderTypesQuery.getResultList()
+
+                log.info("Copying foldertypes")
+                listOfFoldertypes.each { Foldertype foldertype ->
+
+                    CopyFolderType(em, foldertype, toTenantId, toDatabase)
+
+                }
+
+                Query documentTypesQuery = em.createQuery('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database = :database', DocumentType.class)
+                documentTypesQuery.setView(DocumentType.class, "documentType-view")
+                documentTypesQuery.setParameter("tenant", fromTenantId)
+                documentTypesQuery.setParameter("database", fromDatabase)
+
+                def listOfDocumentTypes = documentTypesQuery.getResultList()
+
+                log.info("Copying documenttypes")
+                listOfDocumentTypes.each { DocumentType documentType ->
+
+
+                    CopyDocumentType(em, fromTenantId, documentType, toTenantId, toDatabase)
+
+                }
+
+
+
+                def organizationQuery = em.createQuery('select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database = :database', Organization.class)
+                organizationQuery.setView(Organization.class, "organization-view")
+                organizationQuery.setParameter("tenant", fromTenantId)
+                organizationQuery.setParameter("database", fromDatabase)
+
+                def listOfOrganization = organizationQuery.getResultList()
+
+                log.info("Copying organizations")
+                listOfOrganization.each { Organization organization ->
+
+                    CopyOrganization(em, organization, toTenantId, toDatabase)
+
+                }
+
+
+                def xmlQuery = em.createQuery('select e from wfmarchive_Xml e where e.tenantId = :tenant and e.database = :database', Xml.class)
+                xmlQuery.setView(Xml.class, "xml-view")
+                xmlQuery.setParameter("tenant", fromTenantId)
+                xmlQuery.setParameter("database", fromDatabase)
+
+                def listOfXml = xmlQuery.getResultList()
+
+                log.info("Copying xml definitions")
+                listOfXml.each { Xml xml ->
+
+                    CopyXml(em, xml, toTenantId, toDatabase)
+
+                }
+
+
+                def mappingQuery = em.createQuery('select e from wfmarchive_Mapping e where e.tenantId = :tenant and e.database = :database', Mapping.class)
+                mappingQuery.setView(Mapping.class, "mapping-view")
+                mappingQuery.setParameter("tenant", fromTenantId)
+                mappingQuery.setParameter("database", fromDatabase)
+
+                def listOfMapping = mappingQuery.getResultList()
+
+                log.info("Copying mapping definitions")
+                listOfMapping.each { Mapping mapping ->
+                    CopyMapping(em, mapping, toTenantId, toDatabase)
+                }
+
+                log.info("Commit transactions")
+                tx.commit()
+
+                return true
+
+            } catch (Exception e) {
+                throw e
+            } finally {
+                tx.end()
+            }
+
+        } catch (Exception ex) {
+            throw ex
+        }
+
+    }
+
+    /**
+     * CopyOrganization
+     *
+     * Is being called from @CopyDatabase
+     *
+     * @param tx
+     * @param organization
+     * @param toTenant
+     * @param toDatabase
+     * @return
+     */
+    private def CopyOrganization(EntityManager em, Organization organization, String toTenant, Database toDatabase) {
+        try {
+
+            Organization copyOrganization = metadata.getTools().copy(organization)
+
+            copyOrganization.setId(UUID.randomUUID())
+            copyOrganization.setTenantId(toTenant)
+            copyOrganization.setDatabase(toDatabase)
+
+            em.persist(copyOrganization)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+    }
+
+    /**
+     * CopyXml
+     *
+     * Is being called from @CopyDatabase
+     *
+     * @param tx
+     * @param organization
+     * @param toTenant
+     * @param toDatabase
+     * @return
+     */
+    private def CopyXml(EntityManager em, Xml xml, String toTenant, Database toDatabase) {
+        try {
+
+            Xml copyXml = metadata.getTools().copy(xml)
+
+            copyXml.setId(UUID.randomUUID())
+            copyXml.setTenantId(toTenant)
+            copyXml.setDatabase(toDatabase)
+
+            em.persist(copyXml)
+
+            Query xmlTagsQuery = em.createQuery('select e from wfmarchive_XmlTags e where e.tenantId = :tenant and e.xml = :xml', XmlTags.class)
+            xmlTagsQuery.setView(XmlTags.class, "xmlTags-view")
+            xmlTagsQuery.setParameter("tenant", xml.getTenantId())
+            xmlTagsQuery.setParameter("xml", xml)
+
+            def listOfXmlTags = xmlTagsQuery.getResultList()
+
+            log.info("Copying xml tags")
+            listOfXmlTags.each { XmlTags xmlTags ->
+
+                CopyXmlTags(em, xmlTags, toTenant, copyXml)
+
+            }
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+    }
+
+
+    private def CopyXmlTags(EntityManager em, XmlTags fromXmlTag, String toTenant, Xml copyXml) {
+
+        try {
+
+            XmlTags copyXmlTags = metadata.getTools().copy(fromXmlTag)
+
+            copyXmlTags.setId(UUID.randomUUID())
+            copyXmlTags.setTenantId(toTenant)
+            copyXmlTags.setXml(copyXml)
+
+            em.persist(copyXmlTags)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+
+    }
+
+    private def CopyMapping(EntityManager em, Mapping mapping, String toTenant, Database toDatabase) {
+        try {
+
+            Mapping copyMapping = metadata.getTools().copy(mapping)
+
+            copyMapping.setId(UUID.randomUUID())
+            copyMapping.setTenantId(toTenant)
+            copyMapping.setDatabase(toDatabase)
+            // TODO - Sæt setdocumenttype skal sættes
+            // copyMapping.setDocumenttype()
+
+            em.persist(copyMapping)
+
+      /*      Query xmlTagsQuery = em.createQuery('select e from wfmarchive_XmlTags e where e.tenantId = :tenant and e.xml = :xml', XmlTags.class)
+            xmlTagsQuery.setView(XmlTags.class, "xmlTags-view")
+            xmlTagsQuery.setParameter("tenant", mapping.getTenantId())
+            xmlTagsQuery.setParameter("xml", copyMapping)
+
+            def listOfXmlTags = xmlTagsQuery.getResultList()
+
+            log.info("Copying xml tags")
+            listOfXmlTags.each { XmlTags xmlTags ->
+
+                CopyXmlTags(em, xmlTags, toTenant, copyMapping)
+
+            }*/
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+    }
+
+    private def CopyDocumentType(EntityManager em, String fromTenant, DocumentType fromDocumentType, String toTenant, Database toDatabase) {
+
+        try {
+
+            DocumentType copyDocumentType = metadata.getTools().copy(fromDocumentType)
+
+            copyDocumentType.setId(UUID.randomUUID())
+            copyDocumentType.setTenantId(toTenant)
+            copyDocumentType.setDatabase(toDatabase)
+
+            em.persist(copyDocumentType)
+
+            Query documentFieldsQuery = em.createQuery('select e from wfmarchive_DocumentFields e where e.tenantId = :tenant and e.documenttype = :doctype', DocumentFields.class)
+            documentFieldsQuery.setView(DocumentFields.class, "documentFields-view")
+            documentFieldsQuery.setParameter("tenant", fromTenant)
+            documentFieldsQuery.setParameter("doctype", fromDocumentType)
+
+            def listOfDocumentFields = documentFieldsQuery.getResultList()
+
+            log.info("Copying document fields")
+            listOfDocumentFields.each { DocumentFields documentFields ->
+
+                CopyDocumentField(em, documentFields, toTenant, copyDocumentType)
+
+            }
+
+            Query archivingEventsQuery = em.createQuery('select e from wfmarchive_ArchivingEvents e where e.tenantId = :tenant and e.documenttype = :doctype', ArchivingEvents.class)
+            archivingEventsQuery.setView(ArchivingEvents.class, "archivingEvents-view")
+            archivingEventsQuery.setParameter("tenant", fromTenant)
+            archivingEventsQuery.setParameter("doctype", fromDocumentType)
+
+            def listOfArchivingEvents = archivingEventsQuery.getResultList()
+
+            log.info("Copying archivingevents")
+            listOfArchivingEvents.each { ArchivingEvents archivingEvents ->
+
+                CopyArchivingEvent(em, archivingEvents, toTenant, copyDocumentType)
+
+            }
+
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+
+    }
+
+
+    private def CopyDocumentField(EntityManager em, DocumentFields fromDocumentField, String toTenant, DocumentType copyDocumentType) {
+
+        try {
+
+            DocumentFields copyDocumentFields = metadata.getTools().copy(fromDocumentField)
+
+            copyDocumentFields.setId(UUID.randomUUID())
+            copyDocumentFields.setTenantId(toTenant)
+            copyDocumentFields.setDocumenttype(copyDocumentType)
+
+            em.persist(copyDocumentFields)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+
+    }
+
+
+    private def CopyFolderType(EntityManager em, Foldertype fromFolderType, String toTenant, Database toDatabase) {
+
+        try {
+
+            Foldertype copyFoldertype = metadata.getTools().copy(fromFolderType)
+
+            copyFoldertype.setId(UUID.randomUUID())
+            copyFoldertype.setTenantId(toTenant)
+            copyFoldertype.setDatabase(toDatabase)
+
+            em.persist(copyFoldertype)
+
+            Query folderKeysQuery = em.createQuery('select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.foldertype = :foldertype', FolderKeys.class)
+            folderKeysQuery.setView(FolderKeys.class, "folderKeys-view")
+            folderKeysQuery.setParameter("tenant", fromFolderType.getTenantId())
+            folderKeysQuery.setParameter("foldertype", fromFolderType)
+
+            def listOfFolderKeys = folderKeysQuery.getResultList()
+
+            log.info("Copying folderkeys")
+            listOfFolderKeys.each { FolderKeys folderKeys ->
+
+                CopyFolderKeys(em, toTenant, copyFoldertype, folderKeys)
+
+            }
+
+            Query foldertypeFieldsQuery = em.createQuery('select e from wfmarchive_FolderTypeFields e where e.tenantId = :tenant and e.foldertype = :foldertype', FolderTypeFields.class)
+            foldertypeFieldsQuery.setView(FolderTypeFields.class, "folderTypeFields-view")
+            foldertypeFieldsQuery.setParameter("tenant", fromFolderType.getTenantId())
+            foldertypeFieldsQuery.setParameter("foldertype", fromFolderType)
+
+            def listOfFolderTypeFields = foldertypeFieldsQuery.getResultList()
+
+            log.info("Copying foldertypefields")
+            listOfFolderTypeFields.each { FolderTypeFields folderTypeFields ->
+
+                CopyFolderTypeFields(em, toTenant, copyFoldertype, folderTypeFields)
+
+            }
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+
+    }
+
+    private def CopyFolderKeys(EntityManager em, String toTenant, Foldertype copyFolderType, FolderKeys fromFolderKeys) {
+
+        try {
+
+            FolderKeys copyFolderKeys = metadata.getTools().copy(fromFolderKeys)
+
+            copyFolderKeys.setId(UUID.randomUUID())
+            copyFolderKeys.setTenantId(toTenant)
+            copyFolderKeys.setFoldertype(copyFolderType)
+            // TODO Hvad med organization - Den skal vel også kopieres ind her - Men den er allerede oprettet og skal kopieres ind udfra navnet
+            // copyFolderKeys.setOrganization()
+            em.persist(copyFolderKeys)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+    }
+
+    private def CopyFolderTypeFields(EntityManager em, String toTenant, Foldertype copyFolderType, FolderTypeFields fromFolderTypeFields) {
+
+        try {
+
+            FolderTypeFields copyFolderTypeFields = metadata.getTools().copy(fromFolderTypeFields)
+
+            copyFolderTypeFields.setId(UUID.randomUUID())
+            copyFolderTypeFields.setTenantId(toTenant)
+            copyFolderTypeFields.setFoldertype(copyFolderType)
+            em.persist(copyFolderTypeFields)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+    }
+
+
+    private def CopyArchivingEvent(EntityManager em, ArchivingEvents fromArchivingEvent, String toTenant, DocumentType copyDocumentType) {
+
+        try {
+
+            ArchivingEvents copyArchivingEvents = metadata.getTools().copy(fromArchivingEvent)
+
+            copyArchivingEvents.setId(UUID.randomUUID())
+            copyArchivingEvents.setTenantId(toTenant)
+            copyArchivingEvents.setKeyfield(findNewDocumentField(em, copyDocumentType, fromArchivingEvent.getKeyfield()?.name))
+            copyArchivingEvents.setOrgfield(findNewDocumentField(em, copyDocumentType, fromArchivingEvent.getOrgfield()?.name))
+            copyArchivingEvents.setDescfield(findNewDocumentField(em, copyDocumentType, fromArchivingEvent.getDescfield()?.name))
+            copyArchivingEvents.setFoldertype( findNewFoldertype(em, copyDocumentType, fromArchivingEvent.getFoldertype()?.name))
+            copyArchivingEvents.setDocumenttype(copyDocumentType)
+
+            em.persist(copyArchivingEvents)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+
+    }
+
+    /**
+     * findNewDocumentField
+     *
+     * The document fields have been copied from another tenant and database. They exist under this new tenant and database, but we need to know the correct id of these newly created fields
+     * so that we can assign them correctly
+     *
+     */
+    private DocumentFields findNewDocumentField(EntityManager em, DocumentType copyDocumentType, String fromDocumentFieldsName) {
+        // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
+
+        try {
+
+            Query documentFieldsQuery = em.createQuery('select e from wfmarchive_DocumentFields e where e.tenantId = :tenant and e.documenttype = :doctype and e.name=:name', DocumentFields.class)
+            documentFieldsQuery.setView(DocumentFields.class, "documentFields-view")
+            documentFieldsQuery.setParameter("tenant", copyDocumentType.tenantId)
+            documentFieldsQuery.setParameter("doctype", copyDocumentType)
+            documentFieldsQuery.setParameter("name", fromDocumentFieldsName)
+
+            def documentFields = documentFieldsQuery.getResultList()
+
+            log.info(documentFields.size().toString())
+
+            if (documentFields.size() > 0) {
+                return documentFields[0]
+            } else {
+                log.warn("Did not find the field: ${fromDocumentFieldsName}")
+                return null
+            }
+
+        } catch (RuntimeException e) {
+
+            // If nothing is found, then we return null
+            throw e
+
+        }
+
+    }
+
+    /**
+     * findNewFoldertype
+     *
+     * The document fields have been copied from another tenant and database. They exist under this new tenant and database, but we need to know the correct id of these newly created fields
+     * so that we can assign them correctly
+     *
+     */
+    private Foldertype findNewFoldertype(EntityManager em, DocumentType copyDocumentType, String fromFoldertypeName) {
+        // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
+
+        try {
+
+            Query foldertypeQuery = em.createQuery('select e from wfmarchive_Foldertype e where e.tenantId = :tenant and e.database = :database and e.name=:name', Foldertype.class)
+            foldertypeQuery.setView(Foldertype.class, "foldertype-view")
+            foldertypeQuery.setParameter("tenant", copyDocumentType.tenantId)
+            foldertypeQuery.setParameter("database", copyDocumentType.database)
+            foldertypeQuery.setParameter("name", fromFoldertypeName)
+
+            def folderTypes = foldertypeQuery.getResultList()
+
+            if (folderTypes.size() > 0) {
+                // log.info("Found the foldertype")
+                return folderTypes[0]
+            } else {
+                log.warn("Did not find the foldertype")
+                return null
+            }
+
+        } catch (RuntimeException e) {
+
+            // If nothing is found, then we return null
+            throw e
+
+        }
+
+    }
+
+
+}

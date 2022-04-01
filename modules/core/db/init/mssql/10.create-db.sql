@@ -119,8 +119,8 @@ create table WFMARCHIVE_ARCHIVING_EVENTS (
     --
     DOCUMENTTYPE_ID uniqueidentifier not null,
     FOLDERTYPE_ID uniqueidentifier not null,
-    KEYFIELD_ID uniqueidentifier not null,
-    DESCFIELD_ID uniqueidentifier not null,
+    KEYFIELD_ID uniqueidentifier,
+    DESCFIELD_ID uniqueidentifier,
     ORGFIELD_ID uniqueidentifier,
     --
     primary key nonclustered (ID)

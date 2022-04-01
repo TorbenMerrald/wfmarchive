@@ -3,7 +3,6 @@ package dk.bpas.wfmarchive.entity;
 import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.Composition;
 import com.haulmont.chile.core.annotations.NamePattern;
-import com.haulmont.cuba.core.entity.StandardEntity;
 import com.haulmont.cuba.core.entity.annotation.OnDelete;
 import com.haulmont.cuba.core.global.DeletePolicy;
 
@@ -13,7 +12,7 @@ import java.util.List;
 
 @NamePattern("%s|name")
 @Table(name = "WFMARCHIVE_FOLDERTYPE", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_FOLDERTYPE_UNQ", columnList = "DATABASE_ID, NAME", unique = true)
+        @Index(name = "IDX_WFMARCHIVE_FOLDERTYPE_UNQ", columnList = "TENANT_ID, DATABASE_ID, NAME", unique = true)
 })
 @Entity(name = "wfmarchive_Foldertype")
 public class Foldertype extends StandardTenantEntity {
@@ -38,7 +37,7 @@ public class Foldertype extends StandardTenantEntity {
     protected Boolean displayinfolder;
 
     @NotNull
-    @Column(name = "NAME", nullable = false, unique = true)
+    @Column(name = "NAME", nullable = false)
     protected String name;
 
     @NotNull

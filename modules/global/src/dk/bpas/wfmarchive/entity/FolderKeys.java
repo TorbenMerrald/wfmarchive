@@ -20,7 +20,7 @@ public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, 
 
     @TenantId
     @Column(name = "TENANT_ID")
-    private String tenant_id;
+    private String tenantId;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -54,12 +54,12 @@ public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, 
     @Column(name = "VERSION", nullable = false)
     protected Integer version;
 
-    public String getTenant_id() {
-        return tenant_id;
+    public String getTenantId() {
+        return tenantId;
     }
 
-    public void setTenant_id(String tenant_id) {
-        this.tenant_id = tenant_id;
+    public void setTenantId(String tenantId) {
+        this.tenantId = tenantId;
     }
 
     @Override

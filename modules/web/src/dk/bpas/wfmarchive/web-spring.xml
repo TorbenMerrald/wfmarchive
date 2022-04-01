@@ -35,6 +35,7 @@
                 <entry key="wfmarchive_SchedulerService" value="dk.bpas.wfmarchive.service.SchedulerService"/>
                 <entry key="wfmarchive_DeadLetterMonitorService"
                        value="dk.bpas.wfmarchive.service.DeadLetterMonitorService"/>
+                <entry key="wfmarchive_CopyDatabaseService" value="dk.bpas.wfmarchive.service.CopyDatabaseService"/>
             </map>
         </property>
 

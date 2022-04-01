@@ -42,21 +42,16 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
-import java.nio.channels.ScatteringByteChannel
 import java.sql.Connection
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Filters.exists
-import static com.mongodb.client.model.Filters.gte
-import static com.mongodb.client.model.Filters.lt
 import static com.mongodb.client.model.Updates.combine
 import static com.mongodb.client.model.Updates.set;
 import static com.mongodb.client.model.Updates.unset;
@@ -299,7 +294,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
                 folderKeysInstance.foldertype = archivingEvents.foldertype
-                folderKeysInstance.tenant_id = archivingEvents.tenantId
+                folderKeysInstance.tenantId = archivingEvents.tenantId
                 folderKeysInstance.organization = organization
                 folderKeysInstance.key = key
                 folderKeysInstance.description = description

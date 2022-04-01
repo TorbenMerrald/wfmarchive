@@ -2,7 +2,6 @@ package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.NamePattern;
-import com.haulmont.cuba.core.entity.StandardEntity;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
@@ -23,13 +22,11 @@ public class ArchivingEvents extends StandardTenantEntity {
     @JoinColumn(name = "FOLDERTYPE_ID")
     protected Foldertype foldertype;
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "KEYFIELD_ID")
     protected DocumentFields keyfield;
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "DESCFIELD_ID")
     protected DocumentFields descfield;
 
