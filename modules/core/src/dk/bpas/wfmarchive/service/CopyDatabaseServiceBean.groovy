@@ -284,8 +284,8 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyMapping.setId(UUID.randomUUID())
             copyMapping.setTenantId(toTenant)
             copyMapping.setDatabase(toDatabase)
-            // TODO - Sæt setdocumenttype skal sættes
-            // copyMapping.setDocumenttype()
+            copyMapping.setDocumenttype(findNewDocumentType(em, mapping, toTenant, toDatabase))
+            copyMapping.setXml(findNewXml(em, mapping, toTenant, toDatabase))
 
             em.persist(copyMapping)
 
@@ -575,6 +575,73 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 return folderTypes[0]
             } else {
                 log.warn("Did not find the foldertype")
+                return null
+            }
+
+        } catch (RuntimeException e) {
+
+            // If nothing is found, then we return null
+            throw e
+
+        }
+
+    }
+
+    /**
+     * findNewFoldertype
+     *
+     * The document fields have been copied from another tenant and database. They exist under this new tenant and database, but we need to know the correct id of these newly created fields
+     * so that we can assign them correctly
+     *
+     */
+    private DocumentType findNewDocumentType(EntityManager em, Mapping oldMapping, String toTenant, Database toDatabase) {
+        // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
+
+        try {
+
+            Query documentTypeQuery = em.createQuery('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database = :database and e.name=:name', DocumentType.class)
+            documentTypeQuery.setView(DocumentType.class, "documentType-view")
+            documentTypeQuery.setParameter("tenant", toTenant)
+            documentTypeQuery.setParameter("database", toDatabase)
+            documentTypeQuery.setParameter("name", oldMapping.documenttype.name)
+
+            def documentTypeList = documentTypeQuery.getResultList()
+
+            if (documentTypeList.size() > 0) {
+                // log.info("Found the foldertype")
+                return documentTypeList[0]
+            } else {
+                log.warn("Did not find the old documenttype named: ${oldMapping.documenttype.name}")
+                return null
+            }
+
+        } catch (RuntimeException e) {
+
+            // If nothing is found, then we return null
+            throw e
+
+        }
+
+    }
+
+    private Xml findNewXml(EntityManager em, Mapping oldMapping, String toTenant, Database toDatabase) {
+        // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
+
+        try {
+
+            Query xmlQuery = em.createQuery('select e from wfmarchive_Xml e where e.tenantId = :tenant and e.database = :database and e.name=:name', Xml.class)
+            xmlQuery.setView(Xml.class, "xml-view")
+            xmlQuery.setParameter("tenant", toTenant)
+            xmlQuery.setParameter("database", toDatabase)
+            xmlQuery.setParameter("name", oldMapping.xml.name)
+
+            def listOfXmls = xmlQuery.getResultList()
+
+            if (listOfXmls.size() > 0) {
+                // log.info("Found the foldertype")
+                return listOfXmls[0]
+            } else {
+                log.warn("Did not find the old xml named: ${oldMapping.documenttype.name}")
                 return null
             }
 
