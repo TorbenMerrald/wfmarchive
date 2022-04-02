@@ -8,6 +8,7 @@ import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Metadata
 import com.haulmont.cuba.security.app.Authentication
+import com.sun.tools.javac.comp.Resolve
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
@@ -16,6 +17,7 @@ import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.Mapping
+import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.Organization
 import dk.bpas.wfmarchive.entity.Xml
 import dk.bpas.wfmarchive.entity.XmlTags
@@ -289,19 +291,19 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             em.persist(copyMapping)
 
-      /*      Query xmlTagsQuery = em.createQuery('select e from wfmarchive_XmlTags e where e.tenantId = :tenant and e.xml = :xml', XmlTags.class)
-            xmlTagsQuery.setView(XmlTags.class, "xmlTags-view")
-            xmlTagsQuery.setParameter("tenant", mapping.getTenantId())
-            xmlTagsQuery.setParameter("xml", copyMapping)
+            Query mappingFieldsQuery = em.createQuery('select e from wfmarchive_MappingFields e where e.tenantId = :tenant and e.mapping = :mapping', MappingFields.class)
+            mappingFieldsQuery.setView(MappingFields.class, "mappingFields-view")
+            mappingFieldsQuery.setParameter("tenant", mapping.tenantId)
+            mappingFieldsQuery.setParameter("mapping", mapping)
 
-            def listOfXmlTags = xmlTagsQuery.getResultList()
+            def listOfMappingFields = mappingFieldsQuery.getResultList()
 
-            log.info("Copying xml tags")
-            listOfXmlTags.each { XmlTags xmlTags ->
+            log.info("Copying mapping fields - records ${listOfMappingFields.size().toString()}")
+            listOfMappingFields.each { MappingFields mappingFields ->
 
-                CopyXmlTags(em, xmlTags, toTenant, copyMapping)
+                CopyMappingFields(em, mappingFields, toTenant, copyMapping)
 
-            }*/
+            }
 
             return true
 
@@ -310,6 +312,35 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             throw e
 
         }
+    }
+
+
+
+    private def CopyMappingFields(EntityManager em, MappingFields fromMappingFields, String toTenant, Mapping copyMapping) {
+
+        try {
+
+            MappingFields copyMappingFields = metadata.getTools().copy(fromMappingFields)
+
+            copyMappingFields.setId(UUID.randomUUID())
+            copyMappingFields.setTenantId(toTenant)
+            copyMappingFields.setMapping(copyMapping)
+
+            
+            copyMappingFields.setDocumentfield( findNewDocumentField(em, fromMappingFields.documentfield.documenttype, fromMappingFields.documentfield.name))
+            copyMappingFields.setXmltag( findNewXmlTag(em, fromMappingFields.xmltag.tag, toTenant, copyMapping ))
+
+            em.persist(copyMappingFields)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+
     }
 
     private def CopyDocumentType(EntityManager em, String fromTenant, DocumentType fromDocumentType, String toTenant, Database toDatabase) {
@@ -654,5 +685,35 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
+    private XmlTags findNewXmlTag(EntityManager em, String tag, String toTenant, Mapping copyMapping) {
+
+        // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
+
+        try {
+
+            Query xmlTagQuery = em.createQuery('select e from wfmarchive_XmlTags e where e.tenantId = :tenant and e.xml = :xml and e.tag=:tag', XmlTags.class)
+            xmlTagQuery.setView(XmlTags.class, "xmlTags-view")
+            xmlTagQuery.setParameter("tenant", toTenant)
+            xmlTagQuery.setParameter("xml", copyMapping.xml)
+            xmlTagQuery.setParameter("tag", tag)
+
+            def listOfXmlTags = xmlTagQuery.getResultList()
+
+            if (listOfXmlTags.size() > 0) {
+                // log.info("Found the foldertype")
+                return listOfXmlTags[0]
+            } else {
+                log.warn("Did not find the old xmltags named: ${fromXml.name}")
+                return null
+            }
+
+        } catch (RuntimeException e) {
+
+            // If nothing is found, then we return null
+            throw e
+
+        }
+
+    }
 
 }
