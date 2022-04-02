@@ -19,6 +19,7 @@ import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.Mapping
 import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.Organization
+import dk.bpas.wfmarchive.entity.Workflows
 import dk.bpas.wfmarchive.entity.Xml
 import dk.bpas.wfmarchive.entity.XmlTags
 import groovy.util.logging.Slf4j;
@@ -95,7 +96,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 def listOfFoldertypes = folderTypesQuery.getResultList()
 
-                log.info("Copying foldertypes")
+                log.info("Copying foldertypes - ${listOfFoldertypes.size().toString()} records")
                 listOfFoldertypes.each { Foldertype foldertype ->
 
                     CopyFolderType(em, foldertype, toTenantId, toDatabase)
@@ -109,7 +110,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 def listOfDocumentTypes = documentTypesQuery.getResultList()
 
-                log.info("Copying documenttypes")
+                log.info("Copying documenttypes - ${listOfDocumentTypes.size().toString()} records ")
                 listOfDocumentTypes.each { DocumentType documentType ->
 
 
@@ -126,7 +127,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 def listOfOrganization = organizationQuery.getResultList()
 
-                log.info("Copying organizations")
+                log.info("Copying organizations - ${listOfOrganization.size().toString()} records")
                 listOfOrganization.each { Organization organization ->
 
                     CopyOrganization(em, organization, toTenantId, toDatabase)
@@ -141,7 +142,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 def listOfXml = xmlQuery.getResultList()
 
-                log.info("Copying xml definitions")
+                log.info("Copying xml definitions - ${listOfXml.size().toString()} records")
                 listOfXml.each { Xml xml ->
 
                     CopyXml(em, xml, toTenantId, toDatabase)
@@ -156,10 +157,26 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 def listOfMapping = mappingQuery.getResultList()
 
-                log.info("Copying mapping definitions")
+                log.info("Copying mapping definitions - ${listOfMapping.size().toString()} records")
                 listOfMapping.each { Mapping mapping ->
                     CopyMapping(em, mapping, toTenantId, toDatabase)
                 }
+
+
+                def workflowQuery = em.createQuery('select e from wfmarchive_Workflows e where e.tenantId = :tenant and e.database = :database', Workflows.class)
+                workflowQuery.setView(Workflows.class, "workflows-view")
+                workflowQuery.setParameter("tenant", fromTenantId)
+                workflowQuery.setParameter("database", fromDatabase)
+
+                def listOfWorkflows = workflowQuery.getResultList()
+
+                log.info("Copying workflows - ${listOfWorkflows.size().toString()} records")
+                listOfWorkflows.each { Workflows workflows ->
+
+                    CopyWorkflows(em, workflows, toTenantId, toDatabase)
+
+                }
+
 
                 log.info("Commit transactions")
                 tx.commit()
@@ -199,6 +216,38 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyOrganization.setDatabase(toDatabase)
 
             em.persist(copyOrganization)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+    }
+
+
+    /**
+     * CopyOrganization
+     *
+     * Is being called from @CopyDatabase
+     *
+     * @param tx
+     * @param workflows
+     * @param toTenant
+     * @param toDatabase
+     * @return
+     */
+    private def CopyWorkflows(EntityManager em, Workflows workflows, String toTenant, Database toDatabase) {
+        try {
+
+            Workflows copyWorkflows = metadata.getTools().copy(workflows)
+
+            copyWorkflows.setId(UUID.randomUUID())
+            copyWorkflows.setTenantId(toTenant)
+            copyWorkflows.setDatabase(toDatabase)
+
+            em.persist(copyWorkflows)
 
             return true
 
@@ -326,7 +375,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyMappingFields.setTenantId(toTenant)
             copyMappingFields.setMapping(copyMapping)
 
-            
+
             copyMappingFields.setDocumentfield( findNewDocumentField(em, fromMappingFields.documentfield.documenttype, fromMappingFields.documentfield.name))
             copyMappingFields.setXmltag( findNewXmlTag(em, fromMappingFields.xmltag.tag, toTenant, copyMapping ))
 
