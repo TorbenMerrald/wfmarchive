@@ -228,7 +228,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
 
     /**
-     * CopyOrganization
+     * CopyWorkflows
      *
      * Is being called from @CopyDatabase
      *
@@ -287,7 +287,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             def listOfXmlTags = xmlTagsQuery.getResultList()
 
-            log.info("Copying xml tags")
+            log.info("Copying xml tags - ${listOfXmlTags.size().toString()} records")
             listOfXmlTags.each { XmlTags xmlTags ->
 
                 CopyXmlTags(em, xmlTags, toTenant, copyXml)
@@ -374,8 +374,6 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyMappingFields.setId(UUID.randomUUID())
             copyMappingFields.setTenantId(toTenant)
             copyMappingFields.setMapping(copyMapping)
-
-
             copyMappingFields.setDocumentfield( findNewDocumentField(em, fromMappingFields.documentfield.documenttype, fromMappingFields.documentfield.name))
             copyMappingFields.setXmltag( findNewXmlTag(em, fromMappingFields.xmltag.tag, toTenant, copyMapping ))
 
@@ -411,7 +409,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             def listOfDocumentFields = documentFieldsQuery.getResultList()
 
-            log.info("Copying document fields")
+            log.info("Copying document fields - ${listOfDocumentFields.size().toString()} records")
             listOfDocumentFields.each { DocumentFields documentFields ->
 
                 CopyDocumentField(em, documentFields, toTenant, copyDocumentType)
@@ -425,7 +423,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             def listOfArchivingEvents = archivingEventsQuery.getResultList()
 
-            log.info("Copying archivingevents")
+            log.info("Copying archivingevents ${listOfArchivingEvents.size().toString()} records")
             listOfArchivingEvents.each { ArchivingEvents archivingEvents ->
 
                 CopyArchivingEvent(em, archivingEvents, toTenant, copyDocumentType)
@@ -488,7 +486,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             def listOfFolderKeys = folderKeysQuery.getResultList()
 
-            log.info("Copying folderkeys")
+            log.info("Copying folderkeys - ${listOfFolderKeys.size().toString()} records")
             listOfFolderKeys.each { FolderKeys folderKeys ->
 
                 CopyFolderKeys(em, toTenant, copyFoldertype, folderKeys)
@@ -502,7 +500,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             def listOfFolderTypeFields = foldertypeFieldsQuery.getResultList()
 
-            log.info("Copying foldertypefields")
+            log.info("Copying foldertypefields - ${listOfFolderTypeFields.size().toString()} records")
             listOfFolderTypeFields.each { FolderTypeFields folderTypeFields ->
 
                 CopyFolderTypeFields(em, toTenant, copyFoldertype, folderTypeFields)
@@ -612,12 +610,10 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             def documentFields = documentFieldsQuery.getResultList()
 
-            log.info(documentFields.size().toString())
-
             if (documentFields.size() > 0) {
                 return documentFields[0]
             } else {
-                log.warn("Did not find the field: ${fromDocumentFieldsName}")
+                log.warn("Did not find the documentfield: ${fromDocumentFieldsName}")
                 return null
             }
 
@@ -654,7 +650,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 // log.info("Found the foldertype")
                 return folderTypes[0]
             } else {
-                log.warn("Did not find the foldertype")
+                log.warn("Did not find the foldertype name: ${fromFoldertypeName}")
                 return null
             }
 
@@ -691,7 +687,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 // log.info("Found the foldertype")
                 return documentTypeList[0]
             } else {
-                log.warn("Did not find the old documenttype named: ${oldMapping.documenttype.name}")
+                log.warn("Did not find the ocumenttype named: ${oldMapping.documenttype.name}")
                 return null
             }
 
@@ -721,7 +717,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 // log.info("Found the foldertype")
                 return listOfXmls[0]
             } else {
-                log.warn("Did not find the old xml named: ${oldMapping.documenttype.name}")
+                log.warn("Did not find the xml named: ${oldMapping.documenttype.name}")
                 return null
             }
 
@@ -752,7 +748,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 // log.info("Found the foldertype")
                 return listOfXmlTags[0]
             } else {
-                log.warn("Did not find the old xmltags named: ${fromXml.name}")
+                log.warn("Did not find the xmltags named: ${fromXml.name}")
                 return null
             }
 
