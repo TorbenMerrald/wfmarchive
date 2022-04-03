@@ -8,12 +8,12 @@ import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Metadata
 import com.haulmont.cuba.security.app.Authentication
-import com.sun.tools.javac.comp.Resolve
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FolderKeys
+import dk.bpas.wfmarchive.entity.FolderPolling
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.Mapping
@@ -177,6 +177,20 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 }
 
+                def folderPollingQuery = em.createQuery('select e from wfmarchive_FolderPolling e where e.tenantId = :tenant and e.database = :database', FolderPolling.class)
+                folderPollingQuery.setView(FolderPolling.class, "folderPolling-view")
+                folderPollingQuery.setParameter("tenant", fromTenantId)
+                folderPollingQuery.setParameter("database", fromDatabase)
+
+                def listOfFolderPollings = folderPollingQuery.getResultList()
+
+                log.info("Copying folderpollings - ${listOfFolderPollings.size().toString()} records")
+                listOfFolderPollings.each { FolderPolling folderPolling ->
+
+                    CopyFolderPolling(em, folderPolling, toTenantId, toDatabase)
+
+                }
+
 
                 log.info("Commit transactions")
                 tx.commit()
@@ -184,6 +198,9 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 return true
 
             } catch (Exception e) {
+
+                log.error("Database transactions are being rolled back because of the below error")
+
                 throw e
             } finally {
                 tx.end()
@@ -663,6 +680,35 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
+    private def CopyFolderPolling(EntityManager em, FolderPolling fromFolderPolling, String toTenant, Database toDatabase) {
+
+        try {
+
+            FolderPolling copyFolderPolling = metadata.getTools().copy(fromFolderPolling)
+
+            copyFolderPolling.setId(UUID.randomUUID())
+            copyFolderPolling.setTenantId(toTenant)
+            copyFolderPolling.setDatabase(toDatabase)
+            copyFolderPolling.mapping = findNewMapping(em, toTenant, toDatabase, fromFolderPolling.mapping.name)
+
+            // replace with the new database name
+            copyFolderPolling.name = replaceString(fromFolderPolling.database.name, fromFolderPolling.database.name, toDatabase.name)
+            copyFolderPolling.fromFolder = replaceString(fromFolderPolling.fromFolder, fromFolderPolling.database.name, toDatabase.name)
+
+            em.persist(copyFolderPolling)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+
+    }
+
+
     /**
      * findNewFoldertype
      *
@@ -758,6 +804,44 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             throw e
 
         }
+
+    }
+
+    private Mapping findNewMapping(EntityManager em, String toTenant, Database toDatabase, String name) {
+
+        // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
+
+        try {
+
+            Query mappingsQuery = em.createQuery('select e from wfmarchive_Mapping e where e.tenantId = :tenant and e.database = :database and e.name = :name', Mapping.class)
+            mappingsQuery.setView(Mapping.class, "mapping-view")
+            mappingsQuery.setParameter("tenant", toTenant)
+            mappingsQuery.setParameter("database", toDatabase)
+            mappingsQuery.setParameter("name", name)
+
+            def listOfMappings = mappingsQuery.getResultList()
+
+            if (listOfMappings.size() > 0) {
+                return listOfMappings[0]
+            } else {
+                log.warn("Did not find the mapping: ${name}")
+                return null
+            }
+
+        } catch (RuntimeException e) {
+
+            // If nothing is found, then we return null
+            throw e
+
+        }
+
+    }
+
+    private replaceString(String theString, String replString, String replWith) {
+
+        String encodedString = URLEncoder.encode(theString, "UTF-8")
+        encodedString.replace(encodedString, replWith)
+        return URLDecoder.decode(encodedString, "UTF-8")
 
     }
 
