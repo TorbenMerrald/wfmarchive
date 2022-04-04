@@ -1,0 +1,125 @@
+{
+    "taskDefinitionArn": "arn:aws:ecs:eu-west-1:352598340663:task-definition/wfmarchive-develop:3",
+    "containerDefinitions": [
+        {
+            "name": "wfmarchive",
+            "image": "352598340663.dkr.ecr.eu-west-1.amazonaws.com/wfmarchive:latest",
+            "cpu": 0,
+            "links": [],
+            "portMappings": [
+                {
+                    "containerPort": 80,
+                    "hostPort": 80,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "entryPoint": [],
+            "command": [],
+            "environment": [
+                {
+                    "name": "SQL_USERNAME",
+                    "value": "admin"
+                },
+                {
+                    "name": "SQL_PORT",
+                    "value": "1433"
+                },
+                {
+                    "name": "SQL_DBNAME",
+                    "value": "wfmarchive-develop"
+                },
+                {
+                    "name": "SQL_PASSWORD",
+                    "value": "SNZma547HJR0yUDY6jw2"
+                },
+                {
+                    "name": "SQL_HOSTNAME",
+                    "value": "wfmarchive-develop.cwwz3s6xacfl.eu-west-1.rds.amazonaws.com"
+                }
+            ],
+            "environmentFiles": [],
+            "mountPoints": [],
+            "volumesFrom": [],
+            "secrets": [],
+            "dnsServers": [],
+            "dnsSearchDomains": [],
+            "extraHosts": [],
+            "dockerSecurityOptions": [],
+            "dockerLabels": {},
+            "ulimits": [],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-create-group": "true",
+                    "awslogs-group": "/ecs/wfmarchive-develop",
+                    "awslogs-region": "eu-west-1",
+                    "awslogs-stream-prefix": "ecs"
+                },
+                "secretOptions": []
+            },
+            "systemControls": []
+        }
+    ],
+    "family": "wfmarchive-develop",
+    "executionRoleArn": "arn:aws:iam::352598340663:role/ecsTaskExecutionRole",
+    "networkMode": "awsvpc",
+    "revision": 3,
+    "volumes": [],
+    "status": "ACTIVE",
+    "requiresAttributes": [
+        {
+            "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+        },
+        {
+            "name": "ecs.capability.execution-role-awslogs"
+        },
+        {
+            "name": "com.amazonaws.ecs.capability.ecr-auth"
+        },
+        {
+            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
+        },
+        {
+            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.17"
+        },
+        {
+            "name": "ecs.capability.execution-role-ecr-pull"
+        },
+        {
+            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
+        },
+        {
+            "name": "ecs.capability.task-eni"
+        },
+        {
+            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.29"
+        }
+    ],
+    "placementConstraints": [],
+    "compatibilities": [
+        "EC2",
+        "FARGATE"
+    ],
+    "runtimePlatform": {
+        "cpuArchitecture": "X86_64",
+        "operatingSystemFamily": "LINUX"
+    },
+    "requiresCompatibilities": [
+        "FARGATE"
+    ],
+    "cpu": "1024",
+    "memory": "2048",
+    "registeredAt": "2022-04-04T11:09:51.715Z",
+    "registeredBy": "arn:aws:iam::352598340663:user/Administrator",
+    "tags": [
+        {
+            "key": "ecs:taskDefinition:createdFrom",
+            "value": "ecs-console-v2"
+        },
+        {
+            "key": "ecs:taskDefinition:stackId",
+            "value": "arn:aws:cloudformation:eu-west-1:352598340663:stack/ECS-Console-V2-TaskDefinition-bf0926ef-fa6e-4f18-b482-f2a1c81c2c70/bcd0bd10-b407-11ec-9efe-0a8cbf8ebed1"
+        }
+    ]
+}

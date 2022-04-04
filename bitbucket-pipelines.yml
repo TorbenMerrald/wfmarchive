@@ -93,7 +93,7 @@ pipelines:
                 # AWS_OIDC_ROLE_ARN: "<string>" # Optional by default. Required for OpenID Connect (OIDC) authentication.
                 CLUSTER_NAME: 'wfmarchive-develop' # Needs to exist
                 SERVICE_NAME: 'wfmarchive'
-                TASK_DEFINITION: 'wfmarchive-develop:3' # Optional, but needs to exist
+                TASK_DEFINITION: 'aws/wfmarchive-develop-revision3.json' # Optional, but the file needs to exist
                 FORCE_NEW_DEPLOYMENT: 'true' # Optional
                 # WAIT: '<boolean>' # Optional
                 DEBUG: 'true' # Optional
