@@ -33,6 +33,7 @@
                 <action id="remove" type="remove"/>
             </actions>
             <columns>
+                <column id="tenantId"/>
                 <column id="name"/>
                 <column id="xml"/>
                 <column id="documenttype"/>

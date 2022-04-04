@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <menu-config xmlns="http://schemas.haulmont.com/cuba/menu.xsd">
 
+    <item screen="wfmarchive_Database.browse" caption="mainMsg://menu_config.wfmarchive_Database.browse" icon="DATABASE"
+          insertAfter="cubasdbmt$Tenant.browse"/>
     <menu id="application-wfmarchive" insertBefore="bproc">
         <item screen="wfmarchive_Foldertypedisplay.browse" icon="font-icon:FOLDER_OPEN_O"/>
     </menu>
-
-    <menu id="configuration">
-        <item screen="wfmarchive_Database.browse" caption="mainMsg://menu_config.wfmarchive_Database.browse"
-              icon="DATABASE"/>
+    <menu id="configuration" insertAfter="help">
         <item screen="wfmarchive_Organization.browse" icon="BUILDING_O"/>
         <item screen="wfmarchive_DocumentType.browse" icon="FILE_TEXT_O"/>
         <item screen="wfmarchive_Foldertype.browse" icon="FILES_O"/>
@@ -19,5 +18,4 @@
         <item screen="wfmarchive_Workflows.browse" caption="mainMsg://menu_config.wfmarchive_Workflows.browse"
               icon="REFRESH_ACTION"/>
     </menu>
-
 </menu-config>

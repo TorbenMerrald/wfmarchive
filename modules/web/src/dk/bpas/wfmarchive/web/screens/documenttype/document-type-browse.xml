@@ -35,6 +35,7 @@
                 <action id="copy"/>
             </actions>
             <columns>
+                <column id="tenantId"/>
                 <column id="enabled"/>
                 <column id="name"/>
                 <column id="description"/>
