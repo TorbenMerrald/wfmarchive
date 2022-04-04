@@ -18,86 +18,90 @@ definitions:
 
 pipelines:
   default:
-    - step:
-        name: Build uber jar
-        image: gradle:5.6.4-jdk11
-        caches:
-          - gradle
-        script:
-          - gradle buildUberJar
-        services:
-          - mssql
-        artifacts: # defining the artifacts to be passed to each future step.
-          - build/**
-          - deploy/**
+  branches:
+    develop:
 
-    - step:
-        name: updateDb on test database
-        image: gradle:5.6.4-jdk11
-        caches:
-          - gradle
-        script:
-          - gradle updateBitbucketDatabase
-        services:
-          - mssql
+      - step:
+          name: Build uber jar
+          image: gradle:5.6.4-jdk11
+          caches:
+            - gradle
+          script:
+            - gradle buildUberJar
+          services:
+            - mssql
+          artifacts: # defining the artifacts to be passed to each future step.
+            - build/**
+            - deploy/**
 
-    - step:
-        name: createDb on empty test database
-        image: gradle:5.6.4-jdk11
-        caches:
-          - gradle
-        script:
-          - gradle createBitbucketDatabase
-        services:
-          - mssql
+      - step:
+          name: updateDb on test database
+          image: gradle:5.6.4-jdk11
+          caches:
+            - gradle
+          script:
+            - gradle updateBitbucketDatabase
+          services:
+            - mssql
 
-    - step:
-        name: build and upload docker image
-        script:
-          - IMAGE="torbenmerrald/wfmarchive"
-          - VERSION="${BITBUCKET_BUILD_NUMBER}"
-          - echo ${DOCKER_PASSWORD} | docker login --username "${DOCKER_USERNAME}" --password-stdin
-          - docker build -t ${IMAGE} .
-          - docker tag ${IMAGE} ${IMAGE}:'1.164.'${VERSION}
-          - docker push ${IMAGE}
-        services:
-          - docker
-        caches:
-          - docker # adds docker layer caching
+      - step:
+          name: createDb on empty test database
+          image: gradle:5.6.4-jdk11
+          caches:
+            - gradle
+          script:
+            - gradle createBitbucketDatabase
+          services:
+            - mssql
 
-    - step:
-        name: Create install4j file
-        deployment: Test
-        image: torbenmerrald/install4j
-        caches:
-          - gradle
-          - docker
-        script:
-          - gradle buildInstall4JMedia
-        services:
-          - docker
-        artifacts: # defining the artifacts to be passed to each future step.
-          - deploy/install4j/**
+      - step:
+          name: build and upload docker image
+          script:
+            - IMAGE="torbenmerrald/wfmarchive"
+            - VERSION="${BITBUCKET_BUILD_NUMBER}"
+            - echo ${DOCKER_PASSWORD} | docker login --username "${DOCKER_USERNAME}" --password-stdin
+            - docker build -t ${IMAGE} .
+            - docker tag ${IMAGE} ${IMAGE}:'1.164.'${VERSION}
+            - docker push ${IMAGE}
+          services:
+            - docker
+          caches:
+            - docker # adds docker layer caching
 
-    - step:
-        name: Upload of EXE to download area
-        script:
-          - pipe: atlassian/bitbucket-upload-file:0.3.2
-            variables:
-              BITBUCKET_USERNAME: $BITBUCKET_USERNAME
-              BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
-              FILENAME: 'deploy/install4j/*.exe'
+      - step:
+          name: Upload to AWS
+          script:
+            # use the pipe to push the image to AWS ECR
+            - pipe: atlassian/aws-ecr-push-image:1.5.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                IMAGE_NAME: torbenmerrald/wfmarchive
+                TAGS: '${BITBUCKET_TAG} latest'
 
-    - step:
-        name: Upload to AWS
-        script:
-          # use the pipe to push the image to AWS ECR
-          - pipe: atlassian/aws-ecr-push-image:1.5.0
-            variables:
-              AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
-              AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
-              AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
-              IMAGE_NAME: torbenmerrald/wfmarchive
-              TAGS: '${BITBUCKET_TAG} latest'
+    master:
+      - step:
+          name: Create install4j file
+          deployment: Test
+          image: torbenmerrald/install4j
+          caches:
+            - gradle
+            - docker
+          script:
+            - gradle buildInstall4JMedia
+          services:
+            - docker
+          artifacts: # defining the artifacts to be passed to each future step.
+            - deploy/install4j/**
+
+      - step:
+          name: Upload of EXE to download area
+          script:
+            - pipe: atlassian/bitbucket-upload-file:0.3.2
+              variables:
+                BITBUCKET_USERNAME: $BITBUCKET_USERNAME
+                BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
+                FILENAME: 'deploy/install4j/*.exe'
 
 
