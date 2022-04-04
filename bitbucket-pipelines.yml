@@ -68,7 +68,7 @@ pipelines:
 #            - docker # adds docker layer caching
 
       - step:
-          name: Upload to AWS
+          name: Upload to AWS registry
           script:
             # build the image
             - docker build -t wfmarchive .
@@ -81,6 +81,10 @@ pipelines:
                 IMAGE_NAME: wfmarchive
                 TAGS: '${IMAGE}'
 
+      - step:
+          name: Deploy to ECS
+          script:
+            
             - pipe: atlassian/aws-ecs-deploy:1.6.1
               variables:
                 AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID # Optional if already defined in the context.
