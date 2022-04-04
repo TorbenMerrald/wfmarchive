@@ -71,6 +71,7 @@ pipelines:
         image: torbenmerrald/install4j
         caches:
           - gradle
+          - docker
         script:
           - gradle buildInstall4JMedia
         services:
@@ -96,7 +97,7 @@ pipelines:
               AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
               AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
               AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
-              IMAGE_NAME: wfmarchive
+              IMAGE_NAME: torbenmerrald/wfmarchive
               TAGS: '${BITBUCKET_TAG} latest'
 
 
