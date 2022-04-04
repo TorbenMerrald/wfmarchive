@@ -84,7 +84,7 @@ pipelines:
       - step:
           name: Deploy to ECS
           script:
-            
+
             - pipe: atlassian/aws-ecs-deploy:1.6.1
               variables:
                 AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID # Optional if already defined in the context.
@@ -93,7 +93,7 @@ pipelines:
                 # AWS_OIDC_ROLE_ARN: "<string>" # Optional by default. Required for OpenID Connect (OIDC) authentication.
                 CLUSTER_NAME: 'wfmarchive-develop'
                 SERVICE_NAME: 'wfmarchive'
-                TASK_DEFINITION: 'wfmarchive-task' # Optional
+                TASK_DEFINITION: 'wfmarchive-develop' # Optional
                 FORCE_NEW_DEPLOYMENT: 'true' # Optional
                 # WAIT: '<boolean>' # Optional
                 # DEBUG: '<string>' # Optional
