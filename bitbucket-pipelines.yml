@@ -73,6 +73,8 @@ pipelines:
           - gradle
         script:
           - gradle buildInstall4JMedia
+        services:
+          - docker
         artifacts: # defining the artifacts to be passed to each future step.
           - deploy/install4j/**
 
@@ -84,5 +86,17 @@ pipelines:
               BITBUCKET_USERNAME: $BITBUCKET_USERNAME
               BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
               FILENAME: 'deploy/install4j/*.exe'
+
+    - step:
+        name: Upload to AWS
+        script:
+          # use the pipe to push the image to AWS ECR
+          - pipe: atlassian/aws-ecr-push-image:1.5.0
+            variables:
+              AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+              AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+              AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+              IMAGE_NAME: wfmarchive
+              TAGS: '${BITBUCKET_TAG} latest'
 
 
