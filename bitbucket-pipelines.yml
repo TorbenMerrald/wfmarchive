@@ -68,7 +68,7 @@ pipelines:
 #            - docker # adds docker layer caching
 
       - step:
-          name: Upload to AWS registry
+          name: Upload to ECR - wfmarchive
           script:
             # build the image
             - docker build -t wfmarchive .
@@ -82,7 +82,7 @@ pipelines:
                 TAGS: '${IMAGE}'
 
       - step:
-          name: Deploy to ECS
+          name: Deploy to ECS - wfmarchive-develop
           script:
 
             - pipe: atlassian/aws-ecs-deploy:1.6.1
@@ -91,12 +91,12 @@ pipelines:
                 AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY # Optional if already defined in the context.
                 AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION # Optional if already defined in the context.
                 # AWS_OIDC_ROLE_ARN: "<string>" # Optional by default. Required for OpenID Connect (OIDC) authentication.
-                CLUSTER_NAME: 'wfmarchive-develop'
+                CLUSTER_NAME: 'wfmarchive-develop' # Needs to exist
                 SERVICE_NAME: 'wfmarchive'
-                TASK_DEFINITION: 'wfmarchive-develop' # Optional
+                TASK_DEFINITION: 'wfmarchive-develop:3' # Optional, but needs to exist
                 FORCE_NEW_DEPLOYMENT: 'true' # Optional
                 # WAIT: '<boolean>' # Optional
-                # DEBUG: '<string>' # Optional
+                DEBUG: 'true' # Optional
 
     master:
       - step:
