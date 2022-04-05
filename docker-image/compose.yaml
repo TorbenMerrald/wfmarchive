@@ -1,17 +1,24 @@
-
+version: "3.8"
 services:
 
-  sqlserver:
-    image: torbenmerrald/wfmarchivedatabase:latest
-    ports:
-      - "1433:1433"
-#    healthcheck:
-#      test: [ "CMD", "curl", "-v", "telnet://127.0.0.1:1433" ]
-#      interval: 30s
-#      timeout: 10s
-#      retries: 5
+#
+#  sqlserver:
+#    image: torbenmerrald/wfmarchivedatabase:l
+#    ports:
+#      - "1433:1433"
+##    healthcheck:
+##      test: [ "CMD", "curl", "-v", "telnet://127.0.0.1:1433" ]
+##      interval: 30s
+##      timeout: 10s
+##      retries: 5
 
   application:
     image: wfmarchive
+    environment:
+      - SQL_HOSTNAME=${SQL_HOSTNAME}
+      - SQL_USERNAME=${SQL_USERNAME}
+      - SQL_PASSWORD=${SQL_PASSWORD}
+      - SQL_DBNAME=${SQL_DBNAME}
+      - SQL_PORT=${SQL_PORT}
     ports:
-      - "8080:8080"
+      - "7080:8080"
