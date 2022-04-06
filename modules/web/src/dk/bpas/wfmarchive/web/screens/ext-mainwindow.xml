@@ -5,7 +5,13 @@
         class="dk.bpas.wfmarchive.web.screens.ExtAppMainWindow"
         messagesPack="dk.bpas.wfmarchive.web.screens">
 
-
+    <dsContext>
+        <collectionDatasource id="tenantDs" class="com.haulmont.addon.sdbmt.entity.Tenant">
+            <query>
+                <![CDATA[select e from cubasdbmt$Tenant e ]]>
+            </query>
+        </collectionDatasource>
+    </dsContext>
     <layout>
         <hbox id="horizontalWrap"
               expand="workArea"
@@ -22,15 +28,20 @@
                 <hbox id="appTitleBox"
                       spacing="true"
                       stylename="c-sidemenu-title"
-                      width="100%">
+                      width="100%" margin="false,true,false,true">
                     <label id="appTitleLabel"
                            align="MIDDLE_CENTER"
                            value="mainMsg://application.logoLabel"/>
                 </hbox>
-                <hbox id="databaseBox" margin="true" expand="standardDatabase" spacing="true" width="100%">
+                <hbox id="tenantBox" expand="standardTenant" spacing="true" width="100%" margin="false,true,false,true">
+                    <lookupField id="standardTenant"
+                                 nullOptionVisible="true" align="MIDDLE_CENTER"
+                                 nullName="msg://standardTenant.nullName" optionsDatasource="tenantDs"/>
+                </hbox>
+                <hbox id="databaseBox" expand="standardDatabase" spacing="true" width="100%"
+                      margin="false,true,false,true">
                     <lookupField id="standardDatabase"
-
-                                 nullOptionVisible="false" align="MIDDLE_CENTER" />
+                                 nullOptionVisible="false" align="MIDDLE_CENTER"/>
 
                 </hbox>
                 <hbox id="userInfoBox"

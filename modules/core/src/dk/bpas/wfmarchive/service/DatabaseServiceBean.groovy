@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.service
 
 import com.haulmont.addon.sdbmt.MultiTenancyTools
+import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.addon.sdbmt.core.tools.MultiTenancyHelperService
 import com.haulmont.addon.sdbmt.entity.TenantUser
 import com.haulmont.cuba.core.EntityManager
@@ -38,8 +39,9 @@ public class DatabaseServiceBean implements DatabaseService {
     UserSessionSource userSessionSource
     @Inject
     MultiTenancyHelperService multiTenancyHelperService
+
     @Inject
-    MultiTenancyTools multiTenancyTools
+    TenantProvider tenantProvider
 
     @Override
     Database getDatabase(UUID database_id) {
@@ -118,7 +120,11 @@ public class DatabaseServiceBean implements DatabaseService {
             User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
 
             Query query
-            if (multiTenancyTools.getCurrentUserTenantId()!="no_tenant") {
+
+            def currentTenant = tenantProvider.getCurrentUserTenantId()
+            log.info("TenantId for current user: ${currentTenant}")
+
+            if (currentTenant!="no_tenant") {
                 log.info("Only retrieve databases which the current user has access to")
                 query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.id=d.id', Database.class)
                 query.setParameter("currentUser", currentUser)

@@ -1,5 +1,8 @@
 package dk.bpas.wfmarchive.web.screens
 
+import com.haulmont.addon.sdbmt.MultiTenancyTools
+import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
+import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.global.AppBeans
 import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.GlobalConfig
@@ -19,6 +22,7 @@ import com.haulmont.cuba.security.app.UserSettingService
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.service.SchedulerService
+import groovy.util.logging.Slf4j
 import sun.net.httpserver.ServerConfig
 
 import javax.inject.Inject
@@ -46,14 +50,19 @@ class ExtAppMainWindow extends AbstractMainWindow {
     private Screens screens
 
     @Inject
-    private ComponentsFactory componentsFactory;
+    TenantProvider tenantProvider
     @Inject
-    SchedulerService schedulerService
+    LookupField<Tenant> standardTenant
 
 
     @Override
     void init(Map<String, Object> params) {
         super.init(params)
+
+        if (tenantProvider.getCurrentUserTenantId()!="no_tenant") {
+            standardTenant.enabled = false
+            standardTenant.visible = false
+        }
 
         List<Database> listOfDatabases = loadData() as List<Database>;
         standardDatabase.setOptionsList(listOfDatabases)
@@ -100,6 +109,13 @@ class ExtAppMainWindow extends AbstractMainWindow {
             }
         }
 
+
+        standardTenant.addValueChangeListener {event ->
+           // standardDatabase.clear()
+            screens.removeAll()
+        }
+
+
         standardDatabase.addValueChangeListener {event ->
 
             Database currentDatabase = (Database) standardDatabase.getValue()
@@ -111,6 +127,8 @@ class ExtAppMainWindow extends AbstractMainWindow {
             screens.removeAll()
 
         }
+
+
 
     }
 
