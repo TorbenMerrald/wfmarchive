@@ -18,6 +18,7 @@ import java.awt.TrayIcon
 @EditedEntityContainer("databaseDc")
 @LoadDataBeforeShow
 class DatabaseEdit extends StandardEditor<Database> {
+
     @Inject
     TextField<String> iseriesLibraryField
 
@@ -25,6 +26,7 @@ class DatabaseEdit extends StandardEditor<Database> {
     void onInit(InitEvent event) {
 
     }
+
 
     @Subscribe("testConnection")
     void onTestConnectionClick(Button.ClickEvent event) {

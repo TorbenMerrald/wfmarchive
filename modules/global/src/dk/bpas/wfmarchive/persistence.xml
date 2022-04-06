@@ -20,5 +20,6 @@
         <class>dk.bpas.wfmarchive.entity.Workflows</class>
         <class>dk.bpas.wfmarchive.entity.UserDatabase</class>
         <class>dk.bpas.wfmarchive.entity.ExtUser</class>
+        <class>dk.bpas.wfmarchive.entity.DatabaseAccessRole</class>
     </persistence-unit>
 </persistence>

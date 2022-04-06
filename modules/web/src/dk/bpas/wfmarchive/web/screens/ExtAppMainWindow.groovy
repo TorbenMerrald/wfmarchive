@@ -12,6 +12,7 @@ import com.haulmont.cuba.gui.components.LookupField
 import com.haulmont.cuba.gui.components.Timer
 import com.haulmont.cuba.gui.components.mainwindow.SideMenu
 import com.haulmont.cuba.gui.icons.CubaIcon
+import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.sys.ScreensHelper
 import com.haulmont.cuba.gui.xml.layout.ComponentsFactory
 import com.haulmont.cuba.security.app.UserSettingService
@@ -26,6 +27,7 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
     @Inject
     private SideMenu sideMenu
+
 
     @Inject
     private UserSessionSource userSessionSource
@@ -53,25 +55,10 @@ class ExtAppMainWindow extends AbstractMainWindow {
     void init(Map<String, Object> params) {
         super.init(params)
 
+        List<Database> listOfDatabases = loadData() as List<Database>;
+        standardDatabase.setOptionsList(listOfDatabases)
+
         sideMenu.requestFocus()
-
-  /*      Timer scheduleTimer = componentsFactory.createTimer()
-        addTimer(scheduleTimer)
-        scheduleTimer.setDelay(5000)
-        scheduleTimer.setRepeating(true)
-
-        scheduleTimer.addActionListener {timer ->
-
-            if (schedulerService.isSchedulingActive()) {
-                sideMenu.getMenuItem("administration").setBadgeText("")
-            } else {
-                sideMenu.getMenuItem("administration").setStyleName("v-menubar-menuitem-caption")
-                sideMenu.getMenuItem("administration").setBadgeText("!")
-            }
-
-        }*/
-
-        // scheduleTimer.start()
 
         String database_id = userSettingService.loadSetting("database_id")
 
@@ -80,6 +67,7 @@ class ExtAppMainWindow extends AbstractMainWindow {
             if (lastDatabase) {
                 standardDatabase.setValue(lastDatabase)
                 userSessionSource.getUserSession().setAttribute("database_id", lastDatabase.id)
+
                 userSettingService.saveSetting("database_id", lastDatabase.id.toString())
             } else {
 
@@ -114,7 +102,6 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
         standardDatabase.addValueChangeListener {event ->
 
-            // runIfOk
             Database currentDatabase = (Database) standardDatabase.getValue()
             userSessionSource.getUserSession().setAttribute("database_id", currentDatabase.id)
             userSessionSource.getUserSession().setAttribute("database_name", currentDatabase.name)
@@ -123,25 +110,13 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
             screens.removeAll()
 
-            /*     (WindowManager) getWindowManager().checkModificationsAndCloseAll(
-
-                        {
-                            // runIfOk
-                            Database currentDatabase = (Database) standardDatabase.getValue()
-                            userSessionSource.getUserSession().setAttribute("database_id", currentDatabase.id)
-                            userSessionSource.getUserSession().setAttribute("database_name", currentDatabase.name)
-                            userSettingService.saveSetting("database_id", currentDatabase.id.toString())
-                            userSettingService.saveSetting("database_name", currentDatabase.name)
-                        },
-                        {
-                            // runIfCancel - TODO - Hvis man vil fortryde så kommer man ikke tilbage fra cancel knappen
-                            standardDatabase.setValue(event.getPrevValue())
-                        }
-
-                ) */
-
         }
 
+    }
+
+
+    def loadData() {
+        return databaseService.getValidDatabases()
     }
 
 }

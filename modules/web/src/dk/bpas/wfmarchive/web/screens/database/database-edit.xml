@@ -4,14 +4,14 @@
         messagesPack="dk.bpas.wfmarchive.web.screens.database">
     <data>
         <instance id="databaseDc"
-                  class="dk.bpas.wfmarchive.entity.Database">
-            <view extends="_local"/>
+                  class="dk.bpas.wfmarchive.entity.Database" view="database-view">
             <loader/>
+            <collection id="databaseaccessDc" property="databaseaccess"/>
         </instance>
     </data>
     <dialogMode height="600"
                 width="800"/>
-    <layout expand="" spacing="true">
+    <layout expand="databaseaccessBox" spacing="true">
         <tabSheet>
             <tab id="database" caption="Database" spacing="true" margin="true">
                 <form id="databaseForm" dataContainer="databaseDc">
@@ -44,6 +44,25 @@
                 </form>
             </tab>
         </tabSheet>
+        <groupBox id="databaseaccessBox" caption="msg://dk.bpas.wfmarchive.entity/Database.databaseaccess">
+            <table id="databaseaccessTable" dataContainer="databaseaccessDc" width="100%" height="">
+                <actions>
+                    <action id="create" type="create"/>
+                    <action id="edit" type="edit"/>
+                    <action id="remove" type="remove"/>
+                </actions>
+                <columns>
+                    <column id="tenantId"/>
+                    <column id="database" visible="false"/>
+                    <column id="role"/>
+                </columns>
+                <buttonsPanel>
+                    <button action="databaseaccessTable.create"/>
+                    <button action="databaseaccessTable.edit"/>
+                    <button action="databaseaccessTable.remove"/>
+                </buttonsPanel>
+            </table>
+        </groupBox>
         <hbox id="editActions" spacing="true">
             <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
             <button id="closeBtn" action="windowClose"/>

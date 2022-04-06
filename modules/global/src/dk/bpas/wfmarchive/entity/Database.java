@@ -1,7 +1,10 @@
 package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
+import com.haulmont.chile.core.annotations.Composition;
 import com.haulmont.chile.core.annotations.NamePattern;
+import com.haulmont.cuba.core.entity.annotation.OnDelete;
+import com.haulmont.cuba.core.global.DeletePolicy;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
@@ -16,6 +19,11 @@ public class Database extends StandardTenantEntity {
     @NotNull
     @Column(name = "NAME", nullable = false, unique = true)
     protected String name;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<DatabaseAccessRole> databaseaccess;
 
     @Column(name = "DESCRIPTION")
     protected String description;
@@ -49,6 +57,14 @@ public class Database extends StandardTenantEntity {
 
     @Column(name = "IS_RUN_FOLDER_AGENTS")
     private Boolean isRunFolderAgents;
+
+    public List<DatabaseAccessRole> getDatabaseaccess() {
+        return databaseaccess;
+    }
+
+    public void setDatabaseaccess(List<DatabaseAccessRole> databaseaccess) {
+        this.databaseaccess = databaseaccess;
+    }
 
     public String getIseriesLibrary() {
         return iseriesLibrary;

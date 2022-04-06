@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.cuba.core.entity.KeyValueEntity
 import dk.bpas.wfmarchive.entity.Database;
 
 public interface DatabaseService {
@@ -9,5 +10,6 @@ public interface DatabaseService {
     Database getDatabase(String tenant, String database)
     Database getFirstDatabase()
     Database getCurrentDatabase()
+    def getValidDatabases()
 
 }

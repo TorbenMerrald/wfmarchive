@@ -6,15 +6,6 @@
         messagesPack="dk.bpas.wfmarchive.web.screens">
 
 
-    <dsContext>
-        <collectionDatasource id="databaseDs"
-                              class="dk.bpas.wfmarchive.entity.Database" view="database-view">
-            <query>
-                <![CDATA[select e from wfmarchive_Database e ]]>
-            </query>
-        </collectionDatasource>
-    </dsContext>
-
     <layout>
         <hbox id="horizontalWrap"
               expand="workArea"
@@ -38,8 +29,8 @@
                 </hbox>
                 <hbox id="databaseBox" margin="true" expand="standardDatabase" spacing="true" width="100%">
                     <lookupField id="standardDatabase"
-                                 optionsDatasource="databaseDs"
-                                 nullOptionVisible="false" align="MIDDLE_CENTER"/>
+
+                                 nullOptionVisible="false" align="MIDDLE_CENTER" />
 
                 </hbox>
                 <hbox id="userInfoBox"

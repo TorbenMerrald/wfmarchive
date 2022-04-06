@@ -1,17 +1,25 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.addon.sdbmt.MultiTenancyTools
+import com.haulmont.addon.sdbmt.core.tools.MultiTenancyHelperService
+import com.haulmont.addon.sdbmt.entity.TenantUser
 import com.haulmont.cuba.core.EntityManager
 import com.haulmont.cuba.core.Persistence
 import com.haulmont.cuba.core.Query
 import com.haulmont.cuba.core.Transaction
+import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.Metadata
+import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.app.UserSettingService
-import dk.bpas.wfmarchive.entity.Database;
+import com.haulmont.cuba.security.entity.User
+import dk.bpas.wfmarchive.entity.Database
+import groovy.util.logging.Slf4j;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject;
 
+@Slf4j
 @Service(DatabaseService.NAME)
 public class DatabaseServiceBean implements DatabaseService {
 
@@ -26,6 +34,12 @@ public class DatabaseServiceBean implements DatabaseService {
 
     @Inject
     private UserSettingService userSettingService
+    @Inject
+    UserSessionSource userSessionSource
+    @Inject
+    MultiTenancyHelperService multiTenancyHelperService
+    @Inject
+    MultiTenancyTools multiTenancyTools
 
     @Override
     Database getDatabase(UUID database_id) {
@@ -88,6 +102,48 @@ public class DatabaseServiceBean implements DatabaseService {
             authentication.end()
         }
     }
+
+    @Override
+    def getValidDatabases() {
+
+        authentication.begin()
+
+        Transaction tx = persistence.createTransaction()
+
+        try {
+
+            EntityManager em = persistence.getEntityManager()
+
+            // Get the current user, so that we only retrieve databases which this user has access to
+            User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+
+            Query query
+            if (multiTenancyTools.getCurrentUserTenantId()!="no_tenant") {
+                log.info("Only retrieve databases which the current user has access to")
+                query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.id=d.id', Database.class)
+                query.setParameter("currentUser", currentUser)
+            } else {
+                log.info("We are logged in using the global admin user - retrieve ALL databases")
+                query = em.createQuery('SELECT d FROM wfmarchive_Database d', Database.class)
+            }
+
+            def resultList = query.getResultList()
+            log.info("Returning ${resultList.size().toString()} databases")
+
+            return resultList
+
+
+        } catch (Exception ex) {
+
+            throw ex
+
+        } finally {
+
+            tx.end()
+            authentication.end()
+        }
+    }
+
 
     @Override
     Database getFirstDatabase() {

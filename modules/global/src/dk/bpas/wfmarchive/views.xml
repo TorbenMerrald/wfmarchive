@@ -78,7 +78,12 @@
         <property name="descfield" view="_minimal"/>
         <property name="orgfield" view="_minimal"/>
     </view>
-    <view entity="wfmarchive_Database" name="database-view" extends="_local"/>
+    <view entity="wfmarchive_Database" name="database-view" extends="_local">
+        <property name="databaseaccess" view="_local">
+            <property name="database" view="_minimal"/>
+            <property name="role" view="_minimal"/>
+        </property>
+    </view>
     <view entity="wfmarchive_FolderPolling" name="folderPollingDocumentFields-view" extends="_local">
         <property name="database" view="_minimal"/>
         <property name="mapping" view="_minimal">
@@ -118,5 +123,9 @@
             <property name="roleName"/>
         </property>
         <property name="group" view="_minimal"/>
+    </view>
+    <view entity="wfmarchive_DatabaseAccessRole" name="databaseAccessRole-view" extends="_local">
+        <property name="database" view="_minimal"/>
+        <property name="role" view="_minimal"/>
     </view>
 </views>

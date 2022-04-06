@@ -6,8 +6,7 @@
         messagesPack="dk.bpas.wfmarchive.web.screens.database">
     <data readOnly="true">
         <collection id="databaseCollectionDc"
-                    class="dk.bpas.wfmarchive.entity.Database">
-            <view extends="_local"/>
+                    class="dk.bpas.wfmarchive.entity.Database" view="database-view">
             <loader id="databaseCollectionDl">
                 <query>
                     <![CDATA[select e from wfmarchive_Database e]]>

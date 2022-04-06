@@ -13,12 +13,13 @@ import dk.bpas.wfmarchive.entity.*;
 public class TenantAdministratorRole extends AnnotatedRoleDefinition {
     public final static String NAME = "TenantAdministrator";
 
-    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "configuration", "wfmarchive_Database.browse", "wfmarchive_Organization.browse", "wfmarchive_DocumentType.browse", "wfmarchive_Foldertype.browse", "wfmarchive_Xml.browse", "wfmarchive_Mapping.browse", "wfmarchive_FolderPolling.browse", "administration", "sec$User.browse", "sec$Group.browse", "sec$Role.browse", "sec$Group.edit", "sec$Group.lookup", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "sec$UserSubstitution.edit", "serverLog", "wfmarchive_ActivityInstanceData.browse", "bproc", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_Database.edit", "wfmarchive_ArchivingEvents.browse", "wfmarchive_ArchivingEvents.edit", "wfmarchive_CommentsScreen", "wfmarchive_FolderPolling.edit", "wfmarchive_Foldertype.edit", "wfmarchive_FolderTypeFields.edit", "wfmarchive_Mapping.edit", "wfmarchive_MappingFields.edit", "wfmarchive_Organization.edit", "wfmarchive_Workflows.edit", "wfmarchive_XmlTags.edit", "wfmarchive_XmlTags.browse", "wfmarchive_Xml.edit", "wfmarchive_FieldinfoScreen", "wfmarchive_DocumentType.edit", "wfmarchive_DocumentFields.edit", "wfmarchive_DocumentFields.browse", "wfmarchive_DocumentAllFields.browse", "wfmarchive_Document", "wfmarchive_Workflows.browse"})
+    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "configuration", "wfmarchive_Database.browse", "wfmarchive_Organization.browse", "wfmarchive_DocumentType.browse", "wfmarchive_Foldertype.browse", "wfmarchive_Xml.browse", "wfmarchive_Mapping.browse", "wfmarchive_FolderPolling.browse", "administration", "sec$User.browse", "sec$Group.browse", "sec$Role.browse", "sec$Group.edit", "sec$Group.lookup", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "sec$UserSubstitution.edit", "serverLog", "wfmarchive_ActivityInstanceData.browse", "bproc", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_Database.edit", "wfmarchive_ArchivingEvents.browse", "wfmarchive_ArchivingEvents.edit", "wfmarchive_CommentsScreen", "wfmarchive_FolderPolling.edit", "wfmarchive_Foldertype.edit", "wfmarchive_FolderTypeFields.edit", "wfmarchive_Mapping.edit", "wfmarchive_MappingFields.edit", "wfmarchive_Organization.edit", "wfmarchive_Workflows.edit", "wfmarchive_XmlTags.edit", "wfmarchive_XmlTags.browse", "wfmarchive_Xml.edit", "wfmarchive_FieldinfoScreen", "wfmarchive_DocumentType.edit", "wfmarchive_DocumentFields.edit", "wfmarchive_DocumentFields.browse", "wfmarchive_DocumentAllFields.browse", "wfmarchive_Document", "wfmarchive_Workflows.browse", "wfmarchive_DatabaseAccessRole.browse", "wfmarchive_DatabaseAccessRole.edit"})
     @Override
     public ScreenPermissionsContainer screenPermissions() {
         return super.screenPermissions();
     }
 
+    @EntityAccess(entityClass = DatabaseAccessRole.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = ArchivingEvents.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = XmlTags.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = Xml.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
@@ -44,6 +45,7 @@ public class TenantAdministratorRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = DatabaseAccessRole.class, modify = "*")
     @EntityAttributeAccess(entityClass = ArchivingEvents.class, modify = "*")
     @EntityAttributeAccess(entityClass = XmlTags.class, modify = "*")
     @EntityAttributeAccess(entityClass = Xml.class, modify = "*")
