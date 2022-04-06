@@ -7,7 +7,9 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @NamePattern("%s|tag")
-@Table(name = "WFMARCHIVE_XML_TAGS")
+@Table(name = "WFMARCHIVE_XML_TAGS", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_XML_TAGS", columnList = "TENANT_ID, XML_ID, TAG")
+})
 @Entity(name = "wfmarchive_XmlTags")
 public class XmlTags extends StandardTenantEntity {
     private static final long serialVersionUID = 6647053822114698406L;

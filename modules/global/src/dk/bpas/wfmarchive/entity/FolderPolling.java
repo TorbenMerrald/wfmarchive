@@ -7,7 +7,9 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @NamePattern("%s|name")
-@Table(name = "WFMARCHIVE_FOLDER_POLLING")
+@Table(name = "WFMARCHIVE_FOLDER_POLLING", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_FOLDER_POLLING", columnList = "TENANT_ID, DATABASE_ID, NAME")
+})
 @Entity(name = "wfmarchive_FolderPolling")
 public class FolderPolling extends StandardTenantEntity {
     private static final long serialVersionUID = 1314079490588589362L;

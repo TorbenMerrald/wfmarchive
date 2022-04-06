@@ -6,7 +6,9 @@ import com.haulmont.cuba.security.entity.Role;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
-@Table(name = "WFMARCHIVE_DATABASE_ACCESS_ROLE")
+@Table(name = "WFMARCHIVE_DATABASE_ACCESS_ROLE", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_DATABASE_ACCESS_ROLE", columnList = "TENANT_ID, DATABASE_ID, ROLE_ID")
+})
 @Entity(name = "wfmarchive_DatabaseAccessRole")
 public class DatabaseAccessRole extends StandardTenantEntity {
     private static final long serialVersionUID = 3587164896474559109L;

@@ -12,7 +12,9 @@ import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @NamePattern("%s|name")
-@Table(name = "WFMARCHIVE_XML")
+@Table(name = "WFMARCHIVE_XML", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_XML", columnList = "TENANT_ID, DATABASE_ID, NAME")
+})
 @Entity(name = "wfmarchive_Xml")
 public class Xml extends StandardTenantEntity {
     private static final long serialVersionUID = -5702082290207112770L;

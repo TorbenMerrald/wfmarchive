@@ -7,7 +7,9 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @NamePattern("%s %s|documenttype,foldertype")
-@Table(name = "WFMARCHIVE_ARCHIVING_EVENTS")
+@Table(name = "WFMARCHIVE_ARCHIVING_EVENTS", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_ARCHIVING_EVENTS", columnList = "TENANT_ID, DOCUMENTTYPE_ID, FOLDERTYPE_ID")
+})
 @Entity(name = "wfmarchive_ArchivingEvents")
 public class ArchivingEvents extends StandardTenantEntity {
     private static final long serialVersionUID = -2783784909230661611L;

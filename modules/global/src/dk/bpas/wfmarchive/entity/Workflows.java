@@ -2,13 +2,12 @@ package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.NamePattern;
-import com.haulmont.cuba.core.entity.StandardEntity;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @Table(name = "WFMARCHIVE_WORKFLOWS", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_WORKFLOWS_UNQ", columnList = "DATABASE_ID, NAME", unique = true)
+        @Index(name = "IDX_WFMARCHIVE_WORKFLOWS_UNQ", columnList = "TENANT_ID, DATABASE_ID, NAME", unique = true)
 })
 @Entity(name = "wfmarchive_Workflows")
 @NamePattern("%s|name")

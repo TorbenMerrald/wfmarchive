@@ -12,7 +12,8 @@ import java.util.List;
 
 @NamePattern("%s|name")
 @Table(name = "WFMARCHIVE_FOLDERTYPE", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_FOLDERTYPE_UNQ", columnList = "TENANT_ID, DATABASE_ID, NAME", unique = true)
+        @Index(name = "IDX_WFMARCHIVE_FOLDERTYPE_UNQ", columnList = "TENANT_ID, DATABASE_ID, NAME", unique = true),
+        @Index(name = "IDX_WFMARCHIVE_FOLDERTYPE", columnList = "TENANT_ID, DATABASE_ID")
 })
 @Entity(name = "wfmarchive_Foldertype")
 public class Foldertype extends StandardTenantEntity {

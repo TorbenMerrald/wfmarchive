@@ -12,7 +12,9 @@ import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @NamePattern("%s|name")
-@Table(name = "WFMARCHIVE_DOCUMENT_TYPE")
+@Table(name = "WFMARCHIVE_DOCUMENT_TYPE", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_DOCUMENT_TYPE", columnList = "TENANT_ID, DATABASE_ID, NAME")
+})
 @Entity(name = "wfmarchive_DocumentType")
 public class DocumentType extends StandardTenantEntity {
     private static final long serialVersionUID = 8811934885315874230L;

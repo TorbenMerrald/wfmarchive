@@ -11,7 +11,9 @@ import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @NamePattern("%s|name")
-@Table(name = "WFMARCHIVE_DATABASE")
+@Table(name = "WFMARCHIVE_DATABASE", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_DATABASE", columnList = "TENANT_ID, NAME")
+})
 @Entity(name = "wfmarchive_Database")
 public class Database extends StandardTenantEntity {
     private static final long serialVersionUID = 4995696540059631554L;

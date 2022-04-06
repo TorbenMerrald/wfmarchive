@@ -7,7 +7,9 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @NamePattern("%s|name")
-@Table(name = "WFMARCHIVE_DOCUMENT_FIELDS")
+@Table(name = "WFMARCHIVE_DOCUMENT_FIELDS", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_DOCUMENT_FIELDS", columnList = "TENANT_ID, DOCUMENTTYPE_ID, NAME")
+})
 @Entity(name = "wfmarchive_DocumentFields")
 public class DocumentFields extends StandardTenantEntity {
     private static final long serialVersionUID = 2061643087028653576L;

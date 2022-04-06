@@ -8,7 +8,7 @@ import javax.validation.constraints.NotNull;
 
 @NamePattern("%s|name")
 @Table(name = "WFMARCHIVE_ORGANIZATION", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_ORGANIZATION_UNQ", columnList = "DATABASE_ID, EXTERNALKEY", unique = true)
+        @Index(name = "IDX_WFMARCHIVE_ORGANIZATION_UNQ", columnList = "TENANT_ID, DATABASE_ID, EXTERNALKEY", unique = true)
 })
 @Entity(name = "wfmarchive_Organization")
 public class Organization extends StandardTenantEntity {
