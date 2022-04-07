@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://copydatabaseScreen.caption"
+        messagesPack="dk.bpas.wfmarchive.web.screens">
+    <data>
+        <collection id="tenantDc" class="com.haulmont.addon.sdbmt.entity.Tenant">
+            <view extends="_local"/>
+            <loader id="tenantDl">
+                <query>
+                    <![CDATA[select e from cubasdbmt$Tenant e]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="databaseDc" class="dk.bpas.wfmarchive.entity.Database">
+            <view extends="_local"/>
+            <loader id="databaseDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_Database e]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.tenantId = :tenantId</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <actions>
+        <action id="action_1"/>
+    </actions>
+    <dialogMode/>
+    <layout>
+        <groupBox spacing="true" outerMargin="true">
+            <lookupField id="fromTenant" optionsContainer="tenantDc" property="tenantId"
+                         caption="msg://fromTenant.caption" required="true"/>
+            <lookupField id="fromDatabase" optionsContainer="databaseDc" property="name"
+                         caption="msg://fromDatabase.caption"
+                         required="true" nullOptionVisible="false"/>
+            <lookupField id="toTenant" optionsContainer="tenantDc" property="tenantId"
+                         nullOptionVisible="false" caption="msg://toTenant.caption" required="true"/>
+            <textField id="toDatabase" caption="msg://toDatabase.caption" caseConversion="UPPER"
+                       contextHelpText="msg://toDatabase.contextHelpText" required="true"/>
+            <label id="helpText" htmlEnabled="true"/>
+
+        </groupBox>
+        <buttonsPanel margin="true">
+            <button id="copy" caption="msg://copy.caption" stylename="primary"/>
+            <button id="cancel" caption="msg://cancel.caption"/>
+        </buttonsPanel>
+    </layout>
+</window>

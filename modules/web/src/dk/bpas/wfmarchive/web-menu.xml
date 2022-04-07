@@ -3,6 +3,8 @@
 
     <item screen="wfmarchive_Database.browse" caption="mainMsg://menu_config.wfmarchive_Database.browse" icon="DATABASE"
           insertAfter="cubasdbmt$Tenant.browse"/>
+    <item screen="wfmarchive_CopydatabaseScreen" caption="mainMsg://menu_config.wfmarchive_CopydatabaseScreen"
+          icon="COPY" insertAfter="cubasdbmt$Tenant.browse" openType="DIALOG"/>
     <menu id="application-wfmarchive" insertBefore="bproc">
         <item screen="wfmarchive_Foldertypedisplay.browse" icon="font-icon:FOLDER_OPEN_O"/>
     </menu>
