@@ -19,14 +19,17 @@ import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.sys.ScreensHelper
 import com.haulmont.cuba.gui.xml.layout.ComponentsFactory
 import com.haulmont.cuba.security.app.UserSettingService
+import com.haulmont.cuba.security.global.UserSession
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.service.SchedulerService
 import groovy.util.logging.Slf4j
+import org.apache.commons.lang3.StringUtils
 import sun.net.httpserver.ServerConfig
 
 import javax.inject.Inject
 
+@Slf4j
 class ExtAppMainWindow extends AbstractMainWindow {
 
     @Inject
@@ -59,13 +62,12 @@ class ExtAppMainWindow extends AbstractMainWindow {
     void init(Map<String, Object> params) {
         super.init(params)
 
-        if (tenantProvider.getCurrentUserTenantId()!="no_tenant") {
+        if (tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT) {
             standardTenant.enabled = false
             standardTenant.visible = false
         }
 
-        List<Database> listOfDatabases = loadData() as List<Database>;
-        standardDatabase.setOptionsList(listOfDatabases)
+        standardDatabase.setOptionsList(loadData() as List)
 
         sideMenu.requestFocus()
 
@@ -111,7 +113,16 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
 
         standardTenant.addValueChangeListener {event ->
-           // standardDatabase.clear()
+
+            UserSession userSession = userSessionSource.getUserSession()
+
+            log.info("Tenant was changed to: ${event.value?.tenantId}")
+            userSession.setAttribute(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, StringUtils.isEmpty(event.value?.tenantId) ? TenantProvider.NO_TENANT : event.value?.tenantId)
+
+            def validDatabases = loadData() as List
+            standardDatabase.setOptionsList(validDatabases)
+            standardDatabase.setValue(validDatabases[0])
+
             screens.removeAll()
         }
 
@@ -127,7 +138,6 @@ class ExtAppMainWindow extends AbstractMainWindow {
             screens.removeAll()
 
         }
-
 
 
     }
