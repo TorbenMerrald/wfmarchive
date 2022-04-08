@@ -17,19 +17,6 @@ public interface MongoConfig extends Config {
     @Default("mongodb://localhost:27017")
     String getMongoUri_To();
 
-
-    @Property("mongodb.primary.username")
-    @Default("")
-    String getUserName();
-
-    @Property("mongodb.primary.password")
-    @Default("")
-    String getPassword();
-
-  /*  @Property("mongodb.databasename")
-    @Default("cuba")
-    String getDatabaseName();*/
-
     @Property("mongodb.primary.dateformat")
     @Default("dd-MM-yyyy")
     String getDateFormat();

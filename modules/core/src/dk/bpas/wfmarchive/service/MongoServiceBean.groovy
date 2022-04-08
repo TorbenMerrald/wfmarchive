@@ -70,6 +70,9 @@ public class MongoServiceBean implements MongoService {
     protected MongoClient mongoClient_To
     protected ClientSession clientSession
 
+    private static def currentMongoUri
+    private static def currentMongoUri_To
+
     @Inject
     DataManager dataManager
     @Inject
@@ -90,7 +93,7 @@ public class MongoServiceBean implements MongoService {
     def getFieldsFromKey(String keyName) {
 
 
-        log.debug("Retrieving fields for key: ${ keyName }")
+        log.debug("Retrieving fields for key: ${keyName}")
 
         try {
 
@@ -110,7 +113,7 @@ public class MongoServiceBean implements MongoService {
                     return foldertypefields
                 } else {
 
-                    throw new RuntimeException("You have not defined any fields for key: ${ keyName }")
+                    throw new RuntimeException("You have not defined any fields for key: ${keyName}")
 
                 }
 
@@ -129,7 +132,7 @@ public class MongoServiceBean implements MongoService {
     @Override
     Foldertype getFolderTypeFromKey(String keyName) {
 
-        log.debug("Retrieving fields for key: ${ keyName }")
+        log.debug("Retrieving fields for key: ${keyName}")
 
         try {
 
@@ -145,23 +148,31 @@ public class MongoServiceBean implements MongoService {
 
         } catch (RuntimeException ex) {
 
-            throw new RuntimeException("The key: ${ keyName } is not defined. Goto Configuration/Foldertypes")
+            throw new RuntimeException("The key: ${keyName} is not defined. Goto Configuration/Foldertypes")
         }
 
 
     }
 
 
+    MongoClient getMongoClient(MongoClient currentMongoClient) {
+
+        if (currentMongoClient == null || currentMongoUri != mongoConfig.getMongoUri() || currentMongoUri_To != mongoConfig.getMongoUri_To()) {
+            log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+            // Remember the current Mongo URI, so that we can compare and see whether it has been changed
+            currentMongoUri = mongoConfig.getMongoUri()
+            currentMongoUri_To = mongoConfig.getMongoUri_To()
+            currentMongoClient = MongoClients.create(mongoConfig.getMongoUri())
+            clientSession = currentMongoClient.startSession()
+        }
+        return currentMongoClient
+    }
+
     def getTempFilePathFromMongo(String database, String id) {
 
         try {
 
-            if (mongoClient_From == null) {
-                log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
-            }
-
-            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database)
+            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database)
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
@@ -192,13 +203,7 @@ public class MongoServiceBean implements MongoService {
 
     MongoDatabase getMongoDatabase(String database) {
         try {
-
-            if (mongoClient_From == null) {
-                log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
-                clientSession = mongoClient_From.startSession()
-            }
-            return (MongoDatabase) mongoClient_From.getDatabase(database)
+            return (MongoDatabase) getMongoClient(mongoClient_From).getDatabase(database)
         }
 
         catch (RuntimeException e) {
@@ -222,7 +227,7 @@ public class MongoServiceBean implements MongoService {
         // Create the index in the background to prevent blocking operations
         indexOptions.background(true)
 
-        log.info("Creating index for: ${ database }")
+        log.info("Creating index for: ${database}")
         // Create the index if it does not exist
         mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps"), Indexes.descending("metadata.sortdate")), indexOptions)
 
@@ -267,12 +272,7 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            if (mongoClient_From == null) {
-                log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
-            }
-
-            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files").noCursorTimeout(true)
 
@@ -307,13 +307,7 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            if (mongoClient_From == null) {
-                log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
-            }
-
-
-            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
@@ -375,12 +369,7 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            if (mongoClient_From == null) {
-                log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
-            }
-
-            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
@@ -508,17 +497,11 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            log.info("Running restructureFolders for ${ database }, ${ topFolderName }")
-
-            if (mongoClient_From == null) {
-                log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
-            }
-
+            log.info("Running restructureFolders for ${database}, ${topFolderName}")
 
             def countDocuments = 0
 
-            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
             MongoCollection mongoFolderCollection = mongoDatabase.getCollection("fs.folders")
             MongoCollection mongoDocumentCollection = mongoDatabase.getCollection("fs.files")
 
@@ -533,7 +516,7 @@ public class MongoServiceBean implements MongoService {
                 Document folderDoc = iterator.next()
                 def topFolderId = folderDoc.getObjectId("_id")
 
-                log.info("The top folder '${ topFolderName }' was found with ID: ${ topFolderId }")
+                log.info("The top folder '${topFolderName}' was found with ID: ${topFolderId}")
 
                 MongoCursor<Document> subIterator = mongoFolderCollection.find(eq("parent", topFolderId)).noCursorTimeout(true).iterator()
 
@@ -543,7 +526,7 @@ public class MongoServiceBean implements MongoService {
                     def subFolderId = subFolderDoc.getObjectId("_id")
                     def subFolderName = subFolderDoc.getString("name")
 
-                    log.info("The subfolder '${ subFolderName }' was found with ID: ${ subFolderId }")
+                    log.info("The subfolder '${subFolderName}' was found with ID: ${subFolderId}")
 
                     MongoCursor<Document> docIterator = mongoDocumentCollection.find(eq(getFOLDERSFIELD(), subFolderId)).noCursorTimeout(true).iterator()
 
@@ -570,7 +553,7 @@ public class MongoServiceBean implements MongoService {
 
             }
 
-            return "Updated folders on ${ countDocuments.toString() } documents"
+            return "Updated folders on ${countDocuments.toString()} documents"
 
 
         } catch (RuntimeException e) {
@@ -583,19 +566,14 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            log.info("Copy internal field from ${ internalFieldName } to ${ folderFieldName }")
-
-            if (mongoClient_From == null) {
-                log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-                mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
-            }
+            log.info("Copy internal field from ${internalFieldName} to ${folderFieldName}")
 
             def countDocuments = 0
 
             String fieldName = internalFieldName.replace('metadata.', '')
             internalFieldName = fieldName
 
-            MongoDatabase mongoDatabase = mongoClient_From.getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
             MongoCollection mongoDocumentCollection = mongoDatabase.getCollection("fs.files")
 
             def docIterator = mongoDocumentCollection.find(and(exists('metadata.' + fieldName), ne('copyFromInternalToExternal', true))).noCursorTimeout(true).iterator()
@@ -622,9 +600,9 @@ public class MongoServiceBean implements MongoService {
 
             }
 
-            log.info("Updated on ${ countDocuments.toString() } documents")
+            log.info("Updated on ${countDocuments.toString()} documents")
 
-            return "Updated on ${ countDocuments.toString() } documents"
+            return "Updated on ${countDocuments.toString()} documents"
 
         } catch (RuntimeException e) {
             mongoClient_From = null
@@ -645,26 +623,15 @@ public class MongoServiceBean implements MongoService {
     @Override
     def copyDocuments(String FromDatabase, String ToDatabase, String nDocuments) {
 
-
-        log.info("Running copy documents from ${ FromDatabase }, ${ ToDatabase }")
-
-        if (mongoClient_From == null) {
-            log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri() }")
-            mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
-        }
-
-        if (mongoClient_To == null) {
-            log.info("Setting up a new mongodb connection to: ${ mongoConfig.getMongoUri_To() }")
-            mongoClient_To = MongoClients.create(mongoConfig.getMongoUri_To())
-        }
+        log.info("Running copy documents from ${FromDatabase}, ${ToDatabase}")
 
         int nMaxDocuments = nDocuments.toInteger()
         int nCount = 0
 
-        def iterator = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.files").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
+        def iterator = getMongoClient(mongoClient_From).getDatabase(FromDatabase).getCollection("fs.files").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
 
-        def dbTo = mongoClient_To.getDatabase(ToDatabase)
-        def dbFrom = mongoClient_From.getDatabase(FromDatabase)
+        def dbTo = getMongoClient(mongoClient_To).getDatabase(ToDatabase)
+        def dbFrom = getMongoClient(mongoClient_From).getDatabase(FromDatabase)
 
         def collTo = dbTo.getCollection("fs.files")
         def collFrom = dbFrom.getCollection("fs.files")
@@ -682,7 +649,7 @@ public class MongoServiceBean implements MongoService {
             nCount = nCount + 1
         }
 
-        def iteratorFolder = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.chunks").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
+        def iteratorFolder = getMongoClient(mongoClient_From).getDatabase(FromDatabase).getCollection("fs.chunks").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
 
         def collChunksTo = dbTo.getCollection("fs.chunks")
         def collChunksFrom = dbFrom.getCollection("fs.chunks")
@@ -704,27 +671,27 @@ public class MongoServiceBean implements MongoService {
 
         log.info("Starting to count after copying")
 
-        def nRecordsToConvert = mongoClient_From.getDatabase(FromDatabase).getCollection("fs.files").count()
+        def nRecordsToConvert = getMongoClient(mongoClient_From).getDatabase(FromDatabase).getCollection("fs.files").count()
 
-        log.info("Records to convert: ${ nRecordsToConvert }")
+        log.info("Records to convert: ${nRecordsToConvert}")
 
         //     nRecordsToConvert = nRecordsToConvert + mongoClient_From.getDatabase(FromDatabase).getCollection("fs.chunks").count()
 
-        log.info("Records to convert: ${ nRecordsToConvert }")
+        log.info("Records to convert: ${nRecordsToConvert}")
 
-        def nRecordsConverted = mongoClient_To.getDatabase(ToDatabase).getCollection("fs.files").count(eq("convertedFrom", FromDatabase))
+        def nRecordsConverted = getMongoClient(mongoClient_To).getDatabase(ToDatabase).getCollection("fs.files").count(eq("convertedFrom", FromDatabase))
 
-        log.info("Records converted: ${ nRecordsConverted }")
+        log.info("Records converted: ${nRecordsConverted}")
 
         //     nRecordsConverted = nRecordsConverted + mongoClient_To.getDatabase(ToDatabase).getCollection("fs.chunks").count(eq("convertedFrom", FromDatabase))
 
-        log.info("Records converted: ${ nRecordsConverted }")
+        log.info("Records converted: ${nRecordsConverted}")
 
         def message
         if (nRecordsToConvert == nRecordsConverted) {
-            message = "Copied ${ nCount.toString() } documents from ${ FromDatabase } to ${ ToDatabase } - ${ nRecordsConverted } out of ${ nRecordsToConvert } - FINISHED copying"
+            message = "Copied ${nCount.toString()} documents from ${FromDatabase} to ${ToDatabase} - ${nRecordsConverted} out of ${nRecordsToConvert} - FINISHED copying"
         } else {
-            message = "Copied ${ nCount.toString() } documents from ${ FromDatabase } to ${ ToDatabase } - ${ nRecordsConverted } out of ${ nRecordsToConvert }"
+            message = "Copied ${nCount.toString()} documents from ${FromDatabase} to ${ToDatabase} - ${nRecordsConverted} out of ${nRecordsToConvert}"
         }
 
 
