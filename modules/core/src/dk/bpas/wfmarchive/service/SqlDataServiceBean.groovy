@@ -3,7 +3,6 @@ package dk.bpas.wfmarchive.service
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import dk.bpas.wfmarchive.config.ISeriesConfig
-import groovy.sql.Sql;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
@@ -13,7 +12,8 @@ import java.sql.SQLException;
 @Service(SqlDataService.NAME)
 public class SqlDataServiceBean implements SqlDataService {
 
-    private static final HikariDataSource hikariDataSource = new HikariDataSource()
+    private static HikariConfig config = new HikariConfig()
+    private static HikariDataSource ds
 
     @Inject
     ISeriesConfig ISeriesConfig
@@ -21,18 +21,20 @@ public class SqlDataServiceBean implements SqlDataService {
     @Override
     Connection getConnection() throws SQLException {
 
-        if (!hikariDataSource.running) {
+        if (!ds) {
 
-            hikariDataSource.setDriverClassName(ISeriesConfig.getJdbcDriverClassName())
-            hikariDataSource.setJdbcUrl(ISeriesConfig.getJdbcUrl())
-            hikariDataSource.setUsername(ISeriesConfig.getUserName())
-            hikariDataSource.setPassword(ISeriesConfig.getPassword())
-            hikariDataSource.setConnectionTestQuery("select 1 from sysibm.sysdummy1")
-            hikariDataSource.setMaximumPoolSize(10)
+            config.setDriverClassName(ISeriesConfig.getJdbcDriverClassName())
+            config.setJdbcUrl(ISeriesConfig.getJdbcUrl())
+            config.setUsername(ISeriesConfig.getUserName())
+            config.setPassword(ISeriesConfig.getPassword())
+            config.setConnectionTestQuery("select 1 from sysibm.sysdummy1")
+            config.setMaximumPoolSize(10)
+
+            ds = new HikariDataSource(config)
 
         }
 
-        return hikariDataSource.getConnection()
+        return ds.getConnection()
     }
 
 }

@@ -51,6 +51,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
     Resources resources
     @Inject
     FileStorageAPI fileStorageAPI
+    @Inject
+    ISeriesConfig iSeriesConfig
 
     def ExecAllTenants(String nRows, String isDemo) {
 
@@ -59,20 +61,20 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                 .query('select e from cubasdbmt$Tenant e')
                 .list()
 
-        tenantList.each { Tenant tenantEntity ->
+        tenantList.each {Tenant tenantEntity ->
 
             // Polling over all databases for this tenants
             def databaseList = dataManager.load(Database.class)
                     .query('select e from wfmarchive_Database e where e.tenantId = :tenant')
-                    .parameter("tenant", tenantEntity.name)
+                    .parameter("tenant", tenantEntity.tenantId)
                     .list()
 
-            databaseList.each { Database database->
+            databaseList.each {Database database ->
 
                 if (database.isRunMigrationAgents) {
                     log.info("Migrating tenant: ${tenantEntity.name}, database: ${database.name}, nRows: ${nRows}")
-                    Exec(tenantEntity.name, database.name, nRows, isDemo)
-                    log.info("Finished migrating tenant: ${tenantEntity.name}, database: ${database.name}")
+                    Exec(tenantEntity.tenantId, database.name, nRows, isDemo)
+                    log.info("Finished migrating tenant: ${tenantEntity.tenantId}, database: ${database.name}")
                 }
 
             }
@@ -100,7 +102,11 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
         Database thisDatabase = databaseService.getDatabase(tenant, databaseName)
 
         if (thisDatabase.getIsRunMigrationAgents()) {
-            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, thisDatabase.iseriesDocumentMigrationtable,thisDatabase.iseriesDocumentMigrationblobtable )
+
+            def docMigrationTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationTable
+            def docMigrationBlobTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationBlobTable
+
+            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable)
         }
 
 
@@ -149,7 +155,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                     // Polling over every defined
                     Database databaseInstance = dataManager.load(Database.class)
-                            .query('select e from wfmarchive_Database e where e.tenant_id = :tenant and e.name = :database')
+                            .query('select e from wfmarchive_Database e where e.tenantId = :tenant and e.name = :database')
                             .parameter("tenant", tenant)
                             .parameter("database", databaseName)
                             .view("database-view")
@@ -244,6 +250,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                             }
 
 
+                        } else {
+                            log.warn("The documenttype ${docType} is NOT enabled - the document with ID: ${row.ID} is not imported")
                         }
                     } else {
 
