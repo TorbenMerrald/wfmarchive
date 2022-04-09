@@ -56,6 +56,9 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
     def ExecAllTenants(String nRows, String isDemo) {
 
+        def nTenants = 0
+        def nDatabases = 0
+
         // Polling over all tenants
         def tenantList = dataManager.load(Tenant.class)
                 .query('select e from cubasdbmt$Tenant e')
@@ -72,16 +75,31 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             databaseList.each {Database database ->
 
                 if (database.isRunMigrationAgents) {
-                    log.info("Migrating tenant: ${tenantEntity.name}, database: ${database.name}, nRows: ${nRows}")
-                    Exec(tenantEntity.tenantId, database.name, nRows, isDemo)
-                    log.info("Finished migrating tenant: ${tenantEntity.tenantId}, database: ${database.name}")
+
+                    if (database.iseriesLibrary == null) {
+
+                        log.warn("iSeries WFM Archive data library has not been configured")
+
+                    } else {
+
+                        log.info("Migrating tenant: ${tenantEntity.name}, database: ${database.name}, nRows: ${nRows}")
+                        Exec(tenantEntity.tenantId, database.name, nRows, isDemo)
+                        log.info("Finished migrating tenant: ${tenantEntity.tenantId}, database: ${database.name}")
+
+                        nDatabases = nDatabases + 1
+
+                    }
+
                 }
 
             }
 
+            nTenants = nTenants + 1
 
         }
 
+
+        return "Ran document migration agent on ${nTenants} tenants with ${nDatabases} migration enabled databases"
 
     }
 
@@ -236,10 +254,12 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                     sql.execute(updateSql)
 
                                 } else {
-                                    log.warn("Unable to find blob record for ID: ${row.ID}")
+
+                                    def message = "Unable to find blob record for ID: ${row.ID}"
+                                    log.warn(message)
 
                                     // Now update the status, so that we know that the file has been migrated
-                                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 29 WHERE ID = ${row.ID}"
+                                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE='${message}' WHERE ID = ${row.ID}"
                                     log.info(updateSql)
                                     sql.execute(updateSql)
 
