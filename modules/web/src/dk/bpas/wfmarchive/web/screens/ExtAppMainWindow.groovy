@@ -5,6 +5,7 @@ import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.global.AppBeans
 import com.haulmont.cuba.core.global.Configuration
+import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.GlobalConfig
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.gui.Screens
@@ -56,6 +57,8 @@ class ExtAppMainWindow extends AbstractMainWindow {
     TenantProvider tenantProvider
     @Inject
     LookupField<Tenant> standardTenant
+    @Inject
+    DataManager dataManager
 
 
     @Override
@@ -65,6 +68,17 @@ class ExtAppMainWindow extends AbstractMainWindow {
         if (tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT) {
             standardTenant.enabled = false
             standardTenant.visible = false
+        } else {
+            String tenant_id = userSettingService.loadSetting(TenantProvider.TENANT_ID_ATTRIBUTE_NAME)
+
+            if (tenant_id) {
+
+                Tenant tenant = dataManager.load(Tenant.class).query('select e from cubasdbmt$Tenant e where e.tenantId=:tenantId')
+                        .parameter("tenantId", tenant_id)
+                        .one()
+
+                standardTenant.setValue(tenant)
+            }
         }
 
         standardDatabase.setOptionsList(loadData() as List)
@@ -116,12 +130,20 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
             UserSession userSession = userSessionSource.getUserSession()
 
-            log.info("Tenant was changed to: ${event.value?.tenantId}")
-            userSession.setAttribute(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, StringUtils.isEmpty(event.value?.tenantId) ? TenantProvider.NO_TENANT : event.value?.tenantId)
+            if (event.value) {
+                log.info("Tenant was changed to: ${event.value?.tenantId}")
+                userSession.setAttribute(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, StringUtils.isEmpty(event.value?.tenantId) ? TenantProvider.NO_TENANT : event.value?.tenantId)
+                userSettingService.saveSetting(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, event.value.tenantId.toString())
 
-            def validDatabases = loadData() as List
-            standardDatabase.setOptionsList(validDatabases)
-            standardDatabase.setValue(validDatabases[0])
+                def validDatabases = loadData() as List
+                standardDatabase.setOptionsList(validDatabases)
+                if (validDatabases) {
+                    standardDatabase.setValue(validDatabases[0])
+                } else {
+                    standardDatabase.clear()
+                }
+            }
+
 
             screens.removeAll()
         }
@@ -130,10 +152,12 @@ class ExtAppMainWindow extends AbstractMainWindow {
         standardDatabase.addValueChangeListener {event ->
 
             Database currentDatabase = (Database) standardDatabase.getValue()
-            userSessionSource.getUserSession().setAttribute("database_id", currentDatabase.id)
-            userSessionSource.getUserSession().setAttribute("database_name", currentDatabase.name)
-            userSettingService.saveSetting("database_id", currentDatabase.id.toString())
-            userSettingService.saveSetting("database_name", currentDatabase.name)
+            if (currentDatabase) {
+                userSessionSource.getUserSession().setAttribute("database_id", currentDatabase.id)
+                userSessionSource.getUserSession().setAttribute("database_name", currentDatabase.name)
+                userSettingService.saveSetting("database_id", currentDatabase.id.toString())
+                userSettingService.saveSetting("database_name", currentDatabase.name)
+            }
 
             screens.removeAll()
 
