@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:ext="http://schemas.haulmont.com/cuba/window-ext.xsd" 
+        extends="dk/bpas/wfmarchive/web/screens/app-login-screen.xml"
+        messagesPack="dk.bpas.wfmarchive.web.screens.loginscreen">
+    <layout/>
+</window>
