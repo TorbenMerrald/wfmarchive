@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:context="http://www.springframework.org/schema/context"
        xmlns:task="http://www.springframework.org/schema/task"
-       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.3.xsd http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task-4.3.xsd"
-       xmlns:gui="http://schemas.haulmont.com/cuba/spring/cuba-gui.xsd">
+       xmlns:gui="http://schemas.haulmont.com/cuba/spring/cuba-gui.xsd"
+       xmlns="http://www.springframework.org/schema/beans"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.3.xsd http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task-4.3.xsd">
 
     <!-- Annotation-based beans -->
     <context:component-scan base-package="dk.bpas.wfmarchive"/>
@@ -36,6 +36,7 @@
                 <entry key="wfmarchive_DeadLetterMonitorService"
                        value="dk.bpas.wfmarchive.service.DeadLetterMonitorService"/>
                 <entry key="wfmarchive_CopyDatabaseService" value="dk.bpas.wfmarchive.service.CopyDatabaseService"/>
+                <entry key="wfmarchive_RegistrationService" value="dk.bpas.wfmarchive.service.RegistrationService"/>
             </map>
         </property>
 

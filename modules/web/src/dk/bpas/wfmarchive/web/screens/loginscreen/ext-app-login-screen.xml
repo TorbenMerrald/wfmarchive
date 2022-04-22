@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
-        xmlns:ext="http://schemas.haulmont.com/cuba/window-ext.xsd" 
-        extends="dk/bpas/wfmarchive/web/screens/app-login-screen.xml"
-        messagesPack="dk.bpas.wfmarchive.web.screens.loginscreen">
-    <layout/>
+<window xmlns:ext="http://schemas.haulmont.com/cuba/window-ext.xsd"
+        xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        messagesPack="dk.bpas.wfmarchive.web.screens.loginscreen"
+        extends="dk/bpas/wfmarchive/web/screens/app-login-screen.xml">
+    <layout>
+        <cssLayout>
+            <vbox spacing="true">
+                <vbox>
+                    <hbox align="MIDDLE_CENTER" colspan="2" margin="true,false,true,false" spacing="true">
+                        <!--                        <linkButton id="registerBtn" caption="Register"/>-->
+                        <linkButton id="restorePasswordBtn" caption="Restore password"/>
+                    </hbox>
+                </vbox>
+            </vbox>
+        </cssLayout>
+    </layout>
 </window>
+
