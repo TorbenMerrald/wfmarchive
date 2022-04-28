@@ -65,6 +65,45 @@ class ExtAppMainWindow extends AbstractMainWindow {
     void init(Map<String, Object> params) {
         super.init(params)
 
+
+        standardTenant.addValueChangeListener {event ->
+
+            UserSession userSession = userSessionSource.getUserSession()
+
+            if (event.value) {
+                log.info("Tenant was changed to: ${event.value?.tenantId}")
+                userSession.setAttribute(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, StringUtils.isEmpty(event.value?.tenantId) ? TenantProvider.NO_TENANT : event.value?.tenantId)
+                userSettingService.saveSetting(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, event.value.tenantId.toString())
+
+                def validDatabases = loadData() as List
+                standardDatabase.setOptionsList(validDatabases)
+                if (validDatabases) {
+                    standardDatabase.setValue(validDatabases[0])
+                } else {
+                    standardDatabase.clear()
+                }
+            }
+
+
+            screens.removeAll()
+        }
+
+
+        standardDatabase.addValueChangeListener {event ->
+
+            Database currentDatabase = (Database) standardDatabase.getValue()
+            if (currentDatabase) {
+                userSessionSource.getUserSession().setAttribute("database_id", currentDatabase.id)
+                userSessionSource.getUserSession().setAttribute("database_name", currentDatabase.name)
+                userSettingService.saveSetting("database_id", currentDatabase.id.toString())
+                userSettingService.saveSetting("database_name", currentDatabase.name)
+            }
+
+            screens.removeAll()
+
+        }
+
+
         if (tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT) {
             standardTenant.enabled = false
             standardTenant.visible = false
@@ -123,44 +162,6 @@ class ExtAppMainWindow extends AbstractMainWindow {
             } else {
                 showNotification(getMessage("createEnvironment"), NotificationType.TRAY)
             }
-        }
-
-
-        standardTenant.addValueChangeListener {event ->
-
-            UserSession userSession = userSessionSource.getUserSession()
-
-            if (event.value) {
-                log.info("Tenant was changed to: ${event.value?.tenantId}")
-                userSession.setAttribute(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, StringUtils.isEmpty(event.value?.tenantId) ? TenantProvider.NO_TENANT : event.value?.tenantId)
-                userSettingService.saveSetting(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, event.value.tenantId.toString())
-
-                def validDatabases = loadData() as List
-                standardDatabase.setOptionsList(validDatabases)
-                if (validDatabases) {
-                    standardDatabase.setValue(validDatabases[0])
-                } else {
-                    standardDatabase.clear()
-                }
-            }
-
-
-            screens.removeAll()
-        }
-
-
-        standardDatabase.addValueChangeListener {event ->
-
-            Database currentDatabase = (Database) standardDatabase.getValue()
-            if (currentDatabase) {
-                userSessionSource.getUserSession().setAttribute("database_id", currentDatabase.id)
-                userSessionSource.getUserSession().setAttribute("database_name", currentDatabase.name)
-                userSettingService.saveSetting("database_id", currentDatabase.id.toString())
-                userSettingService.saveSetting("database_name", currentDatabase.name)
-            }
-
-            screens.removeAll()
-
         }
 
 
