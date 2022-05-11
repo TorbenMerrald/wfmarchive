@@ -1,27 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:context="http://www.springframework.org/schema/context"
        xmlns:security="http://www.springframework.org/schema/security"
        xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xmlns="http://www.springframework.org/schema/beans"
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd
            http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.3.xsd
                http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security-5.2.xsd http://www.springframework.org/schema/mvc https://www.springframework.org/schema/mvc/spring-mvc.xsd">
 
 
-  <!--  <bean id="contentNegotiationManagerCustom"
-          class="org.springframework.web.accept.ContentNegotiationManagerFactoryBean">
-        <property name="favorPathExtension" value="false" />
-        <property name="favorParameter" value="false"/>
-        <property name="ignoreAcceptHeader" value="true" />
-        <property name="defaultContentType" value="text/xml" />
-        <property name="useJaf" value="false" />
-    </bean>
+    <!--  <bean id="contentNegotiationManagerCustom"
+            class="org.springframework.web.accept.ContentNegotiationManagerFactoryBean">
+          <property name="favorPathExtension" value="false" />
+          <property name="favorParameter" value="false"/>
+          <property name="ignoreAcceptHeader" value="true" />
+          <property name="defaultContentType" value="text/xml" />
+          <property name="useJaf" value="false" />
+      </bean>
 
-    <mvc:annotation-driven content-negotiation-manager="contentNegotiationManagerCustom" />-->
+      <mvc:annotation-driven content-negotiation-manager="contentNegotiationManagerCustom" />-->
+
+    <!-- Swagger resources -->
+    <mvc:resources mapping="swagger-ui.html" location="classpath:/META-INF/resources/"/>
+    <mvc:resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/"/>
+
+    <bean id="swaggerConfig" class="dk.bpas.wfmarchive.web.rest.swagger.SwaggerConfig"/>
 
     <!-- Define a base package for your controllers-->
-    <context:component-scan base-package="dk.bpas.wfmarchive.web.controllers" />
+    <context:component-scan base-package="dk.bpas.wfmarchive.web.controllers"/>
 
     <security:http pattern="/rest/api/**" security="none"/>
 

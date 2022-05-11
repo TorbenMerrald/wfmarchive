@@ -93,13 +93,17 @@ configure([globalModule, coreModule, webModule]) {
 
     sourceSets {
         main {
-            groovy { srcDirs = ["src"] }
+            groovy {
+                srcDirs = ["src"]
+            }
             // new config
             java.outputDir = new File(project.buildDir, "classes/main")
             groovy.outputDir = new File(project.buildDir, "classes/main")
         }
         test {
-            groovy { srcDirs = ["test"] }
+            groovy {
+                srcDirs = ["test"]
+            }
             // new config
             java.outputDir = new File(project.buildDir, "classes/test")
             groovy.outputDir = new File(project.buildDir, "classes/test")
@@ -163,8 +167,12 @@ configure(coreModule) {
     dependencies {
         compile(globalModule)
         compileOnly(servletApi)
-        jdbc(mssql) { exclude(group: 'com.microsoft.azure', module: 'azure-keyvault') }
-        testRuntime(mssql) { exclude(group: 'com.microsoft.azure', module: 'azure-keyvault') }
+        jdbc(mssql) {
+            exclude(group: 'com.microsoft.azure', module: 'azure-keyvault')
+        }
+        testRuntime(mssql) {
+            exclude(group: 'com.microsoft.azure', module: 'azure-keyvault')
+        }
 
     }
 
@@ -223,6 +231,8 @@ configure(webModule) {
     dependencies {
         compileOnly(servletApi)
         compile(globalModule)
+        compile('io.springfox:springfox-swagger-ui:2.9.2')
+        compile('io.springfox:springfox-swagger2:2.9.2')
     }
 
     task webArchive(type: Zip) {
