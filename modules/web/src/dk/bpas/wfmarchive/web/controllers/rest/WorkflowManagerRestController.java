@@ -1,4 +1,4 @@
-package dk.bpas.wfmarchive.web.controllers;
+package dk.bpas.wfmarchive.web.controllers.rest;
 
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.haulmont.cuba.core.global.Configuration;
@@ -9,6 +9,7 @@ import com.haulmont.cuba.security.global.UserSession;
 import com.haulmont.cuba.web.auth.WebAuthConfig;
 import dk.bpas.wfmarchive.pojos.*;
 import dk.bpas.wfmarchive.service.CustomControllerService;
+import io.swagger.annotations.*;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,7 +17,8 @@ import javax.inject.Inject;
 
 @RestController
 @RequestMapping("/api")
-class CustomRestController {
+@Api(description = "API used to communicate from GBS Workflow Manager to WFM Archive", value = "Workflow Manager")
+class WorkflowManagerRestController {
 
 
     @Inject
@@ -28,13 +30,13 @@ class CustomRestController {
     @Inject
     protected CustomControllerService customControllerService;
 
-    /**
-     * Method does the XML serialization and deserialization itself using the extension for Jackson JSON processor for
-     * XML (https://github.com/FasterXML/jackson-dataformat-xml). Method takes String as request body and returns string
-     * with a POJO serialized into string XML.
-     */
+
     @PostMapping(value = "/getDocumentFields")
+    @RequestMapping(method = RequestMethod.POST, consumes = MediaType.APPLICATION_XML_VALUE, produces = MediaType.APPLICATION_XML_VALUE)
     @ResponseBody
+    @ApiOperation(value = "Retrieve the document metafields from MongoDb", notes = "We are posting an XML, and get an XML back", response = GetDocumentFieldsReply.class)
+
+
     public String getDocumentFields(@RequestBody String getDocumentFieldsStr) {
         SecurityContext securityContext = createSystemSecurityContext();
         return AppContext.withSecurityContext(securityContext, () -> {
@@ -63,7 +65,21 @@ class CustomRestController {
      */
     @PostMapping(value = "/updateFolderOnDocument")
     @ResponseBody
-    public String updateFolderOnDocument(@RequestBody String updateFolderOnDocumentStr) {
+    @ApiImplicitParams({
+            @ApiImplicitParam(
+                    name = "document",
+                    value = "The document metadata provided as WSDocument object encoded in JSON/XML format",
+                    required = true,
+                    dataType = "WSDocument",
+                    paramType = "form",
+                    examples = @Example(value = {@ExampleProperty(value = "{ \"fileName\":\"Help.pdf\",\"folderId\": 4, \"language\":\"en\" }")})),
+            @ApiImplicitParam(name = "content", value = "File data", required = true, dataType = "file", paramType = "form")
+    })
+    @ApiResponses(value = {
+            @ApiResponse(code = 401, message = "Authentication failed"),
+            @ApiResponse(code = 500, message = "Generic error, see the response message")
+    })
+    public String updateFolderOnDocument(@ApiParam("{controller.mycustomcontroller}") @RequestBody String updateFolderOnDocumentStr) {
         SecurityContext securityContext = createSystemSecurityContext();
         return AppContext.withSecurityContext(securityContext, () -> {
             XmlMapper xmlMapper = new XmlMapper();
