@@ -69,8 +69,8 @@ pipelines:
             - IMAGE="torbenmerrald/wfmarchive"
             - VERSION="${BITBUCKET_BUILD_NUMBER}"
             - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
-            - docker build -t ${IMAGE}:{VERSION} .
-            - docker tag ${IMAGE}:{VERSION} {IMAGE}:latest
+            - docker build -t ${IMAGE}:${VERSION} .
+            - docker tag ${IMAGE}:${VERSION} ${IMAGE}:latest
             - docker image push ${IMAGE}
           services:
             - docker
