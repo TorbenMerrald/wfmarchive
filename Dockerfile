@@ -14,6 +14,8 @@ ENV SQL_DBNAME ${SQL_DBNAME}
 ENV SQL_HOSTNAME ${SQL_HOSTNAME}
 ENV SQL_PORT ${SQL_PORT}
 
+EXPOSE 8080
+
 CMD java -Dspring.profiles.active=docker -Dapp.home=/opt/wfmarchive-home -jar /opt/wfmarchive/app.jar
 
 
