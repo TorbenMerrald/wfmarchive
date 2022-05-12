@@ -2,8 +2,8 @@ package dk.bpas.wfmarchive.web.controllers.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dk.bpas.wfmarchive.entity.DocumentFields;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiParam;
+import io.swagger.annotations.*;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,20 +11,82 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
+import java.util.UUID;
 
 @RestController
 @Api(description = "API used to archive and retrieve documents from WFM Archive")
 class DocumentsRestController {
 
-    @PostMapping(value = "/documents",
+    @PostMapping(value = "/documents/{archive}",
             consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE},
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public boolean documents(
-            @ApiParam(value = "Archive to store file in", name = "Archive", type = "String", example = "A10") @RequestPart("archive") String archive,
-            @ApiParam(value = "Fields and corresponding values as JSON", name = "Field values", type = "ObjectMapper", example = "{}") @RequestPart("metadata") ObjectMapper json,
-            @ApiParam(value = "File to archive", name = "File") @RequestPart("file") @Valid @NotNull @NotBlank MultipartFile file) {
+    @ApiOperation("Add a new document to the archive")
+    public boolean adddocument(
+            @ApiParam(value = "Archive to store file in", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "Fields and corresponding values as JSON", name = "metadata", type = "ObjectMapper", example = "{}") @RequestPart("metadata") ObjectMapper json,
+            @ApiParam(value = "File to archive", name = "file") @RequestPart("file") @Valid @NotNull @NotBlank MultipartFile file) {
         return true;
     }
 
+    @GetMapping(value = "/documents/{archive}/{guid}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    @ResponseBody
+    @ApiOperation("Retrieve a specific document from the archive")
+    public boolean getdocument(
+            @ApiParam(value = "Archive from where to retrieve the document", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "GUID of the document", name = "guid", type = "String", example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid) {
+        return true;
+    }
+
+    @GetMapping(value = "/documents/{archive}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    @ApiOperation("Retrieve a list of documents from a specific folder from the archive")
+    public boolean getdocuments(
+            @ApiParam(value = "Archive from where to retrieve the document", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "Retrieves all documents in the folderpath", name = "folderpath", type = "String", required = true, example = "VENDOR/4711") @RequestParam("folderpath") String guid,
+            @ApiParam(value = "You can filter on documenttype", name = "documenttype", type = "String", example = "Invoice") @RequestParam("documenttype") String documenttype,
+            @ApiParam(value = "From date in the format yyyyMMdd", name = "fromdate", example = "20200201") @RequestParam("fromdate") @DateTimeFormat(pattern = "yyyyMMdd") LocalDate fromdate,
+            @ApiParam(value = "To date in the format yyyyMMdd", name = "todate", example = "20220430") @RequestParam("todate") @DateTimeFormat(pattern = "yyyyMMdd") LocalDate todate
+    ) {
+
+        return true;
+    }
+
+    @DeleteMapping(value = "/documents/{archive}/{guid}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    @ApiOperation("Permanently delete a document from the archive")
+    public boolean deletedocument(
+            @ApiParam(value = "Archive from where to delete the document", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "GUID of the document", name = "guid", type = "String", example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid) {
+        return true;
+    }
+
+    @PatchMapping(value = "/documents/{archive}/{guid}}",
+            consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE},
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    @ApiOperation(value = "Update specified fields on an existing document in the archive", response = CropDto.class)
+    public boolean updatedocument(
+            @ApiParam(value = "Archive where the document is stored", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "GUID of the document", name = "guid", type = "String", example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid,
+            @ApiParam(value = "JSON with fields who need to be updated", required = true, name = "metadata") @RequestPart("metadata") @Valid @NotNull @NotBlank String json) {
+        return true;
+    }
+
+    // Nedenstående er et eksempel på, hvordan Swagger dokumentationen kan få tilføjet retur eksempler - Kan udvides under implementeringen
+
+    @ApiModel("Crop")
+    public class CropDto {
+
+        @ApiModelProperty(name = "Unique guid", position = 1, example = "7aaee0e2-6884-4fd7-ba63-21d76723dce2")
+        public UUID id;
+        @ApiModelProperty(name = "Unique code", position = 2, example = "squ")
+        public String code;
+        @ApiModelProperty(name = "Unique name", position = 3, example = "Squash")
+        public String name;
+        @ApiModelProperty(position = 4, example = "Cucurbita pepo L.")
+        public String description;
+    }
 }
+
