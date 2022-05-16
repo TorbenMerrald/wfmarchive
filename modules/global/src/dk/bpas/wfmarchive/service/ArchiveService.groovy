@@ -11,22 +11,37 @@ public interface ArchiveService {
     String NAME = "wfmarchive_ArchiveService"
 
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType)
+
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData)
+
     def PollIntegrationTablesForDocuments(String tenant, String database, String nRows)
 
     def UpdateFolder(String database, String fileId)
+
     def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId)
+
     def UpdateFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId)
+
     def DeleteDocument(def database, ObjectId objectId)
-    def getMetadataFromXmlFile(FolderPolling folderPolling, File xml)
+
+    def getMetadataFromXmlFile(String tenant, FolderPolling folderPolling, File xml)
+
     Document getMetadataFromJson(String json, DocumentType documentType)
+
     Document getMetadataFromJson(String json)
+
     def RecalculateAllFolders(String tenant, String database)
+
     def CalculateFolderOnSelectedDocuments(String tenant, String databaseName, String documentTypeName, String existsFieldName)
+
     def CalculateFolderOnExistingDocuments(String tenant, String databaseName, String existsFieldName, String notExistsStampFieldName)
+
     def StartDocumentOnPostProcess(String tenant, String database, String archive, String barcode, String preprocess, String workflow)
+
     def StartDocumentOnPostProcess(String tenant, String database, String fileId, String preprocess, String workflow)
+
     def StartDocumentOnPostProcess(String tenant, String database, String documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
+
     def StartDocumentOnPostProcess(String tenant, String database, DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
 
     def PollChangeWorkflowTable(String tenant, String database, String nRows)

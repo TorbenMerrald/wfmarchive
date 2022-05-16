@@ -52,7 +52,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                 .query('select e from cubasdbmt$Tenant e')
                 .list()
 
-        tenantList.each { Tenant tenantEntity ->
+        tenantList.each {Tenant tenantEntity ->
 
             // Polling over all databases for this tenants
             def databaseList = dataManager.load(Database.class)
@@ -60,7 +60,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                     .parameter("tenant", tenantEntity.name)
                     .list()
 
-            databaseList.each { Database database->
+            databaseList.each {Database database ->
 
                 if (database.isRunFolderAgents) {
                     log.info("Folder polling for tenant: ${tenantEntity.name}, database: ${database.name}")
@@ -92,7 +92,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
         folderPollingList.each {FolderPolling folderPolling ->
 
-            log.debug("${ folderPolling.name } - ${ folderPolling.fromFolder }")
+            log.debug("${folderPolling.name} - ${folderPolling.fromFolder}")
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(folderPolling.database.name)
 
@@ -113,7 +113,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                             File xmlFile = new File(doneFile.getCanonicalPath().replace(".xml.done", ".xml"))
                             log.debug(xmlFile.toString())
                             // Mapping the fields from the xml file to the documenttype fields
-                            Document metaData = archiveService.getMetadataFromXmlFile(folderPolling, xmlFile)
+                            Document metaData = archiveService.getMetadataFromXmlFile(tenant, folderPolling, xmlFile)
 
                             String attachmentFile = xmlService.getAttachmentFileFromXmlFile(xmlFile)
 
@@ -127,7 +127,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                             }
 
                             if (!pdfFile.exists()) {
-                                throw new RuntimeException("The file ${ attachmentFile } does not exist")
+                                throw new RuntimeException("The file ${attachmentFile} does not exist")
                             }
 
                             String contentType = tika.detect(pdfFile)
@@ -158,7 +158,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                             EmailInfo emailInfo = EmailInfoBuilder.create()
                                     .setAddresses("support@bpas.dk")
                                     .setCaption("XML Folderpolling failed")
-                                    .setBody("XML Folderpolling failed for folder ${ doneFile.getParent() } - Please inspect the folder" + "\r\n" + e.getMessage())
+                                    .setBody("XML Folderpolling failed for folder ${doneFile.getParent()} - Please inspect the folder" + "\r\n" + e.getMessage())
                                     .build()
 
                             emailerAPI.sendEmailAsync(emailInfo)
@@ -194,7 +194,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                 .query('select e from cubasdbmt$Tenant e')
                 .list()
 
-        tenantList.each { Tenant tenantEntity ->
+        tenantList.each {Tenant tenantEntity ->
 
             // Polling over all databases for this tenants
             def databaseList = dataManager.load(Database.class)
@@ -202,7 +202,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                     .parameter("tenant", tenantEntity.name)
                     .list()
 
-            databaseList.each { Database database->
+            databaseList.each {Database database ->
 
                 if (database.isRunFolderAgents) {
                     log.info("Cleaning up old files for tenant: ${tenantEntity.name}, database: ${database.name}")
@@ -233,7 +233,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
         folderPollingList.each {FolderPolling folderPolling ->
 
-            log.debug("Deleting old files for ${ folderPolling.name } - ${ folderPolling.fromFolder }")
+            log.debug("Deleting old files for ${folderPolling.name} - ${folderPolling.fromFolder}")
 
             Date oldestAllowedFileDate = DateUtils.addDays(new Date(), -1 * olderThanDays); //minus days from current date
             File targetDir = new File(path)

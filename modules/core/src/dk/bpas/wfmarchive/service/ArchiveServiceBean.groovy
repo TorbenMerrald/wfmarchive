@@ -759,7 +759,7 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
     @Override
-    def getMetadataFromXmlFile(FolderPolling folderPolling, File xml) {
+    def getMetadataFromXmlFile(String tenant, FolderPolling folderPolling, File xml) {
 
         String decimalFormatStr = folderPolling.mapping.xml.decimalFormat.getId()
         String dateFormatStr = folderPolling.mapping.xml.dateFormat.getId()
@@ -790,7 +790,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             mapping.documenttype.documentfields.each {DocumentFields documentField ->
 
-                MappingFields mappingFields = getMappedField(mapping, documentField)
+                MappingFields mappingFields = getMappedField(tenant, mapping, documentField)
 
                 if (mappingFields) {
                     // Mapping was found
@@ -865,11 +865,12 @@ public class ArchiveServiceBean implements ArchiveService {
                 .toInstant());
     }
 
-    private MappingFields getMappedField(Mapping mapping, DocumentFields documentField) {
+    private MappingFields getMappedField(String tenant, Mapping mapping, DocumentFields documentField) {
 
         def list = dataManager.load(MappingFields.class)
-                .query('select e from wfmarchive_MappingFields e where e.mapping = :mapping and e.documentfield = :documentfield')
+                .query('select e from wfmarchive_MappingFields e where e.tenantId = :tenant and e.mapping = :mapping and e.documentfield = :documentfield')
                 .view("mappingFields-view")
+                .parameter('tenant', tenant)
                 .parameter('mapping', mapping)
                 .parameter('documentfield', documentField)
                 .list()
