@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://restMappingFieldsEdit.caption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.restmappingfields">
+    <data>
+        <instance id="restMappingFieldsDc"
+                  class="dk.bpas.wfmarchive.entity.RestMappingFields">
+            <view extends="_local">
+                <property name="restMapping" view="_minimal"/>
+                <property name="restFields" view="_minimal">
+                    <property name="field"/>
+                </property>
+                <property name="documentfield" view="_minimal"/>
+            </view>
+            <loader id="restMappingFieldsDl"/>
+        </instance>
+        <collection id="restfieldsCol" class="dk.bpas.wfmarchive.entity.RestFields" view="restFields-view">
+            <loader id="restfieldsDl" cacheable="true">
+                <query>
+                    <![CDATA[select e from wfmarchive_RestFields e]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.rest = :parentRest</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
+        <collection id="documentFieldsDc" class="dk.bpas.wfmarchive.entity.DocumentFields" view="documentFields-view">
+            <loader id="documentFieldsDl" cacheable="true">
+                <query>
+                    <![CDATA[select e from wfmarchive_DocumentFields e ]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.documenttype = :parentDocumenttype</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="restMappingFieldsDc">
+            <column width="350px">
+                <lookupPickerField id="restFieldsField" property="restFields" optionsContainer="restfieldsCol">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </lookupPickerField>
+                <textField id="fixedField" property="fixed"/>
+                <lookupPickerField id="documentfieldField" property="documentfield" optionsContainer="documentFieldsDc">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </lookupPickerField>
+            </column>
+        </form>
+        <hbox id="editActions" spacing="true">
+            <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
+            <button id="closeBtn" action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

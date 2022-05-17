@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://restFieldsBrowse.caption"
+        focusComponent="restFieldsTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.restfields">
+    <data readOnly="true">
+        <collection id="restFieldsCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.RestFields">
+            <view extends="_local">
+                <property name="rest" view="_minimal"/>
+            </view>
+            <loader id="restFieldsCollectionDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_RestFields e]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.rest = :rest</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
+                </query>
+
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="restFieldsTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="restFieldsTable"
+                dataLoader="restFieldsCollectionDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="restFieldsTable"
+                    width="100%"
+                    dataContainer="restFieldsCollectionDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+            </actions>
+            <columns>
+                <column id="tenantId"/>
+                <column id="field"/>
+                <column id="testvalue"/>
+                <column id="rest"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="restFieldsTable.create"/>
+                <button id="editBtn" action="restFieldsTable.edit"/>
+                <button id="removeBtn" action="restFieldsTable.remove"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

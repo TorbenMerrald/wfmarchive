@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
+import com.haulmont.chile.core.annotations.NamePattern;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
@@ -9,6 +10,7 @@ import javax.validation.constraints.NotNull;
         @Index(name = "IDX_WFMARCHIVE_REST_FIELDS", columnList = "TENANT_ID, REST_ID, FIELD")
 })
 @Entity(name = "wfmarchive_RestFields")
+@NamePattern("%s|field")
 public class RestFields extends StandardTenantEntity {
     private static final long serialVersionUID = -7045596577537334876L;
 

@@ -23,5 +23,7 @@
         <class>dk.bpas.wfmarchive.entity.DatabaseAccessRole</class>
         <class>dk.bpas.wfmarchive.entity.Rest</class>
         <class>dk.bpas.wfmarchive.entity.RestFields</class>
+        <class>dk.bpas.wfmarchive.entity.RestMapping</class>
+        <class>dk.bpas.wfmarchive.entity.RestMappingFields</class>
     </persistence-unit>
 </persistence>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://restMappingEdit.caption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.restmapping">
+    <data>
+        <instance id="restMappingDc"
+                  class="dk.bpas.wfmarchive.entity.RestMapping">
+            <view extends="_local">
+                <property name="rest" view="_minimal"/>
+                <property name="documenttype" view="_minimal"/>
+                <property name="restmappingfields" view="_minimal">
+                    <property name="fixed"/>
+                    <property name="restFields" view="_minimal"/>
+                    <property name="documentfield" view="_minimal"/>
+                </property>
+            </view>
+            <loader/>
+            <collection id="restmappingfieldsDc" property="restmappingfields"/>
+        </instance>
+        <collection id="restDc" class="dk.bpas.wfmarchive.entity.Rest" view="rest-view">
+            <loader id="restDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_Rest e where e.database = :database ]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="documenttypeDc" class="dk.bpas.wfmarchive.entity.DocumentType" view="documentType-view">
+            <loader id="documentTypeDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_DocumentType e where e.database = :database]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="restMappingDc">
+            <column width="350px">
+                <textField id="nameField" property="name"/>
+                <pickerField id="restField" property="rest">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+                <pickerField id="documenttypeField" property="documenttype">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+            </column>
+        </form>
+        <groupBox id="restmappingfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/RestMapping.restmappingfields">
+            <table id="restmappingfieldsTable" dataContainer="restmappingfieldsDc" width="100%" height="200px">
+                <actions>
+                    <action id="create" type="create"/>
+                    <action id="edit" type="edit"/>
+                    <action id="remove" type="remove"/>
+                </actions>
+                <columns>
+                    <column id="fixed"/>
+                    <column id="restFields"/>
+                    <column id="documentfield"/>
+                </columns>
+                <buttonsPanel>
+                    <button action="restmappingfieldsTable.create"/>
+                    <button action="restmappingfieldsTable.edit"/>
+                    <button action="restmappingfieldsTable.remove"/>
+                </buttonsPanel>
+            </table>
+        </groupBox>
+        <hbox id="editActions" spacing="true">
+            <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
+            <button id="closeBtn" action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

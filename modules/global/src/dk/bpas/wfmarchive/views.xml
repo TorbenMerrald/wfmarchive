@@ -135,4 +135,14 @@
             <property name="field"/>
         </property>
     </view>
+    <view entity="wfmarchive_RestMappingFields" name="restMappingFields-view" extends="_local">
+        <property name="restMapping" view="_minimal"/>
+        <property name="restFields" view="_minimal">
+            <property name="field"/>
+        </property>
+        <property name="documentfield" view="_minimal"/>
+    </view>
+    <view entity="wfmarchive_RestFields" name="restFields-view" extends="_local">
+        <property name="rest" view="_minimal"/>
+    </view>
 </views>

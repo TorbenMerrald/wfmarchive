@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://restMappingBrowse.caption"
+        focusComponent="restMappingTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.restmapping">
+    <data readOnly="true">
+        <collection id="restMappingCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.RestMapping">
+            <view extends="_local">
+                <property name="rest" view="_minimal"/>
+                <property name="documenttype" view="_minimal"/>
+                <property name="restmappingfields" view="_minimal">
+                    <property name="fixed"/>
+                    <property name="restFields" view="_minimal"/>
+                    <property name="documentfield" view="_minimal"/>
+                </property>
+            </view>
+            <loader id="restMappingCollectionDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_RestMapping e where e.database = :database]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="restMappingTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="restMappingTable"
+                dataLoader="restMappingCollectionDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="restMappingTable"
+                    width="100%"
+                    dataContainer="restMappingCollectionDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+            </actions>
+            <columns>
+                <column id="tenantId"/>
+                <column id="name"/>
+                <column id="rest"/>
+                <column id="documenttype"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="restMappingTable.create"/>
+                <button id="editBtn" action="restMappingTable.edit"/>
+                <button id="removeBtn" action="restMappingTable.remove"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>
