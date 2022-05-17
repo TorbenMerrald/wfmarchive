@@ -21,5 +21,7 @@
         <class>dk.bpas.wfmarchive.entity.UserDatabase</class>
         <class>dk.bpas.wfmarchive.entity.ExtUser</class>
         <class>dk.bpas.wfmarchive.entity.DatabaseAccessRole</class>
+        <class>dk.bpas.wfmarchive.entity.Rest</class>
+        <class>dk.bpas.wfmarchive.entity.RestFields</class>
     </persistence-unit>
 </persistence>

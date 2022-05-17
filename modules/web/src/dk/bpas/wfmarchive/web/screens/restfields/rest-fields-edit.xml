@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://restFieldsEdit.caption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.restfields">
+    <data>
+        <instance id="restFieldsDc"
+                  class="dk.bpas.wfmarchive.entity.RestFields">
+            <view extends="_local">
+                <property name="rest" view="_minimal"/>
+            </view>
+            <loader/>
+        </instance>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="restFieldsDc">
+            <column width="350px">
+                <textField id="fieldField" property="field"/>
+                <textField id="testvalueField" property="testvalue"/>
+            </column>
+        </form>
+        <hbox id="editActions" spacing="true">
+            <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
+            <button id="closeBtn" action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

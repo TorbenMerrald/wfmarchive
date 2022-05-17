@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://restEdit.caption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.rest">
+    <data>
+        <instance id="restDc"
+                  class="dk.bpas.wfmarchive.entity.Rest">
+            <view extends="_local">
+                <property name="database" view="_minimal"/>
+                <property name="restfields" view="_minimal">
+                    <property name="field"/>
+                    <property name="testvalue"/>
+                </property>
+            </view>
+            <loader/>
+            <collection id="restfieldsDc" property="restfields"/>
+        </instance>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="restDc">
+            <column width="350px">
+                <textField id="nameField" property="name"/>
+                <textField id="descriptionField" property="description"/>
+                <lookupField id="decimalFormatField" property="decimalFormat"/>
+                <lookupField id="dateFormatField" property="dateFormat"/>
+            </column>
+        </form>
+        <groupBox id="restfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Rest.restfields">
+            <table id="restfieldsTable" dataContainer="restfieldsDc" width="100%" height="200px">
+                <actions>
+                    <action id="create" type="create"/>
+                    <action id="edit" type="edit"/>
+                    <action id="remove" type="remove"/>
+                </actions>
+                <columns>
+                    <column id="field"/>
+                    <column id="testvalue"/>
+                </columns>
+                <buttonsPanel>
+                    <button action="restfieldsTable.create"/>
+                    <button action="restfieldsTable.edit"/>
+                    <button action="restfieldsTable.remove"/>
+                </buttonsPanel>
+            </table>
+        </groupBox>
+        <hbox id="editActions" spacing="true">
+            <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
+            <button id="closeBtn" action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

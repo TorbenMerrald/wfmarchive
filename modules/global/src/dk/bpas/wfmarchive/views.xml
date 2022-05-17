@@ -128,4 +128,11 @@
         <property name="database" view="_minimal"/>
         <property name="role" view="_minimal"/>
     </view>
+    <view entity="wfmarchive_Rest" name="rest-view" extends="_local">
+        <property name="database" view="_minimal"/>
+        <property name="restfields" view="_minimal">
+            <property name="testvalue"/>
+            <property name="field"/>
+        </property>
+    </view>
 </views>

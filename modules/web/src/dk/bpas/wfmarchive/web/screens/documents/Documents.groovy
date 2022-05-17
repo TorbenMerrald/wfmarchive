@@ -177,6 +177,7 @@ class Documents extends Screen {
             documentsDataGridStartonflow.setVisible(false)
         }
 
+
         // Feltet skal først vises hvis et søgefelt vælges
         searchParam.setVisible(false)
 
@@ -261,6 +262,9 @@ class Documents extends Screen {
                 log.debug(json.dump())
 
                 def database = json.database
+                if (!database) {
+                    database = json.archive
+                }
                 def view = json.view
                 def filter = json.filter
 
@@ -269,7 +273,7 @@ class Documents extends Screen {
                 filterParam.setValue(filter.toMapString())
                 searchParam.setValue("")
 
-                log.info("Viewing document - json - Database ${ database } - View ${ view } - Filter - ${ filterObject.toMapString() }")
+                log.info("Viewing document - json - Database ${database} - View ${view} - Filter - ${filterObject.toMapString()}")
 
                 filterObject = filter
 
@@ -279,18 +283,22 @@ class Documents extends Screen {
                 log.debug(event.dump())
 
                 def database = event.getParams().get("database")
+                if (!database) {
+                    database = event.getParams().get("archive")
+                }
                 def view = event.getParams().get("view")
 
-                log.debug("Database: ${ database }, View: ${ view }")
+                log.debug("Database/Archive: ${database}, View: ${view}")
 
                 def filter = [:]
                 event.getParams().each {param ->
                     if (!(param.key in ['database', 'view'])) {
+                        // Here we define the actual Mongo fieldnames
                         filter.put(param.key.replace('_', '.'), param.value)
                     }
                 }
 
-                log.debug("Filter: ${ filter.toMapString() }")
+                log.debug("Filter: ${filter.toMapString()}")
 
                 databaseParam.setValue(database)
                 keyParam.setValue(view)
@@ -299,7 +307,7 @@ class Documents extends Screen {
 
                 filterObject = filter
 
-                log.info("Viewing document - params - Database ${ database } - Key ${ view } - Filter - ${ filterObject.toMapString() }")
+                log.info("Viewing document - params - Database ${database} - Key ${view} - Filter - ${filterObject.toMapString()}")
 
             }
 
@@ -380,7 +388,7 @@ class Documents extends Screen {
                         break
                 }
 
-             fieldPicker.setOptionsMap(searchableFields)
+                fieldPicker.setOptionsMap(searchableFields)
 
             }
 
@@ -555,7 +563,7 @@ class Documents extends Screen {
                 boolean searchHit = false
 
                 doc.mongoFields.each {field ->
-                    log.info("Field ${ field.name }: value: ${ field.value }")
+                    log.info("Field ${field.name}: value: ${field.value}")
                     entity.setValue(field.name, field.value)
                 }
 

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://restBrowse.caption"
+        focusComponent="restTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.rest">
+    <data readOnly="true">
+        <collection id="restCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.Rest">
+            <view extends="_local">
+                <property name="database" view="_minimal"/>
+            </view>
+            <loader id="restCollectionDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_Rest e where e.database = :database order by e.name]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="restTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="restTable"
+                dataLoader="restCollectionDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="restTable"
+                    width="100%"
+                    dataContainer="restCollectionDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="remove" type="remove"/>
+            </actions>
+            <columns>
+                <column id="tenantId"/>
+                <column id="name"/>
+                <column id="description"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="restTable.create"/>
+                <button id="editBtn" action="restTable.edit"/>
+                <button id="removeBtn" action="restTable.remove"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

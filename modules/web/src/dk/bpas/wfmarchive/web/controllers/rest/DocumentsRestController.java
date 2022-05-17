@@ -41,11 +41,12 @@ class DocumentsRestController {
 
     @GetMapping(value = "/documents/{archive}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @ApiOperation("Retrieve a list of documents from a specific folder from the archive")
+    @ApiOperation("Retrieve a list of documents from a specific folder from the archive - all metadata for each document is returned")
     public boolean getdocuments(
             @ApiParam(value = "Archive from where to retrieve the document", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
-            @ApiParam(value = "Retrieves all documents in the folderpath", name = "folderpath", type = "String", required = true, example = "VENDOR/4711") @RequestParam("folderpath") String guid,
-            @ApiParam(value = "You can filter on documenttype", name = "documenttype", type = "String", example = "Invoice") @RequestParam("documenttype") String documenttype,
+            @ApiParam(value = "Retrieves all documents in the folder name", name = "name", type = "String", required = true, example = "VENDOR") @RequestParam("name") String name,
+            @ApiParam(value = "Retrieves all documents in the folder key", name = "key", type = "String", required = true, example = "4711") @RequestParam("key") String key,
+            @ApiParam(value = "You can filter on one or more documenttypes - Separate documenttypes with ;", name = "documenttypes", type = "String", example = "Invoice;EDIInvoice") @RequestParam("documenttypes") String documenttypes,
             @ApiParam(value = "From date in the format yyyyMMdd", name = "fromdate", example = "20200201") @RequestParam("fromdate") @DateTimeFormat(pattern = "yyyyMMdd") LocalDate fromdate,
             @ApiParam(value = "To date in the format yyyyMMdd", name = "todate", example = "20220430") @RequestParam("todate") @DateTimeFormat(pattern = "yyyyMMdd") LocalDate todate
     ) {
