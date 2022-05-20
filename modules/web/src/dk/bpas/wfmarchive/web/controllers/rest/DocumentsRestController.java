@@ -18,32 +18,35 @@ import java.util.UUID;
 @Api(description = "API used to archive and retrieve documents from WFM Archive")
 class DocumentsRestController {
 
-    @PostMapping(value = "/documents/{archive}",
+    @PostMapping(value = "/documents/{tenant}/{archive}",
             consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE},
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @ApiOperation("Add a new document to the archive")
+    @ApiOperation("Add a new document")
     public boolean adddocument(
-            @ApiParam(value = "Archive to store file in", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
-            @ApiParam(value = "Fields and corresponding values as JSON", name = "metadata", type = "ObjectMapper", example = "{}") @RequestPart("metadata") ObjectMapper json,
-            @ApiParam(value = "File to archive", name = "file") @RequestPart("file") @Valid @NotNull @NotBlank MultipartFile file) {
+            @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
+            @ApiParam(value = "Archive to store file in", name = "archive", type = "String", required = true, example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "Fields and corresponding values as JSON", name = "metadata", required = true, type = "ObjectMapper", example = "{}") @RequestPart("metadata") ObjectMapper json,
+            @ApiParam(value = "File to archive", name = "file", required = true) @RequestPart("file") @Valid @NotNull @NotBlank MultipartFile file) {
         return true;
     }
 
-    @GetMapping(value = "/documents/{archive}/{guid}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    @GetMapping(value = "/documents/{tenant}/{archive}/{guid}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     @ResponseBody
-    @ApiOperation("Retrieve a specific document from the archive")
+    @ApiOperation("Retrieve a specific document")
     public boolean getdocument(
-            @ApiParam(value = "Archive from where to retrieve the document", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
-            @ApiParam(value = "GUID of the document", name = "guid", type = "String", example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid) {
+            @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
+            @ApiParam(value = "Archive from where to retrieve the document", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "GUID of the document", name = "guid", type = "String", required = true, example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid) {
         return true;
     }
 
-    @GetMapping(value = "/documents/{archive}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/documents/{tenant}/{archive}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @ApiOperation("Retrieve a list of documents from a specific folder from the archive - all metadata for each document is returned")
+    @ApiOperation("Retrieve a list of documents from a specific folder - all metadata for each document is returned")
     public boolean getdocuments(
-            @ApiParam(value = "Archive from where to retrieve the document", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
+            @ApiParam(value = "Archive from where to retrieve the document", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
             @ApiParam(value = "Retrieves all documents in the folder name", name = "name", type = "String", required = true, example = "VENDOR") @RequestParam("name") String name,
             @ApiParam(value = "Retrieves all documents in the folder key", name = "key", type = "String", required = true, example = "4711") @RequestParam("key") String key,
             @ApiParam(value = "You can filter on one or more documenttypes - Separate documenttypes with ;", name = "documenttypes", type = "String", example = "Invoice;EDIInvoice") @RequestParam("documenttypes") String documenttypes,
@@ -54,23 +57,25 @@ class DocumentsRestController {
         return true;
     }
 
-    @DeleteMapping(value = "/documents/{archive}/{guid}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(value = "/documents/{tenant}/{archive}/{guid}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @ApiOperation("Permanently delete a document from the archive")
+    @ApiOperation("Permanently delete a document")
     public boolean deletedocument(
-            @ApiParam(value = "Archive from where to delete the document", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
-            @ApiParam(value = "GUID of the document", name = "guid", type = "String", example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid) {
+            @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
+            @ApiParam(value = "Archive from where to delete the document", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "GUID of the document", name = "guid", type = "String", required = true, example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid) {
         return true;
     }
 
-    @PatchMapping(value = "/documents/{archive}/{guid}}",
+    @PatchMapping(value = "/documents/{tenant}/{archive}/{guid}}",
             consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE},
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @ApiOperation(value = "Update specified fields on an existing document in the archive", response = CropDto.class)
     public boolean updatedocument(
-            @ApiParam(value = "Archive where the document is stored", name = "archive", type = "String", example = "A10") @PathVariable("archive") String archive,
-            @ApiParam(value = "GUID of the document", name = "guid", type = "String", example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid,
+            @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
+            @ApiParam(value = "Archive where the document is stored", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "GUID of the document", name = "guid", type = "String", required = true, example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid,
             @ApiParam(value = "JSON with fields who need to be updated", required = true, name = "metadata") @RequestPart("metadata") @Valid @NotNull @NotBlank String json) {
         return true;
     }
