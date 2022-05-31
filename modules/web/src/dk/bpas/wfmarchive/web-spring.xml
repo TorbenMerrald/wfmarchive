@@ -37,6 +37,7 @@
                        value="dk.bpas.wfmarchive.service.DeadLetterMonitorService"/>
                 <entry key="wfmarchive_CopyDatabaseService" value="dk.bpas.wfmarchive.service.CopyDatabaseService"/>
                 <entry key="wfmarchive_RegistrationService" value="dk.bpas.wfmarchive.service.RegistrationService"/>
+                <entry key="wfmarchive_RestMappingService" value="dk.bpas.wfmarchive.service.RestMappingService"/>
             </map>
         </property>
 
