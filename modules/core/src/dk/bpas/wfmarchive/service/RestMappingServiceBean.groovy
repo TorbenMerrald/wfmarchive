@@ -1,23 +1,21 @@
 package dk.bpas.wfmarchive.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import com.google.gson.JsonElement
-import com.google.gson.JsonParser
+import com.haulmont.cuba.core.entity.FileDescriptor
 import com.haulmont.cuba.core.global.DataManager
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.RestMapping
 import dk.bpas.wfmarchive.entity.RestMappingFields
-import dk.bpas.wfmarchive.pojos.rest.DocumentRequest
-import dk.bpas.wfmarchive.pojos.rest.DocumentResponse
+import dk.bpas.wfmarchive.pojos.rest.AddDocumentResponse
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service
 
+
 import javax.inject.Inject
-import java.net.http.HttpResponse
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.LocalDate
@@ -33,7 +31,7 @@ public class RestMappingServiceBean implements RestMappingService {
     DataManager dataManager
 
     @Override
-    public DocumentResponse adddocument(String tenant, String archive, DocumentRequest parameters) {
+    public String adddocument(String tenant, String archive, String documenttype, String mapping, String metadata, FileDescriptor file) {
 
 
         /*    UriComponents uriComponents = UriComponentsBuilder.fromHttpUrl(request.getRequestURL().toString())
@@ -44,27 +42,35 @@ public class RestMappingServiceBean implements RestMappingService {
 
 
             if (!isTenantValid(tenant)) {
-                throw new RestAPIException("The archive: ${archive} in tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
+                throw new RestAPIException("The tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
             }
 
             if (!isArchiveValid(tenant, archive)) {
                 throw new RestAPIException("The archive: ${archive} in tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
             }
 
-            if (!isDocumenttype(tenant, archive, parameters.documenttype)) {
-                throw new RestAPIException("The documenttype ${parameters.documenttype} in the archive: ${archive} in tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
+            if (!isDocumenttype(tenant, archive, documenttype)) {
+                throw new RestAPIException("The documenttype ${documenttype} in the archive: ${archive} in tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
             }
 
-            if (!isMapping(tenant, archive, parameters.mapping)) {
-                throw new RestAPIException("The mapping ${parameters.mapping} in the archive: ${archive} in tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
+            if (!isMapping(tenant, archive, mapping)) {
+                throw new RestAPIException("The mapping ${mapping} in the archive: ${archive} in tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
             }
 
+            ObjectMapper objectMapper = new ObjectMapper();
+            AddDocumentResponse addDocumentResponse = new AddDocumentResponse();
+            addDocumentResponse.tenant = tenant;
+            addDocumentResponse.archive = archive;
+            addDocumentResponse.documentid = "1234";
+            addDocumentResponse.status = true;
+
+            return objectMapper.writeValueAsString(addDocumentResponse)
 
         } catch (Exception ex) {
-            throw ex;
+            throw new RestAPIException(ex.getMessage(), "Exception occurred", HttpStatus.BAD_REQUEST);
         }
 
-        return new DocumentResponse(id: "123", message: "document created")
+
     }
 
     @Override

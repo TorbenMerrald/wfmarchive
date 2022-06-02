@@ -233,6 +233,7 @@ configure(webModule) {
         compile(globalModule)
         compile('io.springfox:springfox-swagger-ui:2.10.5')
         compile('io.springfox:springfox-swagger2:2.9.2')
+        compile('org.springframework:spring-oxm:5.3.20')
     }
 
     task webArchive(type: Zip) {

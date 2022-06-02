@@ -28,11 +28,23 @@ public class SwaggerConfig {
         parameterBuilder.name("Authorization")
                 .modelRef(new ModelRef("string"))
                 .parameterType("header")
-                .description("Input using: 'Bearer token'")
+                .defaultValue("Bearer <token>")
+                .description("Input using: 'Bearer token' - replace <token> with correct token")
                 .required(true)
                 .build();
         List<Parameter> parameters = new ArrayList<>();
         parameters.add(parameterBuilder.build());
+
+        ParameterBuilder parameterBuilderAccept = new ParameterBuilder();
+        parameterBuilderAccept.name("Accept")
+                .modelRef(new ModelRef("string"))
+                .parameterType("header")
+                .defaultValue("application/json")
+                .description("JSON or XML representation")
+                .required(true)
+                .build();
+
+        parameters.add(parameterBuilderAccept.build());
 
         return new Docket(DocumentationType.SWAGGER_2)
                 .apiInfo(apiInfo())

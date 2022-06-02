@@ -14,6 +14,16 @@
 
     <bean id="swaggerConfig" class="dk.bpas.wfmarchive.web.rest.swagger.SwaggerConfig"/>
 
+    <!-- Returning correct error messages i customized REST API -->
+    <mvc:view-resolvers>
+        <mvc:content-negotiation>
+            <mvc:default-views>
+                <bean class="org.springframework.web.servlet.view.json.MappingJackson2JsonView"/>
+            </mvc:default-views>
+        </mvc:content-negotiation>
+    </mvc:view-resolvers>
+    
+
     <!-- Define a base package for your controllers-->
     <context:component-scan base-package="dk.bpas.wfmarchive.web.controllers"/>
 
