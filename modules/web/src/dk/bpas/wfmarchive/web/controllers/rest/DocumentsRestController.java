@@ -59,7 +59,7 @@ class DocumentsRestController {
             @ApiParam(value = "File to archive", name = "file") @RequestParam("file") MultipartFile file) {
 
         FileDescriptor fd = createFileDescriptor(file.getOriginalFilename(), file.getSize());
-        saveFileDescriptor(fd);
+        // saveFileDescriptor(fd);
 
         return restMappingService.adddocument(tenant, archive, documenttype, mapping, metadata, fd);
 

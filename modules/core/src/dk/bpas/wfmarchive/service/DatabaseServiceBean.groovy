@@ -160,6 +160,60 @@ public class DatabaseServiceBean implements DatabaseService {
 
 
     @Override
+    def isDatabaseValid(String tenant, String database) {
+
+        authentication.begin()
+
+        Transaction tx = persistence.createTransaction()
+
+        try {
+
+            EntityManager em = persistence.getEntityManager()
+
+            // Get the current user, so that we only retrieve databases which this user has access to
+            User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+
+            def isUserAdmin = false
+            currentUser.userRoles.each {
+                if (it.roleName == "system-full-access") {
+                    log.info("The user is member of the system-full-access role")
+                    isUserAdmin = true
+                }
+            }
+
+            Query query
+
+            def currentUserTenant = tenantProvider.getCurrentUserTenantId()
+            log.info("TenantId for current user: ${currentUserTenant}")
+
+            if (isUserAdmin) {
+                log.info("We are logged in using the global admin user - retrieve ALL databases")
+                query = em.createQuery('SELECT d FROM wfmarchive_Database d where d.name=:database', Database.class)
+                query.setParameter("database", database)
+            } else {
+                log.info("Only retrieve databases which the current user has access to")
+                query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.name=:database', Database.class)
+                query.setParameter("database", database)
+                query.setParameter("currentUser", currentUser)
+            }
+
+            def resultList = query.getResultList()
+
+            return resultList.size() > 0
+
+
+        } catch (Exception ex) {
+
+            throw ex
+
+        } finally {
+
+            tx.end()
+            authentication.end()
+        }
+    }
+
+    @Override
     Database getFirstDatabase() {
         authentication.begin()
 

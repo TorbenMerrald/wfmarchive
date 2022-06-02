@@ -1,9 +1,12 @@
 package dk.bpas.wfmarchive.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.entity.FileDescriptor
 import com.haulmont.cuba.core.global.DataManager
+import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
+import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.RestMapping
@@ -29,6 +32,8 @@ public class RestMappingServiceBean implements RestMappingService {
 
     @Inject
     DataManager dataManager
+    @Inject
+    DatabaseService databaseService
 
     @Override
     public String adddocument(String tenant, String archive, String documenttype, String mapping, String metadata, FileDescriptor file) {
@@ -184,21 +189,40 @@ public class RestMappingServiceBean implements RestMappingService {
     }
 
     private boolean isTenantValid(String tenant) {
-        return true
-    }
 
-    private boolean isArchiveValid(String tenant, String archive) {
+        def list = dataManager.load(Tenant.class)
+                .query('select e from cubasdbmt$Tenant e where e.tenantId = :tenant')
+                .parameter('tenant', tenant)
+                .list()
 
-        if (archive.equals("debug")) {
-            return false
-        } else {
+        if (list) {
             return true
+        } else {
+            return false
         }
 
     }
 
+    private boolean isArchiveValid(String tenant, String archive) {
+
+        return databaseService.isDatabaseValid(tenant, archive)
+
+    }
+
     private boolean isDocumenttype(String tenant, String archive, String documenttype) {
-        return true
+
+        def list = dataManager.load(DocumentType.class)
+                .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant')
+        // TODO Vælg korrekt query til validering af dette
+                .parameter('tenant', tenant)
+                .list()
+
+        if (list) {
+            return true
+        } else {
+            return false
+        }
+
     }
 
     private boolean isMapping(String tenant, String archive, String mapping) {
