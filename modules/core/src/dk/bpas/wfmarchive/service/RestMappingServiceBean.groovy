@@ -1,13 +1,17 @@
 package dk.bpas.wfmarchive.service
 
+import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.entity.FileDescriptor
 import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.UserSessionSource
+import com.haulmont.cuba.security.entity.User
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FieldType
+import dk.bpas.wfmarchive.entity.Mapping
 import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.RestMapping
 import dk.bpas.wfmarchive.entity.RestMappingFields
@@ -34,6 +38,8 @@ public class RestMappingServiceBean implements RestMappingService {
     DataManager dataManager
     @Inject
     DatabaseService databaseService
+    @Inject
+    UserSessionSource userSessionSource
 
     @Override
     public String adddocument(String tenant, String archive, String documenttype, String mapping, String metadata, FileDescriptor file) {
@@ -47,20 +53,25 @@ public class RestMappingServiceBean implements RestMappingService {
 
 
             if (!isTenantValid(tenant)) {
-                throw new RestAPIException("The tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
+                User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+                throw new RestAPIException("The tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the tenant", "", HttpStatus.BAD_REQUEST)
             }
 
             if (!isArchiveValid(tenant, archive)) {
-                throw new RestAPIException("The archive: ${archive} in tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
+
+                User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+                throw new RestAPIException("The archive: <${archive}> in tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the archive", "", HttpStatus.BAD_REQUEST)
             }
 
             if (!isDocumenttype(tenant, archive, documenttype)) {
-                throw new RestAPIException("The documenttype ${documenttype} in the archive: ${archive} in tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
+                throw new RestAPIException("The documenttype ${documenttype} in the archive: ${archive} in tenant: ${tenant} does not exist", "", HttpStatus.BAD_REQUEST)
             }
 
             if (!isMapping(tenant, archive, mapping)) {
-                throw new RestAPIException("The mapping ${mapping} in the archive: ${archive} in tenant: ${tenant} is not valid", "", HttpStatus.BAD_REQUEST)
+                throw new RestAPIException("The mapping ${mapping} in the archive: ${archive} in tenant: ${tenant} does not exist", "", HttpStatus.BAD_REQUEST)
             }
+
+            isMetaDataValidJson(metadata)
 
             ObjectMapper objectMapper = new ObjectMapper();
             AddDocumentResponse addDocumentResponse = new AddDocumentResponse();
@@ -72,7 +83,7 @@ public class RestMappingServiceBean implements RestMappingService {
             return objectMapper.writeValueAsString(addDocumentResponse)
 
         } catch (Exception ex) {
-            throw new RestAPIException(ex.getMessage(), "Exception occurred", HttpStatus.BAD_REQUEST);
+            throw new RestAPIException(ex.getMessage(), "An exception occurred", HttpStatus.BAD_REQUEST);
         }
 
 
@@ -190,12 +201,12 @@ public class RestMappingServiceBean implements RestMappingService {
 
     private boolean isTenantValid(String tenant) {
 
-        def list = dataManager.load(Tenant.class)
+        def tenantValid = dataManager.load(Tenant.class)
                 .query('select e from cubasdbmt$Tenant e where e.tenantId = :tenant')
                 .parameter('tenant', tenant)
                 .list()
 
-        if (list) {
+        if (tenantValid) {
             return true
         } else {
             return false
@@ -211,13 +222,14 @@ public class RestMappingServiceBean implements RestMappingService {
 
     private boolean isDocumenttype(String tenant, String archive, String documenttype) {
 
-        def list = dataManager.load(DocumentType.class)
-                .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant')
-        // TODO Vælg korrekt query til validering af dette
+        def documentTypeValid = dataManager.load(DocumentType.class)
+                .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :documenttype')
                 .parameter('tenant', tenant)
+                .parameter('database', archive)
+                .parameter('documenttype', documenttype)
                 .list()
 
-        if (list) {
+        if (documentTypeValid) {
             return true
         } else {
             return false
@@ -226,6 +238,30 @@ public class RestMappingServiceBean implements RestMappingService {
     }
 
     private boolean isMapping(String tenant, String archive, String mapping) {
-        return true
+        def mapValid = dataManager.load(Mapping.class)
+                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
+                .parameter('tenant', tenant)
+                .parameter('database', archive)
+                .parameter('mapping', mapping)
+                .list()
+
+        if (mapValid) {
+            return true
+        } else {
+            return false
+        }
+
+    }
+
+    private boolean isMetaDataValidJson(String metadata) {
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            mapper.readTree(metadata);
+        } catch (RuntimeException e) {
+            throw e;
+        }
+
     }
 }
