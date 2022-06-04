@@ -138,11 +138,25 @@
     <view entity="wfmarchive_RestMappingFields" name="restMappingFields-view" extends="_local">
         <property name="restMapping" view="_minimal"/>
         <property name="restFields" view="_minimal">
-            <property name="field"/>
+            <property name="rest" view="_minimal"/>
         </property>
-        <property name="documentfield" view="_minimal"/>
+        <property name="documentfield" view="_minimal">
+            <property name="required"/>
+            <property name="fieldtype"/>
+        </property>
     </view>
     <view entity="wfmarchive_RestFields" name="restFields-view" extends="_local">
         <property name="rest" view="_minimal"/>
+    </view>
+    <view entity="wfmarchive_RestMapping" name="restMapping-view" extends="_local">
+        <property name="database" view="_minimal"/>
+        <property name="rest" view="_minimal">
+            <property name="dateFormat"/>
+            <property name="decimalFormat"/>
+        </property>
+        <property name="documenttype" view="_minimal">
+            <property name="enabled"/>
+            <property name="documentfields" view="_minimal"/>
+        </property>
     </view>
 </views>

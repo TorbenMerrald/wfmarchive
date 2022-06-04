@@ -44,20 +44,20 @@
         </encoder>
     </appender>
 
- <!--   &lt;!&ndash; https://www.baeldung.com/logback-send-email &ndash;&gt;
-    <appender name="emailAppender" class="ch.qos.logback.classic.net.SMTPAppender">
-        <smtpHost>bpas-dk.mail.protection.outlook.com</smtpHost>
-        &lt;!&ndash; one or more recipients are possible &ndash;&gt;
-        <to>merrald@bpas.dk</to>
-        <from><![CDATA[jem_&_fix_A/S<noreply@jemfix.com>]]></from>
-        <subject>WFMARCHIVE: %logger{20} - %msg</subject>
-        <layout class="ch.qos.logback.classic.PatternLayout">
-            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{35} - %msg%n</pattern>
-        </layout>
-        <cyclicBufferTracker class="ch.qos.logback.core.spi.CyclicBufferTracker">
-            <bufferSize>5</bufferSize>
-        </cyclicBufferTracker>
-    </appender>-->
+    <!--   &lt;!&ndash; https://www.baeldung.com/logback-send-email &ndash;&gt;
+       <appender name="emailAppender" class="ch.qos.logback.classic.net.SMTPAppender">
+           <smtpHost>bpas-dk.mail.protection.outlook.com</smtpHost>
+           &lt;!&ndash; one or more recipients are possible &ndash;&gt;
+           <to>merrald@bpas.dk</to>
+           <from><![CDATA[jem_&_fix_A/S<noreply@jemfix.com>]]></from>
+           <subject>WFMARCHIVE: %logger{20} - %msg</subject>
+           <layout class="ch.qos.logback.classic.PatternLayout">
+               <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{35} - %msg%n</pattern>
+           </layout>
+           <cyclicBufferTracker class="ch.qos.logback.core.spi.CyclicBufferTracker">
+               <bufferSize>5</bufferSize>
+           </cyclicBufferTracker>
+       </appender>-->
 
 
     <appender name="Console" class="ch.qos.logback.core.ConsoleAppender">
@@ -74,7 +74,7 @@
         <appender-ref ref="Console"/>
         <appender-ref ref="File"/>
         <appender-ref ref="Error"/>
-<!--        <appender-ref ref="emailAppender"/>-->
+        <!--        <appender-ref ref="emailAppender"/>-->
     </root>
 
     <!-- Begin CUBA -->
@@ -84,7 +84,7 @@
     <logger name="com.haulmont.cuba.core.sys" level="INFO"/>
 
     <logger name="com.haulmont.cuba.core.sys.CubaDefaultListableBeanFactory" level="WARN"/>
-    
+
     <logger name="com.haulmont.cuba.core.app.scheduling" level="INFO"/>
 
     <logger name="com.haulmont.cuba.web.sys" level="INFO"/>
@@ -96,6 +96,8 @@
     <logger name="com.haulmont.cuba.core.app.LockManager" level="INFO"/>
 
     <!-- End CUBA -->
+
+    <logger name="org.flowable" level="INFO"/>
 
     <logger name="eclipselink" level="WARN"/>
 
@@ -110,7 +112,7 @@
     <logger name="org.activiti" level="INFO"/>
 
     <logger name="org.jgroups" level="INFO"/>
-    
+
     <logger name="freemarker" level="INFO"/>
 
     <logger name="org.thymeleaf.TemplateEngine" level="INFO"/>
@@ -118,8 +120,8 @@
     <logger name="com.zaxxer.hikari" level="INFO"/>
 
     <logger name="org.docx4j" level="WARN"/>
-    
-	<logger name="org.xlsx4j" level="WARN"/>
+
+    <logger name="org.xlsx4j" level="WARN"/>
 
     <logger name="org.apache.fop.apps.FOUserAgent" level="WARN"/>
 

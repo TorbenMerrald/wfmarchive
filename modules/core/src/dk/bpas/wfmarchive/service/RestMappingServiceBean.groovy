@@ -12,8 +12,7 @@ import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FieldType
-import dk.bpas.wfmarchive.entity.Mapping
-import dk.bpas.wfmarchive.entity.MappingFields
+
 import dk.bpas.wfmarchive.entity.RestMapping
 import dk.bpas.wfmarchive.entity.RestMappingFields
 import dk.bpas.wfmarchive.pojos.rest.AddDocumentResponse
@@ -56,8 +55,8 @@ public class RestMappingServiceBean implements RestMappingService {
             isMapping(tenant, archive, mapping)
             isMetaDataValidJson(metadata)
 
-            //    MetaData metaDataObj = getMappedMetadataFields(tenant, archive, mapping, metadata)
-            //    println(metadata.dump())
+            MetaData metaDataObj = getMappedMetadataFields(tenant, archive, mapping, metadata)
+            log.info(metadata.dump())
 
             ObjectMapper objectMapper = new ObjectMapper();
             AddDocumentResponse addDocumentResponse = new AddDocumentResponse();
@@ -80,6 +79,7 @@ public class RestMappingServiceBean implements RestMappingService {
 
         def mapValid = dataManager.load(RestMapping.class)
                 .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
+                .view("restMapping-view")
                 .parameter('tenant', tenant)
                 .parameter('database', archive)
                 .parameter('mapping', mapping)
@@ -107,7 +107,10 @@ public class RestMappingServiceBean implements RestMappingService {
             // Loop over all fields on this documenttype, and see if we have a mapping for that field.
             restMapping.documenttype.documentfields.each {DocumentFields documentField ->
 
-                RestMappingFields restMappedField = getRestMappedField(tenant, restMapping, documentField)
+                // Reload on this level to improve performance
+                DocumentFields reloadedDocumentField = dataManager.reload(documentField, "documentFields-view")
+
+                RestMappingFields restMappedField = getRestMappedField(tenant, restMapping, reloadedDocumentField)
 
                 if (restMappedField) {
                     // Mapping was found
@@ -134,40 +137,40 @@ public class RestMappingServiceBean implements RestMappingService {
                         }
 
                         // Gå i fejl hvis et krævet felt ikke har noget indhold
-                        if (documentField.required && restValue.toString() == "") {
-                            throw new RestAPIException("The required field <${documentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have any value", "Required field", HttpStatus.BAD_REQUEST)
+                        if (reloadedDocumentField.required && restValue.toString() == "") {
+                            throw new RestAPIException("The required field <${reloadedDocumentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have any value", "Required field", HttpStatus.BAD_REQUEST)
                         }
 
-                        switch (documentField.fieldtype) {
+                        switch (reloadedDocumentField.fieldtype) {
                             case FieldType.TEXT:
-                                metaData.put(documentField.name, restValue)
+                                metaData.put(reloadedDocumentField.name, restValue)
                                 break
                             case FieldType.DOUBLE:
-                                metaData.put(documentField.name, decimalFormat.parse(restValue).toDouble())
+                                metaData.put(reloadedDocumentField.name, decimalFormat.parse(restValue).toDouble())
                                 break
                             case FieldType.DATE:
                                 // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
                                 log.debug("Date value:" + restValue.toString())
-                                metaData.put(documentField.name, LocalDate.parse(restValue, fDate))
+                                metaData.put(reloadedDocumentField.name, LocalDate.parse(restValue, fDate))
                                 log.debug("Date value is passed")
                                 break
                             default:
-                                metaData.put(documentField.name, restValue)
+                                metaData.put(reloadedDocumentField.name, restValue)
                                 break
                         }
 
 
                     } catch (RuntimeException ex) {
 
-                        throw new RestAPIException("Unable to parse the metadata field: <${restField}> with value: <${restValue}> for the field <${documentField.name}>", "Parsing error", HttpStatus.BAD_REQUEST)
+                        throw new RestAPIException("Unable to parse the metadata field: <${restField}> with value: <${restValue}> for the field <${reloadedDocumentField.name}>", "Parsing error", HttpStatus.BAD_REQUEST)
 
                     }
 
 
                 } else {
 
-                    if (documentField.required) {
-                        throw new RestAPIException("The required field <${documentField.name}>, is not mapped and therefore does not have any value", "Unmapped field", HttpStatus.BAD_REQUEST)
+                    if (reloadedDocumentField.required) {
+                        throw new RestAPIException("The required field <${reloadedDocumentField.name}>, is not mapped and therefore does not have any value", "Unmapped field", HttpStatus.BAD_REQUEST)
                     }
 
                 }
@@ -190,9 +193,9 @@ public class RestMappingServiceBean implements RestMappingService {
  */
     private RestMappingFields getRestMappedField(String tenant, RestMapping restMapping, DocumentFields documentField) {
 
-        def list = dataManager.load(MappingFields.class)
-                .query('select e from wfmarchive_MappingFields e where e.tenantId = :tenant and e.mapping = :mapping and e.documentfield = :documentfield')
-                .view("mappingFields-view")
+        def list = dataManager.load(RestMappingFields.class)
+                .query('select e from wfmarchive_RestMappingFields e where e.tenantId = :tenant and e.restMapping = :mapping and e.documentfield = :documentfield')
+                .view("restMappingFields-view")
                 .parameter('tenant', tenant)
                 .parameter('mapping', restMapping)
                 .parameter('documentfield', documentField)
@@ -250,7 +253,7 @@ public class RestMappingServiceBean implements RestMappingService {
     }
 
     private void isMapping(String tenant, String archive, String mapping) {
-        def mapValid = dataManager.load(Mapping.class)
+        def mapValid = dataManager.load(RestMapping.class)
                 .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
                 .parameter('tenant', tenant)
                 .parameter('database', archive)
