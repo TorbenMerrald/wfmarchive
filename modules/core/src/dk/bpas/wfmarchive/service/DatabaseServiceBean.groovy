@@ -15,7 +15,10 @@ import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.app.UserSettingService
 import com.haulmont.cuba.security.entity.User
 import dk.bpas.wfmarchive.entity.Database
-import groovy.util.logging.Slf4j;
+import groovy.util.logging.Slf4j
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.cache.CacheManager
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject;
@@ -42,6 +45,9 @@ public class DatabaseServiceBean implements DatabaseService {
 
     @Inject
     TenantProvider tenantProvider
+
+    @Autowired
+    CacheManager cacheManager
 
     @Override
     Database getDatabase(UUID database_id) {
@@ -160,7 +166,17 @@ public class DatabaseServiceBean implements DatabaseService {
 
 
     @Override
+    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
     def isDatabaseValid(String tenant, String database) {
+
+        // Get the current user, so that we only retrieve databases which this user has access to
+        User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+
+        // Trying to cache the result to improve performance
+        //def cacheKey = [currentUser: currentUser, tenant: tenant, database: database]
+        //if (cacheManager.getCache("isdatabasevalid").get(cacheKey) != null) {
+        //    return cacheManager.getCache("isdatabasevalid").get(cacheKey).get();
+        //}
 
         authentication.begin()
 
@@ -170,8 +186,6 @@ public class DatabaseServiceBean implements DatabaseService {
 
             EntityManager em = persistence.getEntityManager()
 
-            // Get the current user, so that we only retrieve databases which this user has access to
-            User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
 
             def isUserAdmin = false
             currentUser.userRoles.each {
@@ -198,6 +212,9 @@ public class DatabaseServiceBean implements DatabaseService {
             }
 
             def resultList = query.getResultList()
+
+            // Cache the result
+            // cacheManager.getCache("isdatabasevalid").put(cacheKey, resultList.size())
 
             return resultList.size() > 0
 

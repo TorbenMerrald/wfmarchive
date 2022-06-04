@@ -155,7 +155,6 @@
             <property name="decimalFormat"/>
         </property>
         <property name="documenttype" view="_minimal">
-            <property name="enabled"/>
             <property name="documentfields" view="_minimal"/>
         </property>
     </view>

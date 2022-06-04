@@ -20,6 +20,7 @@ import dk.bpas.wfmarchive.pojos.rest.MetaData
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.json.HTTP
+import org.springframework.cache.annotation.Cacheable
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service
 
@@ -55,8 +56,8 @@ public class RestMappingServiceBean implements RestMappingService {
             isMapping(tenant, archive, mapping)
             isMetaDataValidJson(metadata)
 
-            MetaData metaDataObj = getMappedMetadataFields(tenant, archive, mapping, metadata)
-            log.info(metadata.dump())
+            def metaDataObj = getMappedMetadataFields(tenant, archive, mapping, metadata)
+            log.info(metaDataObj.dump())
 
             ObjectMapper objectMapper = new ObjectMapper();
             AddDocumentResponse addDocumentResponse = new AddDocumentResponse();
@@ -75,15 +76,9 @@ public class RestMappingServiceBean implements RestMappingService {
     }
 
 
-    private MetaData getMappedMetadataFields(String tenant, String archive, String mapping, String metadata) {
+    private Document getMappedMetadataFields(String tenant, String archive, String mapping, String metadata) {
 
-        def mapValid = dataManager.load(RestMapping.class)
-                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
-                .view("restMapping-view")
-                .parameter('tenant', tenant)
-                .parameter('database', archive)
-                .parameter('mapping', mapping)
-                .list()
+        List<RestMapping> mapValid = getMapping(tenant, archive, mapping)
 
         // The rest mapping definition to be used
         RestMapping restMapping = mapValid[0]
@@ -108,7 +103,7 @@ public class RestMappingServiceBean implements RestMappingService {
             restMapping.documenttype.documentfields.each {DocumentFields documentField ->
 
                 // Reload on this level to improve performance
-                DocumentFields reloadedDocumentField = dataManager.reload(documentField, "documentFields-view")
+                DocumentFields reloadedDocumentField = getDocumentField(documentField)
 
                 RestMappingFields restMappedField = getRestMappedField(tenant, restMapping, reloadedDocumentField)
 
@@ -170,7 +165,7 @@ public class RestMappingServiceBean implements RestMappingService {
                 } else {
 
                     if (reloadedDocumentField.required) {
-                        throw new RestAPIException("The required field <${reloadedDocumentField.name}>, is not mapped and therefore does not have any value", "Unmapped field", HttpStatus.BAD_REQUEST)
+                        throw new RestAPIException("The required field <${reloadedDocumentField.name}>, is not REST mapped. Please map the field so a value can be set", "Unmapped field", HttpStatus.BAD_REQUEST)
                     }
 
                 }
@@ -184,6 +179,23 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
+    @Cacheable("config")
+    public DocumentFields getDocumentField(DocumentFields documentField) {
+        dataManager.reload(documentField, "documentFields-view")
+    }
+
+    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    List<RestMapping> getMapping(String tenant, String archive, String mapping) {
+        def mapValid = dataManager.load(RestMapping.class)
+                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
+                .view("restMapping-view")
+                .parameter('tenant', tenant)
+                .parameter('database', archive)
+                .parameter('mapping', mapping)
+                .list()
+        mapValid
+    }
+
 /**
  * Lookup the defined document field, and see if we have a mapped field
  * @param tenant
@@ -191,7 +203,8 @@ public class RestMappingServiceBean implements RestMappingService {
  * @param documentField
  * @return
  */
-    private RestMappingFields getRestMappedField(String tenant, RestMapping restMapping, DocumentFields documentField) {
+    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    public RestMappingFields getRestMappedField(String tenant, RestMapping restMapping, DocumentFields documentField) {
 
         def list = dataManager.load(RestMappingFields.class)
                 .query('select e from wfmarchive_RestMappingFields e where e.tenantId = :tenant and e.restMapping = :mapping and e.documentfield = :documentfield')
@@ -209,7 +222,8 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
-    private void isTenantValid(String tenant) {
+    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    def isTenantValid(String tenant) {
 
         def tenantValid = dataManager.load(Tenant.class)
                 .query('select e from cubasdbmt$Tenant e where e.tenantId = :tenant')
@@ -223,7 +237,8 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
-    private void isArchiveValid(String tenant, String archive) {
+    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    def isArchiveValid(String tenant, String archive) {
 
         if (!databaseService.isDatabaseValid(tenant, archive)) {
             User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
@@ -232,7 +247,8 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
-    private void isDocumenttype(String tenant, String archive, String documenttype) {
+    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    def isDocumenttype(String tenant, String archive, String documenttype) {
 
         def documentTypeValid = dataManager.load(DocumentType.class)
                 .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :documenttype')
@@ -252,7 +268,8 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
-    private void isMapping(String tenant, String archive, String mapping) {
+    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    def isMapping(String tenant, String archive, String mapping) {
         def mapValid = dataManager.load(RestMapping.class)
                 .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
                 .parameter('tenant', tenant)

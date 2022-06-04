@@ -46,7 +46,7 @@
     <logger name="com.haulmont.cuba.core.sys" level="INFO"/>
 
     <logger name="com.haulmont.cuba.core.sys.CubaDefaultListableBeanFactory" level="WARN"/>
-    
+
     <logger name="com.haulmont.cuba.core.app.scheduling" level="INFO"/>
 
     <logger name="com.haulmont.cuba.web.sys" level="INFO"/>
@@ -58,6 +58,8 @@
     <logger name="com.haulmont.cuba.core.app.LockManager" level="INFO"/>
 
     <!-- End CUBA -->
+
+    <logger name="org.springframework.cache" level="trace"/>
 
     <logger name="org.flowable" level="WARN"/>
 
@@ -74,7 +76,7 @@
     <logger name="org.activiti" level="INFO"/>
 
     <logger name="org.jgroups" level="INFO"/>
-    
+
     <logger name="freemarker" level="INFO"/>
 
     <logger name="org.thymeleaf.TemplateEngine" level="INFO"/>
@@ -82,8 +84,8 @@
     <logger name="com.zaxxer.hikari" level="INFO"/>
 
     <logger name="org.docx4j" level="WARN"/>
-    
-	<logger name="org.xlsx4j" level="WARN"/>
+
+    <logger name="org.xlsx4j" level="WARN"/>
 
     <logger name="org.apache.fop.apps.FOUserAgent" level="WARN"/>
 
