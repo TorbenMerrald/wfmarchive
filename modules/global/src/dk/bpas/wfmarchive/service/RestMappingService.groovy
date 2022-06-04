@@ -11,7 +11,5 @@ public interface RestMappingService {
 
     public String adddocument(String tenant, String archive, String documentype, String mapping, String metadata, FileDescriptor file)
 
-    Document getMappedMetadataFields(String tenant, RestMapping restMapping, ObjectMapper metadata)
-
 
 }

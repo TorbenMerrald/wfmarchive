@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.service
 
 import com.fasterxml.jackson.core.JsonProcessingException
+import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.entity.FileDescriptor
@@ -16,8 +17,10 @@ import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.RestMapping
 import dk.bpas.wfmarchive.entity.RestMappingFields
 import dk.bpas.wfmarchive.pojos.rest.AddDocumentResponse
+import dk.bpas.wfmarchive.pojos.rest.MetaData
 import groovy.util.logging.Slf4j
 import org.bson.Document
+import org.json.HTTP
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service
 
@@ -44,34 +47,17 @@ public class RestMappingServiceBean implements RestMappingService {
     @Override
     public String adddocument(String tenant, String archive, String documenttype, String mapping, String metadata, FileDescriptor file) {
 
-
-        /*    UriComponents uriComponents = UriComponentsBuilder.fromHttpUrl(request.getRequestURL().toString())
-                    .path("/{id}")
-                    .buildAndExpand(entity.getId().toString());*/
-
         try {
 
 
-            if (!isTenantValid(tenant)) {
-                User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
-                throw new RestAPIException("The tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the tenant", "", HttpStatus.BAD_REQUEST)
-            }
-
-            if (!isArchiveValid(tenant, archive)) {
-
-                User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
-                throw new RestAPIException("The archive: <${archive}> in tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the archive", "", HttpStatus.BAD_REQUEST)
-            }
-
-            if (!isDocumenttype(tenant, archive, documenttype)) {
-                throw new RestAPIException("The documenttype ${documenttype} in the archive: ${archive} in tenant: ${tenant} does not exist", "", HttpStatus.BAD_REQUEST)
-            }
-
-            if (!isMapping(tenant, archive, mapping)) {
-                throw new RestAPIException("The mapping ${mapping} in the archive: ${archive} in tenant: ${tenant} does not exist", "", HttpStatus.BAD_REQUEST)
-            }
-
+            isTenantValid(tenant)
+            isArchiveValid(tenant, archive)
+            isDocumenttype(tenant, archive, documenttype)
+            isMapping(tenant, archive, mapping)
             isMetaDataValidJson(metadata)
+
+            //    MetaData metaDataObj = getMappedMetadataFields(tenant, archive, mapping, metadata)
+            //    println(metadata.dump())
 
             ObjectMapper objectMapper = new ObjectMapper();
             AddDocumentResponse addDocumentResponse = new AddDocumentResponse();
@@ -89,8 +75,18 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
-    @Override
-    Document getMappedMetadataFields(String tenant, RestMapping restMapping, ObjectMapper metadata) {
+
+    private MetaData getMappedMetadataFields(String tenant, String archive, String mapping, String metadata) {
+
+        def mapValid = dataManager.load(RestMapping.class)
+                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
+                .parameter('tenant', tenant)
+                .parameter('database', archive)
+                .parameter('mapping', mapping)
+                .list()
+
+        // The rest mapping definition to be used
+        RestMapping restMapping = mapValid[0]
 
         String decimalFormatStr = restMapping.rest.decimalFormat.getId()
         String dateFormatStr = restMapping.rest.dateFormat.getId()
@@ -124,7 +120,12 @@ public class RestMappingServiceBean implements RestMappingService {
                         if (!restMappedField.fixed) {
 
                             restField = restMappedField.restFields.field
-                            restValue = result."${restField}".text()
+
+                            ObjectMapper mapper = new ObjectMapper();
+                            JsonNode result = mapper.readTree(metadata);
+
+                            // See https://mkyong.com/java/jackson-tree-model-example/
+                            restValue = result.path("${restField}").asText()
 
                         } else {
 
@@ -134,7 +135,7 @@ public class RestMappingServiceBean implements RestMappingService {
 
                         // Gå i fejl hvis et krævet felt ikke har noget indhold
                         if (documentField.required && restValue.toString() == "") {
-                            throw new RuntimeException("The required field ${documentField.name} does not have any value")
+                            throw new RestAPIException("The required field <${documentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have any value", "Required field", HttpStatus.BAD_REQUEST)
                         }
 
                         switch (documentField.fieldtype) {
@@ -158,7 +159,7 @@ public class RestMappingServiceBean implements RestMappingService {
 
                     } catch (RuntimeException ex) {
 
-                        throw new RuntimeException("Unable to parse the tag: ${restField} with value: ${restValue} for field ${documentField.name}")
+                        throw new RestAPIException("Unable to parse the metadata field: <${restField}> with value: <${restValue}> for the field <${documentField.name}>", "Parsing error", HttpStatus.BAD_REQUEST)
 
                     }
 
@@ -166,21 +167,27 @@ public class RestMappingServiceBean implements RestMappingService {
                 } else {
 
                     if (documentField.required) {
-                        throw new RuntimeException("The required field ${documentField.name} does not have any value")
+                        throw new RestAPIException("The required field <${documentField.name}>, is not mapped and therefore does not have any value", "Unmapped field", HttpStatus.BAD_REQUEST)
                     }
 
                 }
             }
 
         } else {
-            throw new RuntimeException("There are no mappings defined for this folderpolling")
+            throw new RestAPIException("The specified mapping <${mapping}> was not found", "Invalid mapping", HttpStatus.BAD_REQUEST)
         }
 
         return metaData
 
     }
 
-
+/**
+ * Lookup the defined document field, and see if we have a mapped field
+ * @param tenant
+ * @param restMapping
+ * @param documentField
+ * @return
+ */
     private RestMappingFields getRestMappedField(String tenant, RestMapping restMapping, DocumentFields documentField) {
 
         def list = dataManager.load(MappingFields.class)
@@ -199,28 +206,30 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
-    private boolean isTenantValid(String tenant) {
+    private void isTenantValid(String tenant) {
 
         def tenantValid = dataManager.load(Tenant.class)
                 .query('select e from cubasdbmt$Tenant e where e.tenantId = :tenant')
                 .parameter('tenant', tenant)
                 .list()
 
-        if (tenantValid) {
-            return true
-        } else {
-            return false
+        if (!tenantValid) {
+            User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+            throw new RestAPIException("The tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the tenant", "", HttpStatus.BAD_REQUEST)
         }
 
     }
 
-    private boolean isArchiveValid(String tenant, String archive) {
+    private void isArchiveValid(String tenant, String archive) {
 
-        return databaseService.isDatabaseValid(tenant, archive)
+        if (!databaseService.isDatabaseValid(tenant, archive)) {
+            User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+            throw new RestAPIException("The archive: <${archive}> in tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the archive", "", HttpStatus.BAD_REQUEST)
+        }
 
     }
 
-    private boolean isDocumenttype(String tenant, String archive, String documenttype) {
+    private void isDocumenttype(String tenant, String archive, String documenttype) {
 
         def documentTypeValid = dataManager.load(DocumentType.class)
                 .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :documenttype')
@@ -229,15 +238,18 @@ public class RestMappingServiceBean implements RestMappingService {
                 .parameter('documenttype', documenttype)
                 .list()
 
-        if (documentTypeValid) {
-            return true
+        if (!documentTypeValid) {
+            throw new RestAPIException("The documenttype <${documenttype}> in the archive: <${archive}> in tenant: <${tenant}> does not exist", "", HttpStatus.BAD_REQUEST)
+
         } else {
-            return false
+            if (!documentTypeValid[0].enabled) {
+                throw new RestAPIException("The documenttype <${documenttype}> in the archive: <${archive}> in tenant: <${tenant}> is NOT enabled", "", HttpStatus.BAD_REQUEST)
+            }
         }
 
     }
 
-    private boolean isMapping(String tenant, String archive, String mapping) {
+    private void isMapping(String tenant, String archive, String mapping) {
         def mapValid = dataManager.load(Mapping.class)
                 .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
                 .parameter('tenant', tenant)
@@ -245,15 +257,13 @@ public class RestMappingServiceBean implements RestMappingService {
                 .parameter('mapping', mapping)
                 .list()
 
-        if (mapValid) {
-            return true
-        } else {
-            return false
+        if (!mapValid) {
+            throw new RestAPIException("The mapping <${mapping}> in the archive: <${archive}> in tenant: <${tenant}> does not exist", "", HttpStatus.BAD_REQUEST)
         }
 
     }
 
-    private boolean isMetaDataValidJson(String metadata) {
+    private static void isMetaDataValidJson(String metadata) {
 
         ObjectMapper mapper = new ObjectMapper();
 
