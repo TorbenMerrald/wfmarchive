@@ -44,6 +44,16 @@ public class RestMappingServiceBean implements RestMappingService {
     @Inject
     UserSessionSource userSessionSource
 
+    /**
+     * Called from the REST controller. Add a file to the archive with metadata fields.
+     * @param tenant
+     * @param archive
+     * @param documenttype
+     * @param mapping
+     * @param metadata JSON string of fields and values
+     * @param file
+     * @return
+     */
     @Override
     public String adddocument(String tenant, String archive, String documenttype, String mapping, String metadata, FileDescriptor file) {
 
@@ -57,7 +67,6 @@ public class RestMappingServiceBean implements RestMappingService {
             isMetaDataValidJson(metadata)
 
             def metaDataObj = getMappedMetadataFields(tenant, archive, mapping, metadata)
-            log.info(metaDataObj.dump())
 
             ObjectMapper objectMapper = new ObjectMapper();
             AddDocumentResponse addDocumentResponse = new AddDocumentResponse();
@@ -75,7 +84,15 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
-
+/**
+ * The JSON contained in metadata, with an array of fields and values, are mapped to internally defined document fields.
+ * An error is returned, in case of error.
+ * @param tenant
+ * @param archive
+ * @param mapping
+ * @param metadata JSON string with an array of fields and values
+ * @return
+ */
     private Document getMappedMetadataFields(String tenant, String archive, String mapping, String metadata) {
 
         List<RestMapping> mapValid = getMapping(tenant, archive, mapping)
@@ -179,11 +196,23 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
+    /**
+     * Caching the result, to improve performance
+     * @param documentField
+     * @return
+     */
     @Cacheable("config")
     public DocumentFields getDocumentField(DocumentFields documentField) {
         dataManager.reload(documentField, "documentFields-view")
     }
 
+    /**
+     * Return the mapping and cache the result
+     * @param tenant
+     * @param archive
+     * @param mapping
+     * @return
+     */
     @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
     List<RestMapping> getMapping(String tenant, String archive, String mapping) {
         def mapValid = dataManager.load(RestMapping.class)
@@ -197,7 +226,7 @@ public class RestMappingServiceBean implements RestMappingService {
     }
 
 /**
- * Lookup the defined document field, and see if we have a mapped field
+ * Lookup the defined document field, and see if we have a mapped field. Cache the result
  * @param tenant
  * @param restMapping
  * @param documentField
@@ -222,6 +251,10 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
+    /**
+     * Is the tenant valid for the logged in user. Cache the result
+     * @param tenant
+     */
     @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
     def isTenantValid(String tenant) {
 
@@ -237,6 +270,11 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
+    /**
+     * Is the archive valid for the logged in user. Cache the result
+     * @param tenant
+     * @param archive
+     */
     @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
     def isArchiveValid(String tenant, String archive) {
 
@@ -247,6 +285,12 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
+    /**
+     * Is the documenttype valid. Cache the result.
+     * @param tenant
+     * @param archive
+     * @param documenttype
+     */
     @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
     def isDocumenttype(String tenant, String archive, String documenttype) {
 
@@ -268,6 +312,12 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
+    /**
+     * Is the mapping valid. Cache the result
+     * @param tenant
+     * @param archive
+     * @param mapping
+     */
     @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
     def isMapping(String tenant, String archive, String mapping) {
         def mapValid = dataManager.load(RestMapping.class)
@@ -283,6 +333,10 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
+    /**
+     * Verify that the provided JSON with metadata fields is valid. Return a detailed error message back in case of errors.
+     * @param metadata JSON string with an array of fields and values.
+     */
     private static void isMetaDataValidJson(String metadata) {
 
         ObjectMapper mapper = new ObjectMapper();
