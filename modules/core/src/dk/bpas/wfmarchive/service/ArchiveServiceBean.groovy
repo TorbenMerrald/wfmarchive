@@ -8,8 +8,11 @@ import com.haulmont.cuba.core.EntityManager
 import com.haulmont.cuba.core.Persistence
 import com.haulmont.cuba.core.Query
 import com.haulmont.cuba.core.Transaction
+import com.haulmont.cuba.core.app.FileStorageAPI
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
+import com.haulmont.cuba.core.entity.FileDescriptor
 import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.FileStorageException
 import com.mongodb.BasicDBObject
 import com.mongodb.client.ClientSession
 import com.mongodb.client.MongoCollection
@@ -60,6 +63,7 @@ import static com.mongodb.client.model.Updates.unset;
 @Service(ArchiveService.NAME)
 public class ArchiveServiceBean implements ArchiveService {
 
+
     @Inject
     UniqueNumbersAPI uniqueNumbersAPI
     @Inject
@@ -89,7 +93,17 @@ public class ArchiveServiceBean implements ArchiveService {
     SqlDataService sqlDataService
     @Inject
     DatabaseService databaseService
+    @Inject
+    FileStorageAPI fileStorageAPI
 
+
+    @Override
+    def AddDocument(String tenant, String archive, DocumentType docType, File file, String fileName, String contentType, Document metadata) {
+
+
+        AddDocument(mongoService.getMongoDatabase(archive) as MongoDatabase, docType as DocumentType, new FileInputStream(file), fileName, contentType, metadata)
+
+    }
 
     @Override
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType) {
@@ -210,6 +224,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 .parameter("doctype", documentType)
                 .view("documentType-view")
                 .list()
+
         return docTypeList
     }
 
@@ -268,7 +283,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    @Cacheable(cacheNames = "config", cacheManager = "CaffeineCacheManager", key = "#archivingEvents.id")
+    @Cacheable(cacheNames = "config", key = "#archivingEvents.id")
     def ArchivingEvents getCachedArchivingInstance(ArchivingEvents archivingEvents) {
         ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
         return archivingEventsInstance
@@ -309,7 +324,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    @Cacheable(cacheNames = "config", cacheManager = "CaffeineCacheManager", key = "{#org, #archivingEvents.id, #key}")
+    @Cacheable(cacheNames = "config", key = "{#org, #archivingEvents.id, #key}")
     def getCachedFolderKeys(String org, ArchivingEvents archivingEvents, String key) {
 
         Organization organization

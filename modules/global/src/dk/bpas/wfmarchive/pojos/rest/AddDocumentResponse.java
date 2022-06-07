@@ -8,6 +8,8 @@ public class AddDocumentResponse {
     private String archive;
     private String documentid;
     private Boolean status;
+    private String filename;
+    private String contenttype;
 
     public String getTenant() {
         return tenant;
@@ -39,5 +41,21 @@ public class AddDocumentResponse {
 
     public void setStatus(Boolean status) {
         this.status = status;
+    }
+
+    public String getFilename() {
+        return filename;
+    }
+
+    public void setFilename(String filename) {
+        this.filename = filename;
+    }
+
+    public String getContenttype() {
+        return contenttype;
+    }
+
+    public void setContenttype(String contenttype) {
+        this.contenttype = contenttype;
     }
 }

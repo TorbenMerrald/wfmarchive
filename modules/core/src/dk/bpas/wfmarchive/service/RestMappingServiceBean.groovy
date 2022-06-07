@@ -73,9 +73,9 @@ public class RestMappingServiceBean implements RestMappingService {
 
             def metaDataDocument = getMappedMetadataFields(tenant, archive, mapping, metadata)
 
-            // DocumentType docType = restCachedService.getDocumentType(tenant, archive, documenttype)
+            DocumentType docType = restCachedService.getDocumentType(tenant, archive, documenttype)
 
-            archiveService.AddDocument(tenant, archive, documenttype, file, fileName, contentType, metaDataDocument)
+            archiveService.AddDocument(tenant, archive, docType, file, fileName, contentType, metaDataDocument)
 
             ObjectMapper objectMapper = new ObjectMapper();
             AddDocumentResponse addDocumentResponse = new AddDocumentResponse();

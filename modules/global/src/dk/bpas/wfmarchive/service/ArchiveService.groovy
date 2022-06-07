@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.cuba.core.entity.FileDescriptor
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoDatabase
 import dk.bpas.wfmarchive.entity.DocumentType
@@ -9,6 +10,8 @@ import org.bson.types.ObjectId
 
 public interface ArchiveService {
     String NAME = "wfmarchive_ArchiveService"
+
+    def AddDocument(String tenant, String archive, DocumentType docType, File file, String fileName, String contentType, Document metadata)
 
     def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType)
 

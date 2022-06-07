@@ -38,6 +38,8 @@
                 <entry key="wfmarchive_CopyDatabaseService" value="dk.bpas.wfmarchive.service.CopyDatabaseService"/>
                 <entry key="wfmarchive_RegistrationService" value="dk.bpas.wfmarchive.service.RegistrationService"/>
                 <entry key="wfmarchive_RestMappingService" value="dk.bpas.wfmarchive.service.RestMappingService"/>
+                <entry key="wfmarchive_RestMappingCachedService"
+                       value="dk.bpas.wfmarchive.service.RestCachedService"/>
             </map>
         </property>
 
