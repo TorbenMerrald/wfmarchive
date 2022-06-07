@@ -20,6 +20,7 @@ import dk.bpas.wfmarchive.pojos.rest.MetaData
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.json.HTTP
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service
@@ -43,6 +44,10 @@ public class RestMappingServiceBean implements RestMappingService {
     DatabaseService databaseService
     @Inject
     UserSessionSource userSessionSource
+    @Inject
+    ArchiveService archiveService
+    @Inject
+    RestCachedService restCachedService
 
     /**
      * Called from the REST controller. Add a file to the archive with metadata fields.
@@ -55,30 +60,36 @@ public class RestMappingServiceBean implements RestMappingService {
      * @return
      */
     @Override
-    public String adddocument(String tenant, String archive, String documenttype, String mapping, String metadata, FileDescriptor file) {
+    public String adddocument(String tenant, String archive, String documenttype, String mapping, File file, String fileName, String contentType, String metadata) {
 
         try {
 
 
-            isTenantValid(tenant)
-            isArchiveValid(tenant, archive)
-            isDocumenttype(tenant, archive, documenttype)
-            isMapping(tenant, archive, mapping)
+            restCachedService.isTenantValid(tenant)
+            restCachedService.isArchiveValid(tenant, archive)
+            restCachedService.isDocumenttype(tenant, archive, documenttype)
+            restCachedService.isMapping(tenant, archive, mapping)
             isMetaDataValidJson(metadata)
 
-            def metaDataObj = getMappedMetadataFields(tenant, archive, mapping, metadata)
+            def metaDataDocument = getMappedMetadataFields(tenant, archive, mapping, metadata)
+
+            // DocumentType docType = restCachedService.getDocumentType(tenant, archive, documenttype)
+
+            archiveService.AddDocument(tenant, archive, documenttype, file, fileName, contentType, metaDataDocument)
 
             ObjectMapper objectMapper = new ObjectMapper();
             AddDocumentResponse addDocumentResponse = new AddDocumentResponse();
             addDocumentResponse.tenant = tenant;
             addDocumentResponse.archive = archive;
             addDocumentResponse.documentid = "1234";
+            addDocumentResponse.filename = fileName;
+            addDocumentResponse.contenttype = contentType;
             addDocumentResponse.status = true;
 
             return objectMapper.writeValueAsString(addDocumentResponse)
 
         } catch (Exception ex) {
-            throw new RestAPIException(ex.getMessage(), "An exception occurred", HttpStatus.BAD_REQUEST);
+            throw ex;
         }
 
 
@@ -95,7 +106,7 @@ public class RestMappingServiceBean implements RestMappingService {
  */
     private Document getMappedMetadataFields(String tenant, String archive, String mapping, String metadata) {
 
-        List<RestMapping> mapValid = getMapping(tenant, archive, mapping)
+        List<RestMapping> mapValid = restCachedService.getMapping(tenant, archive, mapping)
 
         // The rest mapping definition to be used
         RestMapping restMapping = mapValid[0]
@@ -120,9 +131,9 @@ public class RestMappingServiceBean implements RestMappingService {
             restMapping.documenttype.documentfields.each {DocumentFields documentField ->
 
                 // Reload on this level to improve performance
-                DocumentFields reloadedDocumentField = getDocumentField(documentField)
+                DocumentFields reloadedDocumentField = restCachedService.getDocumentField(documentField)
 
-                RestMappingFields restMappedField = getRestMappedField(tenant, restMapping, reloadedDocumentField)
+                RestMappingFields restMappedField = restCachedService.getRestMappedField(tenant, restMapping, reloadedDocumentField)
 
                 if (restMappedField) {
                     // Mapping was found
@@ -196,142 +207,6 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
-    /**
-     * Caching the result, to improve performance
-     * @param documentField
-     * @return
-     */
-    @Cacheable("config")
-    public DocumentFields getDocumentField(DocumentFields documentField) {
-        dataManager.reload(documentField, "documentFields-view")
-    }
-
-    /**
-     * Return the mapping and cache the result
-     * @param tenant
-     * @param archive
-     * @param mapping
-     * @return
-     */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
-    List<RestMapping> getMapping(String tenant, String archive, String mapping) {
-        def mapValid = dataManager.load(RestMapping.class)
-                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
-                .view("restMapping-view")
-                .parameter('tenant', tenant)
-                .parameter('database', archive)
-                .parameter('mapping', mapping)
-                .list()
-        mapValid
-    }
-
-/**
- * Lookup the defined document field, and see if we have a mapped field. Cache the result
- * @param tenant
- * @param restMapping
- * @param documentField
- * @return
- */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
-    public RestMappingFields getRestMappedField(String tenant, RestMapping restMapping, DocumentFields documentField) {
-
-        def list = dataManager.load(RestMappingFields.class)
-                .query('select e from wfmarchive_RestMappingFields e where e.tenantId = :tenant and e.restMapping = :mapping and e.documentfield = :documentfield')
-                .view("restMappingFields-view")
-                .parameter('tenant', tenant)
-                .parameter('mapping', restMapping)
-                .parameter('documentfield', documentField)
-                .list()
-
-        if (list) {
-            return list[0]
-        } else {
-            return null
-        }
-
-    }
-
-    /**
-     * Is the tenant valid for the logged in user. Cache the result
-     * @param tenant
-     */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
-    def isTenantValid(String tenant) {
-
-        def tenantValid = dataManager.load(Tenant.class)
-                .query('select e from cubasdbmt$Tenant e where e.tenantId = :tenant')
-                .parameter('tenant', tenant)
-                .list()
-
-        if (!tenantValid) {
-            User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
-            throw new RestAPIException("The tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the tenant", "", HttpStatus.BAD_REQUEST)
-        }
-
-    }
-
-    /**
-     * Is the archive valid for the logged in user. Cache the result
-     * @param tenant
-     * @param archive
-     */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
-    def isArchiveValid(String tenant, String archive) {
-
-        if (!databaseService.isDatabaseValid(tenant, archive)) {
-            User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
-            throw new RestAPIException("The archive: <${archive}> in tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the archive", "", HttpStatus.BAD_REQUEST)
-        }
-
-    }
-
-    /**
-     * Is the documenttype valid. Cache the result.
-     * @param tenant
-     * @param archive
-     * @param documenttype
-     */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
-    def isDocumenttype(String tenant, String archive, String documenttype) {
-
-        def documentTypeValid = dataManager.load(DocumentType.class)
-                .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :documenttype')
-                .parameter('tenant', tenant)
-                .parameter('database', archive)
-                .parameter('documenttype', documenttype)
-                .list()
-
-        if (!documentTypeValid) {
-            throw new RestAPIException("The documenttype <${documenttype}> in the archive: <${archive}> in tenant: <${tenant}> does not exist", "", HttpStatus.BAD_REQUEST)
-
-        } else {
-            if (!documentTypeValid[0].enabled) {
-                throw new RestAPIException("The documenttype <${documenttype}> in the archive: <${archive}> in tenant: <${tenant}> is NOT enabled", "", HttpStatus.BAD_REQUEST)
-            }
-        }
-
-    }
-
-    /**
-     * Is the mapping valid. Cache the result
-     * @param tenant
-     * @param archive
-     * @param mapping
-     */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
-    def isMapping(String tenant, String archive, String mapping) {
-        def mapValid = dataManager.load(RestMapping.class)
-                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
-                .parameter('tenant', tenant)
-                .parameter('database', archive)
-                .parameter('mapping', mapping)
-                .list()
-
-        if (!mapValid) {
-            throw new RestAPIException("The mapping <${mapping}> in the archive: <${archive}> in tenant: <${tenant}> does not exist", "", HttpStatus.BAD_REQUEST)
-        }
-
-    }
 
     /**
      * Verify that the provided JSON with metadata fields is valid. Return a detailed error message back in case of errors.
