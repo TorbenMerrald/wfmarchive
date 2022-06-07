@@ -1,11 +1,12 @@
 package dk.bpas.wfmarchive.web.controllers.rest;
 
 import com.google.common.base.Strings;
+import com.haulmont.addon.restapi.api.exception.RestAPIException;
 import com.haulmont.cuba.core.app.DataService;
 import com.haulmont.cuba.core.entity.FileDescriptor;
-import com.haulmont.cuba.core.global.CommitContext;
-import com.haulmont.cuba.core.global.Metadata;
-import com.haulmont.cuba.core.global.TimeSource;
+import com.haulmont.cuba.core.global.*;
+import com.haulmont.cuba.gui.upload.FileUploadingAPI;
+import com.haulmont.cuba.security.global.UserSession;
 import dk.bpas.wfmarchive.service.RestMappingService;
 import groovy.util.logging.Slf4j;
 import io.swagger.annotations.*;
@@ -25,6 +26,9 @@ import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
@@ -36,17 +40,29 @@ import java.util.UUID;
 @RequestMapping(value = "api/documents", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 class DocumentsRestController {
 
+    protected static final String FILE_UPLOAD_PERMISSION_NAME = "cuba.restApi.fileUpload.enabled";
     private static final Logger log = org.slf4j.LoggerFactory.getLogger(DocumentsRestController.class);
     @Inject
     protected Metadata metadata;
     @Inject
     protected TimeSource timeSource;
-
     @Inject
     protected DataService dataService;
+    @Inject
+    protected UserSessionSource userSessionSource;
+
+    @Inject
+    protected DataManager dataManager;
+
+    @Inject
+    protected FileLoader fileLoader;
+
+    @Inject
+    protected FileUploadingAPI fileUploadingAPI;
 
     @Autowired
     private RestMappingService restMappingService;
+
 
     @ApiOperation("Add a new document")
     @PostMapping(value = "/{tenant}/{archive}")
@@ -56,14 +72,46 @@ class DocumentsRestController {
             @ApiParam(value = "Documenttype", name = "documenttype") @RequestParam String documenttype,
             @ApiParam(value = "Mapping", name = "mapping") @RequestParam(required = false) String mapping,
             @ApiParam(value = "Metadata field values as JSON", name = "metadata") @RequestParam String metadata,
-            @ApiParam(value = "File to archive", name = "file") @RequestParam("file") MultipartFile file) {
+            @ApiParam(value = "File to archive", name = "file") @RequestParam("file") MultipartFile file) throws FileStorageException, IOException {
 
-        FileDescriptor fd = createFileDescriptor(file.getOriginalFilename(), file.getSize());
-        // saveFileDescriptor(fd);
+        // Verify that the upload user's rights are set correctly
+        checkFileUploadPermission();
 
-        return restMappingService.adddocument(tenant, archive, documenttype, mapping, metadata, fd);
+        // Upload the file to the cuba temp area
+        UUID fileId = fileUploadingAPI.createNewFileId();
+        File tempfile = fileUploadingAPI.getFile(fileId);
+        file.transferTo(tempfile);
+
+        return restMappingService.adddocument(tenant, archive, documenttype, mapping, tempfile, file.getOriginalFilename(), file.getContentType(), metadata);
 
     }
+
+    protected void checkFileExists(@Nullable String id) {
+        if (Strings.isNullOrEmpty(id)) {
+            return;
+        }
+        LoadContext<FileDescriptor> ctx = new LoadContext<>(FileDescriptor.class)
+                .setId(UUID.fromString(id));
+        FileDescriptor fileDescriptor = dataManager.load(ctx);
+
+        if (fileDescriptor != null) {
+            log.error("File with id = {} already exists", id);
+            throw new RestAPIException("File already exists",
+                    String.format("File with id = %s already exists", id),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    protected void checkFileUploadPermission() {
+        UserSession userSession = userSessionSource.getUserSession();
+        if (!userSession.isSpecificPermitted(FILE_UPLOAD_PERMISSION_NAME)) {
+            String err = FILE_UPLOAD_PERMISSION_NAME + " is not permitted for user " + userSession.getUser().getLogin();
+            log.warn(err);
+            throw new RestAPIException(err, "File upload is not permitted", HttpStatus.FORBIDDEN);
+        }
+    }
+
+
 
    /* @GetMapping(value = "/documents/{tenant}/{archive}/{guid}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     @ResponseBody
@@ -114,23 +162,6 @@ class DocumentsRestController {
     }
 */
 
-    protected FileDescriptor createFileDescriptor(@Nullable String fileName, long size) {
-        FileDescriptor fd = metadata.create(FileDescriptor.class);
-
-        if (Strings.isNullOrEmpty(fileName)) {
-            fileName = fd.getId().toString();
-        }
-        fd.setName(fileName);
-        fd.setExtension(FilenameUtils.getExtension(fileName));
-        fd.setSize(size);
-        fd.setCreateDate(timeSource.currentTimestamp());
-        return fd;
-    }
-
-    protected void saveFileDescriptor(FileDescriptor fd) {
-        CommitContext commitContext = new CommitContext(Collections.singleton(fd));
-        dataService.commit(commitContext);
-    }
 
 }
 
