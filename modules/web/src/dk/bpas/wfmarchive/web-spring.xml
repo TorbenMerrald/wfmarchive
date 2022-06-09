@@ -40,6 +40,7 @@
                 <entry key="wfmarchive_RestMappingService" value="dk.bpas.wfmarchive.service.RestMappingService"/>
                 <entry key="wfmarchive_RestMappingCachedService"
                        value="dk.bpas.wfmarchive.service.RestCachedService"/>
+                <entry key="wfmarchive_ArchiveCacheService" value="dk.bpas.wfmarchive.service.ArchiveCacheService"/>
             </map>
         </property>
 
