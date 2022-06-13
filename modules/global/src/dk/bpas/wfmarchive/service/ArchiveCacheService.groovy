@@ -10,7 +10,7 @@ public interface ArchiveCacheService {
 
     ArchivingEvents getCachedArchivingInstance(String tenant, String database, ArchivingEvents archivingEvents)
 
-    def getCachedFolderKeys(String org, ArchivingEvents archivingEvents, String key)
+    def getCachedFolderKeys(String tenant, String database, String org, ArchivingEvents archivingEvents, String key)
 
     DocumentType getReloadedDocumentType(String tenant, String database, DocumentType documentType)
 }

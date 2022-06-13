@@ -11,48 +11,38 @@ import java.util.Date;
 
 @NamePattern("%s|key")
 @Table(name = "WFMARCHIVE_FOLDER_KEYS", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS_UNQ", columnList = "FOLDERTYPE_ID, ORGANIZATION_ID, KEY_", unique = true),
+        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS_UNQ", columnList = "TENANT_ID, FOLDERTYPE_ID, ORGANIZATION_ID, KEY_", unique = true),
         @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS", columnList = "TENANT_ID, FOLDERTYPE_ID, KEY_")
 })
 @Entity(name = "wfmarchive_FolderKeys")
 public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, Creatable, TenantEntity {
     private static final long serialVersionUID = 1486770495216989425L;
-
-    @TenantId
-    @Column(name = "TENANT_ID")
-    private String tenantId;
-
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "FOLDERTYPE_ID")
     protected Foldertype foldertype;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ORGANIZATION_ID")
     protected Organization organization;
-
     @NotNull
     @Column(name = "KEY_", nullable = false)
     protected String key;
-
     @Column(name = "DESCRIPTION")
     protected String description;
-
     @Column(name = "UPDATE_TS")
     protected Date updateTs;
-
     @Column(name = "UPDATED_BY", length = 50)
     protected String updatedBy;
-
     @Column(name = "CREATE_TS")
     protected Date createTs;
-
     @Column(name = "CREATED_BY", length = 50)
     protected String createdBy;
-
     @Version
     @Column(name = "VERSION", nullable = false)
     protected Integer version;
+    @TenantId
+    @Column(name = "TENANT_ID")
+    private String tenantId;
 
     public String getTenantId() {
         return tenantId;

@@ -19,12 +19,12 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
     @Inject
     DataManager dataManager
 
-    @Cacheable(cacheNames = "config")
+    @Cacheable(cacheNames = "documenttypestring")
     List<DocumentType> getDocumentType(String tenant, String database, String documentType) {
         List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
                 .query("select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :doctype")
                 .parameter("tenant", tenant)
-                .paramete("database", database)
+                .parameter("database", database)
                 .parameter("doctype", documentType)
                 .view("documentType-view")
                 .list()
@@ -33,20 +33,20 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
     }
 
 
-    // @Cacheable(cacheNames = "config")
+    @Cacheable(cacheNames = "documenttypeobj")
     DocumentType getReloadedDocumentType(String tenant, String database, DocumentType documentType) {
         log.info("***")
         return dataManager.reload(documentType, "documentType-view")
     }
 
-    @Cacheable(cacheNames = "config")
+    @Cacheable(cacheNames = "archivinginstance")
     ArchivingEvents getCachedArchivingInstance(String tenant, String database, ArchivingEvents archivingEvents) {
         ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
         return archivingEventsInstance
     }
 
-    @Cacheable(cacheNames = "config")
-    def getCachedFolderKeys(String org, ArchivingEvents archivingEvents, String key) {
+    @Cacheable(cacheNames = "folderkeys")
+    def getCachedFolderKeys(String tenant, String database, String org, ArchivingEvents archivingEvents, String key) {
 
         Organization organization
 
@@ -56,7 +56,8 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
         if (org) {
             List<Organization> organizationList = dataManager.load(Organization.class)
-                    .query("select e from wfmarchive_Organization e where e.database = :database and e.externalkey = :org")
+                    .query("select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database = :database and e.externalkey = :org")
+                    .parameter("tenant", tenant)
                     .parameter("database", archivingEvents.documenttype.database)
                     .parameter("org", org)
                     .view("organization-view")
@@ -71,7 +72,8 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
             log.info("select folderkeys med org")
 
             folderKeys = dataManager.load(FolderKeys.class)
-                    .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.organization = :organization and e.key = :key")
+                    .query("select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and  e.foldertype = :foldertype and e.organization = :organization and e.key = :key")
+                    .parameter("tenant", tenant)
                     .parameter("foldertype", archivingEvents.foldertype)
                     .parameter("organization", organization)
                     .parameter("key", key)
@@ -83,7 +85,8 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
             log.info("select folderkeys uden org")
 
             folderKeys = dataManager.load(FolderKeys.class)
-                    .query("select e from wfmarchive_FolderKeys e where e.foldertype = :foldertype and e.key = :key")
+                    .query("select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.foldertype = :foldertype and e.key = :key")
+                    .parameter("tenant", tenant)
                     .parameter("foldertype", archivingEvents.foldertype)
                     .parameter("key", key)
                     .view("folderKeys-view")

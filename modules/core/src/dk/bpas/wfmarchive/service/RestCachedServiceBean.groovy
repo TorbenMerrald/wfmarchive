@@ -46,7 +46,7 @@ public class RestCachedServiceBean implements RestCachedService {
      */
 
 
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    @Cacheable(cacheNames = "restmappedfield", keyGenerator = "loggedInUserKeyGenerator")
     RestMappingFields getRestMappedField(String tenant, RestMapping restMapping, DocumentFields documentField) {
 
         log.info("getRestMappedField ${restMapping.rest.name}")
@@ -72,7 +72,7 @@ public class RestCachedServiceBean implements RestCachedService {
      * @param documentField
      * @return
      */
-    @Cacheable(cacheNames = "config")
+    @Cacheable(cacheNames = "documentfield")
     DocumentFields getDocumentField(DocumentFields documentField) {
         log.debug("Reload documentFields")
         dataManager.reload(documentField, "documentFields-view")
@@ -86,7 +86,7 @@ public class RestCachedServiceBean implements RestCachedService {
      * @param mapping
      * @return
      */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    @Cacheable(cacheNames = "restmapping", keyGenerator = "loggedInUserKeyGenerator")
     List<RestMapping> getMapping(String tenant, String archive, String mapping) {
         def mapValid = dataManager.load(RestMapping.class)
                 .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
@@ -103,7 +103,7 @@ public class RestCachedServiceBean implements RestCachedService {
      * Is the tenant valid for the logged in user. Cache the result
      * @param tenant
      */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    @Cacheable(cacheNames = "tenantvalid", keyGenerator = "loggedInUserKeyGenerator")
     def isTenantValid(String tenant) {
 
         def tenantValid = dataManager.load(Tenant.class)
@@ -123,7 +123,7 @@ public class RestCachedServiceBean implements RestCachedService {
      * @param tenant
      * @param archive
      */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    @Cacheable(cacheNames = "archivevalid", keyGenerator = "loggedInUserKeyGenerator")
     def isArchiveValid(String tenant, String archive) {
 
         log.debug("isArchiveValid")
@@ -141,7 +141,7 @@ public class RestCachedServiceBean implements RestCachedService {
      * @param archive
      * @param mapping
      */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    @Cacheable(cacheNames = "ismapping", keyGenerator = "loggedInUserKeyGenerator")
     def isMapping(String tenant, String archive, String mapping) {
         def mapValid = dataManager.load(RestMapping.class)
                 .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
@@ -163,7 +163,7 @@ public class RestCachedServiceBean implements RestCachedService {
      * @param archive
      * @param documenttype
      */
-    @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
+    @Cacheable(cacheNames = "isdocumenttype", keyGenerator = "loggedInUserKeyGenerator")
     def isDocumenttype(String tenant, String archive, String documenttype) {
 
         def documentTypeValid = dataManager.load(DocumentType.class)
@@ -184,7 +184,7 @@ public class RestCachedServiceBean implements RestCachedService {
 
     }
 
-    @Cacheable(cacheNames = "config")
+    @Cacheable(cacheNames = "restdocumenttype")
     DocumentType getDocumentType(String tenant, String archive, String documenttype) {
         def docTypeList = dataManager.load(DocumentType.class)
                 .query("select e from wfmarchive_DocumentType e where e.tenantId=:tenant and e.database.name=:database and e.name = :doctype")

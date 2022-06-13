@@ -254,7 +254,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
                     fsFilesCollection.updateOne(eq("_id", fileId), set("foldersLastCalculated", new Date()))
 
-                    UpdateFolderKeys(archivingEventsInstance, orgValue, keyValue, descrValue)
+                    UpdateFolderKeys(tenant, database, archivingEventsInstance, orgValue, keyValue, descrValue)
 
                 } else {
                     log.warn("Foldername: ${folderName} - No key value for field ${archivingEventsInstance.keyfield.name} in document: ${fileId.toString()}")
@@ -274,11 +274,11 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
 
-    private def UpdateFolderKeys(ArchivingEvents archivingEvents, String org, String key, String description) {
+    private def UpdateFolderKeys(String tenant, String database, ArchivingEvents archivingEvents, String org, String key, String description) {
 
         try {
 
-            def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeys(org, archivingEvents, key)
+            def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeys(tenant, database, org, archivingEvents, key)
 
             if (folderKeys) {
 

@@ -26,7 +26,7 @@ public class ApplicationCacheConfig {
                         .recordStats();
 
         CaffeineCacheManager caffeineCacheManager = new CaffeineCacheManager(
-                "config", "documenttype");
+                "config", "documenttypestring", "documenttypeobj", "archivinginstance", "folderkeys", "restmappedfield", "documentfield", "restmapping", "tenantvalid", "archivevalid", "ismapping", "isdocumenttype", "restdocumenttype");
 
         caffeineCacheManager.setCaffeine(caffeineCacheBuilder);
 
