@@ -19,6 +19,7 @@ import dk.bpas.wfmarchive.pojos.rest.AddDocumentResponse
 import dk.bpas.wfmarchive.pojos.rest.MetaData
 import groovy.util.logging.Slf4j
 import org.bson.Document
+import org.bson.types.ObjectId
 import org.json.HTTP
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.cache.annotation.Cacheable
@@ -75,13 +76,13 @@ public class RestMappingServiceBean implements RestMappingService {
 
             DocumentType docType = restCachedService.getDocumentType(tenant, archive, documenttype)
 
-            archiveService.AddDocument(tenant, archive, docType, file, fileName, contentType, metaDataDocument)
+            ObjectId fileId = archiveService.AddDocument(tenant, archive, docType, file, fileName, contentType, metaDataDocument) as ObjectId
 
             ObjectMapper objectMapper = new ObjectMapper();
             AddDocumentResponse addDocumentResponse = new AddDocumentResponse();
             addDocumentResponse.tenant = tenant;
             addDocumentResponse.archive = archive;
-            addDocumentResponse.documentid = "1234";
+            addDocumentResponse.documentid = fileId;
             addDocumentResponse.filename = fileName;
             addDocumentResponse.contenttype = contentType;
             addDocumentResponse.status = true;
