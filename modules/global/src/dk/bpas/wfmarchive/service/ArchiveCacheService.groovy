@@ -6,11 +6,11 @@ import dk.bpas.wfmarchive.entity.DocumentType;
 public interface ArchiveCacheService {
     String NAME = "wfmarchive_ArchiveCacheService";
 
-    List<DocumentType> getDocumentType(String documentType)
+    List<DocumentType> getDocumentType(String tenant, String database, String documentType)
 
-    ArchivingEvents getCachedArchivingInstance(ArchivingEvents archivingEvents)
+    ArchivingEvents getCachedArchivingInstance(String tenant, String database, ArchivingEvents archivingEvents)
 
     def getCachedFolderKeys(String org, ArchivingEvents archivingEvents, String key)
 
-    DocumentType getReloadedDocumentType(DocumentType documentType)
+    DocumentType getReloadedDocumentType(String tenant, String database, DocumentType documentType)
 }

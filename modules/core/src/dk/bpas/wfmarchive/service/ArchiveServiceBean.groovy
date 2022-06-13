@@ -101,23 +101,23 @@ public class ArchiveServiceBean implements ArchiveService {
     def AddDocument(String tenant, String archive, DocumentType docType, File file, String fileName, String contentType, Document metadata) {
 
 
-        AddDocument(mongoService.getMongoDatabase(archive) as MongoDatabase, docType as DocumentType, new FileInputStream(file), fileName, contentType, metadata)
+        AddDocument(tenant, mongoService.getMongoDatabase(archive) as MongoDatabase, docType as DocumentType, new FileInputStream(file), fileName, contentType, metadata)
 
     }
 
     @Override
-    def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType) {
-        AddDocument(database, documentType, fileInputStream, fileName, contentType, new Document())
+    def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType) {
+        AddDocument(tenant, database, documentType, fileInputStream, fileName, contentType, new Document())
     }
 
     @Override
-    def AddDocument(MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData) {
+    def AddDocument(String tenant, MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData) {
 
         ObjectId fileId
 
         try {
 
-            DocumentType documentTypeInstance = archiveCacheService.getReloadedDocumentType(documentType)
+            DocumentType documentTypeInstance = archiveCacheService.getReloadedDocumentType(tenant, mongoDatabase.getName(), documentType)
 
             metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
             metaData.put("documentType", documentTypeInstance.name)
@@ -137,7 +137,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             // Now see if there are any archiving events to fire
             log.info("update folder")
-            UpdateFolder(documentTypeInstance, fsFilesCollection, fileId)
+            UpdateFolder(tenant, mongoDatabase.name, documentTypeInstance, fsFilesCollection, fileId)
             log.info("finished update folder")
             // See if there is any Post Processing involved
             if (documentTypeInstance.postprocessing) {
@@ -190,7 +190,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    def UpdateFolder(String databaseName, String fileId) {
+    def UpdateFolder(String tenant, String databaseName, String fileId) {
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(databaseName)
         MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
@@ -200,16 +200,16 @@ public class ArchiveServiceBean implements ArchiveService {
 
         String documentType = metaData.getString("documentType")
 
-        UpdateFolder(documentType, fsFilesCollection, new ObjectId(fileId))
+        UpdateFolder(tenant, databaseName, documentType, fsFilesCollection, new ObjectId(fileId))
 
     }
 
-    def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
+    def UpdateFolder(String tenant, String database, String documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
 
-        List<DocumentType> docTypeList = archiveCacheService.getDocumentType(documentType)
+        List<DocumentType> docTypeList = archiveCacheService.getDocumentType(tenant, database, documentType)
 
         if (docTypeList[0]) {
-            UpdateFolder(docTypeList[0], fsFilesCollection, fileId)
+            UpdateFolder(tenant, database, docTypeList[0], fsFilesCollection, fileId)
         } else {
             log.warn("The documenttype ${documentType} was not found - unable to update folder")
         }
@@ -218,7 +218,7 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
 
-    def UpdateFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
+    def UpdateFolder(String tenant, String database, DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId) {
 
         try {
 
@@ -235,7 +235,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 log.debug("Ready to save to folder ... ")
 
-                ArchivingEvents archivingEventsInstance = archiveCacheService.getCa(archivingEvents)
+                ArchivingEvents archivingEventsInstance = archiveCacheService.getCachedArchivingInstance(tenant, database, archivingEvents)
 
                 def folderName = archivingEventsInstance.foldertype.name
                 def keyValueTemp = metaData.get(archivingEventsInstance.keyfield?.name)
@@ -362,7 +362,7 @@ public class ArchiveServiceBean implements ArchiveService {
                         Document metaData = (Document) doc.get("metadata")
                         log.info(metaData.getString("documentType"))
 
-                        UpdateFolder(metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
+                        UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
                         log.info("Folders updated")
 
                         count = count + 1
@@ -425,7 +425,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     Object fileId = doc.getObjectId("_id")
 
-                    UpdateFolder(metaData.getString("documentType"), fsFilesCollection, fileId)
+                    UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, fileId)
 
                     fsFilesCollection.updateOne(doc, new Document('$push', new Document(existsFieldName, true)))
 

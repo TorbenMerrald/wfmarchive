@@ -66,9 +66,11 @@ public class MongoServiceBean implements MongoService {
     @Inject
     private MongoConfig mongoConfig;
 
-    protected MongoClient mongoClient_From
-    protected MongoClient mongoClient_To
+    private static MongoClient mongoClient_From
+    private static MongoClient mongoClient_To
     protected ClientSession clientSession
+    protected ClientSession clientSession_from
+
 
     private static def currentMongoUri
     private static def currentMongoUri_To
@@ -164,15 +166,29 @@ public class MongoServiceBean implements MongoService {
             currentMongoUri_To = mongoConfig.getMongoUri_To()
             currentMongoClient = MongoClients.create(mongoConfig.getMongoUri())
             clientSession = currentMongoClient.startSession()
+            log.info("Finished setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
         }
         return currentMongoClient
+    }
+
+    MongoClient getMongoClientFrom() {
+
+        if (mongoClient_From == null || currentMongoUri != mongoConfig.getMongoUri()) {
+            log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+            // Remember the current Mongo URI, so that we can compare and see whether it has been changed
+            currentMongoUri = mongoConfig.getMongoUri()
+            mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
+            clientSession_from = mongoClient_From.startSession()
+            log.info("Finished setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+        }
+        return mongoClient_From
     }
 
     def getTempFilePathFromMongo(String database, String id) {
 
         try {
 
-            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database)
+            MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database)
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
@@ -203,7 +219,7 @@ public class MongoServiceBean implements MongoService {
 
     MongoDatabase getMongoDatabase(String database) {
         try {
-            return (MongoDatabase) getMongoClient(mongoClient_From).getDatabase(database)
+            return (MongoDatabase) getMongoClientFrom().getDatabase(database)
         }
 
         catch (RuntimeException e) {
@@ -272,7 +288,7 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database);
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files").noCursorTimeout(true)
 
@@ -307,7 +323,7 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database);
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
@@ -369,7 +385,7 @@ public class MongoServiceBean implements MongoService {
 
         try {
 
-            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database);
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
@@ -501,7 +517,7 @@ public class MongoServiceBean implements MongoService {
 
             def countDocuments = 0
 
-            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database);
             MongoCollection mongoFolderCollection = mongoDatabase.getCollection("fs.folders")
             MongoCollection mongoDocumentCollection = mongoDatabase.getCollection("fs.files")
 
@@ -573,7 +589,7 @@ public class MongoServiceBean implements MongoService {
             String fieldName = internalFieldName.replace('metadata.', '')
             internalFieldName = fieldName
 
-            MongoDatabase mongoDatabase = getMongoClient(mongoClient_From).getDatabase(database);
+            MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database);
             MongoCollection mongoDocumentCollection = mongoDatabase.getCollection("fs.files")
 
             def docIterator = mongoDocumentCollection.find(and(exists('metadata.' + fieldName), ne('copyFromInternalToExternal', true))).noCursorTimeout(true).iterator()
@@ -628,10 +644,10 @@ public class MongoServiceBean implements MongoService {
         int nMaxDocuments = nDocuments.toInteger()
         int nCount = 0
 
-        def iterator = getMongoClient(mongoClient_From).getDatabase(FromDatabase).getCollection("fs.files").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
+        def iterator = getMongoClientFrom().getDatabase(FromDatabase).getCollection("fs.files").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
 
         def dbTo = getMongoClient(mongoClient_To).getDatabase(ToDatabase)
-        def dbFrom = getMongoClient(mongoClient_From).getDatabase(FromDatabase)
+        def dbFrom = getMongoClientFrom().getDatabase(FromDatabase)
 
         def collTo = dbTo.getCollection("fs.files")
         def collFrom = dbFrom.getCollection("fs.files")
@@ -649,7 +665,7 @@ public class MongoServiceBean implements MongoService {
             nCount = nCount + 1
         }
 
-        def iteratorFolder = getMongoClient(mongoClient_From).getDatabase(FromDatabase).getCollection("fs.chunks").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
+        def iteratorFolder = getMongoClientFrom().getDatabase(FromDatabase).getCollection("fs.chunks").find(exists("MovedToNewHost", false)).limit(nMaxDocuments).noCursorTimeout(true).iterator()
 
         def collChunksTo = dbTo.getCollection("fs.chunks")
         def collChunksFrom = dbFrom.getCollection("fs.chunks")
@@ -671,7 +687,7 @@ public class MongoServiceBean implements MongoService {
 
         log.info("Starting to count after copying")
 
-        def nRecordsToConvert = getMongoClient(mongoClient_From).getDatabase(FromDatabase).getCollection("fs.files").count()
+        def nRecordsToConvert = getMongoClientFrom().getDatabase(FromDatabase).getCollection("fs.files").count()
 
         log.info("Records to convert: ${nRecordsToConvert}")
 
@@ -679,7 +695,7 @@ public class MongoServiceBean implements MongoService {
 
         log.info("Records to convert: ${nRecordsToConvert}")
 
-        def nRecordsConverted = getMongoClient(mongoClient_To).getDatabase(ToDatabase).getCollection("fs.files").count(eq("convertedFrom", FromDatabase))
+        def nRecordsConverted = getMongoClientFrom().getDatabase(ToDatabase).getCollection("fs.files").count(eq("convertedFrom", FromDatabase))
 
         log.info("Records converted: ${nRecordsConverted}")
 

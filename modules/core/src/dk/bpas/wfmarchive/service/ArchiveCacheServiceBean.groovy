@@ -5,11 +5,13 @@ import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.Organization
+import groovy.util.logging.Slf4j
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
 
+@Slf4j
 @Service(ArchiveCacheService.NAME)
 public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
@@ -18,9 +20,11 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
     DataManager dataManager
 
     @Cacheable(cacheNames = "config")
-    List<DocumentType> getDocumentType(String documentType) {
+    List<DocumentType> getDocumentType(String tenant, String database, String documentType) {
         List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
-                .query("select e from wfmarchive_DocumentType e where e.name = :doctype")
+                .query("select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :doctype")
+                .parameter("tenant", tenant)
+                .paramete("database", database)
                 .parameter("doctype", documentType)
                 .view("documentType-view")
                 .list()
@@ -29,18 +33,19 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
     }
 
 
-    @Cacheable(cacheNames = "config", key = "#documentType.id")
-    DocumentType getReloadedDocumentType(DocumentType documentType) {
+    // @Cacheable(cacheNames = "config")
+    DocumentType getReloadedDocumentType(String tenant, String database, DocumentType documentType) {
+        log.info("***")
         return dataManager.reload(documentType, "documentType-view")
     }
 
-    @Cacheable(cacheNames = "config", key = "#archivingEvents.id")
-    ArchivingEvents getCachedArchivingInstance(ArchivingEvents archivingEvents) {
+    @Cacheable(cacheNames = "config")
+    ArchivingEvents getCachedArchivingInstance(String tenant, String database, ArchivingEvents archivingEvents) {
         ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")
         return archivingEventsInstance
     }
 
-    @Cacheable(cacheNames = "config", key = "{#org, #archivingEvents.id, #key}")
+    @Cacheable(cacheNames = "config")
     def getCachedFolderKeys(String org, ArchivingEvents archivingEvents, String key) {
 
         Organization organization

@@ -245,7 +245,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                         }
                                     }
 
-                                    archiveService.AddDocument(mongoDatabase, documentTypeInstance, is, filename,
+                                    archiveService.AddDocument(tenant, mongoDatabase, documentTypeInstance, is, filename,
                                             contentType, archiveService.getMetadataFromJson(row.WFMVALUES))
 
                                     // Now update the status, so that we know that the file has been migrated

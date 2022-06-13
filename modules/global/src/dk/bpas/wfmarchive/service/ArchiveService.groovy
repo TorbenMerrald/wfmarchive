@@ -13,17 +13,17 @@ public interface ArchiveService {
 
     def AddDocument(String tenant, String archive, DocumentType docType, File file, String fileName, String contentType, Document metadata)
 
-    def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType)
+    def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType)
 
-    def AddDocument(MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData)
+    def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData)
 
     def PollIntegrationTablesForDocuments(String tenant, String database, String nRows)
 
-    def UpdateFolder(String database, String fileId)
+    def UpdateFolder(String tenant, String database, String fileId)
 
-    def UpdateFolder(String documentType, MongoCollection fsFilesCollection, ObjectId fileId)
+    def UpdateFolder(String tenant, String database, String documentType, MongoCollection fsFilesCollection, ObjectId fileId)
 
-    def UpdateFolder(DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId)
+    def UpdateFolder(String tenant, String database, DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId)
 
     def DeleteDocument(def database, ObjectId objectId)
 

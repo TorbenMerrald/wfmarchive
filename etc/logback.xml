@@ -62,6 +62,7 @@
     <logger name="org.springframework.cache" level="trace"/>
 
     <logger name="org.flowable" level="WARN"/>
+    <logger name="org.mongodb" level="WARN"/>
 
     <logger name="eclipselink" level="WARN"/>
 
