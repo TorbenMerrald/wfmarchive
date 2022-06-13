@@ -14,6 +14,9 @@ definitions:
         name: torbenmerrald/wfmarchivedatabase
         username: $DOCKER_USERNAME
         password: $DOCKER_PASSWORD
+    mongo:
+      image:
+        name: mongo
 
 
 image: atlassian/default-image:3
@@ -57,6 +60,20 @@ pipelines:
             - gradle createBitbucketDatabase
           services:
             - mssql
+          artifacts: # defining the artifacts to be passed to each future step.
+            - build/**
+            - deploy/**
+
+      - step:
+          name: test add document
+          image: gradle:5.6.4-jdk11
+          caches:
+            - gradle
+          script:
+            - gradle test
+          services:
+            - mssql
+            - mongo
           artifacts: # defining the artifacts to be passed to each future step.
             - build/**
             - deploy/**
