@@ -1,38 +1,23 @@
 package dk.bpas.wfmarchive.service
 
-import com.fasterxml.jackson.core.JsonProcessingException
+
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
-import com.haulmont.addon.sdbmt.entity.Tenant
-import com.haulmont.cuba.core.entity.FileDescriptor
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.UserSessionSource
-import com.haulmont.cuba.security.entity.User
-import dk.bpas.wfmarchive.entity.Database
-import dk.bpas.wfmarchive.entity.DocumentFields
-import dk.bpas.wfmarchive.entity.DocumentType
-import dk.bpas.wfmarchive.entity.FieldType
-
-import dk.bpas.wfmarchive.entity.RestMapping
-import dk.bpas.wfmarchive.entity.RestMappingFields
+import dk.bpas.wfmarchive.entity.*
 import dk.bpas.wfmarchive.pojos.rest.AddDocumentResponse
-import dk.bpas.wfmarchive.pojos.rest.MetaData
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.types.ObjectId
-import org.json.HTTP
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.cache.annotation.Cacheable
-import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-
 
 import javax.inject.Inject
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-
 
 @Slf4j
 @Service(RestMappingService.NAME)
