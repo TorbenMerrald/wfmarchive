@@ -45,7 +45,9 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
         return archivingEventsInstance
     }
 
-    @Cacheable(cacheNames = "folderkeys")
+    // TODO Når der ikke returneres noget fra denne rutine, og man så umiddelbart efter opretter nøglen, så returnerer cachen ikke noget
+    // TODO skal vi manuelt oprette noget i cachen umiddelbart efter ?
+    //  @Cacheable(cacheNames = "folderkeys")
     def getCachedFolderKeys(String tenant, String database, String org, ArchivingEvents archivingEvents, String key) {
 
         Organization organization
