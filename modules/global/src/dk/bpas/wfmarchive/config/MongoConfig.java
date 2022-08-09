@@ -13,6 +13,10 @@ public interface MongoConfig extends Config {
     @Default("mongodb://localhost:27017")
     String getMongoUri();
 
+    @Property("mongodb.readonly.uri")
+    @Default("mongodb://localhost:27017")
+    String getMongoReadOnlyUri();
+
     @Property("mongodb.migration.uri_to")
     @Default("mongodb://localhost:27017")
     String getMongoUri_To();
