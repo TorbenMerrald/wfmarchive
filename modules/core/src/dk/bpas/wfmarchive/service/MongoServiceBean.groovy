@@ -208,7 +208,7 @@ public class MongoServiceBean implements MongoService {
 
 
             if (!mongoConfig.mongoReadOnlyUri.equalsIgnoreCase("")) {
-                // If a readonly connection has been configured, then use this connection string
+                // If a readonly connection has been configured, then use this connection string -
                 mongoDatabase = getMongoClientReadOnlyFrom().getDatabase(database)
             } else {
                 // Use normal connection string
