@@ -135,6 +135,11 @@ public class ArchiveServiceBean implements ArchiveService {
             MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
             fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
 
+            // Set sortdate on fs.chunks, to be able to use online archive in Atlas
+            MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
+            fsChunksCollection.updateOne(eq("files_id", fileId), set("contentType", metaData.getDate("sortdate")))
+
+
             // Now see if there are any archiving events to fire
             log.info("update folder")
             UpdateFolder(tenant, mongoDatabase.name, documentTypeInstance, fsFilesCollection, fileId)
