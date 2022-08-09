@@ -67,12 +67,15 @@ public class MongoServiceBean implements MongoService {
     private MongoConfig mongoConfig;
 
     private static MongoClient mongoClient_From
+    private static MongoClient mongoClient_ReadOnly
     private static MongoClient mongoClient_To
     protected ClientSession clientSession
+    protected ClientSession clientSession_readonly
     protected ClientSession clientSession_from
 
 
     private static def currentMongoUri
+    private static def currentMongoUri_ReadOnly
     private static def currentMongoUri_To
 
     @Inject
@@ -184,11 +187,33 @@ public class MongoServiceBean implements MongoService {
         return mongoClient_From
     }
 
+    MongoClient getMongoClientReadOnlyFrom() {
+
+        if (mongoClient_ReadOnly == null || currentMongoUri_ReadOnly != mongoConfig.getMongoReadOnlyUri()) {
+            log.info("Setting up a new mongodb readonly connection to: ${mongoConfig.getMongoReadOnlyUri()}")
+            // Remember the current Mongo URI, so that we can compare and see whether it has been changed
+            currentMongoUri_ReadOnly = mongoConfig.getMongoReadOnlyUri()
+            mongoClient_ReadOnly = MongoClients.create(mongoConfig.getMongoReadOnlyUri())
+            clientSession_from = mongoClient_ReadOnly.startSession()
+            log.info("Finished setting up a new mongodb readonly connection to: ${mongoConfig.getMongoReadOnlyUri()}")
+        }
+        return mongoClient_ReadOnly
+    }
+
     def getTempFilePathFromMongo(String database, String id) {
 
         try {
 
-            MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database)
+            MongoDatabase mongoDatabase
+
+
+            if (!mongoConfig.mongoReadOnlyUri.equalsIgnoreCase("")) {
+                // If a readonly connection has been configured, then use this connection string
+                mongoDatabase = getMongoClientReadOnlyFrom().getDatabase(database)
+            } else {
+                // Use normal connection string
+                mongoDatabase = getMongoClientFrom().getDatabase(database)
+            }
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
@@ -197,7 +222,6 @@ public class MongoServiceBean implements MongoService {
             String extension = FilenameUtils.getExtension(doc.getString("filename"))
 
             GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase)
-
 
             File tempFile = File.createTempFile("file-", "." + extension, new File(globalConfig.tempDir))
 
@@ -216,6 +240,7 @@ public class MongoServiceBean implements MongoService {
 
         }
     }
+
 
     MongoDatabase getMongoDatabase(String database) {
         try {
