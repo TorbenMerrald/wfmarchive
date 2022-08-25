@@ -8,6 +8,7 @@ import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.entity.Database
+import dk.bpas.wfmarchive.service.MongoService
 import groovy.sql.Sql
 
 import javax.inject.Inject
@@ -19,8 +20,19 @@ import java.awt.TrayIcon
 @LoadDataBeforeShow
 class DatabaseEdit extends StandardEditor<Database> {
 
+
+    @Inject
+    ISeriesConfig iSeriesConfig
+    @Inject
+    Dialogs dialogs
+
     @Inject
     TextField<String> iseriesLibraryField
+
+    @Inject
+    MongoService mongoService
+    @Inject
+    TextField<String> nameField
 
     @Subscribe
     void onInit(InitEvent event) {
@@ -33,17 +45,17 @@ class DatabaseEdit extends StandardEditor<Database> {
         verify()
     }
 
-    @Inject
-    ISeriesConfig iSeriesConfig
-    @Inject
-    Dialogs dialogs
+    @Subscribe("testMongoConnection")
+    void onTestMongoConnectionClick(Button.ClickEvent event) {
+        verifyMongo()
+    }
 
 
     def verify() {
 
         try {
 
-            Sql.withInstance(iSeriesConfig.jdbcUrl, iSeriesConfig.userName, iSeriesConfig.password, iSeriesConfig.jdbcDriverClassName) { Sql sql ->
+            Sql.withInstance(iSeriesConfig.jdbcUrl, iSeriesConfig.userName, iSeriesConfig.password, iSeriesConfig.jdbcDriverClassName) {Sql sql ->
 
                 String table = iseriesLibraryField.getValue() + "." + iSeriesConfig.documentWorkflowTable
 
@@ -56,6 +68,27 @@ class DatabaseEdit extends StandardEditor<Database> {
                         .show()
 
             }
+
+        } catch (Exception e) {
+
+            dialogs.createMessageDialog()
+                    .withCaption("Error")
+                    .withMessage(e.getMessage())
+                    .show()
+
+        }
+    }
+
+    def verifyMongo() {
+
+        try {
+
+            mongoService.getMongoDatabase(nameField.value)
+
+            dialogs.createMessageDialog()
+                    .withCaption("Information")
+                    .withMessage("Mongo connection verified correctly")
+                    .show()
 
         } catch (Exception e) {
 

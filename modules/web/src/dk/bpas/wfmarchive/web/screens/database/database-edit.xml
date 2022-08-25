@@ -67,6 +67,7 @@
             <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
             <button id="closeBtn" action="windowClose"/>
             <button id="testConnection" caption="msg://testConnection.caption"/>
+            <button id="testMongoConnection" caption="msg://testMongoConnection.caption"/>
         </hbox>
     </layout>
 </window>
