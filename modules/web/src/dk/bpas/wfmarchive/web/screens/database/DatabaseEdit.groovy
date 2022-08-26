@@ -31,6 +31,7 @@ class DatabaseEdit extends StandardEditor<Database> {
 
     @Inject
     MongoService mongoService
+
     @Inject
     TextField<String> nameField
 
@@ -83,11 +84,11 @@ class DatabaseEdit extends StandardEditor<Database> {
 
         try {
 
-            mongoService.getMongoDatabase(nameField.value)
+            def test = mongoService.createIndex(nameField.value)
 
             dialogs.createMessageDialog()
                     .withCaption("Information")
-                    .withMessage("Mongo connection verified correctly")
+                    .withMessage("Mongo connection verified correctly - index created in ${nameField.value}")
                     .show()
 
         } catch (Exception e) {
