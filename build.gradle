@@ -46,7 +46,12 @@ cuba {
     artifact {
         group = 'dk.bpas.wfmarchive'
         version = '1.164'
-        isSnapshot = true
+        if (System.getenv('BITBUCKET_BUILD_NUMBER')) {
+            isSnapshot = false
+            version = version + "." + System.getenv('BITBUCKET_BUILD_NUMBER')
+        } else {
+            isSnapshot = true
+        }
 
     }
 }
