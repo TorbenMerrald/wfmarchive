@@ -32,6 +32,7 @@
                         <textField id="iseriesWfmWorkflowField" property="iseriesWfmWorkflow"/>
                         <textField id="iseriesLibraryField" property="iseriesLibrary"
                         />
+                        <textField id="iseriesTenantLibraryField" property="iseriesTenantLibrary"/>
                     </column>
                 </form>
             </tab>

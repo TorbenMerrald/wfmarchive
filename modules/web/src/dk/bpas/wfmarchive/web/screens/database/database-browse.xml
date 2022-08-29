@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
-        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+<window xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         caption="msg://databaseBrowse.caption"
         focusComponent="databaseTable"
         messagesPack="dk.bpas.wfmarchive.web.screens.database">
@@ -38,6 +38,7 @@
                 <column id="isRunMigrationAgents"/>
                 <column id="isRunIntegrationAgents"/>
                 <column id="iseriesLibrary"/>
+                <column id="iseriesTenantLibrary"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

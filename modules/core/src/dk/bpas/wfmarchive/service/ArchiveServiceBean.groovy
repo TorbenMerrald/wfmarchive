@@ -121,6 +121,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
             metaData.put("documentType", documentTypeInstance.name)
+            metaData.put("documentTypeDescr", documentTypeInstance.description)
 
             GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
             GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
@@ -191,6 +192,7 @@ public class ArchiveServiceBean implements ArchiveService {
             throw new RuntimeException("The database was not found when looking up: tenant ${tenant}, database: ${databaseName}")
         }
 
+        // TODO Formentlig skal thisDatabase.iseriesDocumentIntegrationtable ændres
         documentMigrationService.ExecOnSpecifiedTables(tenant, databaseName, nRows, "false", thisDatabase.iseriesDocumentIntegrationtable, thisDatabase.iseriesDocumentIntegrationblobtable)
 
     }

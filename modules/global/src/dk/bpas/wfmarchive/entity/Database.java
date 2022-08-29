@@ -21,15 +21,12 @@ public class Database extends StandardTenantEntity {
     @NotNull
     @Column(name = "NAME", nullable = false, unique = true)
     protected String name;
-
+    @Column(name = "DESCRIPTION")
+    protected String description;
     @Composition
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "database")
     private List<DatabaseAccessRole> databaseaccess;
-
-    @Column(name = "DESCRIPTION")
-    protected String description;
-
     @JoinTable(name = "WFMARCHIVE_EXT_USER_DATABASE_LINK",
             joinColumns = @JoinColumn(name = "DATABASE_ID"),
             inverseJoinColumns = @JoinColumn(name = "EXT_USER_ID"))
@@ -38,6 +35,9 @@ public class Database extends StandardTenantEntity {
 
     @Column(name = "ISERIES_LIBRARY")
     private String iseriesLibrary;
+
+    @Column(name = "ISERIES_TENANT_LIBRARY")
+    private String iseriesTenantLibrary;
 
     @Column(name = "ISERIES_IS_CONVERT_ALL_TIF_TO_PDF")
     private Boolean iseriesIsConvertAllTifToPdf;
@@ -59,6 +59,14 @@ public class Database extends StandardTenantEntity {
 
     @Column(name = "IS_RUN_FOLDER_AGENTS")
     private Boolean isRunFolderAgents;
+
+    public String getIseriesTenantLibrary() {
+        return iseriesTenantLibrary;
+    }
+
+    public void setIseriesTenantLibrary(String iseriesTenantLibrary) {
+        this.iseriesTenantLibrary = iseriesTenantLibrary;
+    }
 
     public List<DatabaseAccessRole> getDatabaseaccess() {
         return databaseaccess;
@@ -100,12 +108,12 @@ public class Database extends StandardTenantEntity {
         this.isRunMigrationAgents = isRunMigrationAgents;
     }
 
-    public void setIseriesIsConvertAllTifToPdf(Boolean iseriesIsConvertAllTifToPdf) {
-        this.iseriesIsConvertAllTifToPdf = iseriesIsConvertAllTifToPdf;
-    }
-
     public Boolean getIseriesIsConvertAllTifToPdf() {
         return iseriesIsConvertAllTifToPdf;
+    }
+
+    public void setIseriesIsConvertAllTifToPdf(Boolean iseriesIsConvertAllTifToPdf) {
+        this.iseriesIsConvertAllTifToPdf = iseriesIsConvertAllTifToPdf;
     }
 
     public String getIseriesWfmWorkflow() {
