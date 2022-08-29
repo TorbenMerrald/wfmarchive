@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_DATABASE add ISERIES_TENANT_LIBRARY varchar(255) ;

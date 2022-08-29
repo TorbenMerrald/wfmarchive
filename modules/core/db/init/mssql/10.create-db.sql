@@ -34,6 +34,7 @@ create table WFMARCHIVE_DATABASE (
     NAME varchar(255) not null,
     DESCRIPTION varchar(255),
     ISERIES_LIBRARY varchar(255),
+    ISERIES_TENANT_LIBRARY varchar(255),
     ISERIES_IS_CONVERT_ALL_TIF_TO_PDF tinyint,
     ISERIES_DOCUMENT_WORKFLOW_VALIDTYPES varchar(255),
     ISERIES_PREPROCESS varchar(255),
