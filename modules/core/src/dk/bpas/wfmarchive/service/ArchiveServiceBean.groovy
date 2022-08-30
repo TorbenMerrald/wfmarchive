@@ -127,7 +127,7 @@ public class ArchiveServiceBean implements ArchiveService {
             GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
 
             log.info("Ready to upload the docunment to MongoDB")
-            
+
             fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
 
             log.info("A document was archived with the id: ${fileId.toString()} on documenttype: ${documentTypeInstance.name}")
@@ -140,7 +140,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             // Set sortdate on fs.chunks, to be able to use online archive in Atlas
             MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
-            fsChunksCollection.updateOne(eq("files_id", fileId), set("contentType", metaData.getDate("sortdate")))
+            fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", metaData.getDate("sortdate")))
 
 
             // Now see if there are any archiving events to fire
