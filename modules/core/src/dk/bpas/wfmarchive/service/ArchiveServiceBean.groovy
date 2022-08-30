@@ -121,7 +121,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
             metaData.put("documentType", documentTypeInstance.name)
-            metaData.put("documentTypeDescr", documentTypeInstance.description)
+            metaData.put("documentTypeDesc", documentTypeInstance.description)
 
             GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
             GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
