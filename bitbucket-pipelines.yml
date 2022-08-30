@@ -64,19 +64,19 @@ pipelines:
             - build/**
             - deploy/**
 
-      - step:
-          name: test add document
-          image: gradle:5.6.4-jdk11
-          caches:
-            - gradle
-          script:
-            - gradle test
-          services:
-            - mssql
-            - mongo
-          artifacts: # defining the artifacts to be passed to each future step.
-            - build/**
-            - deploy/**
+      #      - step:
+      #          name: test add document
+      #          image: gradle:5.6.4-jdk11
+      #          caches:
+      #            - gradle
+      #          script:
+      #            - gradle test
+      #          services:
+      #            - mssql
+      #            - mongo
+      #          artifacts: # defining the artifacts to be passed to each future step.
+      #            - build/**
+      #            - deploy/**
 
       - step:
           name: Deploy this to docker hub with new version

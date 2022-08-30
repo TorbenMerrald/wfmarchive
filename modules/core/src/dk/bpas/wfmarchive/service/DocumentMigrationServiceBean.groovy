@@ -256,10 +256,10 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                             contentType, archiveService.getMetadataFromJson(row.WFMVALUES))
 
                                     // Now update the status, so that we know that the file has been migrated
-                                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
+                                    String updateSql = "UPDATE :table SET WFMSTATUS = 20 WHERE ID = :id"
                                     log.info("Ready to call SQL")
                                     log.info(updateSql)
-                                    sql.execute(updateSql)
+                                    sql.execute([table: table, id: row.id], updateSql)
                                     log.info("Finished SQL")
 
                                 } else {
