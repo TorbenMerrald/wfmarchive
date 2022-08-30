@@ -259,7 +259,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                     String updateSql = "UPDATE :table SET WFMSTATUS = 20 WHERE ID = :id"
                                     log.info("Ready to call SQL")
                                     log.info(updateSql)
-                                    sql.execute([table: table, id: row.id], updateSql)
+                                    sql.execute(updateSql, table: table, id: row.id)
                                     log.info("Finished SQL")
 
                                 } else {
