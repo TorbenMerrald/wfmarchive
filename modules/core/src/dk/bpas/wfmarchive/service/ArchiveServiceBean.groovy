@@ -126,6 +126,8 @@ public class ArchiveServiceBean implements ArchiveService {
             GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
             GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
 
+            log.info("Ready to upload the docunment to MongoDB")
+            
             fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
 
             log.info("A document was archived with the id: ${fileId.toString()} on documenttype: ${documentTypeInstance.name}")

@@ -199,14 +199,19 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                             def selectBlob = "SELECT ID, DOCBLOB FROM " + tableBlob + " WHERE ID = " + row.ID
 
+                            log.info("Ready to call SQL")
                             log.info(selectBlob)
 
                             sql.query(selectBlob) {resultSet ->
 
                                 if (resultSet.next()) {
 
+                                    log.info("After return of row - Now ready to retrieve BLOB")
+
                                     Blob blobData = resultSet.getBlob("DOCBLOB")
                                     InputStream is = blobData.getBinaryStream()
+
+                                    log.info("Finished retrieving BLOB")
 
                                     String filename
                                     String contentType
@@ -237,7 +242,9 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                                     Tika tika = new Tika()
                                     // Just detect mimetype from filename
+                                    log.info("Before detect of contenttype with TIKA")
                                     contentType = tika.detect(filename)
+                                    log.info("After detect of contenttype")
 
                                     if (isDemo.toUpperCase() == "TRUE") {
                                         if (documentTypeInstance.getDemofile()) {
@@ -250,8 +257,10 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                                     // Now update the status, so that we know that the file has been migrated
                                     String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
+                                    log.info("Ready to call SQL")
                                     log.info(updateSql)
                                     sql.execute(updateSql)
+                                    log.info("Finished SQL")
 
                                 } else {
 
