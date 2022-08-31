@@ -84,10 +84,12 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 toDatabase.setId(UUID.randomUUID())
                 toDatabase.setTenantId(toTenantId)
                 toDatabase.name = toDatabaseName
-
-                em.persist(toDatabase)
+                toDatabase.iseriesTenantLibrary = replaceString(fromDatabase.iseriesTenantLibrary, fromDatabase.name, toDatabaseName)
+                toDatabase.iseriesLibrary = replaceString(fromDatabase.iseriesLibrary, fromDatabase.name, toDatabaseName)
 
                 log.info("Copying the database entity")
+
+                em.persist(toDatabase)
 
                 Query folderTypesQuery = em.createQuery('select e from wfmarchive_Foldertype e where e.tenantId = :tenant and e.database = :database', Foldertype.class)
                 folderTypesQuery.setView(Foldertype.class, 'foldertype-view')
@@ -97,7 +99,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 def listOfFoldertypes = folderTypesQuery.getResultList()
 
                 log.info("Copying foldertypes - ${listOfFoldertypes.size().toString()} records")
-                listOfFoldertypes.each { Foldertype foldertype ->
+                listOfFoldertypes.each {Foldertype foldertype ->
 
                     CopyFolderType(em, foldertype, toTenantId, toDatabase)
 
@@ -111,13 +113,12 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 def listOfDocumentTypes = documentTypesQuery.getResultList()
 
                 log.info("Copying documenttypes - ${listOfDocumentTypes.size().toString()} records ")
-                listOfDocumentTypes.each { DocumentType documentType ->
+                listOfDocumentTypes.each {DocumentType documentType ->
 
 
                     CopyDocumentType(em, fromTenantId, documentType, toTenantId, toDatabase)
 
                 }
-
 
 
                 def organizationQuery = em.createQuery('select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database = :database', Organization.class)
@@ -128,7 +129,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 def listOfOrganization = organizationQuery.getResultList()
 
                 log.info("Copying organizations - ${listOfOrganization.size().toString()} records")
-                listOfOrganization.each { Organization organization ->
+                listOfOrganization.each {Organization organization ->
 
                     CopyOrganization(em, organization, toTenantId, toDatabase)
 
@@ -143,7 +144,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 def listOfXml = xmlQuery.getResultList()
 
                 log.info("Copying xml definitions - ${listOfXml.size().toString()} records")
-                listOfXml.each { Xml xml ->
+                listOfXml.each {Xml xml ->
 
                     CopyXml(em, xml, toTenantId, toDatabase)
 
@@ -158,7 +159,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 def listOfMapping = mappingQuery.getResultList()
 
                 log.info("Copying mapping definitions - ${listOfMapping.size().toString()} records")
-                listOfMapping.each { Mapping mapping ->
+                listOfMapping.each {Mapping mapping ->
                     CopyMapping(em, mapping, toTenantId, toDatabase)
                 }
 
@@ -171,7 +172,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 def listOfWorkflows = workflowQuery.getResultList()
 
                 log.info("Copying workflows - ${listOfWorkflows.size().toString()} records")
-                listOfWorkflows.each { Workflows workflows ->
+                listOfWorkflows.each {Workflows workflows ->
 
                     CopyWorkflows(em, workflows, toTenantId, toDatabase)
 
@@ -185,7 +186,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 def listOfFolderPollings = folderPollingQuery.getResultList()
 
                 log.info("Copying folderpollings - ${listOfFolderPollings.size().toString()} records")
-                listOfFolderPollings.each { FolderPolling folderPolling ->
+                listOfFolderPollings.each {FolderPolling folderPolling ->
 
                     CopyFolderPolling(em, folderPolling, toTenantId, toDatabase)
 
@@ -305,7 +306,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             def listOfXmlTags = xmlTagsQuery.getResultList()
 
             log.info("Copying xml tags - ${listOfXmlTags.size().toString()} records")
-            listOfXmlTags.each { XmlTags xmlTags ->
+            listOfXmlTags.each {XmlTags xmlTags ->
 
                 CopyXmlTags(em, xmlTags, toTenant, copyXml)
 
@@ -365,7 +366,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             def listOfMappingFields = mappingFieldsQuery.getResultList()
 
             log.info("Copying mapping fields - records ${listOfMappingFields.size().toString()}")
-            listOfMappingFields.each { MappingFields mappingFields ->
+            listOfMappingFields.each {MappingFields mappingFields ->
 
                 CopyMappingFields(em, mappingFields, toTenant, copyMapping)
 
@@ -381,7 +382,6 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     }
 
 
-
     private def CopyMappingFields(EntityManager em, MappingFields fromMappingFields, String toTenant, Mapping copyMapping) {
 
         try {
@@ -391,8 +391,8 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyMappingFields.setId(UUID.randomUUID())
             copyMappingFields.setTenantId(toTenant)
             copyMappingFields.setMapping(copyMapping)
-            copyMappingFields.setDocumentfield( findNewDocumentField(em, fromMappingFields.documentfield.documenttype, fromMappingFields.documentfield.name))
-            copyMappingFields.setXmltag( findNewXmlTag(em, fromMappingFields.xmltag.tag, toTenant, copyMapping ))
+            copyMappingFields.setDocumentfield(findNewDocumentField(em, fromMappingFields.documentfield.documenttype, fromMappingFields.documentfield.name))
+            copyMappingFields.setXmltag(findNewXmlTag(em, fromMappingFields.xmltag.tag, toTenant, copyMapping))
 
             em.persist(copyMappingFields)
 
@@ -427,7 +427,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             def listOfDocumentFields = documentFieldsQuery.getResultList()
 
             log.info("Copying document fields - ${listOfDocumentFields.size().toString()} records")
-            listOfDocumentFields.each { DocumentFields documentFields ->
+            listOfDocumentFields.each {DocumentFields documentFields ->
 
                 CopyDocumentField(em, documentFields, toTenant, copyDocumentType)
 
@@ -441,7 +441,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             def listOfArchivingEvents = archivingEventsQuery.getResultList()
 
             log.info("Copying archivingevents ${listOfArchivingEvents.size().toString()} records")
-            listOfArchivingEvents.each { ArchivingEvents archivingEvents ->
+            listOfArchivingEvents.each {ArchivingEvents archivingEvents ->
 
                 CopyArchivingEvent(em, archivingEvents, toTenant, copyDocumentType)
 
@@ -504,7 +504,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             def listOfFolderKeys = folderKeysQuery.getResultList()
 
             log.info("Copying folderkeys - ${listOfFolderKeys.size().toString()} records")
-            listOfFolderKeys.each { FolderKeys folderKeys ->
+            listOfFolderKeys.each {FolderKeys folderKeys ->
 
                 CopyFolderKeys(em, toTenant, copyFoldertype, folderKeys)
 
@@ -518,7 +518,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             def listOfFolderTypeFields = foldertypeFieldsQuery.getResultList()
 
             log.info("Copying foldertypefields - ${listOfFolderTypeFields.size().toString()} records")
-            listOfFolderTypeFields.each { FolderTypeFields folderTypeFields ->
+            listOfFolderTypeFields.each {FolderTypeFields folderTypeFields ->
 
                 CopyFolderTypeFields(em, toTenant, copyFoldertype, folderTypeFields)
 
@@ -591,7 +591,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyArchivingEvents.setKeyfield(findNewDocumentField(em, copyDocumentType, fromArchivingEvent.getKeyfield()?.name))
             copyArchivingEvents.setOrgfield(findNewDocumentField(em, copyDocumentType, fromArchivingEvent.getOrgfield()?.name))
             copyArchivingEvents.setDescfield(findNewDocumentField(em, copyDocumentType, fromArchivingEvent.getDescfield()?.name))
-            copyArchivingEvents.setFoldertype( findNewFoldertype(em, copyDocumentType, fromArchivingEvent.getFoldertype()?.name))
+            copyArchivingEvents.setFoldertype(findNewFoldertype(em, copyDocumentType, fromArchivingEvent.getFoldertype()?.name))
             copyArchivingEvents.setDocumenttype(copyDocumentType)
 
             em.persist(copyArchivingEvents)
