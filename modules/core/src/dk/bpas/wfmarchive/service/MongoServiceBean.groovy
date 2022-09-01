@@ -315,7 +315,7 @@ public class MongoServiceBean implements MongoService {
 
             MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database);
 
-            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files").noCursorTimeout(true)
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
             Document foldersRoot = new Document()
             Document folderKeysQuery = new Document()
