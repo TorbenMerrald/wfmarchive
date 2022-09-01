@@ -8,19 +8,31 @@ public interface MongoService {
 
     def getFieldsFromKey(String name)
 
-    Foldertype getFolderTypeFromKey(String keyName)
+    Foldertype getFolderTypeFromKey(String tenant, String database, String keyName)
+
     def getMongoDataCount(String database, LinkedHashMap jsonFilter)
-    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter,int page, int pageSize, SortOrderEnum sortOrderEnum)
+
+    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter, int page, int pageSize, SortOrderEnum sortOrderEnum)
     // def getMongoData(String database, LinkedHashMap filterMap)
     def getMongoDataOne(String database, String documentid)
+
     def addCommentToDocument(String database, String documentid, String comment, String username)
+
     def getMongoDatabase(String database)
+
     def getCurrentClientSession()
+
     def getTempFilePathFromMongo(String database, String id)
+
     def restructureFolders(String database, String topFolderName, String folderFieldName)
+
     def copyInternalField(String database, String internalFieldName, String folderFieldName)
+
     def copyDocumentsMultiple(String fromDatabaseList, String toDatabase, String nDocuments)
+
     def copyDocuments(String fromDatabase, String toDatabase, String nDocuments)
+
     def createIndex(String database)
+
     def createIndexForAllDatabases()
 }

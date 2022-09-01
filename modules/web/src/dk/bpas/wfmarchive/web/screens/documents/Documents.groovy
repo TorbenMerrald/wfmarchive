@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.web.screens.documents
 
+import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.*
 import com.haulmont.cuba.gui.*
@@ -46,7 +47,7 @@ import java.text.DecimalFormat
 @Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
 @UiDescriptor("Documents.xml")
-// TODO - LoadDataBeforeShow giver en nullpointer fejl - Derfor disabled indtil videre
+// LoadDataBeforeShow giver en nullpointer fejl - Derfor disabled indtil videre
 // @LoadDataBeforeShow
 class Documents extends Screen {
 
@@ -136,6 +137,8 @@ class Documents extends Screen {
     CollectionLoader<FolderTypeFields> folderTypeFieldsDl
     @Inject
     DatabaseService databaseService
+    @Inject
+    TenantProvider tenantProvider
 
 /**
  * @return screen settings
@@ -331,7 +334,7 @@ class Documents extends Screen {
         try {
 
 
-            Foldertype folderType = mongoService.getFolderTypeFromKey(keyParam.getValue())
+            Foldertype folderType = mongoService.getFolderTypeFromKey(tenantProvider.currentUserTenantId, databaseParam.getValue(), keyParam.getValue())
 
             //   String sortField = folderType.sortfield
 
@@ -536,7 +539,7 @@ class Documents extends Screen {
     private List<KeyValueEntity> documentsDlLoadDelegate(ValueLoadContext valueLoadContext) {
         try {
 
-            Foldertype folderType = mongoService.getFolderTypeFromKey(keyParam.getValue())
+            Foldertype folderType = mongoService.getFolderTypeFromKey(tenantProvider.currentUserTenantId, databaseParam.getValue(), keyParam.getValue())
 
             List<KeyValueEntity> keyValueEntityList = []
 

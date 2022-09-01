@@ -135,14 +135,16 @@ public class MongoServiceBean implements MongoService {
     }
 
     @Override
-    Foldertype getFolderTypeFromKey(String keyName) {
+    Foldertype getFolderTypeFromKey(String tenant, String database, String keyName) {
 
         log.debug("Retrieving fields for key: ${keyName}")
 
         try {
 
             Foldertype foldertype = dataManager.load(Foldertype.class).view("foldertype-view")
-                    .query("select e from wfmarchive_Foldertype e where e.name = :name")
+                    .query("select e from wfmarchive_Foldertype e where e.tenantId = :tenant and e.database.name = :database and e.name = :name")
+                    .parameter("tenant", tenant)
+                    .parameter("database", database)
                     .parameter("name", keyName)
                     .one()
 
