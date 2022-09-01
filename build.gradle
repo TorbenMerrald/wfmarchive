@@ -153,6 +153,7 @@ configure(globalModule) {
         compile 'com.squareup.okhttp3:logging-interceptor:3.9.0'
         compile 'com.squareup.okhttp3:okhttp-urlconnection:3.9.0'
         server('com.sun.mail:javax.mail:1.6.2')
+        compile 'org.codehaus.gpars:gpars:1.2.1'
     }
 
     entitiesEnhancing {
