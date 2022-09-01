@@ -15,7 +15,6 @@ import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderPolling
 import groovy.sql.Sql
-import groovyx.gpars.GParsPool
 import org.apache.commons.io.FileUtils
 import org.apache.commons.io.FilenameUtils
 import org.apache.tika.Tika
@@ -160,190 +159,185 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             // Now fire and treat each row
             log.info(selectDocuments)
 
-
-            GParsPool.withPool {
-
-                def record = sql.eachRow(selectDocuments).eachParallel {row ->
-
-                    try {
-
-                        String docType
-                        docType = row.WFMDOCTYPE.trim()
-                        if (docType == "") {
-                            Document meta = archiveService.getMetadataFromJson(row.WFMVALUES)
-                            docType = meta.getString("itemtype").trim()
-                        }
-
-                        // Polling over every defined
-                        Database databaseInstance = dataManager.load(Database.class)
-                                .query('select e from wfmarchive_Database e where e.tenantId = :tenant and e.name = :database')
-                                .parameter("tenant", tenant)
-                                .parameter("database", databaseName)
-                                .view("database-view")
-                                .one()
-
-                        if (!databaseInstance) {
-                            throw new RuntimeException("The database ${databaseName} has not been configured ...")
-                        }
-
-                        def documentTypeList = dataManager.load(DocumentType.class)
-                                .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database = :database and e.name = :documenttype')
-                                .parameter("tenant", tenant)
-                                .parameter("database", databaseInstance)
-                                .parameter("documenttype", docType)
-                                .view("documentType-view")
-                                .list()
+            def record = sql.eachRow(selectDocuments) {row ->
 
 
-                        if (documentTypeList) {
-                            DocumentType documentTypeInstance = documentTypeList[0]
-                            if (documentTypeInstance.enabled) {
+                try {
 
-
-                                def selectBlob = "SELECT ID, DOCBLOB FROM " + tableBlob + " WHERE ID = " + row.ID
-
-                                log.info("Ready to call SQL")
-                                log.info(selectBlob)
-
-                                sql.query(selectBlob) {resultSet ->
-
-                                    if (resultSet.next()) {
-
-                                        log.info("After return of row - Now ready to retrieve BLOB")
-
-                                        Blob blobData = resultSet.getBlob("DOCBLOB")
-                                        InputStream is = blobData.getBinaryStream()
-
-                                        log.info("Finished retrieving BLOB")
-
-                                        String filename
-                                        String contentType
-
-                                        // Converting TIF to PDF, if this is configured - Default it IS
-                                        if (row.FILETYPE.toString().trim().toUpperCase() == "TIF" && thisDatabase.iseriesIsConvertAllTifToPdf()) {
-
-                                            // Will then be TIF
-                                            log.info("Converting TIF file to PDF for ID ${row.ID}")
-                                            // The TIF conversion only works on local files, so we need to prepare these
-                                            String tempDir = configuration.getConfig(GlobalConfig.class).getTempDir()
-                                            String tempFileTif = File.createTempFile("prefix", ".tif", new File(tempDir))
-                                            String tempFilePdf = tempFileTif.replace(".tif", ".pdf")
-                                            FileUtils.copyInputStreamToFile(is, new File(tempFileTif))
-                                            is.close()
-
-                                            // And now for the conversion on local files
-                                            pdfService.Convert(tempFileTif, tempFilePdf)
-
-                                            // Then open the PDF as an InputStream
-                                            is = FileUtils.openInputStream(new File(tempFilePdf))
-                                            filename = row.ITMREF + ".pdf"
-
-                                        } else {
-                                            def extension = row.FILETYPE.toString().trim().toUpperCase()
-                                            filename = row.ITMREF + "." + extension
-                                        }
-
-                                        Tika tika = new Tika()
-                                        // Just detect mimetype from filename
-                                        log.info("Before detect of contenttype with TIKA")
-                                        contentType = tika.detect(filename)
-                                        log.info("After detect of contenttype")
-
-                                        if (isDemo.toUpperCase() == "TRUE") {
-                                            if (documentTypeInstance.getDemofile()) {
-                                                is = fileStorageAPI.openStream(documentTypeInstance.getDemofile())
-                                            }
-                                        }
-
-                                        archiveService.AddDocument(tenant, mongoDatabase, documentTypeInstance, is, filename,
-                                                contentType, archiveService.getMetadataFromJson(row.WFMVALUES))
-
-                                        // Now update the status, so that we know that the file has been migrated
-                                        String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
-                                        log.info("Ready to call SQL")
-                                        log.info(updateSql)
-                                        sql.execute(updateSql)
-                                        log.info("Finished SQL")
-
-                                    } else {
-
-                                        def message = "Unable to find blob record for ID: ${row.ID}"
-                                        log.warn(message)
-
-                                        // Now update the status, so that we know that the file has been migrated
-                                        String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE='${message}' WHERE ID = ${row.ID}"
-                                        log.info(updateSql)
-                                        sql.execute(updateSql)
-
-                                    }
-
-                                    counter = counter + 1
-
-                                }
-
-
-                            } else {
-                                log.warn("The documenttype ${docType} is NOT enabled - the document with ID: ${row.ID} is not imported")
-                            }
-                        } else {
-
-                            log.warn("The documenttype ${docType} does not exist - trying to create it")
-
-                            // Creating a disabled documentType, so that it is easy to move on
-                            DocumentType documentType = dataManager.create(DocumentType.class)
-                            documentType.tenantId = tenant
-                            documentType.database = databaseInstance
-                            documentType.name = docType
-                            documentType.enabled = false
-                            dataManager.commit(documentType)
-
-                            // Now also create fields
-                            Document metaData = archiveService.getMetadataFromJson(row.WFMVALUES)
-                            metaData.each {field ->
-
-                                DocumentFields documentFields = dataManager.create(DocumentFields.class)
-                                documentFields.tenantId = tenant
-                                documentFields.documenttype = documentType
-                                documentFields.name = field.key
-                                documentFields.required = false
-
-                                switch (field.value.getClass().getSimpleName()) {
-                                    case 'String':
-                                        documentFields.fieldtype = FieldType.TEXT
-                                        break
-                                    case 'Double':
-                                        documentFields.fieldtype = FieldType.DOUBLE
-                                        break
-                                    case 'Date':
-                                        documentFields.fieldtype = FieldType.DATE
-                                        break
-                                    default:
-                                        documentFields.fieldtype = FieldType.TEXT
-                                }
-
-                                dataManager.commit(documentFields)
-
-                            }
-                        }
-
-
-                    } catch (RuntimeException ex) {
-                        log.warn(ex.getMessage())
-
-                        // Now update the status, so that we know that the there has been an error when converting this document
-                        String errorMessage = ex.getMessage()?.take(256)
-                        String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE = '" + errorMessage + "' WHERE ID = ${row.ID}"
-                        log.info(updateSql)
-                        sql.execute(updateSql)
-
+                    String docType
+                    docType = row.WFMDOCTYPE.trim()
+                    if (docType == "") {
+                        Document meta = archiveService.getMetadataFromJson(row.WFMVALUES)
+                        docType = meta.getString("itemtype").trim()
                     }
 
-                    return "Migrated ${counter} documents"
+                    // Polling over every defined
+                    Database databaseInstance = dataManager.load(Database.class)
+                            .query('select e from wfmarchive_Database e where e.tenantId = :tenant and e.name = :database')
+                            .parameter("tenant", tenant)
+                            .parameter("database", databaseName)
+                            .view("database-view")
+                            .one()
+
+                    if (!databaseInstance) {
+                        throw new RuntimeException("The database ${databaseName} has not been configured ...")
+                    }
+
+                    def documentTypeList = dataManager.load(DocumentType.class)
+                            .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database = :database and e.name = :documenttype')
+                            .parameter("tenant", tenant)
+                            .parameter("database", databaseInstance)
+                            .parameter("documenttype", docType)
+                            .view("documentType-view")
+                            .list()
+
+
+                    if (documentTypeList) {
+                        DocumentType documentTypeInstance = documentTypeList[0]
+                        if (documentTypeInstance.enabled) {
+
+
+                            def selectBlob = "SELECT ID, DOCBLOB FROM " + tableBlob + " WHERE ID = " + row.ID
+
+                            log.info("Ready to call SQL")
+                            log.info(selectBlob)
+
+                            sql.query(selectBlob) {resultSet ->
+
+                                if (resultSet.next()) {
+
+                                    log.info("After return of row - Now ready to retrieve BLOB")
+
+                                    Blob blobData = resultSet.getBlob("DOCBLOB")
+                                    InputStream is = blobData.getBinaryStream()
+
+                                    log.info("Finished retrieving BLOB")
+
+                                    String filename
+                                    String contentType
+
+                                    // Converting TIF to PDF, if this is configured - Default it IS
+                                    if (row.FILETYPE.toString().trim().toUpperCase() == "TIF" && thisDatabase.iseriesIsConvertAllTifToPdf()) {
+
+                                        // Will then be TIF
+                                        log.info("Converting TIF file to PDF for ID ${row.ID}")
+                                        // The TIF conversion only works on local files, so we need to prepare these
+                                        String tempDir = configuration.getConfig(GlobalConfig.class).getTempDir()
+                                        String tempFileTif = File.createTempFile("prefix", ".tif", new File(tempDir))
+                                        String tempFilePdf = tempFileTif.replace(".tif", ".pdf")
+                                        FileUtils.copyInputStreamToFile(is, new File(tempFileTif))
+                                        is.close()
+
+                                        // And now for the conversion on local files
+                                        pdfService.Convert(tempFileTif, tempFilePdf)
+
+                                        // Then open the PDF as an InputStream
+                                        is = FileUtils.openInputStream(new File(tempFilePdf))
+                                        filename = row.ITMREF + ".pdf"
+
+                                    } else {
+                                        def extension = row.FILETYPE.toString().trim().toUpperCase()
+                                        filename = row.ITMREF + "." + extension
+                                    }
+
+                                    Tika tika = new Tika()
+                                    // Just detect mimetype from filename
+                                    log.info("Before detect of contenttype with TIKA")
+                                    contentType = tika.detect(filename)
+                                    log.info("After detect of contenttype")
+
+                                    if (isDemo.toUpperCase() == "TRUE") {
+                                        if (documentTypeInstance.getDemofile()) {
+                                            is = fileStorageAPI.openStream(documentTypeInstance.getDemofile())
+                                        }
+                                    }
+
+                                    archiveService.AddDocument(tenant, mongoDatabase, documentTypeInstance, is, filename,
+                                            contentType, archiveService.getMetadataFromJson(row.WFMVALUES))
+
+                                    // Now update the status, so that we know that the file has been migrated
+                                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
+                                    log.info("Ready to call SQL")
+                                    log.info(updateSql)
+                                    sql.execute(updateSql)
+                                    log.info("Finished SQL")
+
+                                } else {
+
+                                    def message = "Unable to find blob record for ID: ${row.ID}"
+                                    log.warn(message)
+
+                                    // Now update the status, so that we know that the file has been migrated
+                                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE='${message}' WHERE ID = ${row.ID}"
+                                    log.info(updateSql)
+                                    sql.execute(updateSql)
+
+                                }
+
+                                counter = counter + 1
+
+                            }
+
+
+                        } else {
+                            log.warn("The documenttype ${docType} is NOT enabled - the document with ID: ${row.ID} is not imported")
+                        }
+                    } else {
+
+                        log.warn("The documenttype ${docType} does not exist - trying to create it")
+
+                        // Creating a disabled documentType, so that it is easy to move on
+                        DocumentType documentType = dataManager.create(DocumentType.class)
+                        documentType.tenantId = tenant
+                        documentType.database = databaseInstance
+                        documentType.name = docType
+                        documentType.enabled = false
+                        dataManager.commit(documentType)
+
+                        // Now also create fields
+                        Document metaData = archiveService.getMetadataFromJson(row.WFMVALUES)
+                        metaData.each {field ->
+
+                            DocumentFields documentFields = dataManager.create(DocumentFields.class)
+                            documentFields.tenantId = tenant
+                            documentFields.documenttype = documentType
+                            documentFields.name = field.key
+                            documentFields.required = false
+
+                            switch (field.value.getClass().getSimpleName()) {
+                                case 'String':
+                                    documentFields.fieldtype = FieldType.TEXT
+                                    break
+                                case 'Double':
+                                    documentFields.fieldtype = FieldType.DOUBLE
+                                    break
+                                case 'Date':
+                                    documentFields.fieldtype = FieldType.DATE
+                                    break
+                                default:
+                                    documentFields.fieldtype = FieldType.TEXT
+                            }
+
+                            dataManager.commit(documentFields)
+
+                        }
+                    }
+
+
+                } catch (RuntimeException ex) {
+                    log.warn(ex.getMessage())
+
+                    // Now update the status, so that we know that the there has been an error when converting this document
+                    String errorMessage = ex.getMessage()?.take(256)
+                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE = '" + errorMessage + "' WHERE ID = ${row.ID}"
+                    log.info(updateSql)
+                    sql.execute(updateSql)
 
                 }
 
-            }
+                return "Migrated ${counter} documents"
 
+            }
 
         }
 
