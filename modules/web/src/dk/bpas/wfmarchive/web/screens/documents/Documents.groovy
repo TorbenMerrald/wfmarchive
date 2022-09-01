@@ -563,7 +563,7 @@ class Documents extends Screen {
                 boolean searchHit = false
 
                 doc.mongoFields.each {field ->
-                    log.info("Field ${field.name}: value: ${field.value}")
+                    log.debug("Field ${field.name}: value: ${field.value}")
                     entity.setValue(field.name, field.value)
                 }
 

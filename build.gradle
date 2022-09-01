@@ -60,10 +60,10 @@ dependencies {
     appComponent("com.haulmont.cuba:cuba-global:$cubaVersion")
     //   appComponent('dk.bpas.cubatranslationda:translationda-global:1.0.4')
     //   appComponent('ru.udya.querydsl.cuba:querydsl-cuba-global:1.0.0')
-    appComponent('com.haulmont.addon.helium:helium-global:0.2.0')
     appComponent('com.haulmont.addon.sdbmt:sdbmt-global:2.0.2')
     appComponent('com.haulmont.addon.restapi:restapi-global:7.2.4')
     appComponent('com.haulmont.addon.bproc:bproc-global:1.2.1')
+    appComponent('com.haulmont.addon.helium:helium-global:0.4.0')
 }
 
 def mssql = 'com.microsoft.sqlserver:mssql-jdbc:7.2.2.jre8'
