@@ -19,10 +19,15 @@ import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.Mapping
 import dk.bpas.wfmarchive.entity.MappingFields
 import dk.bpas.wfmarchive.entity.Organization
+import dk.bpas.wfmarchive.entity.Rest
+import dk.bpas.wfmarchive.entity.RestFields
+import dk.bpas.wfmarchive.entity.RestMapping
+import dk.bpas.wfmarchive.entity.RestMappingFields
 import dk.bpas.wfmarchive.entity.Workflows
 import dk.bpas.wfmarchive.entity.Xml
 import dk.bpas.wfmarchive.entity.XmlTags
-import groovy.util.logging.Slf4j;
+import groovy.util.logging.Slf4j
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject;
@@ -79,6 +84,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 if (!toTenant) throw new RuntimeException("The tenant: ${toTenant}, does not exist")
 
+                // Copy database
                 Database toDatabase = metadata.getTools().copy(fromDatabase)
 
                 toDatabase.setId(UUID.randomUUID())
@@ -91,6 +97,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 em.persist(toDatabase)
 
+                // Copy foldertypes
                 Query folderTypesQuery = em.createQuery('select e from wfmarchive_Foldertype e where e.tenantId = :tenant and e.database = :database', Foldertype.class)
                 folderTypesQuery.setView(Foldertype.class, 'foldertype-view')
                 folderTypesQuery.setParameter("tenant", fromTenantId)
@@ -105,6 +112,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 }
 
+                // Copy documenttypes
                 Query documentTypesQuery = em.createQuery('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database = :database', DocumentType.class)
                 documentTypesQuery.setView(DocumentType.class, "documentType-view")
                 documentTypesQuery.setParameter("tenant", fromTenantId)
@@ -120,7 +128,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 }
 
-
+                // Copy Organizations
                 def organizationQuery = em.createQuery('select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database = :database', Organization.class)
                 organizationQuery.setView(Organization.class, "organization-view")
                 organizationQuery.setParameter("tenant", fromTenantId)
@@ -135,7 +143,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 }
 
-
+                // Copy XML definitions
                 def xmlQuery = em.createQuery('select e from wfmarchive_Xml e where e.tenantId = :tenant and e.database = :database', Xml.class)
                 xmlQuery.setView(Xml.class, "xml-view")
                 xmlQuery.setParameter("tenant", fromTenantId)
@@ -151,6 +159,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 }
 
 
+                // Copy mapping definitions
                 def mappingQuery = em.createQuery('select e from wfmarchive_Mapping e where e.tenantId = :tenant and e.database = :database', Mapping.class)
                 mappingQuery.setView(Mapping.class, "mapping-view")
                 mappingQuery.setParameter("tenant", fromTenantId)
@@ -164,6 +173,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 }
 
 
+                // Copy workflows
                 def workflowQuery = em.createQuery('select e from wfmarchive_Workflows e where e.tenantId = :tenant and e.database = :database', Workflows.class)
                 workflowQuery.setView(Workflows.class, "workflows-view")
                 workflowQuery.setParameter("tenant", fromTenantId)
@@ -178,6 +188,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 }
 
+                // Copy folderpolling
                 def folderPollingQuery = em.createQuery('select e from wfmarchive_FolderPolling e where e.tenantId = :tenant and e.database = :database', FolderPolling.class)
                 folderPollingQuery.setView(FolderPolling.class, "folderPolling-view")
                 folderPollingQuery.setParameter("tenant", fromTenantId)
@@ -192,6 +203,33 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 }
 
+
+                // Copy REST definitions
+                def restQuery = em.createQuery('select e from wfmarchive_Rest e where e.tenantId = :tenant and e.database = :database', Rest.class)
+                restQuery.setView(Rest.class, "rest-view")
+                restQuery.setParameter("tenant", fromTenantId)
+                restQuery.setParameter("database", fromDatabase)
+
+                def listOfRest = restQuery.getResultList()
+
+                log.info("Copying rest definitions - ${listOfRest.size().toString()} records")
+                listOfRest.each {Rest rest ->
+                    CopyRest(em, rest, toTenantId, toDatabase)
+                }
+
+
+                // Copy REST Mapping definitions
+                def restMappingQuery = em.createQuery('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database = :database', RestMapping.class)
+                restMappingQuery.setView(RestMapping.class, "restMapping-view")
+                restMappingQuery.setParameter("tenant", fromTenantId)
+                restMappingQuery.setParameter("database", fromDatabase)
+
+                def listOfRestMapping = restMappingQuery.getResultList()
+
+                log.info("Copying rest mapping definitions - ${listOfRestMapping.size().toString()} records")
+                listOfRestMapping.each {RestMapping restMapping ->
+                    CopyRestMapping(em, restMapping, toTenantId, toDatabase)
+                }
 
                 log.info("Commit transactions")
                 tx.commit()
@@ -608,6 +646,133 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     }
 
     /**
+     * CopyXml
+     *
+     * Is being called from @CopyDatabase
+     *
+     * @param tx
+     * @param organization
+     * @param toTenant
+     * @param toDatabase
+     * @return
+     */
+    private def CopyRest(EntityManager em, Rest rest, String toTenant, Database toDatabase) {
+        try {
+
+            Rest copyRest = metadata.getTools().copy(rest)
+
+            copyRest.setId(UUID.randomUUID())
+            copyRest.setTenantId(toTenant)
+            copyRest.setDatabase(toDatabase)
+
+            em.persist(copyRest)
+
+            Query restFieldsQuery = em.createQuery('select e from wfmarchive_RestFields e where e.tenantId = :tenant and e.rest = :rest', RestFields.class)
+            restFieldsQuery.setView(RestFields.class, "restFields-view")
+            restFieldsQuery.setParameter("tenant", rest.getTenantId())
+            restFieldsQuery.setParameter("rest", rest)
+
+            def listOfRestFields = restFieldsQuery.getResultList()
+
+            log.info("Copying rest fields - ${listOfRestFields.size().toString()} records")
+            listOfRestFields.each {RestFields restFields ->
+                CopyRestFields(em, restFields, toTenant, copyRest)
+            }
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+    }
+
+
+    private def CopyRestFields(EntityManager em, RestFields fromRestFields, String toTenant, Rest copyRest) {
+
+        try {
+
+            RestFields copyRestFields = metadata.getTools().copy(fromRestFields)
+
+            copyRestFields.setId(UUID.randomUUID())
+            copyRestFields.setTenantId(toTenant)
+            copyRestFields.setRest(copyRest)
+
+            em.persist(copyRestFields)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+
+    }
+
+    private def CopyRestMapping(EntityManager em, RestMapping restMapping, String toTenant, Database toDatabase) {
+        try {
+
+            RestMapping copyRestMapping = metadata.getTools().copy(restMapping)
+
+            copyRestMapping.setId(UUID.randomUUID())
+            copyRestMapping.setTenantId(toTenant)
+            copyRestMapping.setDatabase(toDatabase)
+
+            em.persist(copyRestMapping)
+
+            Query restMappingFieldsQuery = em.createQuery('select e from wfmarchive_RestMappingFields e where e.tenantId = :tenant and e.restMapping = :restmapping', RestMappingFields.class)
+            restMappingFieldsQuery.setView(RestMappingFields.class, "restMappingFields-view")
+            restMappingFieldsQuery.setParameter("tenant", restMapping.tenantId)
+            restMappingFieldsQuery.setParameter("restmapping", restMapping)
+
+            def listOfMappingFields = restMappingFieldsQuery.getResultList()
+
+            log.info("Copying rest mapping fields - records ${listOfMappingFields.size().toString()}")
+            listOfMappingFields.each {RestMappingFields restMappingFields ->
+
+                CopyRestMappingFields(em, restMappingFields, toTenant, copyRestMapping)
+
+            }
+
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+    }
+
+    private def CopyRestMappingFields(EntityManager em, RestMappingFields fromRestMappingFields, String toTenant, RestMapping copyRestMapping) {
+
+        try {
+
+            RestMappingFields copyRestMappingFields = metadata.getTools().copy(fromRestMappingFields)
+
+            copyRestMappingFields.setId(UUID.randomUUID())
+            copyRestMappingFields.setTenantId(toTenant)
+            copyRestMappingFields.setRestMapping(copyRestMapping)
+            copyRestMappingFields.setDocumentfield(findNewDocumentField(em, fromRestMappingFields.documentfield.documenttype, fromRestMappingFields.documentfield.name))
+            copyRestMappingFields.setRestFields(findNewRestField(em, fromRestMappingFields.restFields.field, toTenant, copyRestMapping.rest))
+
+            em.persist(copyRestMappingFields)
+
+            return true
+
+        } catch (Exception e) {
+
+            throw e
+
+        }
+
+
+    }
+
+    /**
      * findNewDocumentField
      *
      * The document fields have been copied from another tenant and database. They exist under this new tenant and database, but we need to know the correct id of these newly created fields
@@ -807,6 +972,37 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
+    private RestFields findNewRestField(EntityManager em, String field, String toTenant, Rest copyRest) {
+
+        // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
+
+        try {
+
+            Query restMappingFieldQuery = em.createQuery('select e from wfmarchive_RestFields e where e.tenantId = :tenant and e.rest = :rest and e.field=:field', RestFields.class)
+            restMappingFieldQuery.setView(RestFields.class, "restFields-view")
+            restMappingFieldQuery.setParameter("tenant", toTenant)
+            restMappingFieldQuery.setParameter("rest", copyRest)
+            restMappingFieldQuery.setParameter("field", field)
+
+            def listOfRestFields = restMappingFieldQuery.getResultList()
+
+            if (listOfRestFields.size() > 0) {
+                // log.info("Found the foldertype")
+                return listOfRestFields[0]
+            } else {
+                log.warn("Did not find the rest field named: ${field}")
+                return null
+            }
+
+        } catch (RuntimeException e) {
+
+            // If nothing is found, then we return null
+            throw e
+
+        }
+
+    }
+
     private Mapping findNewMapping(EntityManager em, String toTenant, Database toDatabase, String name) {
 
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
@@ -839,9 +1035,11 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     private replaceString(String theString, String replString, String replWith) {
 
-        String encodedString = URLEncoder.encode(theString, "UTF-8")
-        encodedString.replace(replString, replWith)
-        return URLDecoder.decode(encodedString, "UTF-8")
+        if (theString) {
+            String encodedString = URLEncoder.encode(theString, "UTF-8")
+            encodedString = StringUtils.replace(encodedString, replString, replWith)
+            return URLDecoder.decode(encodedString, "UTF-8")
+        } else return null
 
     }
 
