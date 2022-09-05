@@ -164,7 +164,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
             GParsPool.withPool {
 
-                sql.rows(selectDocuments).eachParallel {
+                sql.rows(selectDocuments).eachParallel {row ->
 
                     try {
 
