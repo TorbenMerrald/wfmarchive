@@ -168,12 +168,19 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                     try {
 
-                        migrateCurrentDocument(row, tenant, databaseName, tableBlob, thisDatabase, isDemo, mongoDatabase, table, counter)
+                        def rowMap = [:]
+                        rowMap.ID = row.ID
+                        rowMap.WFMDOCTYPE = row.WFMDOCTYPE
+                        rowMap.WFMVALUES = row.WFMVALUES
+                        rowMap.ITMREF = row.ITMREF
+                        rowMap.FILETYPE = row.FILETYPE
+
+                        migrateCurrentDocument(rowMap, tenant, databaseName, tableBlob, thisDatabase, isDemo, mongoDatabase, table, counter)
 
                     } catch (RuntimeException ex) {
                         log.warn(ex.getMessage())
 
-                        documentMigrationError(ex, table, row.ID)
+                        documentMigrationError(ex, table, rowMap)
 
                     }
 
@@ -195,7 +202,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
     }
 
-    private List migrateCurrentDocument(GroovyResultSet row, String tenant, String databaseName, String tableBlob, thisDatabase, isDemo, MongoDatabase mongoDatabase, String table, counter) {
+    private List migrateCurrentDocument(Map row, String tenant, String databaseName, String tableBlob, thisDatabase, isDemo, MongoDatabase mongoDatabase, String table, counter) {
 
         def conn = sqlDataService.getConnection()
         Sql sql = new Sql(conn)
@@ -361,14 +368,14 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
         return [tempDir, is, tempFileTif, tempFilePdf, filename, extension, contentType, updateSql, message, documentFields]
     }
 
-    private void documentMigrationError(RuntimeException ex, String table, Long rowId) {
+    private void documentMigrationError(RuntimeException ex, String table, Map row) {
 
         // Now update the status, so that we know that the there has been an error when converting this document
         def conn = sqlDataService.getConnection()
         Sql sql = new Sql(conn)
 
         String errorMessage = ex.getMessage()?.take(256)
-        String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE = '" + errorMessage + "' WHERE ID = ${rowId}"
+        String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE = '" + errorMessage + "' WHERE ID = ${row.Id}"
         log.info(updateSql)
         sql.execute(updateSql)
 
