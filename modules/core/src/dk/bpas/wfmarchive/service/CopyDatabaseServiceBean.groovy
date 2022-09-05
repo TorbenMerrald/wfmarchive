@@ -534,19 +534,21 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             em.persist(copyFoldertype)
 
-            Query folderKeysQuery = em.createQuery('select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.foldertype = :foldertype', FolderKeys.class)
-            folderKeysQuery.setView(FolderKeys.class, "folderKeys-view")
-            folderKeysQuery.setParameter("tenant", fromFolderType.getTenantId())
-            folderKeysQuery.setParameter("foldertype", fromFolderType)
+            /*
+               Query folderKeysQuery = em.createQuery('select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.foldertype = :foldertype', FolderKeys.class)
+                folderKeysQuery.setView(FolderKeys.class, "folderKeys-view")
+                folderKeysQuery.setParameter("tenant", fromFolderType.getTenantId())
+                folderKeysQuery.setParameter("foldertype", fromFolderType)
 
-            def listOfFolderKeys = folderKeysQuery.getResultList()
+                def listOfFolderKeys = folderKeysQuery.getResultList()
 
-            log.info("Copying folderkeys - ${listOfFolderKeys.size().toString()} records")
-            listOfFolderKeys.each {FolderKeys folderKeys ->
+                log.info("Copying folderkeys - ${listOfFolderKeys.size().toString()} records")
+                listOfFolderKeys.each {FolderKeys folderKeys ->
 
-                CopyFolderKeys(em, toTenant, copyFoldertype, folderKeys)
+                    CopyFolderKeys(em, toTenant, copyFoldertype, folderKeys)
 
-            }
+                }
+                */
 
             Query foldertypeFieldsQuery = em.createQuery('select e from wfmarchive_FolderTypeFields e where e.tenantId = :tenant and e.foldertype = :foldertype', FolderTypeFields.class)
             foldertypeFieldsQuery.setView(FolderTypeFields.class, "folderTypeFields-view")
