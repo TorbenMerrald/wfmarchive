@@ -164,7 +164,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
             GParsPool.withPool {
 
-                sql.rows(selectDocuments).eachParallel {row ->
+                sql.rows(selectDocuments).eachParallel {GroovyResultSet row ->
 
                     try {
 
@@ -361,7 +361,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
         return [tempDir, is, tempFileTif, tempFilePdf, filename, extension, contentType, updateSql, message, documentFields]
     }
 
-    private void documentMigrationError(RuntimeException ex, String table, Integer rowId) {
+    private void documentMigrationError(RuntimeException ex, String table, Long rowId) {
 
         // Now update the status, so that we know that the there has been an error when converting this document
         def conn = sqlDataService.getConnection()
