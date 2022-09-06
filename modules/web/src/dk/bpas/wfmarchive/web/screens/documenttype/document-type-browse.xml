@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
-        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+<window xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         caption="msg://browseCaption"
         focusComponent="documentTypeTable"
         messagesPack="dk.bpas.wfmarchive.web.screens.documenttype">
@@ -33,6 +33,7 @@
                 <action id="remove" type="remove"/>
                 <action id="verifyAllFields"/>
                 <action id="copy"/>
+                <action id="createRestMapping"/>
             </actions>
             <columns>
                 <column id="tenantId"/>
@@ -51,6 +52,10 @@
                         caption="msg://verifyfields" icon="ANGELLIST"/>
                 <button id="documentTypeTableCopyBtn" action="documentTypeTable.copy" caption="msg://copyBtn"
                         icon="COPY"/>
+                <button id="createRestMappingBtn" action="documentTypeTable.createRestMapping"
+                        caption="msg://createRestMappingBtn.caption"
+                        icon="CREATE_ACTION"/>
+
             </buttonsPanel>
         </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">

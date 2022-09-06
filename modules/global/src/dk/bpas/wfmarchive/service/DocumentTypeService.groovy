@@ -8,4 +8,6 @@ public interface DocumentTypeService {
 
     def CopyDocumentType(DocumentType documentType)
 
+    def CreateRestMapping(DocumentType documentType)
+
 }
