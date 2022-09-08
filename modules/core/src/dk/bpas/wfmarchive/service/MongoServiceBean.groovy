@@ -380,9 +380,13 @@ public class MongoServiceBean implements MongoService {
 
             MongoCursor<Document> iterator
             if (sortOrderEnum == SortOrderEnum.DESCENDING) {
-                iterator = mongoCollection.find(foldersRoot).sort(new BasicDBObject("_id", OrderBy.DESC.getIntRepresentation())).skip(start).limit(pageSize).noCursorTimeout(true).iterator()
+                BasicDBObject sort = new BasicDBObject()
+                sort.put("metadata.sortdate", -1)
+                iterator = mongoCollection.find(foldersRoot).sort(sort).skip(start).limit(pageSize).noCursorTimeout(true).iterator()
             } else {
-                iterator = mongoCollection.find(foldersRoot).sort(new BasicDBObject("_id", OrderBy.ASC.getIntRepresentation())).skip(start).limit(pageSize).noCursorTimeout(true).iterator()
+                BasicDBObject sort = new BasicDBObject()
+                sort.put("metadata.sortdate", 1)
+                iterator = mongoCollection.find(foldersRoot).sort(sort).skip(start).limit(pageSize).noCursorTimeout(true).iterator()
             }
 
 
