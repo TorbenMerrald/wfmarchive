@@ -154,7 +154,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             def selectDocuments = "SELECT " +
                     "ID, ARCHIVE, ITMREF, WFMDOCTYPE," +
                     " WFMSTATUS, WFMVALUES, WFMDATAB, FILETYPE" +
-                    " FROM ${table} WHERE WFMSTATUS = 10 AND WFMDATAB = '${databaseName}' ORDER BY WFMSTATUS, WFMDATAB, SORTDATE ASC FETCH FIRST ${nRows} ROWS ONLY"
+                    " FROM ${table} WHERE WFMSTATUS = 10 AND WFMDATAB = '${databaseName}' ORDER BY SORTDATE DESC FETCH FIRST ${nRows} ROWS ONLY"
 
 
             // Now fire and treat each row
