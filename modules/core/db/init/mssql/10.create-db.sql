@@ -406,8 +406,9 @@ create table WFMARCHIVE_REST_MAPPING (
     DELETED_BY varchar(50),
     TENANT_ID varchar(255),
     --
-    DATABASE_ID uniqueidentifier not null,
     NAME varchar(255) not null,
+    DESCRIPTION varchar(255),
+    DATABASE_ID uniqueidentifier not null,
     REST_ID uniqueidentifier not null,
     DOCUMENTTYPE_ID uniqueidentifier not null,
     --

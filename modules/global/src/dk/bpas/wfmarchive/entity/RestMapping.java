@@ -36,10 +36,21 @@ public class RestMapping extends StandardTenantEntity {
     @JoinColumn(name = "DOCUMENTTYPE_ID")
     protected DocumentType documenttype;
 
+    @Column(name = "DESCRIPTION")
+    private String description;
+
     @Composition
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "restMapping")
     private List<RestMappingFields> restmappingfields;
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
     public List<RestMappingFields> getRestmappingfields() {
         return restmappingfields;

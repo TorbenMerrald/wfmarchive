@@ -135,7 +135,8 @@ public class DocumentTypeServiceBean implements DocumentTypeService {
                 RestMapping newRestMapping = metadata.create(RestMapping.class)
                 newRestMapping.tenantId = documentType.tenantId
                 newRestMapping.database = documentType.database
-                newRestMapping.name = "Default rest mapping for: " + documentType.name
+                newRestMapping.name = documentType.name
+                newRestMapping.description = "Default rest mapping for: " + documentType.name
                 newRestMapping.rest = newRest
                 newRestMapping.documenttype = documentType
 

@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_REST_MAPPING add DESCRIPTION varchar(255) ;
