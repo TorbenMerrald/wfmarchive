@@ -52,9 +52,8 @@ public class RestCachedServiceBean implements RestCachedService {
         log.info("getRestMappedField ${restMapping.rest.name}")
 
         def list = dataManager.load(RestMappingFields.class)
-                .query('select e from wfmarchive_RestMappingFields e where e.tenantId = :tenant and e.restMapping = :mapping and e.documentfield = :documentfield')
+                .query('select e from wfmarchive_RestMappingFields e where e.restMapping = :mapping and e.documentfield = :documentfield')
                 .view("restMappingFields-view")
-                .parameter('tenant', tenant)
                 .parameter('mapping', restMapping)
                 .parameter('documentfield', documentField)
                 .list()
@@ -89,9 +88,8 @@ public class RestCachedServiceBean implements RestCachedService {
     @Cacheable(cacheNames = "restmapping", keyGenerator = "loggedInUserKeyGenerator")
     List<RestMapping> getMapping(String tenant, String archive, String mapping) {
         def mapValid = dataManager.load(RestMapping.class)
-                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
+                .query('select e from wfmarchive_RestMapping e where e.database.name = :database and e.name = :mapping')
                 .view("restMapping-view")
-                .parameter('tenant', tenant)
                 .parameter('database', archive)
                 .parameter('mapping', mapping)
                 .list()
@@ -144,8 +142,7 @@ public class RestCachedServiceBean implements RestCachedService {
     @Cacheable(cacheNames = "ismapping", keyGenerator = "loggedInUserKeyGenerator")
     def isMapping(String tenant, String archive, String mapping) {
         def mapValid = dataManager.load(RestMapping.class)
-                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
-                .parameter('tenant', tenant)
+                .query('select e from wfmarchive_RestMapping e where e.database.name = :database and e.name = :mapping')
                 .parameter('database', archive)
                 .parameter('mapping', mapping)
                 .view("restMapping-view")
@@ -168,8 +165,7 @@ public class RestCachedServiceBean implements RestCachedService {
     def isDocumenttype(String tenant, String archive, String documenttype) {
 
         def documentTypeValid = dataManager.load(DocumentType.class)
-                .query('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :documenttype')
-                .parameter('tenant', tenant)
+                .query('select e from wfmarchive_DocumentType e where e.database.name = :database and e.name = :documenttype')
                 .parameter('database', archive)
                 .parameter('documenttype', documenttype)
                 .list()
@@ -188,8 +184,7 @@ public class RestCachedServiceBean implements RestCachedService {
     @Cacheable(cacheNames = "restdocumenttype")
     DocumentType getDocumentType(String tenant, String archive, String documenttype) {
         def docTypeList = dataManager.load(DocumentType.class)
-                .query("select e from wfmarchive_DocumentType e where e.tenantId=:tenant and e.database.name=:database and e.name = :doctype")
-                .parameter("tenant", tenant)
+                .query("select e from wfmarchive_DocumentType e where e.database.name=:database and e.name = :doctype")
                 .parameter("database", archive)
                 .parameter("doctype", documenttype)
                 .view("documentType-view")
