@@ -148,6 +148,7 @@ public class RestCachedServiceBean implements RestCachedService {
                 .parameter('tenant', tenant)
                 .parameter('database', archive)
                 .parameter('mapping', mapping)
+                .view("restMapping-view")
                 .list()
 
         if (!mapValid) {
