@@ -54,7 +54,7 @@ public class RestMappingServiceBean implements RestMappingService {
             restCachedService.isTenantValid(tenant)
             restCachedService.isArchiveValid(tenant, archive)
             restCachedService.isDocumenttype(tenant, archive, documenttype)
-            restCachedService.isMapping(tenant, archive, mapping)
+            //   restCachedService.isMapping(tenant, archive, mapping)
             isMetaDataValidJson(metadata)
 
             def metaDataDocument = getMappedMetadataFields(tenant, archive, mapping, metadata)
