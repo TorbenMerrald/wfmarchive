@@ -155,16 +155,22 @@ public class RestMappingServiceBean implements RestMappingService {
                                 metaData.put(reloadedDocumentField.name, restValue)
                                 break
                             case FieldType.DOUBLE:
-                                metaData.put(reloadedDocumentField.name, decimalFormat.parse(restValue).toDouble())
+                                if (restValue.isDouble()) {
+                                    metaData.put(reloadedDocumentField.name, decimalFormat.parse(restValue).toDouble())
+                                }
                                 break
                             case FieldType.DATE:
                                 // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
-                                log.debug("Date value:" + restValue.toString())
-                                metaData.put(reloadedDocumentField.name, LocalDate.parse(restValue, fDate))
-                                log.debug("Date value is passed")
+                                if (!restValue.isEmpty()) {
+                                    log.debug("Date value:" + restValue.toString())
+                                    metaData.put(reloadedDocumentField.name, LocalDate.parse(restValue, fDate))
+                                    log.debug("Date value is passed")
+                                }
                                 break
                             default:
-                                metaData.put(reloadedDocumentField.name, restValue)
+                                if (!restValue.isEmpty()) {
+                                    metaData.put(reloadedDocumentField.name, restValue)
+                                }
                                 break
                         }
 
