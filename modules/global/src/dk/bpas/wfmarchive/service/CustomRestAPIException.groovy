@@ -4,17 +4,17 @@ import org.springframework.http.HttpStatus
 
 /**
  */
-public class RestAPIException extends RuntimeException {
+public class CustomRestAPIException extends RuntimeException {
 
     protected HttpStatus httpStatus;
 
     protected String details;
 
-    public RestAPIException(String message, String details, HttpStatus httpStatus) {
+    public CustomRestAPIException(String message, String details, HttpStatus httpStatus) {
         this(message, details, httpStatus, null);
     }
 
-    public RestAPIException(String message, String details, HttpStatus httpStatus, Throwable cause) {
+    public CustomRestAPIException(String message, String details, HttpStatus httpStatus, Throwable cause) {
         super(message, cause);
         this.details = details;
         this.httpStatus = httpStatus;

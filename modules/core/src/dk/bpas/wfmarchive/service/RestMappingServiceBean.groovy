@@ -110,7 +110,7 @@ public class RestMappingServiceBean implements RestMappingService {
 
         Document metaData = new Document()
 
-        // Which restmapping to choose
+        // Have we found a REST mapping?
         if (restMapping) {
 
             // Loop over all fields on this documenttype, and see if we have a mapping for that field.
@@ -147,24 +147,33 @@ public class RestMappingServiceBean implements RestMappingService {
 
                         // Gå i fejl hvis et krævet felt ikke har noget indhold
                         if (reloadedDocumentField.required && restValue.toString() == "") {
-                            throw new RestAPIException("The required field <${reloadedDocumentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have any value", "Required field", HttpStatus.BAD_REQUEST)
+                            throw new CustomRestAPIException("The required field <${reloadedDocumentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have any value", "Required field", HttpStatus.BAD_REQUEST)
                         }
 
                         switch (reloadedDocumentField.fieldtype) {
                             case FieldType.TEXT:
-                                metaData.put(reloadedDocumentField.name, restValue)
+                                if (!restValue.isEmpty()) {
+                                    metaData.put(reloadedDocumentField.name, restValue)
+                                }
                                 break
                             case FieldType.DOUBLE:
-                                if (restValue.isDouble()) {
-                                    metaData.put(reloadedDocumentField.name, decimalFormat.parse(restValue).toDouble())
+                                if (!restValue.isEmpty()) {
+                                    if (restValue.isDouble()) {
+                                        metaData.put(reloadedDocumentField.name, decimalFormat.parse(restValue).toDouble())
+                                    } else {
+                                        throw new CustomRestAPIException("The numerical field <${reloadedDocumentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have a numerical value with decimal char <${decimalFormat}>, the value is: <${restValue.toString()}>", "Numerical field", HttpStatus.BAD_REQUEST)
+                                    }
                                 }
                                 break
                             case FieldType.DATE:
                                 // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
                                 if (!restValue.isEmpty()) {
-                                    log.debug("Date value:" + restValue.toString())
-                                    metaData.put(reloadedDocumentField.name, LocalDate.parse(restValue, fDate))
-                                    log.debug("Date value is passed")
+                                    try {
+                                        def theDate = LocalDate.parse(restValue, fDate)
+                                        metaData.put(reloadedDocumentField.name, theDate)
+                                    } catch (RuntimeException re) {
+                                        throw new CustomRestAPIException("The date field <${reloadedDocumentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have a date value formatted as <${dateFormatStr}>, the value is: <${restValue}>", "Date field", HttpStatus.BAD_REQUEST)
+                                    }
                                 }
                                 break
                             default:
@@ -177,7 +186,7 @@ public class RestMappingServiceBean implements RestMappingService {
 
                     } catch (RuntimeException ex) {
 
-                        throw new RestAPIException("Unable to parse the metadata field: <${restField}> with value: <${restValue}> for the field <${reloadedDocumentField.name}>", "Parsing error", HttpStatus.BAD_REQUEST)
+                        throw ex
 
                     }
 
@@ -185,14 +194,14 @@ public class RestMappingServiceBean implements RestMappingService {
                 } else {
 
                     if (reloadedDocumentField.required) {
-                        throw new RestAPIException("The required field <${reloadedDocumentField.name}>, is not REST mapped. Please map the field so a value can be set", "Unmapped field", HttpStatus.BAD_REQUEST)
+                        throw new CustomRestAPIException("The required field <${reloadedDocumentField.name}>, is not REST mapped. Please map the field so a value can be set", "Unmapped field", HttpStatus.BAD_REQUEST)
                     }
 
                 }
             }
 
         } else {
-            throw new RestAPIException("The specified mapping <${mapping}> was not found", "Invalid mapping", HttpStatus.BAD_REQUEST)
+            throw new CustomRestAPIException("The specified mapping <${mapping}> was not found", "Invalid mapping", HttpStatus.BAD_REQUEST)
         }
 
         return metaData

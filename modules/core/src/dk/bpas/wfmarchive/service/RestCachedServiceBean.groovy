@@ -1,27 +1,20 @@
 package dk.bpas.wfmarchive.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
+
 import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.security.entity.User;
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
-import dk.bpas.wfmarchive.entity.FieldType;
 import dk.bpas.wfmarchive.entity.RestMapping;
 import dk.bpas.wfmarchive.entity.RestMappingFields
 import groovy.util.logging.Slf4j
-import org.bson.Document;
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter;
 
 @Slf4j
 @Service(RestCachedService.NAME)
@@ -113,7 +106,7 @@ public class RestCachedServiceBean implements RestCachedService {
 
         if (!tenantValid) {
             User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
-            throw new RestAPIException("The tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the tenant", "", HttpStatus.BAD_REQUEST)
+            throw new CustomRestAPIException("The tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the tenant", "", HttpStatus.BAD_REQUEST)
         }
 
     }
@@ -130,7 +123,7 @@ public class RestCachedServiceBean implements RestCachedService {
 
         if (!databaseService.isDatabaseValid(tenant, archive)) {
             User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
-            throw new RestAPIException("The archive: <${archive}> in tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the archive", "", HttpStatus.BAD_REQUEST)
+            throw new CustomRestAPIException("The archive: <${archive}> in tenant: <${tenant}> is not valid or the user: <${currentUser.login}> has no access to the archive", "", HttpStatus.BAD_REQUEST)
         }
 
     }
@@ -152,7 +145,7 @@ public class RestCachedServiceBean implements RestCachedService {
                 .list()
 
         if (!mapValid) {
-            throw new RestAPIException("The mapping <${mapping}> in the archive: <${archive}> in tenant: <${tenant}> does not exist", "", HttpStatus.BAD_REQUEST)
+            throw new CustomRestAPIException("The mapping <${mapping}> in the archive: <${archive}> in tenant: <${tenant}> does not exist", "", HttpStatus.BAD_REQUEST)
         }
 
     }
@@ -175,11 +168,11 @@ public class RestCachedServiceBean implements RestCachedService {
                 .list()
 
         if (!documentTypeValid) {
-            throw new RestAPIException("The documenttype <${documenttype}> in the archive: <${archive}> in tenant: <${tenant}> does not exist", "", HttpStatus.BAD_REQUEST)
+            throw new CustomRestAPIException("The documenttype <${documenttype}> in the archive: <${archive}> in tenant: <${tenant}> does not exist", "", HttpStatus.BAD_REQUEST)
 
         } else {
             if (!documentTypeValid[0].enabled) {
-                throw new RestAPIException("The documenttype <${documenttype}> in the archive: <${archive}> in tenant: <${tenant}> is NOT enabled", "", HttpStatus.BAD_REQUEST)
+                throw new CustomRestAPIException("The documenttype <${documenttype}> in the archive: <${archive}> in tenant: <${tenant}> is NOT enabled", "", HttpStatus.BAD_REQUEST)
             }
         }
 
