@@ -187,11 +187,16 @@ public class DatabaseServiceBean implements DatabaseService {
             EntityManager em = persistence.getEntityManager()
 
 
-            def isUserAdmin = false
+            def isSuperUserAdmin = false
+            def isTenantUserAdmin = false
             currentUser.userRoles.each {
                 if (it.roleName == "system-full-access") {
                     log.info("The user is member of the system-full-access role")
-                    isUserAdmin = true
+                    isSuperUserAdmin = true
+                }
+                if (it.roleName == "TenantAdministrator") {
+                    log.info("The user is member of the TenantAdministrator role")
+                    isTenantUserAdmin = true
                 }
             }
 
@@ -200,8 +205,13 @@ public class DatabaseServiceBean implements DatabaseService {
             def currentUserTenant = tenantProvider.getCurrentUserTenantId()
             log.info("TenantId for current user: ${currentUserTenant}")
 
-            if (isUserAdmin) {
-                log.info("We are logged in using the global admin user - retrieve ALL databases")
+            if (isSuperUserAdmin) {
+                log.info("We are logged in using the global admin user - retrieve ALL databases in the tenant <${tenant}>")
+                query = em.createQuery('SELECT d FROM wfmarchive_Database d where d.tenantId=:tenant and d.name=:database', Database.class)
+                query.setParameter("tenant", tenant)
+                query.setParameter("database", database)
+            } else if (isTenantUserAdmin) {
+                log.info("We are logged in using the tenant admin user - retrieve ALL databases in the tenant <${currentUserTenant}>")
                 query = em.createQuery('SELECT d FROM wfmarchive_Database d where d.name=:database', Database.class)
                 query.setParameter("database", database)
             } else {
@@ -219,7 +229,9 @@ public class DatabaseServiceBean implements DatabaseService {
             return resultList.size() > 0
 
 
-        } catch (Exception ex) {
+        }
+
+        catch (Exception ex) {
 
             throw ex
 
@@ -278,4 +290,5 @@ public class DatabaseServiceBean implements DatabaseService {
 
 
     }
+
 }
