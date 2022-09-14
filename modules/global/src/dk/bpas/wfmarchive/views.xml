@@ -74,9 +74,15 @@
             <property name="database" view="_minimal"/>
         </property>
         <property name="foldertype" view="_minimal"/>
-        <property name="keyfield" view="_minimal"/>
-        <property name="descfield" view="_minimal"/>
-        <property name="orgfield" view="_minimal"/>
+        <property name="keyfield" view="_minimal">
+            <property name="required"/>
+        </property>
+        <property name="descfield" view="_minimal">
+            <property name="required"/>
+        </property>
+        <property name="orgfield" view="_minimal">
+            <property name="required"/>
+        </property>
     </view>
     <view entity="wfmarchive_Database" name="database-view" extends="_local">
         <property name="databaseaccess" view="_local">

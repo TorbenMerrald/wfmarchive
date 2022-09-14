@@ -2,6 +2,7 @@ package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import com.haulmont.chile.core.annotations.NamePattern;
+import com.haulmont.cuba.core.entity.annotation.PublishEntityChangedEvents;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
@@ -11,6 +12,7 @@ import javax.validation.constraints.NotNull;
         @Index(name = "IDX_WFMARCHIVE_ARCHIVING_EVENTS", columnList = "TENANT_ID, DOCUMENTTYPE_ID, FOLDERTYPE_ID")
 })
 @Entity(name = "wfmarchive_ArchivingEvents")
+@PublishEntityChangedEvents
 public class ArchivingEvents extends StandardTenantEntity {
     private static final long serialVersionUID = -2783784909230661611L;
 
