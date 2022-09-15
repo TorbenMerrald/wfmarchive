@@ -103,7 +103,6 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
         }
 
-/*
 
         if (tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT) {
             standardTenant.enabled = false
@@ -120,7 +119,7 @@ class ExtAppMainWindow extends AbstractMainWindow {
                 standardTenant.setValue(tenant)
             }
         }
-*/
+
 
         standardDatabase.setOptionsList(loadData() as List)
 
