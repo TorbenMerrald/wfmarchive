@@ -24,6 +24,24 @@
                 </query>
             </loader>
         </collection>
+        <collection id="documentFieldsRequiredDc" class="dk.bpas.wfmarchive.entity.DocumentFields"
+                    view="documentFields-view">
+            <loader id="documentFieldsRequiredDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_DocumentFields e order by e.name]]>
+                    <condition>
+                        <and>
+                            <c:jpql>
+                                <c:where>e.documenttype = :parentDocumenttype</c:where>
+                            </c:jpql>
+                            <c:jpql>
+                                <c:where>e.required = true</c:where>
+                            </c:jpql>
+                        </and>
+                    </condition>
+                </query>
+            </loader>
+        </collection>
     </data>
     <dialogMode height="600"
                 width="800"/>
@@ -42,7 +60,7 @@
                         <action id="clear" type="picker_clear"/>
                     </actions>
                 </pickerField>
-                <lookupPickerField id="keyfieldField" property="keyfield" optionsContainer="documentFieldsDc">
+                <lookupPickerField id="keyfieldField" property="keyfield" optionsContainer="documentFieldsRequiredDc">
                     <actions>
                         <action id="lookup" type="picker_lookup"/>
                         <action id="clear" type="picker_clear"/>
@@ -54,7 +72,7 @@
                         <action id="clear" type="picker_clear"/>
                     </actions>
                 </lookupPickerField>
-                <lookupPickerField id="orgfieldField" property="orgfield" optionsContainer="documentFieldsDc">
+                <lookupPickerField id="orgfieldField" property="orgfield" optionsContainer="documentFieldsRequiredDc">
                     <actions>
                         <action id="lookup" type="picker_lookup"/>
                         <action id="clear" type="picker_clear"/>

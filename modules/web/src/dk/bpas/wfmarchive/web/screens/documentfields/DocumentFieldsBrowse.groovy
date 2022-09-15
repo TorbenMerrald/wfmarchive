@@ -17,6 +17,7 @@ class DocumentFieldsBrowse extends StandardLookup<DocumentFields> {
     Logger log
 
     DocumentType documentType
+    Boolean requiredField
 
     @Inject
     CollectionLoader<DocumentFields> documentFieldsesDl
@@ -25,10 +26,13 @@ class DocumentFieldsBrowse extends StandardLookup<DocumentFields> {
     void onBeforeShow(BeforeShowEvent event) {
 
         documentFieldsesDl.setParameter("documenttype", documentType)
+        if (requiredField) {
+            documentFieldsesDl.setParameter("requiredfield", requiredField)
+        }
+
         documentFieldsesDl.load()
 
     }
-
 
 
 }

@@ -16,6 +16,9 @@
                             <c:jpql>
                                 <c:where>e.documenttype = :documenttype</c:where>
                             </c:jpql>
+                            <c:jpql>
+                                <c:where>e.required = :requiredfield</c:where>
+                            </c:jpql>
                         </and>
                     </condition>
                 </query>

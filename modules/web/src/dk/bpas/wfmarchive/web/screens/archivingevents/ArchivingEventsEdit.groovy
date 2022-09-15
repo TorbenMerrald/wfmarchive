@@ -20,11 +20,11 @@ import javax.inject.Inject
 class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
 
 
-
     @Inject
     CollectionLoader<DocumentFields> documentFieldsDl
 
     DocumentType parentDocumenttype
+
     @Inject
     Logger log
     @Inject
@@ -36,6 +36,8 @@ class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
     LookupPickerField<DocumentFields> descfieldField
     @Inject
     LookupPickerField<DocumentFields> orgfieldField
+    @Inject
+    CollectionLoader<DocumentFields> documentFieldsRequiredDl
 
 
     @Subscribe
@@ -47,6 +49,8 @@ class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
 
         documentFieldsDl.setParameter("parentDocumenttype", parentDocumenttype)
         documentFieldsDl.load()
+        documentFieldsRequiredDl.setParameter("parentDocumenttype", parentDocumenttype)
+        documentFieldsRequiredDl.load()
 
     }
 
@@ -59,11 +63,13 @@ class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
                 .withScreenClass(DocumentFieldsBrowse.class)
                 .build()
 
+        screen.setRequiredField(true)
         // Setting the destination to use for filtering the fields
         screen.setDocumentType(parentDocumenttype)
         screen.show()
 
     }
+
     @Subscribe("descfieldField.lookup")
     void onDescfieldFieldLookup(Action.ActionPerformedEvent event) {
 
@@ -72,6 +78,7 @@ class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
                 .withScreenClass(DocumentFieldsBrowse.class)
                 .build()
 
+        screen.setRequiredField(false)
         // Setting the destination to use for filtering the fields
         screen.setDocumentType(parentDocumenttype)
         screen.show()
@@ -85,6 +92,7 @@ class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
                 .withScreenClass(DocumentFieldsBrowse.class)
                 .build()
 
+        screen.setRequiredField(true)
         // Setting the destination to use for filtering the fields
         screen.setDocumentType(parentDocumenttype)
         screen.show()
