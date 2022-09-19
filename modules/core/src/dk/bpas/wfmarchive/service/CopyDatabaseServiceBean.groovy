@@ -7,30 +7,12 @@ import com.haulmont.cuba.core.Query
 import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Metadata
-import com.haulmont.cuba.security.app.Authentication
-import dk.bpas.wfmarchive.entity.ArchivingEvents
-import dk.bpas.wfmarchive.entity.Database
-import dk.bpas.wfmarchive.entity.DocumentFields
-import dk.bpas.wfmarchive.entity.DocumentType
-import dk.bpas.wfmarchive.entity.FolderKeys
-import dk.bpas.wfmarchive.entity.FolderPolling
-import dk.bpas.wfmarchive.entity.FolderTypeFields
-import dk.bpas.wfmarchive.entity.Foldertype
-import dk.bpas.wfmarchive.entity.Mapping
-import dk.bpas.wfmarchive.entity.MappingFields
-import dk.bpas.wfmarchive.entity.Organization
-import dk.bpas.wfmarchive.entity.Rest
-import dk.bpas.wfmarchive.entity.RestFields
-import dk.bpas.wfmarchive.entity.RestMapping
-import dk.bpas.wfmarchive.entity.RestMappingFields
-import dk.bpas.wfmarchive.entity.Workflows
-import dk.bpas.wfmarchive.entity.Xml
-import dk.bpas.wfmarchive.entity.XmlTags
+import dk.bpas.wfmarchive.entity.*
 import groovy.util.logging.Slf4j
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.StringUtils
 import org.springframework.stereotype.Service
 
-import javax.inject.Inject;
+import javax.inject.Inject
 
 @Slf4j
 @Service(CopyDatabaseService.NAME)
@@ -44,10 +26,9 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     @Inject
     DatabaseService databaseService
     @Inject
-    Authentication authentication
-    @Inject
     Persistence persistence
 
+    EntityManager em
 
     /**
      * CopyDatabase
@@ -63,7 +44,6 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     @Override
     def CopyDatabase(String fromTenantId, String fromDatabaseName, String toTenantId, String toDatabaseName) {
 
-        authentication.begin()
 
         try {
 
@@ -73,7 +53,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             try {
 
                 // Forbindelse til CUBA
-                EntityManager em = persistence.getEntityManager()
+                em = persistence.getEntityManager()
 
                 Database fromDatabase = databaseService.getDatabase(fromTenantId, fromDatabaseName)
                 if (!fromDatabase) throw new RuntimeException("The tenant: ${fromTenantId}, with database ${fromDatabaseName} combination does not exist")
@@ -108,7 +88,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 log.info("Copying foldertypes - ${listOfFoldertypes.size().toString()} records")
                 listOfFoldertypes.each {Foldertype foldertype ->
 
-                    CopyFolderType(em, foldertype, toTenantId, toDatabase)
+                    CopyFolderType(foldertype, toTenantId, toDatabase)
 
                 }
 
@@ -124,10 +104,12 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 listOfDocumentTypes.each {DocumentType documentType ->
 
 
-                    CopyDocumentType(em, fromTenantId, documentType, toTenantId, toDatabase)
+                    CopyDocumentType(fromTenantId, documentType, toTenantId, toDatabase)
 
                 }
 
+
+/*
                 // Copy Organizations
                 def organizationQuery = em.createQuery('select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database = :database', Organization.class)
                 organizationQuery.setView(Organization.class, "organization-view")
@@ -204,6 +186,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 }
 
 
+
                 // Copy REST definitions
                 def restQuery = em.createQuery('select e from wfmarchive_Rest e where e.tenantId = :tenant and e.database = :database', Rest.class)
                 restQuery.setView(Rest.class, "rest-view")
@@ -230,6 +213,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 listOfRestMapping.each {RestMapping restMapping ->
                     CopyRestMapping(em, restMapping, toTenantId, toDatabase)
                 }
+*/
 
                 log.info("Commit transactions")
                 tx.commit()
@@ -239,8 +223,8 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             } catch (Exception e) {
 
                 log.error("Database transactions are being rolled back because of the below error")
-
-                throw e
+                tx.
+                        throw e
             } finally {
                 tx.end()
             }
@@ -262,7 +246,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
      * @param toDatabase
      * @return
      */
-    private def CopyOrganization(EntityManager em, Organization organization, String toTenant, Database toDatabase) {
+    private def CopyOrganization(Organization organization, String toTenant, Database toDatabase) {
         try {
 
             Organization copyOrganization = metadata.getTools().copy(organization)
@@ -294,7 +278,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
      * @param toDatabase
      * @return
      */
-    private def CopyWorkflows(EntityManager em, Workflows workflows, String toTenant, Database toDatabase) {
+    private def CopyWorkflows(Workflows workflows, String toTenant, Database toDatabase) {
         try {
 
             Workflows copyWorkflows = metadata.getTools().copy(workflows)
@@ -325,7 +309,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
      * @param toDatabase
      * @return
      */
-    private def CopyXml(EntityManager em, Xml xml, String toTenant, Database toDatabase) {
+    private def CopyXml(Xml xml, String toTenant, Database toDatabase) {
         try {
 
             Xml copyXml = metadata.getTools().copy(xml)
@@ -360,7 +344,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     }
 
 
-    private def CopyXmlTags(EntityManager em, XmlTags fromXmlTag, String toTenant, Xml copyXml) {
+    private def CopyXmlTags(XmlTags fromXmlTag, String toTenant, Xml copyXml) {
 
         try {
 
@@ -383,7 +367,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private def CopyMapping(EntityManager em, Mapping mapping, String toTenant, Database toDatabase) {
+    private def CopyMapping(Mapping mapping, String toTenant, Database toDatabase) {
         try {
 
             Mapping copyMapping = metadata.getTools().copy(mapping)
@@ -391,8 +375,8 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyMapping.setId(UUID.randomUUID())
             copyMapping.setTenantId(toTenant)
             copyMapping.setDatabase(toDatabase)
-            copyMapping.setDocumenttype(findNewDocumentType(em, mapping, toTenant, toDatabase))
-            copyMapping.setXml(findNewXml(em, mapping, toTenant, toDatabase))
+            copyMapping.setDocumenttype(findNewDocumentType(mapping, toTenant, toDatabase))
+            copyMapping.setXml(findNewXml(mapping, toTenant, toDatabase))
 
             em.persist(copyMapping)
 
@@ -406,7 +390,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             log.info("Copying mapping fields - records ${listOfMappingFields.size().toString()}")
             listOfMappingFields.each {MappingFields mappingFields ->
 
-                CopyMappingFields(em, mappingFields, toTenant, copyMapping)
+                CopyMappingFields(mappingFields, toTenant, copyMapping)
 
             }
 
@@ -420,7 +404,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     }
 
 
-    private def CopyMappingFields(EntityManager em, MappingFields fromMappingFields, String toTenant, Mapping copyMapping) {
+    private def CopyMappingFields(MappingFields fromMappingFields, String toTenant, Mapping copyMapping) {
 
         try {
 
@@ -429,8 +413,8 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyMappingFields.setId(UUID.randomUUID())
             copyMappingFields.setTenantId(toTenant)
             copyMappingFields.setMapping(copyMapping)
-            copyMappingFields.setDocumentfield(findNewDocumentField(em, fromMappingFields.documentfield.documenttype, fromMappingFields.documentfield.name))
-            copyMappingFields.setXmltag(findNewXmlTag(em, fromMappingFields.xmltag.tag, toTenant, copyMapping))
+            copyMappingFields.setDocumentfield(findNewDocumentField(fromMappingFields.documentfield.documenttype, fromMappingFields.documentfield.name))
+            copyMappingFields.setXmltag(findNewXmlTag(fromMappingFields.xmltag.tag, toTenant, copyMapping))
 
             em.persist(copyMappingFields)
 
@@ -445,7 +429,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private def CopyDocumentType(EntityManager em, String fromTenant, DocumentType fromDocumentType, String toTenant, Database toDatabase) {
+    private def CopyDocumentType(String fromTenant, DocumentType fromDocumentType, String toTenant, Database toDatabase) {
 
         try {
 
@@ -467,10 +451,10 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             log.info("Copying document fields - ${listOfDocumentFields.size().toString()} records")
             listOfDocumentFields.each {DocumentFields documentFields ->
 
-                CopyDocumentField(em, documentFields, toTenant, copyDocumentType)
+                CopyDocumentField(documentFields, toTenant, copyDocumentType)
 
             }
-
+/*
             Query archivingEventsQuery = em.createQuery('select e from wfmarchive_ArchivingEvents e where e.tenantId = :tenant and e.documenttype = :doctype', ArchivingEvents.class)
             archivingEventsQuery.setView(ArchivingEvents.class, "archivingEvents-view")
             archivingEventsQuery.setParameter("tenant", fromTenant)
@@ -483,7 +467,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 CopyArchivingEvent(em, archivingEvents, toTenant, copyDocumentType)
 
-            }
+            }*/
 
 
             return true
@@ -498,7 +482,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     }
 
 
-    private def CopyDocumentField(EntityManager em, DocumentFields fromDocumentField, String toTenant, DocumentType copyDocumentType) {
+    private def CopyDocumentField(DocumentFields fromDocumentField, String toTenant, DocumentType copyDocumentType) {
 
         try {
 
@@ -507,6 +491,8 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyDocumentFields.setId(UUID.randomUUID())
             copyDocumentFields.setTenantId(toTenant)
             copyDocumentFields.setDocumenttype(copyDocumentType)
+
+            log.debug(copyDocumentFields.dump())
 
             em.persist(copyDocumentFields)
 
@@ -522,7 +508,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     }
 
 
-    private def CopyFolderType(EntityManager em, Foldertype fromFolderType, String toTenant, Database toDatabase) {
+    private def CopyFolderType(Foldertype fromFolderType, String toTenant, Database toDatabase) {
 
         try {
 
@@ -560,7 +546,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             log.info("Copying foldertypefields - ${listOfFolderTypeFields.size().toString()} records")
             listOfFolderTypeFields.each {FolderTypeFields folderTypeFields ->
 
-                CopyFolderTypeFields(em, toTenant, copyFoldertype, folderTypeFields)
+                CopyFolderTypeFields(toTenant, copyFoldertype, folderTypeFields)
 
             }
 
@@ -575,7 +561,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private def CopyFolderKeys(EntityManager em, String toTenant, Foldertype copyFolderType, FolderKeys fromFolderKeys) {
+    private def CopyFolderKeys(String toTenant, Foldertype copyFolderType, FolderKeys fromFolderKeys) {
 
         try {
 
@@ -598,7 +584,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private def CopyFolderTypeFields(EntityManager em, String toTenant, Foldertype copyFolderType, FolderTypeFields fromFolderTypeFields) {
+    private def CopyFolderTypeFields(String toTenant, Foldertype copyFolderType, FolderTypeFields fromFolderTypeFields) {
 
         try {
 
@@ -620,7 +606,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     }
 
 
-    private def CopyArchivingEvent(EntityManager em, ArchivingEvents fromArchivingEvent, String toTenant, DocumentType copyDocumentType) {
+    private def CopyArchivingEvent(ArchivingEvents fromArchivingEvent, String toTenant, DocumentType copyDocumentType) {
 
         try {
 
@@ -628,10 +614,10 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             copyArchivingEvents.setId(UUID.randomUUID())
             copyArchivingEvents.setTenantId(toTenant)
-            copyArchivingEvents.setKeyfield(findNewDocumentField(em, copyDocumentType, fromArchivingEvent.getKeyfield()?.name))
-            copyArchivingEvents.setOrgfield(findNewDocumentField(em, copyDocumentType, fromArchivingEvent.getOrgfield()?.name))
-            copyArchivingEvents.setDescfield(findNewDocumentField(em, copyDocumentType, fromArchivingEvent.getDescfield()?.name))
-            copyArchivingEvents.setFoldertype(findNewFoldertype(em, copyDocumentType, fromArchivingEvent.getFoldertype()?.name))
+            copyArchivingEvents.setKeyfield(findNewDocumentField(copyDocumentType, fromArchivingEvent.getKeyfield()?.name))
+            copyArchivingEvents.setOrgfield(findNewDocumentField(copyDocumentType, fromArchivingEvent.getOrgfield()?.name))
+            copyArchivingEvents.setDescfield(findNewDocumentField(copyDocumentType, fromArchivingEvent.getDescfield()?.name))
+            copyArchivingEvents.setFoldertype(findNewFoldertype(copyDocumentType, fromArchivingEvent.getFoldertype()?.name))
             copyArchivingEvents.setDocumenttype(copyDocumentType)
 
             em.persist(copyArchivingEvents)
@@ -658,7 +644,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
      * @param toDatabase
      * @return
      */
-    private def CopyRest(EntityManager em, Rest rest, String toTenant, Database toDatabase) {
+    private def CopyRest(Rest rest, String toTenant, Database toDatabase) {
         try {
 
             Rest copyRest = metadata.getTools().copy(rest)
@@ -678,7 +664,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             log.info("Copying rest fields - ${listOfRestFields.size().toString()} records")
             listOfRestFields.each {RestFields restFields ->
-                CopyRestFields(em, restFields, toTenant, copyRest)
+                CopyRestFields(restFields, toTenant, copyRest)
             }
 
             return true
@@ -691,7 +677,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     }
 
 
-    private def CopyRestFields(EntityManager em, RestFields fromRestFields, String toTenant, Rest copyRest) {
+    private def CopyRestFields(RestFields fromRestFields, String toTenant, Rest copyRest) {
 
         try {
 
@@ -714,7 +700,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private def CopyRestMapping(EntityManager em, RestMapping restMapping, String toTenant, Database toDatabase) {
+    private def CopyRestMapping(RestMapping restMapping, String toTenant, Database toDatabase) {
         try {
 
             RestMapping copyRestMapping = metadata.getTools().copy(restMapping)
@@ -735,7 +721,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             log.info("Copying rest mapping fields - records ${listOfMappingFields.size().toString()}")
             listOfMappingFields.each {RestMappingFields restMappingFields ->
 
-                CopyRestMappingFields(em, restMappingFields, toTenant, copyRestMapping)
+                CopyRestMappingFields(restMappingFields, toTenant, copyRestMapping)
 
             }
 
@@ -749,7 +735,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
         }
     }
 
-    private def CopyRestMappingFields(EntityManager em, RestMappingFields fromRestMappingFields, String toTenant, RestMapping copyRestMapping) {
+    private def CopyRestMappingFields(RestMappingFields fromRestMappingFields, String toTenant, RestMapping copyRestMapping) {
 
         try {
 
@@ -758,8 +744,8 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyRestMappingFields.setId(UUID.randomUUID())
             copyRestMappingFields.setTenantId(toTenant)
             copyRestMappingFields.setRestMapping(copyRestMapping)
-            copyRestMappingFields.setDocumentfield(findNewDocumentField(em, fromRestMappingFields.documentfield.documenttype, fromRestMappingFields.documentfield.name))
-            copyRestMappingFields.setRestFields(findNewRestField(em, fromRestMappingFields.restFields.field, toTenant, copyRestMapping.rest))
+            copyRestMappingFields.setDocumentfield(findNewDocumentField(fromRestMappingFields.documentfield.documenttype, fromRestMappingFields.documentfield.name))
+            copyRestMappingFields.setRestFields(findNewRestField(fromRestMappingFields.restFields.field, toTenant, copyRestMapping.rest))
 
             em.persist(copyRestMappingFields)
 
@@ -781,7 +767,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
      * so that we can assign them correctly
      *
      */
-    private DocumentFields findNewDocumentField(EntityManager em, DocumentType copyDocumentType, String fromDocumentFieldsName) {
+    private DocumentFields findNewDocumentField(DocumentType copyDocumentType, String fromDocumentFieldsName) {
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
 
         try {
@@ -817,7 +803,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
      * so that we can assign them correctly
      *
      */
-    private Foldertype findNewFoldertype(EntityManager em, DocumentType copyDocumentType, String fromFoldertypeName) {
+    private Foldertype findNewFoldertype(DocumentType copyDocumentType, String fromFoldertypeName) {
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
 
         try {
@@ -847,7 +833,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private def CopyFolderPolling(EntityManager em, FolderPolling fromFolderPolling, String toTenant, Database toDatabase) {
+    private def CopyFolderPolling(FolderPolling fromFolderPolling, String toTenant, Database toDatabase) {
 
         try {
 
@@ -883,7 +869,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
      * so that we can assign them correctly
      *
      */
-    private DocumentType findNewDocumentType(EntityManager em, Mapping oldMapping, String toTenant, Database toDatabase) {
+    private DocumentType findNewDocumentType(Mapping oldMapping, String toTenant, Database toDatabase) {
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
 
         try {
@@ -913,7 +899,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private Xml findNewXml(EntityManager em, Mapping oldMapping, String toTenant, Database toDatabase) {
+    private Xml findNewXml(Mapping oldMapping, String toTenant, Database toDatabase) {
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
 
         try {
@@ -943,7 +929,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private XmlTags findNewXmlTag(EntityManager em, String tag, String toTenant, Mapping copyMapping) {
+    private XmlTags findNewXmlTag(String tag, String toTenant, Mapping copyMapping) {
 
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
 
@@ -974,7 +960,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private RestFields findNewRestField(EntityManager em, String field, String toTenant, Rest copyRest) {
+    private RestFields findNewRestField(String field, String toTenant, Rest copyRest) {
 
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
 
@@ -1005,7 +991,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private Mapping findNewMapping(EntityManager em, String toTenant, Database toDatabase, String name) {
+    private Mapping findNewMapping(String toTenant, Database toDatabase, String name) {
 
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
 
