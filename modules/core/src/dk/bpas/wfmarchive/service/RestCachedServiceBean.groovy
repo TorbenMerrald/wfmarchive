@@ -77,16 +77,18 @@ public class RestCachedServiceBean implements RestCachedService {
      * @param tenant
      * @param archive
      * @param mapping
+     * @param documenttype
      * @return
      */
     @Cacheable(cacheNames = "restmapping", keyGenerator = "loggedInUserKeyGenerator")
-    List<RestMapping> getMapping(String tenant, String archive, String mapping) {
+    List<RestMapping> getMapping(String tenant, String archive, String mapping, String documenttype) {
         def mapValid = dataManager.load(RestMapping.class)
-                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
+                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping and e.documenttype.name = :documenttype')
                 .view("restMapping-view")
                 .parameter('tenant', tenant)
                 .parameter('database', archive)
                 .parameter('mapping', mapping)
+                .parameter('documenttype', documenttype)
                 .list()
         mapValid
     }
@@ -133,19 +135,21 @@ public class RestCachedServiceBean implements RestCachedService {
      * @param tenant
      * @param archive
      * @param mapping
+     * @param documenttype
      */
     @Cacheable(cacheNames = "ismapping", keyGenerator = "loggedInUserKeyGenerator")
-    def isMapping(String tenant, String archive, String mapping) {
+    def isMapping(String tenant, String archive, String mapping, String documenttype) {
         def mapValid = dataManager.load(RestMapping.class)
-                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping')
+                .query('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database.name = :database and e.name = :mapping and e.documenttype.name = :documenttype')
                 .parameter('tenant', tenant)
                 .parameter('database', archive)
                 .parameter('mapping', mapping)
+                .parameter('documenttype', documenttype)
                 .view("restMapping-view")
                 .list()
 
         if (!mapValid) {
-            throw new CustomRestAPIException("The mapping <${mapping}> in the archive: <${archive}> in tenant: <${tenant}> does not exist", "", HttpStatus.BAD_REQUEST)
+            throw new CustomRestAPIException("The mapping <${mapping}> in the archive: <${archive}> in tenant: <${tenant}>, is not valid for documenttype <${documenttype}>", "", HttpStatus.BAD_REQUEST)
         }
 
     }

@@ -54,10 +54,10 @@ public class RestMappingServiceBean implements RestMappingService {
             restCachedService.isTenantValid(tenant)
             restCachedService.isArchiveValid(tenant, archive)
             restCachedService.isDocumenttype(tenant, archive, documenttype)
-            restCachedService.isMapping(tenant, archive, mapping)
+            restCachedService.isMapping(tenant, archive, mapping, documenttype)
             isMetaDataValidJson(metadata)
 
-            def metaDataDocument = getMappedMetadataFields(tenant, archive, mapping, metadata)
+            def metaDataDocument = getMappedMetadataFields(tenant, archive, mapping, documenttype, metadata)
 
             DocumentType docType = restCachedService.getDocumentType(tenant, archive, documenttype)
 
@@ -90,9 +90,9 @@ public class RestMappingServiceBean implements RestMappingService {
  * @param metadata JSON string with an array of fields and values
  * @return
  */
-    private Document getMappedMetadataFields(String tenant, String archive, String mapping, String metadata) {
+    private Document getMappedMetadataFields(String tenant, String archive, String mapping, String documenttype, String metadata) {
 
-        List<RestMapping> mapValid = restCachedService.getMapping(tenant, archive, mapping)
+        List<RestMapping> mapValid = restCachedService.getMapping(tenant, archive, mapping, documenttype)
 
         // The rest mapping definition to be used
         RestMapping restMapping = mapValid[0]
@@ -169,7 +169,7 @@ public class RestMappingServiceBean implements RestMappingService {
                                 // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
                                 if (!restValue.isEmpty()) {
                                     try {
-                                        def theDate = LocalDate.parse(restValue, fDate)
+                                        LocalDate theDate = LocalDate.parse(restValue, fDate)
                                         metaData.put(reloadedDocumentField.name, theDate)
                                     } catch (RuntimeException re) {
                                         throw new CustomRestAPIException("The date field <${reloadedDocumentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have a date value formatted as <${dateFormatStr}>, the value is: <${restValue}>", "Date field", HttpStatus.BAD_REQUEST)

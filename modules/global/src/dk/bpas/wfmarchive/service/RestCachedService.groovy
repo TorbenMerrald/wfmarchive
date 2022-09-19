@@ -12,7 +12,7 @@ public interface RestCachedService {
 
     DocumentFields getDocumentField(DocumentFields documentField)
 
-    def isMapping(String tenant, String archive, String mapping)
+    def isMapping(String tenant, String archive, String mapping, String documenttype)
 
     def isTenantValid(String tenant)
 
@@ -21,7 +21,7 @@ public interface RestCachedService {
     def isDocumenttype(String tenant, String archive, String documenttype)
 
 
-    List<RestMapping> getMapping(String tenant, String archive, String mapping)
+    List<RestMapping> getMapping(String tenant, String archive, String mapping, String documenttype)
 
     DocumentType getDocumentType(String tenant, String archive, String documenttype)
 
