@@ -100,7 +100,7 @@ public class RestMappingServiceBean implements RestMappingService {
         String decimalFormatStr = restMapping.rest.decimalFormat.getId()
         String dateFormatStr = restMapping.rest.dateFormat.getId()
 
-        DateTimeFormatter fDate = DateTimeFormatter.ofPattern(dateFormatStr)
+        DateTimeFormatter fDate = DateTimeFormatter.ofPattern(dateFormatStr, Locale.GERMAN)
         DecimalFormat decimalFormat = new DecimalFormat();
 
         DecimalFormatSymbols symbols = new DecimalFormatSymbols();
@@ -159,9 +159,9 @@ public class RestMappingServiceBean implements RestMappingService {
                             case FieldType.DOUBLE:
                                 if (!restValue.isEmpty()) {
 
-                                    String number = decimalFormat.parse(restValue).toString()
+                                    Double number = decimalFormat.parse(restValue).toDouble()
 
-                                    if (number.isDouble()) {
+                                    if (number) {
                                         metaData.put(reloadedDocumentField.name, number)
                                     } else {
                                         throw new CustomRestAPIException("The numerical field <${reloadedDocumentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have a numerical value with decimal char <${decimalFormat}>, the value is: <${restValue.toString()}>", "Numerical field", HttpStatus.BAD_REQUEST)

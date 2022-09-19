@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 
 public enum DecimalFormatEnum implements EnumClass<String> {
 
-    KOMMA(","),
     PUNKTUM(".");
 
     private String id;
