@@ -37,6 +37,7 @@
 
                     <dataGrid id="documentsDataGrid" height="100%" width="100%" dataContainer="documentsDc">
                         <actions>
+                            <action id="refresh" visible="true" icon="REFRESH" description="msg://refresh.description"/>
                             <action id="startonflow" caption="msg://startdoconflow" visible="false"/>
                             <action id="fieldinfo" visible="true" enable="true" caption="msg://fieldinfo.caption"/>
                             <action id="documentcomments" visible="true" enable="true"
@@ -50,6 +51,7 @@
                         </columns>
                         <rowsCount/>
                         <buttonsPanel alwaysVisible="true">
+                            <button id="btnRefresh" action="documentsDataGrid.refresh"/>
                             <button id="btnFieldInfo" action="documentsDataGrid.fieldinfo"
                                     caption="msg://fieldinfo.caption"/>
                             <button id="btnComments" action="documentsDataGrid.documentcomments"

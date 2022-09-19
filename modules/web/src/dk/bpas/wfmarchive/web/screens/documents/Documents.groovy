@@ -51,6 +51,7 @@ import java.text.DecimalFormat
 // @LoadDataBeforeShow
 class Documents extends Screen {
 
+
     String database
     String view
     String caption
@@ -592,6 +593,10 @@ class Documents extends Screen {
                 .show();
     }
 
+    @Subscribe("documentsDataGrid.refresh")
+    void onDocumentsDataGridRefresh(Action.ActionPerformedEvent event) {
+        documentsDl.load()
+    }
 
     @Subscribe("documentsDataGrid.startonflow")
     void onDocumentsDataGridStartonflow(Action.ActionPerformedEvent event) {
