@@ -127,7 +127,8 @@ public class ArchiveServiceBean implements ArchiveService {
             // Set sortdate on fs.chunks, to be able to use online archive in Atlas
             if (metaData.containsKey("sortdate")) {
                 MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
-                fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", metaData.getDate("sortdate")))
+                LocalDate sortdate = metaData.get("sortdate") as LocalDate
+                fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", sortdate))
             }
 
 
