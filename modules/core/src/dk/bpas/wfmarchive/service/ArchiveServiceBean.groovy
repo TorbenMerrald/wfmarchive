@@ -1,6 +1,5 @@
 package dk.bpas.wfmarchive.service
 
-
 import com.haulmont.addon.bproc.service.BprocRepositoryService
 import com.haulmont.addon.bproc.service.BprocRuntimeService
 import com.haulmont.addon.bproc.service.BprocTaskService
@@ -21,16 +20,7 @@ import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.gridfs.model.GridFSUploadOptions
 import com.mongodb.client.model.Filters
 import dk.bpas.wfmarchive.config.ISeriesConfig
-import dk.bpas.wfmarchive.entity.ArchivingEvents
-import dk.bpas.wfmarchive.entity.Database
-import dk.bpas.wfmarchive.entity.DocumentFields
-import dk.bpas.wfmarchive.entity.DocumentType
-import dk.bpas.wfmarchive.entity.FieldType
-import dk.bpas.wfmarchive.entity.FolderKeys
-import dk.bpas.wfmarchive.entity.FolderPolling
-import dk.bpas.wfmarchive.entity.Mapping
-import dk.bpas.wfmarchive.entity.MappingFields
-import dk.bpas.wfmarchive.entity.Organization
+import dk.bpas.wfmarchive.entity.*
 import groovy.json.JsonSlurper
 import groovy.sql.Sql
 import groovy.time.TimeCategory
@@ -39,7 +29,6 @@ import org.bson.BsonDocument
 import org.bson.Document
 import org.bson.types.ObjectId
 import org.slf4j.Logger
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
@@ -53,10 +42,7 @@ import java.time.format.DateTimeFormatter
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Filters.exists
-import static com.mongodb.client.model.Updates.combine
-import static com.mongodb.client.model.Updates.set;
-import static com.mongodb.client.model.Updates.unset;
-
+import static com.mongodb.client.model.Updates.*
 
 @Service(ArchiveService.NAME)
 public class ArchiveServiceBean implements ArchiveService {
@@ -139,8 +125,10 @@ public class ArchiveServiceBean implements ArchiveService {
             fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
 
             // Set sortdate on fs.chunks, to be able to use online archive in Atlas
-            MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
-            fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", metaData.getDate("sortdate")))
+            if (metaData.containsKey("sortdate")) {
+                MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
+                fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", metaData.getDate("sortdate")))
+            }
 
 
             // Now see if there are any archiving events to fire
