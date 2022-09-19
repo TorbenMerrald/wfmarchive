@@ -1,37 +1,28 @@
 package dk.bpas.wfmarchive.web.controllers.rest;
 
 import com.google.common.base.Strings;
-import com.haulmont.addon.restapi.api.exception.RestAPIException;
 import com.haulmont.cuba.core.app.DataService;
 import com.haulmont.cuba.core.entity.FileDescriptor;
 import com.haulmont.cuba.core.global.*;
 import com.haulmont.cuba.gui.upload.FileUploadingAPI;
 import com.haulmont.cuba.security.global.UserSession;
+import dk.bpas.wfmarchive.service.CustomRestAPIException;
 import dk.bpas.wfmarchive.service.RestMappingService;
 import groovy.util.logging.Slf4j;
-import io.swagger.annotations.*;
-import org.apache.commons.io.FilenameUtils;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Nullable;
 import javax.inject.Inject;
-import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.time.LocalDate;
-import java.util.Collections;
-import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -77,10 +68,20 @@ class DocumentsRestController {
         // Verify that the upload user's rights are set correctly
         checkFileUploadPermission();
 
-        // Upload the file to the cuba temp area
-        UUID fileId = fileUploadingAPI.createNewFileId();
-        File tempfile = fileUploadingAPI.getFile(fileId);
-        file.transferTo(tempfile);
+        // Check
+        File tempfile;
+        if (file.getSize() > 0) {
+
+            // Upload the file to the cuba temp area
+            UUID fileId = fileUploadingAPI.createNewFileId();
+            tempfile = fileUploadingAPI.getFile(fileId);
+            file.transferTo(tempfile);
+
+        } else {
+            throw new CustomRestAPIException("File has not been specified",
+                    "File parameter has no content",
+                    HttpStatus.BAD_REQUEST);
+        }
 
         return restMappingService.adddocument(tenant, archive, documenttype, mapping, tempfile, file.getOriginalFilename(), file.getContentType(), metadata);
 
@@ -96,7 +97,7 @@ class DocumentsRestController {
 
         if (fileDescriptor != null) {
             log.error("File with id = {} already exists", id);
-            throw new RestAPIException("File already exists",
+            throw new CustomRestAPIException("File already exists",
                     String.format("File with id = %s already exists", id),
                     HttpStatus.INTERNAL_SERVER_ERROR);
         }
@@ -107,7 +108,7 @@ class DocumentsRestController {
         if (!userSession.isSpecificPermitted(FILE_UPLOAD_PERMISSION_NAME)) {
             String err = FILE_UPLOAD_PERMISSION_NAME + " is not permitted for user " + userSession.getUser().getLogin();
             log.warn(err);
-            throw new RestAPIException(err, "File upload is not permitted", HttpStatus.FORBIDDEN);
+            throw new CustomRestAPIException(err, "File upload is not permitted", HttpStatus.FORBIDDEN);
         }
     }
 
