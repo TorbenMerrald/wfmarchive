@@ -22,7 +22,7 @@ public class ApplicationCacheConfig {
                 Caffeine.newBuilder()
                         .initialCapacity(500)
                         .maximumSize(1000)
-                        .expireAfterWrite(10, TimeUnit.MINUTES)
+                        .expireAfterWrite(1, TimeUnit.MINUTES)
                         .recordStats();
 
         CaffeineCacheManager caffeineCacheManager = new CaffeineCacheManager(
