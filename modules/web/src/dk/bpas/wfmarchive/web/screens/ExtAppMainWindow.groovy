@@ -110,7 +110,7 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
         def normalUser = tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT && !userSession.getRoles().contains("TenantAdministrator")
         def tenantAdminUser = tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT && userSession.getRoles().contains("TenantAdministrator")
-        def superAdminUser = tenantProvider.getCurrentUserTenantId() == TenantProvider.NO_TENANT && userSession.getRoles().contains("system-full-access")
+        def superAdminUser = tenantProvider.getCurrentUserTenantId() == TenantProvider.NO_TENANT
 
         if (tenantAdminUser) {
 
