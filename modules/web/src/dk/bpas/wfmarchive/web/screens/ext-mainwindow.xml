@@ -52,9 +52,7 @@
                       width="100%">
                     <main:userIndicator id="userIndicator"
                                         align="MIDDLE_CENTER"/>
-                    <main:newWindowButton id="newWindowButton"
-                                          description="mainMsg://newWindowBtnDescription"
-                                          icon="app/images/new-window.png"/>
+               
                     <main:logoutButton id="logoutButton"
                                        description="mainMsg://logoutBtnDescription"
                                        icon="app/images/exit.png"/>
