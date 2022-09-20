@@ -1,32 +1,20 @@
 package dk.bpas.wfmarchive.web.screens
 
-import com.haulmont.addon.sdbmt.MultiTenancyTools
+
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.addon.sdbmt.entity.Tenant
-import com.haulmont.cuba.core.global.AppBeans
-import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.DataManager
-import com.haulmont.cuba.core.global.GlobalConfig
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.gui.Screens
-import com.haulmont.cuba.gui.WindowManager
-import com.haulmont.cuba.gui.WindowManagerProvider
 import com.haulmont.cuba.gui.components.AbstractMainWindow
 import com.haulmont.cuba.gui.components.LookupField
-import com.haulmont.cuba.gui.components.Timer
 import com.haulmont.cuba.gui.components.mainwindow.SideMenu
-import com.haulmont.cuba.gui.icons.CubaIcon
-import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
-import com.haulmont.cuba.gui.sys.ScreensHelper
-import com.haulmont.cuba.gui.xml.layout.ComponentsFactory
 import com.haulmont.cuba.security.app.UserSettingService
 import com.haulmont.cuba.security.global.UserSession
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.service.DatabaseService
-import dk.bpas.wfmarchive.service.SchedulerService
 import groovy.util.logging.Slf4j
 import org.apache.commons.lang3.StringUtils
-import sun.net.httpserver.ServerConfig
 
 import javax.inject.Inject
 
@@ -65,10 +53,13 @@ class ExtAppMainWindow extends AbstractMainWindow {
     void init(Map<String, Object> params) {
         super.init(params)
 
+        standardTenant.clear()
 
         standardTenant.addValueChangeListener {event ->
 
             UserSession userSession = userSessionSource.getUserSession()
+
+            //  sideMenu.getMenuItem("administration").visible = false
 
             if (event.value) {
                 log.info("Tenant was changed to: ${event.value?.tenantId}")
@@ -82,6 +73,16 @@ class ExtAppMainWindow extends AbstractMainWindow {
                 } else {
                     standardDatabase.clear()
                 }
+
+                DisplayTenantUserMenus()
+
+            } else {
+                log.info("Tenant was changed to: ${TenantProvider.NO_TENANT}")
+                userSession.setAttribute(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, TenantProvider.NO_TENANT)
+                userSettingService.saveSetting(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, TenantProvider.NO_TENANT)
+
+                DisplayAdminMenus()
+
             }
 
 
@@ -103,20 +104,32 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
         }
 
-
         if (tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT) {
+
+            // Only display the tenant selector, if the user is an admin without connection to a tenant
             standardTenant.enabled = false
             standardTenant.visible = false
+            standardDatabase.visible = true
+
         } else {
+
+            DisplayAdminMenus()
+
             String tenant_id = userSettingService.loadSetting(TenantProvider.TENANT_ID_ATTRIBUTE_NAME)
 
             if (tenant_id) {
 
-                Tenant tenant = dataManager.load(Tenant.class).query('select e from cubasdbmt$Tenant e where e.tenantId=:tenantId')
+                def tenantList = dataManager.load(Tenant.class).query('select e from cubasdbmt$Tenant e where e.tenantId=:tenantId')
                         .parameter("tenantId", tenant_id)
-                        .one()
+                        .list()
 
-                standardTenant.setValue(tenant)
+                if (tenantList) {
+                    standardTenant.setValue(tenantList[0])
+                } else {
+                    standardTenant.setValue(null)
+                    standardDatabase.visible = false
+                }
+
             }
         }
 
@@ -166,6 +179,27 @@ class ExtAppMainWindow extends AbstractMainWindow {
         }
 
 
+    }
+
+    private void DisplayTenantUserMenus() {
+        sideMenu.getMenuItemNN("application-wfmarchive").visible = true
+        sideMenu.getMenuItemNN("tenant-management").visible = false
+        sideMenu.getMenuItemNN("bproc").visible = true
+        sideMenu.getMenuItemNN("configuration").visible = true
+        sideMenu.getMenuItemNN("administration").visible = false
+        
+        standardDatabase.visible = true
+    }
+
+    private void DisplayAdminMenus() {
+        sideMenu.getMenuItemNN("application-wfmarchive").visible = false
+        sideMenu.getMenuItemNN("tenant-management").visible = true
+        sideMenu.getMenuItemNN("bproc").visible = false
+        sideMenu.getMenuItemNN("configuration").visible = false
+        sideMenu.getMenuItemNN("administration").visible = true
+
+        standardDatabase.clear()
+        standardDatabase.visible = false
     }
 
 
