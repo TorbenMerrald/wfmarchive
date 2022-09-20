@@ -168,9 +168,9 @@ public class RestMappingServiceBean implements RestMappingService {
                                         }
                                         Double number = decimalFormat.parse(restValue).toDouble()
                                         metaData.put(reloadedDocumentField.name, number)
-                                        
+
                                     } catch (RuntimeException re) {
-                                        throw new CustomRestAPIException("The numerical field <${reloadedDocumentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have a numerical value with decimal char <${decimalFormat}>, the value is: <${restValue.toString()}>", "Numerical field", HttpStatus.BAD_REQUEST)
+                                        throw new CustomRestAPIException("The numerical field <${reloadedDocumentField.name}>, which is mapped by <${restMappedField.restFields.field}> does not have a numerical value with decimal char <${decimalFormatStr}>, the value is: <${restValue.toString()}>", "Numerical field", HttpStatus.BAD_REQUEST)
                                     }
 
                                 }
