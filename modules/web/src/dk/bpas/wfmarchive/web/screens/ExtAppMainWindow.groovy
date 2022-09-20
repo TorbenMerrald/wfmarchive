@@ -104,14 +104,21 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
         }
 
-        if (tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT) {
 
-            // Only display the tenant selector, if the user is an admin without connection to a tenant
-            standardTenant.enabled = false
-            standardTenant.visible = false
-            standardDatabase.visible = true
+        UserSession userSession = userSessionSource.getUserSession()
 
-        } else {
+
+        def normalUser = tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT && !userSession.getRoles().contains("TenantAdministrator")
+        def tenantAdminUser = tenantProvider.getCurrentUserTenantId() != TenantProvider.NO_TENANT && userSession.getRoles().contains("TenantAdministrator")
+        def superAdminUser = tenantProvider.getCurrentUserTenantId() == TenantProvider.NO_TENANT && userSession.getRoles().contains("system-full-access")
+
+        if (tenantAdminUser) {
+
+            DisplayTenantUserMenus()
+
+            //   screens.removeAll()
+
+        } else if (superAdminUser) {
 
             DisplayAdminMenus()
 
@@ -131,6 +138,15 @@ class ExtAppMainWindow extends AbstractMainWindow {
                 }
 
             }
+        } else {
+
+
+            // Normal user
+            standardTenant.enabled = false
+            standardTenant.visible = false
+            standardDatabase.visible = true
+
+
         }
 
 
@@ -184,10 +200,17 @@ class ExtAppMainWindow extends AbstractMainWindow {
     private void DisplayTenantUserMenus() {
         sideMenu.getMenuItemNN("application-wfmarchive").visible = true
         sideMenu.getMenuItemNN("tenant-management").visible = false
-        sideMenu.getMenuItemNN("bproc").visible = true
+        try {
+            sideMenu.getMenuItemNN("bproc").visible = true
+        } catch (RuntimeException ex) {
+        }
+
         sideMenu.getMenuItemNN("configuration").visible = true
-        sideMenu.getMenuItemNN("administration").visible = false
-        
+        sideMenu.getMenuItemNN("administration").visible = true
+
+        standardTenant.enabled = false
+        standardTenant.visible = false
+
         standardDatabase.visible = true
     }
 
