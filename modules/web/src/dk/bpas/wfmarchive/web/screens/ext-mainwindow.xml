@@ -33,11 +33,7 @@
                            align="MIDDLE_CENTER"
                            value="mainMsg://application.logoLabel"/>
                 </hbox>
-                <hbox id="tenantBox" expand="standardTenant" spacing="true" width="100%" margin="false,true,false,true">
-                    <lookupField id="standardTenant"
-                                 nullOptionVisible="true" align="MIDDLE_CENTER"
-                                 nullName="msg://standardTenant.nullName" optionsDatasource="tenantDs"/>
-                </hbox>
+
                 <hbox id="databaseBox" expand="standardDatabase" spacing="true" width="100%"
                       margin="false,true,false,true">
                     <lookupField id="standardDatabase"
@@ -52,7 +48,7 @@
                       width="100%">
                     <main:userIndicator id="userIndicator"
                                         align="MIDDLE_CENTER"/>
-               
+
                     <main:logoutButton id="logoutButton"
                                        description="mainMsg://logoutBtnDescription"
                                        icon="app/images/exit.png"/>

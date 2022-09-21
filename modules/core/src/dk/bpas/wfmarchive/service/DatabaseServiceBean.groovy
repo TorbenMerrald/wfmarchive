@@ -1,14 +1,12 @@
 package dk.bpas.wfmarchive.service
 
-import com.haulmont.addon.sdbmt.MultiTenancyTools
+
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.addon.sdbmt.core.tools.MultiTenancyHelperService
-import com.haulmont.addon.sdbmt.entity.TenantUser
 import com.haulmont.cuba.core.EntityManager
 import com.haulmont.cuba.core.Persistence
 import com.haulmont.cuba.core.Query
 import com.haulmont.cuba.core.Transaction
-import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.Metadata
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.security.app.Authentication
@@ -18,10 +16,10 @@ import dk.bpas.wfmarchive.entity.Database
 import groovy.util.logging.Slf4j
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.cache.CacheManager
-import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
 
-import javax.inject.Inject;
+import javax.inject.Inject
 
 @Slf4j
 @Service(DatabaseService.NAME)
@@ -125,11 +123,20 @@ public class DatabaseServiceBean implements DatabaseService {
             // Get the current user, so that we only retrieve databases which this user has access to
             User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
 
-            def isUserAdmin = false
+            def isGlobalUserAdmin = false
             currentUser.userRoles.each {
                 if (it.roleName == "system-full-access") {
                     log.info("The user is member of the system-full-access role")
-                    isUserAdmin = true
+                    isGlobalUserAdmin = true
+                }
+            }
+
+
+            def isTenantUserAdmin = false
+            currentUser.userRoles.each {
+                if (it.roleName == "TenantAdministrator") {
+                    log.info("The user is member of the TenantAdministrator role")
+                    isTenantUserAdmin = true
                 }
             }
 
@@ -138,8 +145,11 @@ public class DatabaseServiceBean implements DatabaseService {
             def currentUserTenant = tenantProvider.getCurrentUserTenantId()
             log.info("TenantId for current user: ${currentUserTenant}")
 
-            if (isUserAdmin) {
+            if (isGlobalUserAdmin) {
                 log.info("We are logged in using the global admin user - retrieve ALL databases")
+                query = em.createQuery('SELECT d FROM wfmarchive_Database d', Database.class)
+            } else if (isTenantUserAdmin) {
+                log.info("We are logged in using the tenant admin user - retrieve databases in the tenant")
                 query = em.createQuery('SELECT d FROM wfmarchive_Database d', Database.class)
             } else {
                 log.info("Only retrieve databases which the current user has access to")

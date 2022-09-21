@@ -5,12 +5,5 @@
         <class>dk.bpas.wfmarchive.entity.ActivityInstanceData</class>
     </metadata-model>
 
-    <annotations>
-        <entity class="com.haulmont.cuba.security.entity.User">
-            <annotation name="com.haulmont.cuba.core.entity.annotation.TrackEditScreenHistory">
-                <attribute name="value" value="false" datatype="boolean"/>
-            </annotation>
-        </entity>
-    </annotations>
 
 </metadata>
