@@ -1,11 +1,12 @@
 package dk.bpas.wfmarchive.core.role;
 
+import com.haulmont.addon.bproc.entity.JobData;
+import com.haulmont.addon.bproc.entity.ProcessDefinitionData;
+import com.haulmont.addon.bproc.entity.ProcessInstanceData;
 import com.haulmont.cuba.security.app.role.AnnotatedRoleDefinition;
+import com.haulmont.cuba.security.app.role.annotation.Role;
 import com.haulmont.cuba.security.app.role.annotation.*;
-import com.haulmont.cuba.security.entity.EntityOp;
-import com.haulmont.cuba.security.entity.Group;
-import com.haulmont.cuba.security.entity.User;
-import com.haulmont.cuba.security.entity.UserRole;
+import com.haulmont.cuba.security.entity.*;
 import com.haulmont.cuba.security.role.*;
 import dk.bpas.wfmarchive.entity.*;
 
@@ -13,12 +14,18 @@ import dk.bpas.wfmarchive.entity.*;
 public class TenantAdministratorRole extends AnnotatedRoleDefinition {
     public final static String NAME = "TenantAdministrator";
 
-    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "configuration", "wfmarchive_Database.browse", "wfmarchive_Organization.browse", "wfmarchive_DocumentType.browse", "wfmarchive_Foldertype.browse", "wfmarchive_Xml.browse", "wfmarchive_Mapping.browse", "wfmarchive_FolderPolling.browse", "administration", "sec$User.browse", "sec$Group.browse", "sec$Role.browse", "sec$Group.edit", "sec$Group.lookup", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "sec$UserSubstitution.edit", "serverLog", "wfmarchive_ActivityInstanceData.browse", "bproc", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_Database.edit", "wfmarchive_ArchivingEvents.browse", "wfmarchive_ArchivingEvents.edit", "wfmarchive_CommentsScreen", "wfmarchive_FolderPolling.edit", "wfmarchive_Foldertype.edit", "wfmarchive_FolderTypeFields.edit", "wfmarchive_Mapping.edit", "wfmarchive_MappingFields.edit", "wfmarchive_Organization.edit", "wfmarchive_Workflows.edit", "wfmarchive_XmlTags.edit", "wfmarchive_XmlTags.browse", "wfmarchive_Xml.edit", "wfmarchive_FieldinfoScreen", "wfmarchive_DocumentType.edit", "wfmarchive_DocumentFields.edit", "wfmarchive_DocumentFields.browse", "wfmarchive_DocumentAllFields.browse", "wfmarchive_Document", "wfmarchive_Workflows.browse", "wfmarchive_DatabaseAccessRole.browse", "wfmarchive_DatabaseAccessRole.edit", "wfmarchive_Rest.browse", "wfmarchive_RestMapping.browse", "tenant-management"})
+    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "configuration", "wfmarchive_Database.browse", "wfmarchive_Organization.browse", "wfmarchive_DocumentType.browse", "wfmarchive_Foldertype.browse", "wfmarchive_Xml.browse", "wfmarchive_Mapping.browse", "wfmarchive_FolderPolling.browse", "administration", "sec$User.browse", "sec$Group.browse", "sec$Role.browse", "sec$Group.edit", "sec$Group.lookup", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "sec$UserSubstitution.edit", "serverLog", "wfmarchive_ActivityInstanceData.browse", "bproc", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_Database.edit", "wfmarchive_ArchivingEvents.browse", "wfmarchive_ArchivingEvents.edit", "wfmarchive_CommentsScreen", "wfmarchive_FolderPolling.edit", "wfmarchive_Foldertype.edit", "wfmarchive_FolderTypeFields.edit", "wfmarchive_Mapping.edit", "wfmarchive_MappingFields.edit", "wfmarchive_Organization.edit", "wfmarchive_Workflows.edit", "wfmarchive_XmlTags.edit", "wfmarchive_XmlTags.browse", "wfmarchive_Xml.edit", "wfmarchive_FieldinfoScreen", "wfmarchive_DocumentType.edit", "wfmarchive_DocumentFields.edit", "wfmarchive_DocumentFields.browse", "wfmarchive_DocumentAllFields.browse", "wfmarchive_Document", "wfmarchive_Workflows.browse", "wfmarchive_DatabaseAccessRole.browse", "wfmarchive_DatabaseAccessRole.edit", "wfmarchive_Rest.browse", "wfmarchive_RestMapping.browse", "tenant-management", "bproc_StartProcessScreen", "bproc_MyTasks.browse", "bproc_BpmnModelerScreen", "bproc_ProcessInstanceData.browse", "bproc_AllTasks.browse", "bproc_ProcessDefinitionData.browse", "bproc_JobData.browse", "ext-bproc_ProcessInstanceData.browse", "wfmarchive_RegisterScreen", "wfmarchive_Rest.edit", "wfmarchive_RestFields.browse", "wfmarchive_RestFields.edit", "wfmarchive_RestMapping.edit", "wfmarchive_RestMappingFields.edit", "wfmarchive_RestorepasswordScreen"})
     @Override
     public ScreenPermissionsContainer screenPermissions() {
         return super.screenPermissions();
     }
 
+    @EntityAccess(entityClass = UserSetting.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
+    @EntityAccess(entityName = "bproc_ProcessVariableModel", operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
+    @EntityAccess(entityName = "bproc_ProcessModel", operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
+    @EntityAccess(entityClass = ProcessInstanceData.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
+    @EntityAccess(entityClass = ProcessDefinitionData.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
+    @EntityAccess(entityClass = JobData.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = RestMappingFields.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = RestMapping.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = RestFields.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
@@ -49,6 +56,12 @@ public class TenantAdministratorRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = UserSetting.class, modify = "*")
+    @EntityAttributeAccess(entityName = "bproc_ProcessVariableModel", modify = "*")
+    @EntityAttributeAccess(entityName = "bproc_ProcessModel", modify = "*")
+    @EntityAttributeAccess(entityClass = ProcessInstanceData.class, modify = "*")
+    @EntityAttributeAccess(entityClass = ProcessDefinitionData.class, modify = "*")
+    @EntityAttributeAccess(entityClass = JobData.class, modify = "*")
     @EntityAttributeAccess(entityClass = RestMappingFields.class, modify = "*")
     @EntityAttributeAccess(entityClass = RestMapping.class, modify = "*")
     @EntityAttributeAccess(entityClass = RestFields.class, modify = "*")
@@ -84,7 +97,7 @@ public class TenantAdministratorRole extends AnnotatedRoleDefinition {
         return super.screenComponentPermissions();
     }
 
-    @SpecificAccess(permissions = "document.isStartDocumentOnWorkflow")
+    @SpecificAccess(permissions = {"document.isStartDocumentOnWorkflow", "cuba.restApi.enabled", "cuba.restApi.fileUpload.enabled"})
     @Override
     public SpecificPermissionsContainer specificPermissions() {
         return super.specificPermissions();
