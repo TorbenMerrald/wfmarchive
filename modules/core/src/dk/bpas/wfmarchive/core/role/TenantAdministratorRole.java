@@ -20,6 +20,7 @@ public class TenantAdministratorRole extends AnnotatedRoleDefinition {
         return super.screenPermissions();
     }
 
+    @EntityAccess(entityClass = FilterEntity.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = UserSetting.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityName = "bproc_ProcessVariableModel", operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityName = "bproc_ProcessModel", operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
@@ -56,6 +57,7 @@ public class TenantAdministratorRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = FilterEntity.class, modify = "*")
     @EntityAttributeAccess(entityClass = UserSetting.class, modify = "*")
     @EntityAttributeAccess(entityName = "bproc_ProcessVariableModel", modify = "*")
     @EntityAttributeAccess(entityName = "bproc_ProcessModel", modify = "*")
@@ -97,7 +99,7 @@ public class TenantAdministratorRole extends AnnotatedRoleDefinition {
         return super.screenComponentPermissions();
     }
 
-    @SpecificAccess(permissions = {"document.isStartDocumentOnWorkflow", "cuba.restApi.enabled", "cuba.restApi.fileUpload.enabled"})
+    @SpecificAccess(permissions = {"document.isStartDocumentOnWorkflow", "cuba.restApi.enabled", "cuba.restApi.fileUpload.enabled", "cuba.gui.filter.customConditions", "cuba.gui.filter.edit", "cuba.gui.filter.global", "cuba.gui.filter.maxResults"})
     @Override
     public SpecificPermissionsContainer specificPermissions() {
         return super.specificPermissions();
