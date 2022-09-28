@@ -35,7 +35,7 @@
     </data>
     <dialogMode height="600"
                 width="800"/>
-    <layout expand="editActions" spacing="true">
+    <layout spacing="true" expand="restmappingfieldsBox">
         <form id="form" dataContainer="restMappingDc">
             <column width="350px">
                 <textField id="nameField" property="name"/>
@@ -53,12 +53,15 @@
                 </pickerField>
             </column>
         </form>
-        <groupBox id="restmappingfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/RestMapping.restmappingfields">
-            <table id="restmappingfieldsTable" dataContainer="restmappingfieldsDc" width="100%" height="200px">
+        <groupBox id="restmappingfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/RestMapping.restmappingfields"
+                  expand="restmappingfieldsTable">
+            <table id="restmappingfieldsTable" dataContainer="restmappingfieldsDc" width="100%" height="AUTO"
+                   multiselect="true">
                 <actions>
                     <action id="create" type="create"/>
                     <action id="edit" type="edit"/>
                     <action id="remove" type="remove"/>
+                    <action id="excel" type="excel"/>
                 </actions>
                 <columns>
                     <column id="fixed"/>
@@ -69,7 +72,9 @@
                     <button action="restmappingfieldsTable.create"/>
                     <button action="restmappingfieldsTable.edit"/>
                     <button action="restmappingfieldsTable.remove"/>
+                    <button action="restmappingfieldsTable.excel"/>
                 </buttonsPanel>
+                <rowsCount/>
             </table>
         </groupBox>
         <hbox id="editActions" spacing="true">

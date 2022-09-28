@@ -42,11 +42,13 @@
         </form>
         <groupBox id="mappingfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Mapping.mappingfields"
                   expand="mappingfieldsTable">
-            <table id="mappingfieldsTable" dataContainer="mappingfieldsDc" width="100%" height="200px">
+            <table id="mappingfieldsTable" dataContainer="mappingfieldsDc" width="100%" height="AUTO"
+                   multiselect="true">
                 <actions>
                     <action id="create" type="create"/>
                     <action id="edit" type="edit"/>
                     <action id="remove" type="remove"/>
+                    <action id="excel" type="excel"/>
                 </actions>
                 <columns>
                     <column id="xmltag"/>
@@ -58,7 +60,9 @@
                     <button action="mappingfieldsTable.create"/>
                     <button action="mappingfieldsTable.edit"/>
                     <button action="mappingfieldsTable.remove"/>
+                    <button action="mappingfieldsTable.excel"/>
                 </buttonsPanel>
+                <rowsCount/>
             </table>
         </groupBox>
         <hbox id="editActions" spacing="true">
