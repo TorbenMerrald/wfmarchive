@@ -5,7 +5,9 @@ import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
-@Table(name = "WFMARCHIVE_REST_MAPPING_FIELDS")
+@Table(name = "WFMARCHIVE_REST_MAPPING_FIELDS", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_REST_MAPPING_FIELDS_UNQ", columnList = "TENANT_ID, RESTMAPPING_ID, RESTFIELDS_ID", unique = true)
+})
 @Entity(name = "wfmarchive_RestMappingFields")
 public class RestMappingFields extends StandardTenantEntity {
     private static final long serialVersionUID = -9066310347255600613L;

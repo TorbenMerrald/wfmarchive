@@ -7,7 +7,7 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @Table(name = "WFMARCHIVE_REST_FIELDS", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_REST_FIELDS", columnList = "TENANT_ID, REST_ID, FIELD")
+        @Index(name = "IDX_WFMARCHIVE_REST_FIELDS_UNQ", columnList = "TENANT_ID, REST_ID, FIELD", unique = true)
 })
 @Entity(name = "wfmarchive_RestFields")
 @NamePattern("%s|field")
