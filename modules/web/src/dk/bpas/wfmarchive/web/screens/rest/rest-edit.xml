@@ -19,8 +19,8 @@
     </data>
     <dialogMode height="600"
                 width="800"/>
-    <layout expand="restfieldsBox" spacing="true">
-        <form id="form" dataContainer="restDc">
+    <layout spacing="true" expand="restfieldsBox">
+        <form id="form" dataContainer="restDc" height="AUTO">
             <column width="350px">
                 <textField id="nameField" property="name"/>
                 <textField id="descriptionField" property="description"/>
@@ -28,7 +28,8 @@
                 <lookupField id="dateFormatField" property="dateFormat"/>
             </column>
         </form>
-        <groupBox id="restfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Rest.restfields" height="AUTO">
+        <groupBox id="restfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Rest.restfields" height="AUTO"
+                  expand="restfieldsTable">
             <table id="restfieldsTable" dataContainer="restfieldsDc" width="100%" height="AUTO" multiselect="true">
                 <actions>
                     <action id="create" type="create"/>

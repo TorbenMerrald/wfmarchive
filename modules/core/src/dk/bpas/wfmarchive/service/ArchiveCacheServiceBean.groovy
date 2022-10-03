@@ -35,7 +35,7 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
     @Cacheable(cacheNames = "documenttypeobj")
     DocumentType getReloadedDocumentType(String tenant, String database, DocumentType documentType) {
-        log.info("***")
+        //  log.info("***")
         return dataManager.reload(documentType, "documentType-view")
     }
 
