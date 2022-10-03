@@ -6,13 +6,13 @@
     <data>
         <instance id="restMappingDc"
                   class="dk.bpas.wfmarchive.entity.RestMapping">
-            <view extends="_local">
+            <view extends="restMapping-view">
                 <property name="rest" view="_minimal"/>
                 <property name="documenttype" view="_minimal"/>
-                <property name="restmappingfields" view="_minimal">
+                <property name="restmappingfields" view="restMappingFields-view">
                     <property name="fixed"/>
-                    <property name="restFields" view="_minimal"/>
-                    <property name="documentfield" view="_minimal"/>
+                    <property name="restFields" view="restFields-view"/>
+                    <property name="documentfield" view="documentFields-view"/>
                 </property>
             </view>
             <loader/>
