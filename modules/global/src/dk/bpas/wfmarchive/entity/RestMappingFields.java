@@ -6,7 +6,7 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @Table(name = "WFMARCHIVE_REST_MAPPING_FIELDS", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_REST_MAPPING_FIELDS_UNQ", columnList = "TENANT_ID, RESTMAPPING_ID, RESTFIELDS_ID", unique = true)
+        @Index(name = "IDX_WFMARCHIVE_REST_MAPPING_FIELDS_UNQ", columnList = "TENANT_ID, RESTMAPPING_ID, DOCUMENTFIELD_ID", unique = true)
 })
 @Entity(name = "wfmarchive_RestMappingFields")
 public class RestMappingFields extends StandardTenantEntity {
