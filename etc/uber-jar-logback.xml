@@ -193,11 +193,11 @@
         <appender-ref ref="UIPerfStatFile"/>
     </appender>
 
-    <logger name="org.perf4j.TimingLogger" additivity="false" level="INFO">
+    <logger name="org.perf4j.TimingLogger" additivity="false" level="WARN">
         <appender-ref ref="CoalescingStatistics"/>
     </logger>
 
-    <logger name="com.haulmont.cuba.gui.logging.UIPerformanceLogger" additivity="false" level="INFO">
+    <logger name="com.haulmont.cuba.gui.logging.UIPerformanceLogger" additivity="false" level="WARN">
         <appender-ref ref="UICoalescingStatistics"/>
     </logger>
 
