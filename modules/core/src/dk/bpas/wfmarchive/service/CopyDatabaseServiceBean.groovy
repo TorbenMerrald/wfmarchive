@@ -109,7 +109,6 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 }
 
 
-/*
                 // Copy Organizations
                 def organizationQuery = em.createQuery('select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database = :database', Organization.class)
                 organizationQuery.setView(Organization.class, "organization-view")
@@ -121,7 +120,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 log.info("Copying organizations - ${listOfOrganization.size().toString()} records")
                 listOfOrganization.each {Organization organization ->
 
-                    CopyOrganization(em, organization, toTenantId, toDatabase)
+                    CopyOrganization(organization, toTenantId, toDatabase)
 
                 }
 
@@ -136,7 +135,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 log.info("Copying xml definitions - ${listOfXml.size().toString()} records")
                 listOfXml.each {Xml xml ->
 
-                    CopyXml(em, xml, toTenantId, toDatabase)
+                    CopyXml(xml, toTenantId, toDatabase)
 
                 }
 
@@ -151,7 +150,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 log.info("Copying mapping definitions - ${listOfMapping.size().toString()} records")
                 listOfMapping.each {Mapping mapping ->
-                    CopyMapping(em, mapping, toTenantId, toDatabase)
+                    CopyMapping(mapping, toTenantId, toDatabase)
                 }
 
 
@@ -166,7 +165,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 log.info("Copying workflows - ${listOfWorkflows.size().toString()} records")
                 listOfWorkflows.each {Workflows workflows ->
 
-                    CopyWorkflows(em, workflows, toTenantId, toDatabase)
+                    CopyWorkflows(workflows, toTenantId, toDatabase)
 
                 }
 
@@ -181,10 +180,9 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 log.info("Copying folderpollings - ${listOfFolderPollings.size().toString()} records")
                 listOfFolderPollings.each {FolderPolling folderPolling ->
 
-                    CopyFolderPolling(em, folderPolling, toTenantId, toDatabase)
+                    CopyFolderPolling(folderPolling, toTenantId, toDatabase)
 
                 }
-
 
 
                 // Copy REST definitions
@@ -197,23 +195,9 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 log.info("Copying rest definitions - ${listOfRest.size().toString()} records")
                 listOfRest.each {Rest rest ->
-                    CopyRest(em, rest, toTenantId, toDatabase)
+                    CopyRest(rest, toTenantId, toDatabase)
                 }
 
-
-                // Copy REST Mapping definitions
-                def restMappingQuery = em.createQuery('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database = :database', RestMapping.class)
-                restMappingQuery.setView(RestMapping.class, "restMapping-view")
-                restMappingQuery.setParameter("tenant", fromTenantId)
-                restMappingQuery.setParameter("database", fromDatabase)
-
-                def listOfRestMapping = restMappingQuery.getResultList()
-
-                log.info("Copying rest mapping definitions - ${listOfRestMapping.size().toString()} records")
-                listOfRestMapping.each {RestMapping restMapping ->
-                    CopyRestMapping(em, restMapping, toTenantId, toDatabase)
-                }
-*/
 
                 log.info("Commit transactions")
                 tx.commit()
@@ -223,8 +207,8 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             } catch (Exception e) {
 
                 log.error("Database transactions are being rolled back because of the below error")
-                tx.
-                        throw e
+                throw e
+
             } finally {
                 tx.end()
             }
@@ -330,7 +314,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             log.info("Copying xml tags - ${listOfXmlTags.size().toString()} records")
             listOfXmlTags.each {XmlTags xmlTags ->
 
-                CopyXmlTags(em, xmlTags, toTenant, copyXml)
+                CopyXmlTags(xmlTags, toTenant, copyXml)
 
             }
 
@@ -375,7 +359,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyMapping.setId(UUID.randomUUID())
             copyMapping.setTenantId(toTenant)
             copyMapping.setDatabase(toDatabase)
-            copyMapping.setDocumenttype(findNewDocumentType(mapping, toTenant, toDatabase))
+            copyMapping.setDocumenttype(findNewDocumentTypeFromMapping(mapping, toTenant, toDatabase))
             copyMapping.setXml(findNewXml(mapping, toTenant, toDatabase))
 
             em.persist(copyMapping)
@@ -454,7 +438,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 CopyDocumentField(documentFields, toTenant, copyDocumentType)
 
             }
-/*
+
             Query archivingEventsQuery = em.createQuery('select e from wfmarchive_ArchivingEvents e where e.tenantId = :tenant and e.documenttype = :doctype', ArchivingEvents.class)
             archivingEventsQuery.setView(ArchivingEvents.class, "archivingEvents-view")
             archivingEventsQuery.setParameter("tenant", fromTenant)
@@ -465,9 +449,9 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             log.info("Copying archivingevents ${listOfArchivingEvents.size().toString()} records")
             listOfArchivingEvents.each {ArchivingEvents archivingEvents ->
 
-                CopyArchivingEvent(em, archivingEvents, toTenant, copyDocumentType)
+                CopyArchivingEvent(archivingEvents, toTenant, copyDocumentType)
 
-            }*/
+            }
 
 
             return true
@@ -520,7 +504,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
             em.persist(copyFoldertype)
 
-            /*
+            /* Skal jo ikke kopieres, da det ikke er en del af opsætningen !!!
                Query folderKeysQuery = em.createQuery('select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.foldertype = :foldertype', FolderKeys.class)
                 folderKeysQuery.setView(FolderKeys.class, "folderKeys-view")
                 folderKeysQuery.setParameter("tenant", fromFolderType.getTenantId())
@@ -667,6 +651,20 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 CopyRestFields(restFields, toTenant, copyRest)
             }
 
+            // Copy REST Mapping definitions
+            def restMappingQuery = em.createQuery('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database = :database', RestMapping.class)
+            restMappingQuery.setView(RestMapping.class, "restMapping-view")
+            restMappingQuery.setParameter("tenant", rest.getTenantId())
+            restMappingQuery.setParameter("database", rest.getDatabase())
+
+            def listOfRestMapping = restMappingQuery.getResultList()
+
+            log.info("Copying rest mapping definitions - ${listOfRestMapping.size().toString()} records")
+            listOfRestMapping.each {RestMapping restMapping ->
+                CopyRestMapping(restMapping, toTenant, toDatabase, copyRest)
+            }
+
+
             return true
 
         } catch (Exception e) {
@@ -700,7 +698,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private def CopyRestMapping(RestMapping restMapping, String toTenant, Database toDatabase) {
+    private def CopyRestMapping(RestMapping restMapping, String toTenant, Database toDatabase, Rest copyRest) {
         try {
 
             RestMapping copyRestMapping = metadata.getTools().copy(restMapping)
@@ -708,6 +706,9 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyRestMapping.setId(UUID.randomUUID())
             copyRestMapping.setTenantId(toTenant)
             copyRestMapping.setDatabase(toDatabase)
+            copyRestMapping.setDocumenttype(findNewDocumentTypeFromRestMapping(restMapping, toTenant, toDatabase))
+            copyRestMapping.setRest(copyRest)
+
 
             em.persist(copyRestMapping)
 
@@ -744,7 +745,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyRestMappingFields.setId(UUID.randomUUID())
             copyRestMappingFields.setTenantId(toTenant)
             copyRestMappingFields.setRestMapping(copyRestMapping)
-            copyRestMappingFields.setDocumentfield(findNewDocumentField(fromRestMappingFields.documentfield.documenttype, fromRestMappingFields.documentfield.name))
+            copyRestMappingFields.setDocumentfield(findNewDocumentField(copyRestMapping.documenttype, fromRestMappingFields.documentfield.name))
             copyRestMappingFields.setRestFields(findNewRestField(fromRestMappingFields.restFields.field, toTenant, copyRestMapping.rest))
 
             em.persist(copyRestMappingFields)
@@ -842,7 +843,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyFolderPolling.setId(UUID.randomUUID())
             copyFolderPolling.setTenantId(toTenant)
             copyFolderPolling.setDatabase(toDatabase)
-            copyFolderPolling.mapping = findNewMapping(em, toTenant, toDatabase, fromFolderPolling.mapping.name)
+            copyFolderPolling.mapping = findNewMapping(toTenant, toDatabase, fromFolderPolling.mapping.name)
 
             // replace with the new database name
             copyFolderPolling.name = replaceString(fromFolderPolling.database.name, fromFolderPolling.database.name, toDatabase.name)
@@ -862,14 +863,8 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
     }
 
 
-    /**
-     * findNewFoldertype
-     *
-     * The document fields have been copied from another tenant and database. They exist under this new tenant and database, but we need to know the correct id of these newly created fields
-     * so that we can assign them correctly
-     *
-     */
-    private DocumentType findNewDocumentType(Mapping oldMapping, String toTenant, Database toDatabase) {
+    private DocumentType findNewDocumentTypeFromMapping(Mapping oldMapping, String toTenant, Database toDatabase) {
+
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
 
         try {
@@ -886,7 +881,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 // log.info("Found the foldertype")
                 return documentTypeList[0]
             } else {
-                log.warn("Did not find the ocumenttype named: ${oldMapping.documenttype.name}")
+                log.warn("Did not find the documenttype named: ${oldMapping.documenttype.name}")
                 return null
             }
 
@@ -898,6 +893,38 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
         }
 
     }
+
+    private DocumentType findNewDocumentTypeFromRestMapping(RestMapping oldRestMapping, String toTenant, Database toDatabase) {
+
+        // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
+
+        try {
+
+            Query documentTypeQuery = em.createQuery('select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database = :database and e.name=:name', DocumentType.class)
+            documentTypeQuery.setView(DocumentType.class, "documentType-view")
+            documentTypeQuery.setParameter("tenant", toTenant)
+            documentTypeQuery.setParameter("database", toDatabase)
+            documentTypeQuery.setParameter("name", oldRestMapping.documenttype.name)
+
+            def documentTypeList = documentTypeQuery.getResultList()
+
+            if (documentTypeList.size() > 0) {
+                // log.info("Found the foldertype")
+                return documentTypeList[0]
+            } else {
+                log.warn("Did not find the documenttype named: ${oldRestMapping.documenttype.name}")
+                return null
+            }
+
+        } catch (RuntimeException e) {
+
+            // If nothing is found, then we return null
+            throw e
+
+        }
+
+    }
+
 
     private Xml findNewXml(Mapping oldMapping, String toTenant, Database toDatabase) {
         // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
