@@ -30,6 +30,51 @@ public class Database extends StandardTenantEntity {
     @OneToMany(mappedBy = "database")
     private List<DatabaseAccessRole> databaseaccess;
 
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<Mapping> mappings;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<RestMapping> restmappings;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<Rest> rests;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<Workflows> workflows;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<Xml> xmls;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<UserDatabase> userdatabases;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<FolderPolling> folderpollings;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<Foldertype> foldertypes;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "database")
+    private List<DocumentType> documenttypes;
+
     @JoinTable(name = "WFMARCHIVE_EXT_USER_DATABASE_LINK",
             joinColumns = @JoinColumn(name = "DATABASE_ID"),
             inverseJoinColumns = @JoinColumn(name = "EXT_USER_ID"))
@@ -62,6 +107,78 @@ public class Database extends StandardTenantEntity {
 
     @Column(name = "IS_RUN_FOLDER_AGENTS")
     private Boolean isRunFolderAgents;
+
+    public List<RestMapping> getRestmappings() {
+        return restmappings;
+    }
+
+    public void setRestmappings(List<RestMapping> restmappings) {
+        this.restmappings = restmappings;
+    }
+
+    public List<Foldertype> getFoldertypes() {
+        return foldertypes;
+    }
+
+    public void setFoldertypes(List<Foldertype> foldertypes) {
+        this.foldertypes = foldertypes;
+    }
+
+    public List<FolderPolling> getFolderpollings() {
+        return folderpollings;
+    }
+
+    public void setFolderpollings(List<FolderPolling> folderpollings) {
+        this.folderpollings = folderpollings;
+    }
+
+    public List<UserDatabase> getUserdatabases() {
+        return userdatabases;
+    }
+
+    public void setUserdatabases(List<UserDatabase> userdatabases) {
+        this.userdatabases = userdatabases;
+    }
+
+    public List<Xml> getXmls() {
+        return xmls;
+    }
+
+    public void setXmls(List<Xml> xmls) {
+        this.xmls = xmls;
+    }
+
+    public List<Workflows> getWorkflows() {
+        return workflows;
+    }
+
+    public void setWorkflows(List<Workflows> workflows) {
+        this.workflows = workflows;
+    }
+
+    public List<Rest> getRests() {
+        return rests;
+    }
+
+    public void setRests(List<Rest> rests) {
+        this.rests = rests;
+    }
+
+    public List<Mapping> getMappings() {
+        return mappings;
+    }
+
+    public void setMappings(List<Mapping> mappings) {
+        this.mappings = mappings;
+    }
+
+    public List<DocumentType> getDocumenttypes() {
+        return documenttypes;
+    }
+
+    public void setDocumenttypes(List<DocumentType> documenttypes) {
+        this.documenttypes = documenttypes;
+    }
 
     public String getIseriesTenantLibrary() {
         return iseriesTenantLibrary;
