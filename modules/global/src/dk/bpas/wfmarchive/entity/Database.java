@@ -12,21 +12,24 @@ import java.util.List;
 
 @NamePattern("%s|name")
 @Table(name = "WFMARCHIVE_DATABASE", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_DATABASE", columnList = "TENANT_ID, NAME")
+        @Index(name = "IDX_WFMARCHIVE_DATABASE_UNQ", columnList = "TENANT_ID, NAME", unique = true)
 })
 @Entity(name = "wfmarchive_Database")
 public class Database extends StandardTenantEntity {
     private static final long serialVersionUID = 4995696540059631554L;
 
     @NotNull
-    @Column(name = "NAME", nullable = false, unique = true)
+    @Column(name = "NAME", nullable = false)
     protected String name;
+
     @Column(name = "DESCRIPTION")
     protected String description;
+
     @Composition
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "database")
     private List<DatabaseAccessRole> databaseaccess;
+
     @JoinTable(name = "WFMARCHIVE_EXT_USER_DATABASE_LINK",
             joinColumns = @JoinColumn(name = "DATABASE_ID"),
             inverseJoinColumns = @JoinColumn(name = "EXT_USER_ID"))
