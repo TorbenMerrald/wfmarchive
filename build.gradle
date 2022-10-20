@@ -311,8 +311,7 @@ task buildUberJar(type: CubaUberJarBuilding) {
     logbackConfigurationFile = 'etc/uber-jar-logback.xml'
     singleJar = true
     appProperties = ['cuba.automaticDatabaseUpdate'       : true,
-                     'cuba.web.pushEnabled'               : true,
-                     'cuba.dataSourceProvider'            : 'application',
+                     'cuba.web.pushEnabled'               : false,
                      'cuba.web.loginDialogDefaultUser'    : '<disabled>',
                      'cuba.web.loginDialogDefaultPassword': '<disabled>',
                      'cuba.web.productionMode'            : true]
@@ -335,3 +334,9 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.I
     release = "${cuba.artifact.version}" + "-" + System.getenv("BITBUCKET_BUILD_NUMBER")
 }
 
+task buildWar(type: CubaWarBuilding) {
+    includeJdbcDriver = true
+    appProperties = ['cuba.automaticDatabaseUpdate': true]
+    webXmlPath = 'modules/web/web/WEB-INF/single-war-web.xml'
+    logbackConfigurationFile = 'etc/logback.xml'
+}
