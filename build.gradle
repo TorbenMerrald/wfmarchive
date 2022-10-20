@@ -312,6 +312,7 @@ task buildUberJar(type: CubaUberJarBuilding) {
     singleJar = true
     appProperties = ['cuba.automaticDatabaseUpdate'       : true,
                      'cuba.web.pushEnabled'               : false,
+                     'cuba.dataSourceProvider'            : 'application',
                      'cuba.web.loginDialogDefaultUser'    : '<disabled>',
                      'cuba.web.loginDialogDefaultPassword': '<disabled>',
                      'cuba.web.productionMode'            : true]
@@ -336,7 +337,13 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.I
 
 task buildWar(type: CubaWarBuilding) {
     includeJdbcDriver = true
-    appProperties = ['cuba.automaticDatabaseUpdate': true]
+    appProperties = ['cuba.automaticDatabaseUpdate'       : true,
+                     'cuba.web.pushEnabled'               : false,
+                     'cuba.dataSourceProvider'            : 'application',
+                     'cuba.web.loginDialogDefaultUser'    : '<disabled>',
+                     'cuba.web.loginDialogDefaultPassword': '<disabled>',
+                     'cuba.web.productionMode'            : true]
     webXmlPath = 'modules/web/web/WEB-INF/single-war-web.xml'
     logbackConfigurationFile = 'etc/logback.xml'
+    singleWar = true
 }
