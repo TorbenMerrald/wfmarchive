@@ -31,7 +31,7 @@ pipelines:
           caches:
             - gradle
           script:
-            - gradle buildUberJar
+            - gradle buildWar
           services:
             - mssql
           artifacts: # defining the artifacts to be passed to each future step.
