@@ -198,6 +198,19 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                     CopyRest(rest, toTenantId, toDatabase)
                 }
 
+                // Copy REST Mapping definitions
+                def restMappingQuery = em.createQuery('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database = :database', RestMapping.class)
+                restMappingQuery.setView(RestMapping.class, "restMapping-view")
+                restMappingQuery.setParameter("tenant", fromTenantId)
+                restMappingQuery.setParameter("database", fromDatabase)
+
+                def listOfRestMapping = restMappingQuery.getResultList()
+
+                log.info("Copying rest mapping definitions - ${listOfRestMapping.size().toString()} records")
+                listOfRestMapping.each {RestMapping restMapping ->
+                    CopyRestMapping(restMapping, toTenantId, toDatabase)
+                }
+
 
                 log.info("Commit transactions")
                 tx.commit()
@@ -651,19 +664,6 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 CopyRestFields(restFields, toTenant, copyRest)
             }
 
-            // Copy REST Mapping definitions
-            def restMappingQuery = em.createQuery('select e from wfmarchive_RestMapping e where e.tenantId = :tenant and e.database = :database', RestMapping.class)
-            restMappingQuery.setView(RestMapping.class, "restMapping-view")
-            restMappingQuery.setParameter("tenant", rest.getTenantId())
-            restMappingQuery.setParameter("database", rest.getDatabase())
-
-            def listOfRestMapping = restMappingQuery.getResultList()
-
-            log.info("Copying rest mapping definitions - ${listOfRestMapping.size().toString()} records")
-            listOfRestMapping.each {RestMapping restMapping ->
-                CopyRestMapping(restMapping, toTenant, toDatabase, copyRest)
-            }
-
 
             return true
 
@@ -698,7 +698,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
     }
 
-    private def CopyRestMapping(RestMapping restMapping, String toTenant, Database toDatabase, Rest copyRest) {
+    private def CopyRestMapping(RestMapping restMapping, String toTenant, Database toDatabase) {
         try {
 
             RestMapping copyRestMapping = metadata.getTools().copy(restMapping)
@@ -707,8 +707,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
             copyRestMapping.setTenantId(toTenant)
             copyRestMapping.setDatabase(toDatabase)
             copyRestMapping.setDocumenttype(findNewDocumentTypeFromRestMapping(restMapping, toTenant, toDatabase))
-            copyRestMapping.setRest(copyRest)
-
+            copyRestMapping.setRest(findNewRestFromName(restMapping.rest, toTenant, toDatabase))
 
             em.persist(copyRestMapping)
 
@@ -913,6 +912,37 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 return documentTypeList[0]
             } else {
                 log.warn("Did not find the documenttype named: ${oldRestMapping.documenttype.name}")
+                return null
+            }
+
+        } catch (RuntimeException e) {
+
+            // If nothing is found, then we return null
+            throw e
+
+        }
+
+    }
+
+    private Rest findNewRestFromName(Rest oldRest, String toTenant, Database toDatabase) {
+
+        // Find id'en på det netop oprettede felt, som har samme navn som feltet der blev kopieret fra
+
+        try {
+
+            Query restQuery = em.createQuery('select e from wfmarchive_Rest e where e.tenantId = :tenant and e.database = :database and e.name=:name', Rest.class)
+            restQuery.setView(Rest.class, "rest-view")
+            restQuery.setParameter("tenant", toTenant)
+            restQuery.setParameter("database", toDatabase)
+            restQuery.setParameter("name", oldRest.name)
+
+            def restList = restQuery.getResultList()
+
+            if (restList.size() > 0) {
+                // log.info("Found the foldertype")
+                return restList[0]
+            } else {
+                log.warn("Did not find the rest named: ${oldRest.name}")
                 return null
             }
 
