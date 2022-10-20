@@ -1,4 +1,4 @@
-FROM tomcat:9.0.68-jre17-temurin-jammy
+FROM tomcat:9.0.68-jre11-temurin-jammy
 
 COPY /build/distributions/war/app.war /usr/local/tomcat/webapps/
 COPY /modules/core/src/dk/bpas/wfmarchive/*.properties /opt/app_home/
