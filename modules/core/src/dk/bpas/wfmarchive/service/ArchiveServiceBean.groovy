@@ -128,6 +128,7 @@ public class ArchiveServiceBean implements ArchiveService {
             if (metaData.containsKey("sortdate")) {
                 MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
                 def tmpdate = metaData.get("sortdate")
+                log.info(tmpdate.dump())
                 if (tmpdate instanceof String) {
                     LocalDate sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
                     fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", sortdate))
