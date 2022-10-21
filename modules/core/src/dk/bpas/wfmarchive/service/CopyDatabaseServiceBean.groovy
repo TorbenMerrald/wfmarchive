@@ -70,7 +70,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
                 toDatabase.setId(UUID.randomUUID())
                 toDatabase.setTenantId(toTenantId)
                 toDatabase.name = toDatabaseName
-                toDatabase.iseriesTenantLibrary = replaceString(fromDatabase.iseriesTenantLibrary, fromDatabase.name, toDatabaseName)
+                toDatabase.iseriesTenantLibrary = replaceString(fromDatabase.iseriesTenantLibrary, fromTenantId.toUpperCase(), toTenantId.toUpperCase())
                 toDatabase.iseriesLibrary = replaceString(fromDatabase.iseriesLibrary, fromDatabase.name, toDatabaseName)
 
                 log.info("Copying the database entity")

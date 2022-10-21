@@ -2,8 +2,6 @@ package dk.bpas.wfmarchive.web.screens.database
 
 import com.haulmont.cuba.gui.Dialogs
 import com.haulmont.cuba.gui.components.Button
-import com.haulmont.cuba.gui.components.CheckBox
-import com.haulmont.cuba.gui.components.Component
 import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.config.ISeriesConfig
@@ -12,7 +10,6 @@ import dk.bpas.wfmarchive.service.MongoService
 import groovy.sql.Sql
 
 import javax.inject.Inject
-import java.awt.TrayIcon
 
 @UiController("wfmarchive_Database.edit")
 @UiDescriptor("database-edit.xml")
@@ -34,6 +31,8 @@ class DatabaseEdit extends StandardEditor<Database> {
 
     @Inject
     TextField<String> nameField
+    @Inject
+    TextField<String> iseriesTenantLibraryField
 
     @Subscribe
     void onInit(InitEvent event) {
@@ -58,7 +57,7 @@ class DatabaseEdit extends StandardEditor<Database> {
 
             Sql.withInstance(iSeriesConfig.jdbcUrl, iSeriesConfig.userName, iSeriesConfig.password, iSeriesConfig.jdbcDriverClassName) {Sql sql ->
 
-                String table = iseriesLibraryField.getValue() + "." + iSeriesConfig.documentWorkflowTable
+                String table = iseriesTenantLibraryField.getValue() + "." + iSeriesConfig.documentWorkflowTable
 
                 // Verify that we do not get any error
                 def listResult = sql.rows("select count(*) from " + table)
