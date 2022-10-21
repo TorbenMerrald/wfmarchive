@@ -35,7 +35,6 @@ import javax.inject.Inject
 import java.sql.Connection
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -126,17 +125,17 @@ public class ArchiveServiceBean implements ArchiveService {
 
             // Set sortdate on fs.chunks, to be able to use online archive in Atlas
             if (metaData.containsKey("sortdate")) {
-                /*  MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
-                  def tmpdate = metaData.get("sortdate")
-                  log.info(tmpdate.dump())
-                  if (tmpdate instanceof String) {
-                      LocalDate sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
-                      fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", sortdate))
+                MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
+                def tmpdate = metaData.get("sortdate")
+                log.debug("Sortdate: " + tmpdate.getClass().toString())
+                if (tmpdate instanceof String) {
+                    LocalDate sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
+                    fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", sortdate))
 
-                  } else {
-                      LocalDate sortdate = metaData.get("sortdate") as LocalDate
-                      fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", sortdate))
-                  }*/
+                } else {
+                    LocalDate sortdate = metaData.get("sortdate") as LocalDate
+                    fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", sortdate))
+                }
             }
 
 
@@ -700,8 +699,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 case "java.lang.Integer":
                     if (object.value >= 19000000 && object.value <= 21990000) {
                         // It is then actually a date
-                        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd")
-                        metaData.put(object.key, sdf.parse(object.value.toString()))
+                        // SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd")
+                        metaData.put(object.key, LocalDate.parse(object.value.toString(), "yyyyMMdd"))
                     } else {
                         metaData.put(object.key, object.value)
                     }
