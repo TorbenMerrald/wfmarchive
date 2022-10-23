@@ -149,7 +149,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             def docMigrationTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationTable
             def docMigrationBlobTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationBlobTable
 
-            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable)
+            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable, fromSortDate, toSortDate)
         }
 
 
