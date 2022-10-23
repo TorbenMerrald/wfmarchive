@@ -5,6 +5,10 @@ public interface DocumentMigrationService {
 
 
     def ExecAllTenants(String nRows, String isDemo)
+
     def Exec(String tenant, String database, String nRows, String isDemo)
-    def ExecOnSpecifiedTables(String tenant, String database, String nRows, String isDemo, String table, String blobTable)
+
+    def Exec(String tenant, String database, String nRows, String isDemo, String fromSortDate, String toSortDate)
+
+    // def ExecOnSpecifiedTables(String tenant, String database, String nRows, String isDemo, String table, String blobTable)
 }

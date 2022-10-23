@@ -2,7 +2,6 @@ package dk.bpas.wfmarchive.service
 
 import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.app.FileStorageAPI
-import com.haulmont.cuba.core.entity.TenantEntity
 import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.GlobalConfig
@@ -13,20 +12,16 @@ import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FieldType
-import dk.bpas.wfmarchive.entity.FolderPolling
 import groovy.sql.Sql
-import groovyx.gpars.GParsPool
 import org.apache.commons.io.FileUtils
-import org.apache.commons.io.FilenameUtils
 import org.apache.tika.Tika
 import org.bson.Document
-import org.slf4j.Logger;
+import org.slf4j.Logger
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
-import java.nio.file.Files
 import java.sql.Blob
-import java.sql.Connection;
+import java.sql.Connection
 
 @Service(DocumentMigrationService.NAME)
 public class DocumentMigrationServiceBean implements DocumentMigrationService {
@@ -125,14 +120,44 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             def docMigrationTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationTable
             def docMigrationBlobTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationBlobTable
 
+            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable, null, null)
+        }
+
+
+    }
+
+    /**
+     * Migrate archived files from iSeries
+     * @param tenant - Like "default"
+     * @param databaseName - Like "Invoice"
+     * @param nRows - Like "1000"
+     * @param isDemo - Set to TRUE if demo attachments should be used instead of the original file
+     * @param fromSortDate - 20220101
+     * @param toSortDate - 20220131
+     */
+    @Override
+    def Exec(String tenant, String databaseName, String nRows, String isDemo, String fromSortDate, String toSortDate) {
+
+        if (!tenant) {
+            throw new RuntimeException("Tenant is empty - You need to specify a tenant")
+        }
+
+        Database thisDatabase = databaseService.getDatabase(tenant, databaseName)
+
+        if (thisDatabase.getIsRunMigrationAgents()) {
+
+            def docMigrationTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationTable
+            def docMigrationBlobTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationBlobTable
+
             ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable)
         }
 
 
     }
 
+
     @Override
-    def ExecOnSpecifiedTables(String tenant, String databaseName, String nRows, String isDemo, String table, String tableBlob) {
+    private def ExecOnSpecifiedTables(String tenant, String databaseName, String nRows, String isDemo, String table, String tableBlob, String fromSortDate, String toSortDate) {
 
         Connection conn = null
 
@@ -151,10 +176,22 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             Sql sql = new Sql(conn)
 
             // Define the SELECT for the documents which we want to retrieve
-            def selectDocuments = "SELECT " +
-                    "ID, ARCHIVE, ITMREF, WFMDOCTYPE," +
-                    " WFMSTATUS, WFMVALUES, WFMDATAB, FILETYPE" +
-                    " FROM ${table} WHERE WFMSTATUS = 10 AND WFMDATAB = '${databaseName}' ORDER BY SORTDATE DESC FETCH FIRST ${nRows} ROWS ONLY"
+            def selectDocuments
+
+            if ((fromSortDate && toSortDate)) {
+                selectDocuments = "SELECT " +
+                        "ID, ARCHIVE, ITMREF, WFMDOCTYPE," +
+                        " WFMSTATUS, WFMVALUES, WFMDATAB, FILETYPE" +
+                        " FROM ${table} WHERE WFMSTATUS = 10 AND WFMDATAB = '${databaseName}'" +
+                        "SORTDATE GE '${fromSortDate}' AND SORTDATE LE '${toSortDate}' " +
+                        "ORDER BY SORTDATE DESC FETCH FIRST ${nRows} ROWS ONLY"
+
+            } else {
+                selectDocuments = "SELECT " +
+                        "ID, ARCHIVE, ITMREF, WFMDOCTYPE," +
+                        " WFMSTATUS, WFMVALUES, WFMDATAB, FILETYPE" +
+                        " FROM ${table} WHERE WFMSTATUS = 10 AND WFMDATAB = '${databaseName}' ORDER BY SORTDATE DESC FETCH FIRST ${nRows} ROWS ONLY"
+            }
 
 
             // Now fire and treat each row
@@ -336,11 +373,10 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                 }
 
-                return "Migrated ${counter} documents"
-
 
             }
 
+            return "Migrated ${counter} documents"
 
         }
 
