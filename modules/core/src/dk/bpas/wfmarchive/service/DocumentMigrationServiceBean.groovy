@@ -136,7 +136,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
      * @param toSortDate - 20220131
      */
     @Override
-    def Exec(String tenant, String databaseName, String nRows, String isDemo, String fromSortDate, String toSortDate) {
+    def ExecBySortDate(String tenant, String databaseName, String nRows, String isDemo, String fromSortDate, String toSortDate) {
 
         if (!tenant) {
             throw new RuntimeException("Tenant is empty - You need to specify a tenant")

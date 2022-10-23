@@ -8,7 +8,7 @@ public interface DocumentMigrationService {
 
     def Exec(String tenant, String database, String nRows, String isDemo)
 
-    def Exec(String tenant, String database, String nRows, String isDemo, String fromSortDate, String toSortDate)
+    def ExecBySortDate(String tenant, String database, String nRows, String isDemo, String fromSortDate, String toSortDate)
 
     // def ExecOnSpecifiedTables(String tenant, String database, String nRows, String isDemo, String table, String blobTable)
 }
