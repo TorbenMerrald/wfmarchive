@@ -11,15 +11,16 @@ import dk.bpas.wfmarchive.pojos.*;
 import dk.bpas.wfmarchive.service.CustomControllerService;
 import io.swagger.annotations.*;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.inject.Inject;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/rest/api")
 @Api(description = "API used to communicate from GBS Workflow Manager to WFM Archive", value = "Workflow Manager")
+@PreAuthorize("permitAll()")
 class WorkflowManagerRestController {
-
 
     @Inject
     protected TrustedClientService trustedClientService;
@@ -35,9 +36,9 @@ class WorkflowManagerRestController {
     @RequestMapping(method = RequestMethod.POST, consumes = MediaType.APPLICATION_XML_VALUE, produces = MediaType.APPLICATION_XML_VALUE)
     @ResponseBody
     @ApiOperation(value = "Retrieve the document metafields from MongoDb", notes = "We are posting an XML, and get an XML back", response = GetDocumentFieldsReply.class)
-
-
     public String getDocumentFields(@RequestBody String getDocumentFieldsStr) {
+
+
         SecurityContext securityContext = createSystemSecurityContext();
         return AppContext.withSecurityContext(securityContext, () -> {
             XmlMapper xmlMapper = new XmlMapper();

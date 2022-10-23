@@ -22,7 +22,7 @@
             </mvc:default-views>
         </mvc:content-negotiation>
     </mvc:view-resolvers>
-    
+
 
     <!-- Define a base package for your controllers-->
     <context:component-scan base-package="dk.bpas.wfmarchive.web.controllers"/>
@@ -32,7 +32,7 @@
                    entry-point-ref="oauthAuthenticationEntryPoint"
                    xmlns="http://www.springframework.org/schema/security">
 
-        <intercept-url pattern="/rest/api/**" access="isAuthenticated()"/>
+        <intercept-url pattern="/rest/api/**" access="isAnonymous()"/>
         <anonymous enabled="true"/>
         <csrf disabled="true"/>
         <cors configuration-source-ref="cuba_RestCorsSource"/>
