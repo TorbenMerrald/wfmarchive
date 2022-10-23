@@ -182,8 +182,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                         "ID, ARCHIVE, ITMREF, WFMDOCTYPE," +
                         " WFMSTATUS, WFMVALUES, WFMDATAB, FILETYPE" +
                         " FROM ${table} WHERE WFMSTATUS = 10 AND WFMDATAB = '${databaseName}'" +
-                        "SORTDATE >= '${fromSortDate}' AND SORTDATE <= '${toSortDate}' " +
-                        "ORDER BY SORTDATE DESC FETCH FIRST ${nRows} ROWS ONLY"
+                        " AND (SORTDATE >= '${fromSortDate}' AND SORTDATE <= '${toSortDate}') " +
+                        " ORDER BY SORTDATE DESC FETCH FIRST ${nRows} ROWS ONLY"
 
             } else {
                 selectDocuments = "SELECT " +
