@@ -318,6 +318,13 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                         } else {
                             log.warn("The documenttype ${docType} is NOT enabled - the document with ID: ${row.ID} is not imported")
+
+                            // Now update the status, so that we know that the there has been an error when converting this document
+                            String errorMessage = "The documenttype ${docType} is NOT enabled - the document with ID: ${row.ID} is not imported"
+                            String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE = '" + errorMessage + "' WHERE ID = ${row.ID}"
+                            log.info(updateSql)
+                            sql.execute(updateSql)
+
                         }
                     } else {
 
