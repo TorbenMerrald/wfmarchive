@@ -26,7 +26,7 @@ pipelines:
     develop:
 
       - step:
-          name: Build uber jar
+          name: Build tomcat war
           image: gradle:5.6.4-jdk11
           caches:
             - gradle

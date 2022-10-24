@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:task="http://www.springframework.org/schema/task">
+
+    <!--cuba_PortalAnonymousSessionHolder-->
+
+    <bean id="anonymousSessionPingScheduler" class="org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler">
+        <property name="daemon" value="true"/>
+        <property name="poolSize" value="1"/>
+    </bean>
+
+    <context:component-scan base-package="dk.bpas.wfmarchive.portal.controllers"/>
+
+    <task:scheduled-tasks scheduler="anonymousSessionPingScheduler">
+        <!-- every 10 minutes -->
+        <task:scheduled ref="cuba_PortalAnonymousSessionHolder" method="pingSession" fixed-delay="600000"/>
+    </task:scheduled-tasks>
+
+    <bean id="wfmarchive_proxyCreator" class="com.haulmont.cuba.portal.sys.remoting.PortalRemoteProxyBeanCreator">
+        <property name="serverSelector"
+                  ref="cuba_ServerSelector"/>
+        <property name="remoteServices">
+            <map>
+                <entry key="wfmarchive_DocumentTypeService"
+                       value="dk.bpas.wfmarchive.service.DocumentTypeService"/>
+                <entry key="wfmarchive_MongoService"
+                       value="dk.bpas.wfmarchive.service.MongoService"/>
+                <entry key="wfmarchive_ISeriesIntegrationService"
+                       value="dk.bpas.wfmarchive.service.ISeriesIntegrationService"/>
+                <entry key="wfmarchive_RestMappingCachedService"
+                       value="dk.bpas.wfmarchive.service.RestCachedService"/>
+                <entry key="wfmarchive_DocumentMigrationService"
+                       value="dk.bpas.wfmarchive.service.DocumentMigrationService"/>
+                <entry key="wfmarchive_ArchiveService"
+                       value="dk.bpas.wfmarchive.service.ArchiveService"/>
+                <entry key="wfmarchive_SchedulerService"
+                       value="dk.bpas.wfmarchive.service.SchedulerService"/>
+                <entry key="wfmarchive_SqlDataService"
+                       value="dk.bpas.wfmarchive.service.SqlDataService"/>
+                <entry key="wfmarchive_FolderPollingService"
+                       value="dk.bpas.wfmarchive.service.FolderPollingService"/>
+                <entry key="wfmarchive_PdfService"
+                       value="dk.bpas.wfmarchive.service.PdfService"/>
+                <entry key="wfmarchive_DeadLetterMonitorService"
+                       value="dk.bpas.wfmarchive.service.DeadLetterMonitorService"/>
+                <entry key="wfmarchive_ArchiveCacheService"
+                       value="dk.bpas.wfmarchive.service.ArchiveCacheService"/>
+                <entry key="wfmarchive_PostProcessingService"
+                       value="dk.bpas.wfmarchive.service.PostProcessingService"/>
+                <entry key="wfmarchive_ConfigService"
+                       value="dk.bpas.wfmarchive.service.ConfigService"/>
+                <entry key="wfmarchive_RegistrationService"
+                       value="dk.bpas.wfmarchive.service.RegistrationService"/>
+                <entry key="wfmarchive_DatabaseService"
+                       value="dk.bpas.wfmarchive.service.DatabaseService"/>
+                <entry key="wfmarchive_RestMappingService"
+                       value="dk.bpas.wfmarchive.service.RestMappingService"/>
+                <entry key="wfmarchive_CopyDatabaseService"
+                       value="dk.bpas.wfmarchive.service.CopyDatabaseService"/>
+                <entry key="wfmarchive_XmlService"
+                       value="dk.bpas.wfmarchive.service.XmlService"/>
+                <entry key="wfmarchive_ActivityInstanceDataService"
+                       value="dk.bpas.wfmarchive.service.ActivityInstanceDataService"/>
+                <entry key="wfmarchive_CustomControllerService"
+                       value="dk.bpas.wfmarchive.service.CustomControllerService"/>
+            </map>
+        </property>
+    </bean>
+</beans>

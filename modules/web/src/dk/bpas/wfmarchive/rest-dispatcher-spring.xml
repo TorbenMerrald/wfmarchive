@@ -25,14 +25,14 @@
 
 
     <!-- Define a base package for your controllers-->
-    <context:component-scan base-package="dk.bpas.wfmarchive.web.controllers"/>
+    <context:component-scan base-package="dk.bpas.wfmarchive.web.controllers.rest"/>
 
     <security:http pattern="/rest/api/**"
                    create-session="stateless"
                    entry-point-ref="oauthAuthenticationEntryPoint"
                    xmlns="http://www.springframework.org/schema/security">
 
-        <intercept-url pattern="/rest/api/**" access="isAnonymous()"/>
+        <intercept-url pattern="/rest/api/**" access="isAuthenticated()"/>
         <anonymous enabled="true"/>
         <csrf disabled="true"/>
         <cors configuration-source-ref="cuba_RestCorsSource"/>
