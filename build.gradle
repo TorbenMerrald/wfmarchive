@@ -400,7 +400,10 @@ task buildWar(type: CubaWarBuilding) {
                      'cuba.httpSessionExpirationTimeoutSec': 36000,
                      'cuba.userSessionExpirationTimeoutSec': 36000]
     logbackConfigurationFile = 'etc/logback.xml'
+
     portalProject = project(':app-portal')
+    portalWebXmlPath = 'modules/portal/web/WEB-INF/web.xml'
+    
     singleWar = false
 }
 
