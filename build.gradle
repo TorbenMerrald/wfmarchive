@@ -382,7 +382,6 @@ install4j {
     installDir = file("/install4j/install4j9.0.5")
     license = "L-W9-BPA_SOLUTIONS_A_S#50051370010001-yh2nedzgapq38#3596"
 }
-
 // Creating the final installation version
 task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.Install4jTask) {
     projectFile = 'install4j/wfmarchive.install4j'
@@ -395,6 +394,7 @@ task buildWar(type: CubaWarBuilding) {
     includeContextXml = true
     appProperties = ['cuba.automaticDatabaseUpdate'        : true,
                      'cuba.web.pushEnabled'                : false,
+                     'cuba.dataSourceProvider'             : 'application',
                      'cuba.web.loginDialogDefaultUser'     : '<disabled>',
                      'cuba.web.loginDialogDefaultPassword' : '<disabled>',
                      'cuba.web.productionMode'             : true,

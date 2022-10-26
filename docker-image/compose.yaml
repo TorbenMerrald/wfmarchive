@@ -35,10 +35,10 @@ services:
   application:
     image: wfmarchive
     environment:
-      - SQL_HOSTNAME=${SQL_HOSTNAME}
-      - SQL_USERNAME=${SQL_USERNAME}
-      - SQL_PASSWORD=${SQL_PASSWORD}
-      - SQL_DBNAME=${SQL_DBNAME}
-      - SQL_PORT=${SQL_PORT}
+      - SQL_HOSTNAME=***REMOVED_HOST***
+      - SQL_USERNAME=root
+      - SQL_PASSWORD=***REMOVED***
+      - SQL_DBNAME=wfmarchive
+      - SQL_PORT=1433
     ports:
       - "7080:8080"
