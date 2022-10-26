@@ -4,7 +4,7 @@ COPY /build/distributions/war/*.war /usr/local/tomcat/webapps/
 COPY /modules/core/src/dk/bpas/wfmarchive/*.properties /opt/app_home/
 
 # set CATALINA_OPTS env variable to point to logback config file and app home directory
-ENV CATALINA_OPTS="-Dspring.profiles.active=docker -Dapp.home=/opt/wfmarchive-home"
+ENV CATALINA_OPTS="-Dspring.profiles.active=docker -Dapp.home=/opt/app-home"
 
 ARG SQL_USERNAME
 ARG SQL_PASSWORD
