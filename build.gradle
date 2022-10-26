@@ -392,19 +392,23 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.I
 
 task buildWar(type: CubaWarBuilding) {
     includeJdbcDriver = true
+    includeContextXml = true
     appProperties = ['cuba.automaticDatabaseUpdate'        : true,
                      'cuba.web.pushEnabled'                : false,
                      'cuba.web.loginDialogDefaultUser'     : '<disabled>',
                      'cuba.web.loginDialogDefaultPassword' : '<disabled>',
                      'cuba.web.productionMode'             : true,
                      'cuba.httpSessionExpirationTimeoutSec': 36000,
-                     'cuba.userSessionExpirationTimeoutSec': 36000]
+                     'cuba.userSessionExpirationTimeoutSec': 36000,
+                     'cuba.webPort'                        : 8080,
+                     'cuba.connectionUrlList'              : 'http://localhost:8080/app-core']
     logbackConfigurationFile = 'etc/logback.xml'
 
     // portalProject = project(':app-portal')
     // portalWebXmlPath = 'modules/portal/web/WEB-INF/web.xml'
 
     singleWar = false
+
 }
 
 
