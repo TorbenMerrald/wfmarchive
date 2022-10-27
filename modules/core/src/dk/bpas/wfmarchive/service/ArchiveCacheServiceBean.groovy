@@ -91,8 +91,10 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
                     .parameter("tenant", tenant)
                     .parameter("foldertype", archivingEvents.foldertype)
                     .parameter("key", key)
-                    .view("folderKeys-view")
+                    .view("folderKeysNoOrg-view")
                     .list()
+
+            log.info("finished select folderkeys uden org")
 
         }
 

@@ -166,4 +166,7 @@
             <property name="documentfields" view="_minimal"/>
         </property>
     </view>
+    <view entity="wfmarchive_FolderKeys" name="folderKeysNoOrg-view" extends="_local">
+        <property name="foldertype" view="_minimal"/>
+    </view>
 </views>

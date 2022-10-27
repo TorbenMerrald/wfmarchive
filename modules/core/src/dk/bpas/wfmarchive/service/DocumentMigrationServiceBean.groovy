@@ -236,14 +236,14 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                             def selectBlob = "SELECT ID, DOCBLOB FROM " + tableBlob + " WHERE ID = " + row.ID
 
-                            log.info("Ready to call SQL")
+                            log.info("Ready to retrieve row with BLOB")
                             log.info(selectBlob)
 
                             sql.query(selectBlob) {resultSet ->
 
                                 if (resultSet.next()) {
 
-                                    log.info("After return of row - Now ready to retrieve BLOB")
+                                    log.info("After return of row with BLOB - Now ready to retrieve BLOB")
 
                                     Blob blobData = resultSet.getBlob("DOCBLOB")
                                     InputStream is = blobData.getBinaryStream()
