@@ -391,13 +391,12 @@ task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.I
 
 task buildWar(type: CubaWarBuilding) {
     includeJdbcDriver = true
-    includeContextXml = true
     appProperties = ['cuba.automaticDatabaseUpdate'        : true,
                      'cuba.web.pushEnabled'                : false,
                      'cuba.dataSourceProvider'             : 'application',
                      'cuba.web.loginDialogDefaultUser'     : '<disabled>',
                      'cuba.web.loginDialogDefaultPassword' : '<disabled>',
-                     'cuba.web.productionMode'             : true,
+                     'cuba.web.productionMode'             : false,
                      'cuba.httpSessionExpirationTimeoutSec': 36000,
                      'cuba.userSessionExpirationTimeoutSec': 36000,
                      'cuba.webPort'                        : 8080,
