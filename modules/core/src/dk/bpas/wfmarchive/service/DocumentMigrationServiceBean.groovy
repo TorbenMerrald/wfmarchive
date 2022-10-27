@@ -199,6 +199,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
             def record = sql.eachRow(selectDocuments) {row ->
 
+                log.info(" -> Start on new document")
+                
                 try {
 
                     String docType
