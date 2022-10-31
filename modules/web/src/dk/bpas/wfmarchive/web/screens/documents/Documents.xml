@@ -19,6 +19,7 @@
                 <textField id="filterParam"/>
                 <textField id="keyParam"/>
                 <textField id="databaseParam"/>
+                <textField id="tenantParam"/>
             </hbox>
             <split id="mainSplit"
                    orientation="horizontal"

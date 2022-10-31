@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.web.screens.documents
 
+import com.haulmont.addon.bproc.web.services.TenantUiHelper
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.*
@@ -23,11 +24,7 @@ import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
-import dk.bpas.wfmarchive.entity.Database
-import dk.bpas.wfmarchive.entity.FieldType
-import dk.bpas.wfmarchive.entity.FolderTypeFields
-import dk.bpas.wfmarchive.entity.Foldertype
-import dk.bpas.wfmarchive.entity.Workflows
+import dk.bpas.wfmarchive.entity.*
 import dk.bpas.wfmarchive.pojo.MyStreamResource
 import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import dk.bpas.wfmarchive.service.ArchiveService
@@ -52,6 +49,7 @@ import java.text.DecimalFormat
 class Documents extends Screen {
 
 
+    String tenant
     String database
     String view
     String caption
@@ -140,6 +138,11 @@ class Documents extends Screen {
     DatabaseService databaseService
     @Inject
     TenantProvider tenantProvider
+    @Inject
+    TenantUiHelper tenantUiHelper
+    @Inject
+    TextField<String> tenantParam
+
 
 /**
  * @return screen settings
@@ -286,13 +289,14 @@ class Documents extends Screen {
                 log.debug('******')
                 log.debug(event.dump())
 
+                tenant = event.getParams().get("tenant")
                 def database = event.getParams().get("database")
                 if (!database) {
                     database = event.getParams().get("archive")
                 }
                 def view = event.getParams().get("view")
 
-                log.debug("Database/Archive: ${database}, View: ${view}")
+                log.debug("Tenant ${tenant}, Database/Archive: ${database}, View: ${view}")
 
                 def filter = [:]
                 event.getParams().each {param ->
@@ -304,6 +308,7 @@ class Documents extends Screen {
 
                 log.debug("Filter: ${filter.toMapString()}")
 
+                tenantParam.setValue(tenant)
                 databaseParam.setValue(database)
                 keyParam.setValue(view)
                 filterParam.setValue(filter.toMapString())
@@ -335,7 +340,12 @@ class Documents extends Screen {
         try {
 
 
-            Foldertype folderType = mongoService.getFolderTypeFromKey(tenantProvider.currentUserTenantId, databaseParam.getValue(), keyParam.getValue())
+            //   String tenantId = tenantProvider.currentUserTenantId
+            //   if (tenantId.equalsIgnoreCase('no_tenant')) {
+            //       tenantId = tenant
+            //   }
+
+            Foldertype folderType = mongoService.getFolderTypeFromKey(tenantParam.getValue(), databaseParam.getValue(), keyParam.getValue())
 
             //   String sortField = folderType.sortfield
 
