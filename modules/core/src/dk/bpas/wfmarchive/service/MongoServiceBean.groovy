@@ -13,25 +13,15 @@ import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.app.TrustedClientService
 import com.haulmont.cuba.security.global.UserSession
 import com.mongodb.BasicDBObject
-import com.mongodb.DBObject
-import com.mongodb.client.ClientSession
-import com.mongodb.client.MongoClient
-import com.mongodb.client.MongoClients
+import com.mongodb.client.*
 
 // import com.mongodb.MongoClientURI
-import com.mongodb.client.MongoCollection
-import com.mongodb.client.MongoCursor
-import com.mongodb.client.MongoDatabase
+
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
-import com.mongodb.client.internal.MongoDatabaseImpl
 import com.mongodb.client.model.IndexOptions
 import com.mongodb.client.model.Indexes
 import com.mongodb.client.model.Updates
-import com.mongodb.operation.OrderBy
-
-
-import com.mongodb.client.model.Filters
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.FolderTypeFields
@@ -39,24 +29,17 @@ import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.SortOrderEnum
 import dk.bpas.wfmarchive.pojos.Field
 import dk.bpas.wfmarchive.pojos.MongoTempDocument
-import dk.bpas.wfmarchive.pojos.MongoTempFields
-import groovy.json.JsonBuilder
 import groovy.util.logging.Slf4j
-import org.apache.commons.io.FileUtils
 import org.apache.commons.io.FilenameUtils
 import org.bson.Document
-import org.bson.conversions.Bson
 import org.bson.types.ObjectId
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
-import java.time.LocalDate
 import java.util.regex.Pattern
 
 import static com.mongodb.client.model.Filters.*
-import static com.mongodb.client.model.Filters.or
 import static com.mongodb.client.model.Updates.combine
-import static com.mongodb.client.model.Updates.currentTimestamp
 import static com.mongodb.client.model.Updates.set
 
 @Service(MongoService.NAME)
@@ -155,7 +138,7 @@ public class MongoServiceBean implements MongoService {
 
         } catch (RuntimeException ex) {
 
-            throw new RuntimeException("The key: ${keyName} is not defined. Goto Configuration/Foldertypes")
+            throw new RuntimeException("The key: ${keyName} is not defined in ${tenant},${dataManager}. Goto Configuration/Foldertypes")
         }
 
 

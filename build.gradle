@@ -401,7 +401,7 @@ task buildWar(type: CubaWarBuilding) {
                      'cuba.userSessionExpirationTimeoutSec': 36000,
                      'cuba.webPort'                        : 8080,
                      'cuba.connectionUrlList'              : 'http://localhost:8080/app-core']
-    logbackConfigurationFile = 'etc/logbackdebug.xml'
+    logbackConfigurationFile = 'etc/logback.xml'
 
     // portalProject = project(':app-portal')
     // portalWebXmlPath = 'modules/portal/web/WEB-INF/web.xml'
