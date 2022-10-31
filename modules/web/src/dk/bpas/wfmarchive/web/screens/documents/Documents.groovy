@@ -49,6 +49,7 @@ import java.text.DecimalFormat
 class Documents extends Screen {
 
 
+    // Used when called in the application
     String tenant
     String database
     String view
@@ -66,6 +67,8 @@ class Documents extends Screen {
     @Inject
     MongoService mongoService
 
+    @Inject
+    TextField<String> tenantParam
     @Inject
     TextField<String> databaseParam
     @Inject
@@ -140,8 +143,6 @@ class Documents extends Screen {
     TenantProvider tenantProvider
     @Inject
     TenantUiHelper tenantUiHelper
-    @Inject
-    TextField<String> tenantParam
 
 
 /**
@@ -169,6 +170,13 @@ class Documents extends Screen {
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
+
+        if (tenant) {
+            tenantParam.setValue(tenant)
+        } else {
+            tenantParam.setValue(event.get)
+        }
+
         // If this screen is called through the folder display, then we are not able to get the parameters from the querystring
         if (database) {
             databaseParam.setValue(database)
@@ -290,13 +298,14 @@ class Documents extends Screen {
                 log.debug(event.dump())
 
                 tenant = event.getParams().get("tenant")
+
                 def database = event.getParams().get("database")
                 if (!database) {
                     database = event.getParams().get("archive")
                 }
                 def view = event.getParams().get("view")
 
-                log.debug("Tenant ${tenant}, Database/Archive: ${database}, View: ${view}")
+                log.info("Tenant ${tenant}, Database/Archive: ${database}, View: ${view}")
 
                 def filter = [:]
                 event.getParams().each {param ->
@@ -316,7 +325,7 @@ class Documents extends Screen {
 
                 filterObject = filter
 
-                log.info("Viewing document - params - Database ${database} - Key ${view} - Filter - ${filterObject.toMapString()}")
+                log.info("Viewing document - Tenant ${} - Database ${database} - Key ${view} - Filter - ${filterObject.toMapString()}")
 
             }
 
@@ -550,7 +559,7 @@ class Documents extends Screen {
     private List<KeyValueEntity> documentsDlLoadDelegate(ValueLoadContext valueLoadContext) {
         try {
 
-            Foldertype folderType = mongoService.getFolderTypeFromKey(tenantProvider.currentUserTenantId, databaseParam.getValue(), keyParam.getValue())
+            Foldertype folderType = mongoService.getFolderTypeFromKey(tenantParam.getValue(), databaseParam.getValue(), keyParam.getValue())
 
             List<KeyValueEntity> keyValueEntityList = []
 

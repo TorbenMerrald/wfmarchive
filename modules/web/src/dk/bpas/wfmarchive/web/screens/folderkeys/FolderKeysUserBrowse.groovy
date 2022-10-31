@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.web.screens.folderkeys
 
+import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.gui.Screens
 import com.haulmont.cuba.gui.components.Action
@@ -39,6 +40,8 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
     BaseAction folderKeysTableSelectKey
     @Inject
     DatabaseService databaseService
+    @Inject
+    TenantProvider tenantProvider
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
@@ -57,6 +60,7 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
 
         Documents screen = screens.create(Documents.class)
         FolderKeys folderKeys = folderKeysTable.getSingleSelected()
+        screen.tenant = tenantProvider.currentUserTenantId
         screen.database = selectedFoldertype.database.name
         screen.view = selectedFoldertype.name
         String name = selectedFoldertype.name
