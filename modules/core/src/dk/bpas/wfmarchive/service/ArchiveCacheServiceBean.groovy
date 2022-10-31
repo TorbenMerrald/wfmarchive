@@ -89,8 +89,9 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
             long startTime = System.currentTimeMillis()
 
             folderKeys = dataManager.load(FolderKeys.class)
-                    .query("select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.foldertype = :foldertype and e.key = :key order by e.tenantId, e.foldertype, e.key")
+                    .query("select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.organization = :organization and e.foldertype = :foldertype and e.key = :key order by e.tenantId, e.organization, e.foldertype, e.key")
                     .parameter("tenant", tenant)
+                    .parameter("organization", null)
                     .parameter("foldertype", archivingEvents.foldertype)
                     .parameter("key", key)
             //   .view("folderKeysNoOrg-view")
