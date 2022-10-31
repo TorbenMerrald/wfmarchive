@@ -18,6 +18,10 @@ import java.util.Date;
 public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, Creatable, TenantEntity {
     private static final long serialVersionUID = 1486770495216989425L;
 
+    @TenantId
+    @Column(name = "TENANT_ID")
+    private String tenantId;
+
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "FOLDERTYPE_ID")
@@ -49,10 +53,6 @@ public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, 
     @Version
     @Column(name = "VERSION", nullable = false)
     protected Integer version;
-
-    @TenantId
-    @Column(name = "TENANT_ID")
-    private String tenantId;
 
     public String getTenantId() {
         return tenantId;
