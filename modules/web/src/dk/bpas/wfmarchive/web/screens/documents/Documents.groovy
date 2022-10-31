@@ -309,7 +309,7 @@ class Documents extends Screen {
 
                 def filter = [:]
                 event.getParams().each {param ->
-                    if (!(param.key in ['database', 'view'])) {
+                    if ((param.key in ['maps'])) {
                         // Here we define the actual Mongo fieldnames
                         filter.put(param.key.replace('_', '.'), param.value)
                     }
@@ -325,7 +325,7 @@ class Documents extends Screen {
 
                 filterObject = filter
 
-                log.info("Viewing document - Tenant ${} - Database ${database} - Key ${view} - Filter - ${filterObject.toMapString()}")
+                log.info("Viewing document - Tenant ${tenant} - Database ${database} - Key ${view} - Filter - ${filterObject.toMapString()}")
 
             }
 
