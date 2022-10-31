@@ -84,7 +84,9 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
         } else {
 
-            log.info("select folderkeys uden org")
+            log.info("select folderkeys uden org - ${tenant}, ${archivingEvents.foldertype.name}, ${key}")
+
+            long startTime = System.currentTimeMillis()
 
             folderKeys = dataManager.load(FolderKeys.class)
                     .query("select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.foldertype = :foldertype and e.key = :key")
@@ -94,7 +96,10 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
             //   .view("folderKeysNoOrg-view")
                     .list()
 
-            log.info("finished select folderkeys uden org")
+            long endtime = System.currentTimeMillis()
+            long timeelapsed = endtime - startTime
+
+            log.info("finished select folderkeys uden org - returned rows: ${folderKeys.size().toString()} - elapsed ${timeelapsed.toString()}")
 
         }
 
