@@ -309,7 +309,7 @@ class Documents extends Screen {
 
                 def filter = [:]
                 event.getParams().each {param ->
-                    if ((param.key in ['maps'])) {
+                    if (param.key.contains('maps')) {
                         // Here we define the actual Mongo fieldnames
                         filter.put(param.key.replace('_', '.'), param.value)
                     }
