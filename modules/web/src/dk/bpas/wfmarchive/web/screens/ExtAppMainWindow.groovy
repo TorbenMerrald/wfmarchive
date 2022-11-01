@@ -99,18 +99,33 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
         String database_id = userSettingService.loadSetting("database_id")
 
-        if (database_id) {
-            Database lastDatabase = databaseService.getDatabase(UUID.fromString(database_id))
-            if (lastDatabase) {
-                standardDatabase.setValue(lastDatabase)
-                userSessionSource.getUserSession().setAttribute("database_id", lastDatabase.id)
+        try {
+            if (database_id) {
+                Database lastDatabase = databaseService.getDatabase(UUID.fromString(database_id))
+                if (lastDatabase) {
+                    standardDatabase.setValue(lastDatabase)
+                    userSessionSource.getUserSession().setAttribute("database_id", lastDatabase.id)
 
-                userSettingService.saveSetting("database_id", lastDatabase.id.toString())
+                    userSettingService.saveSetting("database_id", lastDatabase.id.toString())
+                } else {
+
+                    showNotification(getMessage("lastEnvironmentNotFound"), NotificationType.TRAY)
+
+                    lastDatabase = databaseService.getFirstDatabase()
+
+                    if (lastDatabase) {
+                        standardDatabase.setValue(lastDatabase)
+                        userSessionSource.getUserSession().setAttribute("database_id", lastDatabase.id)
+                        userSessionSource.getUserSession().setAttribute("database_name", lastDatabase.name)
+                        userSettingService.saveSetting("database_id", lastDatabase.id.toString())
+                        userSettingService.saveSetting("database_name", lastDatabase.name)
+                    } else {
+                        showNotification(getMessage("createEnvironment"), NotificationType.TRAY)
+                    }
+
+                }
             } else {
-
-                showNotification(getMessage("lastEnvironmentNotFound"), NotificationType.TRAY)
-
-                lastDatabase = databaseService.getFirstDatabase()
+                Database lastDatabase = databaseService.getFirstDatabase()
 
                 if (lastDatabase) {
                     standardDatabase.setValue(lastDatabase)
@@ -121,20 +136,11 @@ class ExtAppMainWindow extends AbstractMainWindow {
                 } else {
                     showNotification(getMessage("createEnvironment"), NotificationType.TRAY)
                 }
-
             }
-        } else {
-            Database lastDatabase = databaseService.getFirstDatabase()
 
-            if (lastDatabase) {
-                standardDatabase.setValue(lastDatabase)
-                userSessionSource.getUserSession().setAttribute("database_id", lastDatabase.id)
-                userSessionSource.getUserSession().setAttribute("database_name", lastDatabase.name)
-                userSettingService.saveSetting("database_id", lastDatabase.id.toString())
-                userSettingService.saveSetting("database_name", lastDatabase.name)
-            } else {
-                showNotification(getMessage("createEnvironment"), NotificationType.TRAY)
-            }
+
+        } catch (RuntimeException rex) {
+            log.warn(rex.message)
         }
 
 

@@ -1,7 +1,11 @@
 package dk.bpas.wfmarchive.core.role;
 
+import com.haulmont.addon.sdbmt.entity.Tenant;
 import com.haulmont.cuba.security.app.role.AnnotatedRoleDefinition;
-import com.haulmont.cuba.security.app.role.annotation.*;
+import com.haulmont.cuba.security.app.role.annotation.EntityAccess;
+import com.haulmont.cuba.security.app.role.annotation.EntityAttributeAccess;
+import com.haulmont.cuba.security.app.role.annotation.Role;
+import com.haulmont.cuba.security.app.role.annotation.ScreenAccess;
 import com.haulmont.cuba.security.entity.EntityOp;
 import com.haulmont.cuba.security.role.*;
 import dk.bpas.wfmarchive.entity.*;
@@ -10,18 +14,18 @@ import dk.bpas.wfmarchive.entity.*;
 public class AnonymousRole extends AnnotatedRoleDefinition {
     public final static String NAME = "Anonymous";
 
-    @ScreenAccess(screenIds = {"wfmarchive_Documents", "wfmarchive_RestorepasswordScreen"})
+    @ScreenAccess(screenIds = {"wfmarchive_Documents", "wfmarchive_RestorepasswordScreen", "wfmarchive_Document"})
     @Override
     public ScreenPermissionsContainer screenPermissions() {
         return super.screenPermissions();
     }
 
-    @SpecificAccess(permissions = {"cuba.restApi.enabled", "cuba.restApi.fileUpload.enabled"})
     @Override
     public SpecificPermissionsContainer specificPermissions() {
         return super.specificPermissions();
     }
 
+    @EntityAccess(entityClass = Tenant.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = ExtUser.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = Organization.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = FolderTypeFields.class, operations = EntityOp.READ)
@@ -35,6 +39,7 @@ public class AnonymousRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = Tenant.class, view = "*")
     @EntityAttributeAccess(entityClass = ExtUser.class, view = "*")
     @EntityAttributeAccess(entityClass = Organization.class, view = "*")
     @EntityAttributeAccess(entityClass = FolderTypeFields.class, view = "*")
