@@ -559,6 +559,8 @@ class Documents extends Screen {
     private List<KeyValueEntity> documentsDlLoadDelegate(ValueLoadContext valueLoadContext) {
         try {
 
+            log.info("*** Loading data from Mongo ***")
+
             Foldertype folderType = mongoService.getFolderTypeFromKey(tenantParam.getValue(), databaseParam.getValue(), keyParam.getValue())
 
             List<KeyValueEntity> keyValueEntityList = []
