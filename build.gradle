@@ -401,27 +401,11 @@ task buildWar(type: CubaWarBuilding) {
                      'cuba.userSessionExpirationTimeoutSec': 36000,
                      'cuba.webPort'                        : 8080,
                      'cuba.connectionUrlList'              : 'http://localhost:8080/app-core']
-    logbackConfigurationFile = 'etc/logbackdebug.xml'
+    logbackConfigurationFile = 'etc/logback.xml'
 
     // portalProject = project(':app-portal')
     // portalWebXmlPath = 'modules/portal/web/WEB-INF/web.xml'
 
     singleWar = false
-
-}
-
-
-task XbuildWar(type: CubaWarBuilding) {
-    includeJdbcDriver = true
-    appProperties = ['cuba.automaticDatabaseUpdate'        : true,
-                     'cuba.web.pushEnabled'                : false,
-                     'cuba.dataSourceProvider'             : 'application',
-                     'cuba.web.loginDialogDefaultUser'     : '<disabled>',
-                     'cuba.web.loginDialogDefaultPassword' : '<disabled>',
-                     'cuba.web.productionMode'             : true,
-                     'cuba.httpSessionExpirationTimeoutSec': 36000,
-                     'cuba.userSessionExpirationTimeoutSec': 36000]
-    webXmlPath = 'modules/web/web/WEB-INF/single-war-web.xml'
-    logbackConfigurationFile = 'etc/logback.xml'
 
 }
