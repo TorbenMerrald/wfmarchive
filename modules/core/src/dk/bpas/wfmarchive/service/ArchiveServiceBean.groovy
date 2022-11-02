@@ -3,6 +3,8 @@ package dk.bpas.wfmarchive.service
 import com.haulmont.addon.bproc.service.BprocRepositoryService
 import com.haulmont.addon.bproc.service.BprocRuntimeService
 import com.haulmont.addon.bproc.service.BprocTaskService
+import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
+import com.haulmont.addon.sdbmt.core.global.TenantEntityOperation
 import com.haulmont.cuba.core.EntityManager
 import com.haulmont.cuba.core.Persistence
 import com.haulmont.cuba.core.Query
@@ -10,6 +12,8 @@ import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.app.FileStorageAPI
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.UserSessionSource
+import com.haulmont.cuba.security.global.UserSession
 import com.mongodb.BasicDBObject
 import com.mongodb.client.ClientSession
 import com.mongodb.client.MongoCollection
@@ -80,6 +84,10 @@ public class ArchiveServiceBean implements ArchiveService {
     FileStorageAPI fileStorageAPI
     @Inject
     ArchiveCacheService archiveCacheService
+    @Inject
+    TenantEntityOperation tenantEntityOperation
+    @Inject
+    UserSessionSource userSessionSource
 
 
     @Override
@@ -154,8 +162,10 @@ public class ArchiveServiceBean implements ArchiveService {
                     metaData.each {field ->
                         processVariables.put(field.key, field.value)
                     }
+                    
+                    UserSession userSession = userSessionSource.getUserSession()
+                    userSession.setAttribute(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, tenant)
 
-                    // TODO Husk tenant ved oprettelse af process
                     log.info("Trying to start document on postprocess: ${documentTypeInstance.postprocessing}")
                     bprocRuntimeService.startProcessInstanceByKey(documentTypeInstance.postprocessing, fileId.toString(), processVariables)
 
