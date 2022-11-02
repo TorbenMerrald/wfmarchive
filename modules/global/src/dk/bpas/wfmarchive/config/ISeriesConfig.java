@@ -53,6 +53,10 @@ public interface ISeriesConfig extends Config {
     @Default("ALLITMPA")
     String getDocumentWorkflowTable();
 
+    @Property("iseries.integration.storedprocedureslibrary")
+    @Default("MLTBPASUTL")
+    String getStoredProceduresLibrary();
+
     @Property("iseries.integration.isConvertAllTifToPdf")
     @DefaultBoolean(true)
     boolean isConvertAllTifToPdf();
@@ -62,7 +66,9 @@ public interface ISeriesConfig extends Config {
     @Factory(factory = StringListTypeFactory.class)
     @Stringify(stringify = StringListStringify.class)
     @Default("vendorinvoice|vendorinvoiceEDI")
-    List<String> getValidDocumentList();;
+    List<String> getValidDocumentList();
+
+    ;
 
     @Property("iseries.integration.preprocess")
     @Default("START_DOC_ON_WFM_WORKFLOW")

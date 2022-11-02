@@ -5,15 +5,13 @@ import dk.bpas.wfmarchive.config.ISeriesConfig
 import groovy.sql.Sql
 import org.apache.commons.lang3.ObjectUtils
 import org.flowable.common.engine.api.FlowableException
-import org.flowable.engine.delegate.BpmnError
-import org.slf4j.Logger;
+import org.slf4j.Logger
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
 import java.sql.Connection
-import java.text.SimpleDateFormat
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatter
 
 @Service(PostProcessingService.NAME)
 public class PostProcessingServiceBean implements PostProcessingService {
@@ -23,7 +21,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
     @Inject
     Logger log
     @Inject
-    ISeriesConfig ISeriesConfig
+    ISeriesConfig iSeriesConfig
     @Inject
     BprocRuntimeService bprocRuntimeService
 
@@ -85,7 +83,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
             }
 
 
-            String procedure = "call mltbpasutl.SPEA43RB ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM}, ${PURNO_NUM}, ${TOTAL_NUM}, '${APPROVER}', '${FIKART}', '${FIKID}')"
+            String procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA43RB ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM}, ${PURNO_NUM}, ${TOTAL_NUM}, '${APPROVER}', '${FIKART}', '${FIKID}')"
 
             log.info(procedure)
 
@@ -102,8 +100,8 @@ public class PostProcessingServiceBean implements PostProcessingService {
             }
 
             update.each {row ->
-                    returnValues.put("returkode", row.returkode.trim())
-                    returnValues.put("errormessage", row.fejltext.trim())
+                returnValues.put("returkode", row.returkode.trim())
+                returnValues.put("errormessage", row.fejltext.trim())
             }
 
             return returnValues
@@ -111,7 +109,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
         }
 
         catch (RuntimeException ex) {
-           throw new FlowableException(ex.getMessage())
+            throw new FlowableException(ex.getMessage())
         }
 
         finally {
@@ -137,7 +135,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
                 throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
             }
 
-            String procedure = "call mltbpasutl.SPEA98RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM}, '${AGREEMENTID}')"
+            String procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA98RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM}, '${AGREEMENTID}')"
 
             log.info(procedure)
 
@@ -154,7 +152,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
 
             update.each {row ->
                 // Be sure to catch the situation where an error could occur due to security issues
-                if (row.returkode.trim()=="0") {
+                if (row.returkode.trim() == "0") {
                     log.warn("returkode: " + row.returkode.trim())
                     log.warn("errormessage: " + row.fejltext.trim())
                     throw new RuntimeException("An error occurred during call of the stored procedure - ${procedure}")
@@ -193,7 +191,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
             }
 
 
-            String procedure = "call mltbpasutl.SPEA43RA ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM})"
+            String procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA43RA ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM})"
 
             log.info(procedure)
 
@@ -238,7 +236,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
         if (!APPROVER) APPROVER = ""
         if (!FELTREKV) FELTREKV = ""
 
-        String procedure = "call mltbpasutl.SPEA41RA ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${WORKFLOW}', '${AGREEMENTID}', '${APPROVER}', '${FELTREKV}')"
+        String procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA41RA ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${WORKFLOW}', '${AGREEMENTID}', '${APPROVER}', '${FELTREKV}')"
 
         log.info(procedure)
 
@@ -288,7 +286,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
             throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
         }
 
-        String procedure = "call mltbpasutl.SPEA41RB ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}')"
+        String procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA41RB ('${ARKIV}', '${ITEMTYPE}', ${ITEMNBR_NUM}, ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}')"
 
         log.info(procedure)
 
@@ -339,7 +337,7 @@ public class PostProcessingServiceBean implements PostProcessingService {
             throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
         }
 
-        String procedure = "call mltbpasutl.SPEA99RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM})"
+        String procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA99RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, ${KREDNR_NUM}, '${KREDFAKNR}', ${INVDATE_NUM})"
 
         log.info(procedure)
 
