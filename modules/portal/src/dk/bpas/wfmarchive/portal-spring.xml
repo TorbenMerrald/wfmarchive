@@ -64,6 +64,8 @@
                        value="dk.bpas.wfmarchive.service.ActivityInstanceDataService"/>
                 <entry key="wfmarchive_CustomControllerService"
                        value="dk.bpas.wfmarchive.service.CustomControllerService"/>
+                <entry key="wfmarchive_ExtBprocRuntimeService"
+                       value="dk.bpas.wfmarchive.service.ExtBprocRuntimeService"/>
             </map>
         </property>
     </bean>

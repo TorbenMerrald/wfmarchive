@@ -13,8 +13,6 @@
     <!--    <bean id="cacheManager"-->
     <!--          class="org.springframework.cache.caffeine.CaffeineCacheManager"/>-->
 
-    <bean id="bproc_BprocRuntimeService" class="dk.bpas.wfmarchive.service.ExtBprocRuntimeServiceBean"/>
-
     <!-- Annotation-based beans -->
     <context:component-scan base-package="dk.bpas.wfmarchive"/>
 

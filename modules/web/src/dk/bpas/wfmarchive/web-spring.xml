@@ -41,6 +41,8 @@
                 <entry key="wfmarchive_RestMappingCachedService"
                        value="dk.bpas.wfmarchive.service.RestCachedService"/>
                 <entry key="wfmarchive_ArchiveCacheService" value="dk.bpas.wfmarchive.service.ArchiveCacheService"/>
+                <entry key="wfmarchive_ExtBprocRuntimeService"
+                       value="dk.bpas.wfmarchive.service.ExtBprocRuntimeService"/>
             </map>
         </property>
 

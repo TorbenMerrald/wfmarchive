@@ -1,9 +1,16 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.addon.bproc.entity.ProcessInstanceData
 import com.haulmont.addon.bproc.service.BprocRepositoryService
+import com.haulmont.addon.bproc.service.BprocRuntimeServiceBean
 import com.haulmont.addon.bproc.service.BprocTaskService
+import com.haulmont.addon.bproc.util.EngineEntitiesConverter
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.addon.sdbmt.core.global.TenantEntityOperation
+
+
+// import com.haulmont.addon.bproc.service.BprocRuntimeServiceBean
+
 import com.haulmont.cuba.core.EntityManager
 import com.haulmont.cuba.core.Persistence
 import com.haulmont.cuba.core.Query
@@ -12,6 +19,7 @@ import com.haulmont.cuba.core.app.FileStorageAPI
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.UserSessionSource
+import com.haulmont.cuba.security.entity.User
 import com.haulmont.cuba.security.global.UserSession
 import com.mongodb.BasicDBObject
 import com.mongodb.client.ClientSession
@@ -31,6 +39,8 @@ import groovy.util.slurpersupport.GPathResult
 import org.bson.BsonDocument
 import org.bson.Document
 import org.bson.types.ObjectId
+import org.flowable.engine.ProcessEngines
+import org.flowable.engine.runtime.ProcessInstance
 import org.slf4j.Logger
 import org.springframework.stereotype.Service
 
@@ -58,8 +68,10 @@ public class ArchiveServiceBean implements ArchiveService {
     MongoService mongoService
     @Inject
     DataManager dataManager
+
     @Inject
-    ExtBprocRuntimeServiceBean bprocRuntimeService
+    BprocRuntimeServiceBean bprocRuntimeService
+
     @Inject
     BprocTaskService bprocTaskService
     @Inject
@@ -88,6 +100,9 @@ public class ArchiveServiceBean implements ArchiveService {
     @Inject
     UserSessionSource userSessionSource
 
+
+    @Inject
+    protected EngineEntitiesConverter engineEntitiesConverter;
 
     @Override
     def AddDocument(String tenant, String archive, DocumentType docType, File file, String fileName, String contentType, Document metadata) {
@@ -166,7 +181,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     userSession.setAttribute(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, tenant)
 
                     log.info("Trying to start document on postprocess: ${documentTypeInstance.postprocessing} - tenant ${tenant}")
-                    bprocRuntimeService.startProcessInstanceByKeyAndTenantId(documentTypeInstance.postprocessing, fileId.toString(), processVariables, tenant)
+                    startProcessInstanceByKeyAndTenantId(documentTypeInstance.postprocessing, fileId.toString(), processVariables, tenant)
 
                 } catch (RuntimeException ex) {
 
@@ -188,6 +203,21 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
 
+    }
+
+
+    public ProcessInstanceData startProcessInstanceByKeyAndTenantId(String processDefinitionKey, String businessKey, Map<String, Object> variables, String tenantId) {
+        fillAuthenticatedUserId(userSessionSource.getUserSession().getCurrentOrSubstitutedUser());
+        ProcessInstance processInstance = ProcessEngines.getDefaultProcessEngine().getRuntimeService()
+                .startProcessInstanceByKeyAndTenantId(processDefinitionKey, businessKey, variables, tenantId);
+
+        fillAuthenticatedUserId(null);
+        return engineEntitiesConverter.createProcessInstanceData(processInstance);
+    }
+
+    protected void fillAuthenticatedUserId(User user) {
+        ProcessEngines.getDefaultProcessEngine().getIdentityService()
+                .setAuthenticatedUserId(user != null ? user.getId().toString() : null);
     }
 
     @Override
