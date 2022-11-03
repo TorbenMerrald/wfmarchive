@@ -1,7 +1,6 @@
 package dk.bpas.wfmarchive.service
 
 import com.haulmont.addon.bproc.service.BprocRepositoryService
-import com.haulmont.addon.bproc.service.BprocRuntimeService
 import com.haulmont.addon.bproc.service.BprocTaskService
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.addon.sdbmt.core.global.TenantEntityOperation
@@ -60,7 +59,7 @@ public class ArchiveServiceBean implements ArchiveService {
     @Inject
     DataManager dataManager
     @Inject
-    BprocRuntimeService bprocRuntimeService
+    ExtBprocRuntimeServiceBean bprocRuntimeService
     @Inject
     BprocTaskService bprocTaskService
     @Inject
@@ -162,12 +161,12 @@ public class ArchiveServiceBean implements ArchiveService {
                     metaData.each {field ->
                         processVariables.put(field.key, field.value)
                     }
-                    
+
                     UserSession userSession = userSessionSource.getUserSession()
                     userSession.setAttribute(TenantProvider.TENANT_ID_ATTRIBUTE_NAME, tenant)
 
-                    log.info("Trying to start document on postprocess: ${documentTypeInstance.postprocessing}")
-                    bprocRuntimeService.startProcessInstanceByKey(documentTypeInstance.postprocessing, fileId.toString(), processVariables)
+                    log.info("Trying to start document on postprocess: ${documentTypeInstance.postprocessing} - tenant ${tenant}")
+                    bprocRuntimeService.startProcessInstanceByKeyAndTenantId(documentTypeInstance.postprocessing, fileId.toString(), processVariables, tenant)
 
                 } catch (RuntimeException ex) {
 
