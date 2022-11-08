@@ -174,7 +174,8 @@ class Documents extends Screen {
         if (tenant) {
             tenantParam.setValue(tenant)
         } else {
-            tenantParam.setValue(event.get)
+            // TODO Læs tenant her
+            //  tenantParam.setValue(event.getP)
         }
 
         // If this screen is called through the folder display, then we are not able to get the parameters from the querystring

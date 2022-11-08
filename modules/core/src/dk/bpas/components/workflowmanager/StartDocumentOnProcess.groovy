@@ -29,9 +29,9 @@ class StartDocumentOnProcess {
         try {
 
             File tempPath = FileUtils.getTempDirectory()
-            log.debug(tempPath.toString())
+            log.info(tempPath.toString())
 
-            new File(tempPath, 'startDocumentOnProcess.xml').withWriter('UTF-8') { writer ->
+            new File(tempPath, 'startDocumentOnProcess.xml').withWriter('UTF-8') {writer ->
 
                 def builder = new MarkupBuilder(writer)
 
