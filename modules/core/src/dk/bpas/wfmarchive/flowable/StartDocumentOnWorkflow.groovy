@@ -32,11 +32,13 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
     void execute(DelegateExecution execution) {
 
         HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor()
+
+        // Vi logger alt, for bedre at kunne fejlfinde
         loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
 
         okHttpClient = new OkHttpClient.Builder()
                 .cookieJar(new SimpleOkHttpCookieJar())
-        // Kan bruges til at logge al kommunikation
+        // Sikrer at al HTTP kommunikation bliver logget - se https://github.com/square/okhttp/tree/master/okhttp-logging-interceptor
                 .addInterceptor(loggingInterceptor)
                 .build()
 
@@ -50,6 +52,13 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
         conn.user = configServiceBean.wfmManagerConfig().userName
         conn.password = configServiceBean.wfmManagerConfig().password
         conn.domain = databaseService.getCurrentDatabase().name
+
+        log.info("hostname: ${conn.url}")
+        log.info("port: ${conn.port}")
+        log.info("user: ${conn.user}")
+        log.info("password: ${conn.password}")
+        log.info("domain: ${conn.domain}")
+
         // Fyr denne af - hermed valideres parametre
         conn.exec()
 
@@ -69,7 +78,7 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
         startOnProcess.documentid = (String) documentId.getValue(execution)
         startOnProcess.attachmentcontrolname = (String) attachmentControlName.getValue(execution)
         startOnProcess.taskdisplayname = (String) taskDisplayName.getValue(execution)
-        if (documentType.getValue(execution).getClass().getSimpleName()=="DocumentType") {
+        if (documentType.getValue(execution).getClass().getSimpleName() == "DocumentType") {
             DocumentType documentTypeInstance = (DocumentType) documentType.getValue(execution)
             startOnProcess.documenttype = documentTypeInstance.name
         } else {
