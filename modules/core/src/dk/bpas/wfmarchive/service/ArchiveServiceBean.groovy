@@ -159,6 +159,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 try {
 
                     Map<String, Object> processVariables = new HashMap<>()
+                    processVariables.put("tenant", tenant)
                     processVariables.put("database", documentTypeInstance.database.name)
                     processVariables.put("documentid", fileId.toString())
                     metaData.each {field ->
@@ -634,10 +635,10 @@ public class ArchiveServiceBean implements ArchiveService {
                 try {
 
                     Map<String, Object> processVariables = new HashMap<>()
-                    processVariables.put("tenantId", tenant)
+                    processVariables.put("tenant", tenant)
                     processVariables.put("database", database)
                     processVariables.put("documentid", fileId.toString())
-                    processVariables.put("workflow", fileId.toString())
+                    processVariables.put("workflow", workflow)
                     // Send all other fields on the document as processVariables
                     metaData.each {field ->
                         processVariables.put(field.key, field.value)

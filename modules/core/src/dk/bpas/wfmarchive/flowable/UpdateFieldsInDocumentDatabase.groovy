@@ -4,7 +4,6 @@ import com.haulmont.cuba.core.global.AppBeans
 import com.haulmont.cuba.core.global.DataManager
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoDatabase
-import com.mongodb.client.model.UpdateOptions
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FieldType
@@ -18,18 +17,16 @@ import org.flowable.common.engine.api.delegate.Expression
 import org.flowable.engine.delegate.DelegateExecution
 import org.flowable.engine.delegate.JavaDelegate
 
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 import static com.mongodb.client.model.Filters.eq
-import static com.mongodb.client.model.Updates.set;
+import static com.mongodb.client.model.Updates.set
 
 @Slf4j
 public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
 
+    private Expression tenant
     private Expression database
     private Expression documentId
     private Expression documentType
@@ -48,6 +45,7 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
             MongoService mongoService = AppBeans.get(MongoService.class)
             ArchiveService archiveService = AppBeans.get(ArchiveService.class)
 
+            String tenant = tenant.getValue(execution)
             String database = database.getValue(execution)
             String documentid = documentId.getValue(execution)
             String documentType = documentType.getValue(execution)
@@ -60,7 +58,8 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
             Document mongoDocument = mongoCollection.find(eq("_id", objectId)).first()
 
             List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
-                    .query("select e from wfmarchive_DocumentType e where e.database.name = :database and e.name = :doctype")
+                    .query("select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :doctype")
+                    .parameter("tenant", tenant)
                     .parameter("database", database)
                     .parameter("doctype", documentType)
                     .view("documentType-view")
@@ -70,9 +69,9 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
 
             def variablesMap = execution.getVariables()
 
-            if (!documentTypeInstance) throw new RuntimeException("The documentType: ${documentType} was not found in the configuration for ${database}")
+            if (!documentTypeInstance) throw new RuntimeException("The documentType: ${documentType} was not found in the configuration for ${tenant} - ${database}")
 
-            log.info("Updating the fields in Mongo for the ${documentType} - documentid - ${documentid}")
+            log.debug("Updating the fields in Mongo for the ${documentType} - documentid - ${documentid}")
 
             // Only update the fields which are defined on the documenttype
             documentTypeInstance.documentfields.each {DocumentFields documentFields ->
@@ -114,7 +113,7 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
             }
 
             // Always update the folders on this document
-            archiveService.UpdateFolder(database, documentid)
+            archiveService.UpdateFolder(tenant, database, documentid)
 
 
         } catch (RuntimeException ex) {
