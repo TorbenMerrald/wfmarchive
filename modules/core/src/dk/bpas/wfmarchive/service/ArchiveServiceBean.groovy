@@ -151,7 +151,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             // Now see if there are any archiving events to fire
             log.info("Updating the folder")
-            //   UpdateFolder(tenant, mongoDatabase.name, documentTypeInstance, fsFilesCollection, fileId)
+            UpdateFolder(tenant, mongoDatabase.name, documentTypeInstance, fsFilesCollection, fileId)
             log.info("Finished update folder")
             // See if there is any Post Processing involved
             if (documentTypeInstance.postprocessing) {
