@@ -3,7 +3,6 @@ package dk.bpas.components.workflowmanager
 import groovy.util.logging.Slf4j
 import groovy.xml.MarkupBuilder
 import okhttp3.*
-import org.apache.commons.io.FileUtils
 
 @Slf4j
 class StartDocumentOnProcess {
@@ -28,36 +27,29 @@ class StartDocumentOnProcess {
 
         try {
 
-            File tempPath = FileUtils.getTempDirectory()
-            log.info(tempPath.toString())
+            def xmlString = new StringWriter()
 
-            new File(tempPath, 'startDocumentOnProcess.xml').withWriter('UTF-8') {writer ->
+            def xml = new MarkupBuilder(xmlString)
 
-                def builder = new MarkupBuilder(writer)
-
-                builder.startdocumentonprocess {
-                    domainname(connectionparameters.domain)
-                    documenttype(documenttype)
-                    documentid(documentid)
-                    process(process)
-                    taskdisplayname(taskdisplayname)
-                    attachmentcontrolname(attachmentcontrolname)
-                }
+            xml.startdocumentonprocess {
+                domainname(connectionparameters.domain)
+                documenttype(documenttype)
+                documentid(documentid)
+                process(process)
+                taskdisplayname(taskdisplayname)
+                attachmentcontrolname(attachmentcontrolname)
             }
 
             log.info("Domain: ${connectionparameters.domain}, Process: ${process}, Documenttype: ${documenttype}, Documentid: ${documentid}, Taskdisplayname: ${taskdisplayname}, Attachmentcontrolname: ${attachmentcontrolname}")
-
-            File postFile = new File(tempPath, "startDocumentOnProcess.xml")
 
             MediaType mediaType = MediaType.parse('application/xml')
 
             Request request = new Request.Builder()
                     .url(connectionparameters.url + ":" + connectionparameters.port + "/api/appdesigner/dms-webservice/startDocumentOnProcess")
-                    .post(RequestBody.create(mediaType, postFile))
+                    .post(RequestBody.create(mediaType, xmlString.toString()))
                     .build()
 
             Response response
-
 
             try {
 

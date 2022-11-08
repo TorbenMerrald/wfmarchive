@@ -19,6 +19,7 @@ import org.flowable.engine.delegate.JavaDelegate
 @Slf4j
 public class StartDocumentOnWorkflow implements JavaDelegate {
 
+    private Expression archive
     private Expression documentType
     private Expression documentId
     private Expression workflow
@@ -51,7 +52,7 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
         conn.port = configServiceBean.wfmManagerConfig().port
         conn.user = configServiceBean.wfmManagerConfig().userName
         conn.password = configServiceBean.wfmManagerConfig().password
-        conn.domain = databaseService.getCurrentDatabase().name
+        conn.domain = (String) archive.getValue(execution)
 
         log.info("hostname: ${conn.url}")
         log.info("port: ${conn.port}")
@@ -84,7 +85,6 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
         } else {
             startOnProcess.documenttype = (String) documentType.getValue(execution)
         }
-
 
         startOnProcess.exec()
 
