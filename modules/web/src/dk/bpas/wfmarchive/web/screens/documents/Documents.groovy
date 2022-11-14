@@ -400,6 +400,14 @@ class Documents extends Screen {
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
                         documentsDataGrid.getColumn(fieldname).setSortable(false)
+                        documentsDataGrid.getColumn(fieldname).setRenderer(documentsDataGrid.createRenderer(DataGrid.NumberRenderer.class), {value ->
+                            if (value instanceof Double) {
+                                return value
+                            } else {
+                                return ""
+                            }
+                        });
+
                         break
                     case FieldType.DATE:
                         documentsDc.addProperty(fieldname, Date.class)
