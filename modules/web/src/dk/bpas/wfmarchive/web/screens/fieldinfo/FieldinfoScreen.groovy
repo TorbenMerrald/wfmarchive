@@ -100,12 +100,12 @@ class FieldinfoScreen extends Screen {
         keyValueEntityList.add(identity)
 
         // Tilføj oprettelsesdato for dokumentet
-        // identity = new KeyValueEntity()
-        // identity.setValue("Name", "uploadDate")
-        // identity.setValue("Datatype", "Date")
-        log.info(doc.dump().toString())
-        // identity.setValue("Value", new SimpleDateFormat("yyyyMMdd").format(doc.getDate("uploadDate").toString()))
-        // keyValueEntityList.add(identity)
+        identity = new KeyValueEntity()
+        identity.setValue("Name", "uploadDate")
+        identity.setValue("Datatype", "Date")
+        // log.info(doc.dump().toString())
+        identity.setValue("Value", new SimpleDateFormat("yyyyMMdd").format(doc.getDate("uploadDate")).toString())
+        keyValueEntityList.add(identity)
 
         return keyValueEntityList.sort {
             it.getValue("Name")
