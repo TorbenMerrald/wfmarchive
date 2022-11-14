@@ -104,7 +104,7 @@ class FieldinfoScreen extends Screen {
         identity.setValue("Name", "uploadDate")
         identity.setValue("Datatype", "Date")
         // log.info(doc.dump().toString())
-        identity.setValue("Value", new SimpleDateFormat("yyyyMMdd").format(doc.getDate("uploadDate")).toString())
+        identity.setValue("Value", new SimpleDateFormat("yyyyMMdd hh:mm:ss").format(doc.getDate("uploadDate")).toString())
         keyValueEntityList.add(identity)
 
         return keyValueEntityList.sort {
