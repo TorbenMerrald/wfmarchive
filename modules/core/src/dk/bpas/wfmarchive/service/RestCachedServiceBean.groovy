@@ -192,7 +192,7 @@ public class RestCachedServiceBean implements RestCachedService {
                 .view("documentType-view")
                 .list()
 
-        log.info("direct lookup");
+        // log.info("direct lookup");
 
         DocumentType docType = docTypeList[0]
         docType
