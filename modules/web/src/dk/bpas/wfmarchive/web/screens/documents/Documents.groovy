@@ -506,7 +506,7 @@ class Documents extends Screen {
                     .withLaunchMode(OpenMode.DIALOG)
                     .build()
 
-            fieldinfoScreen.setDatabase(database)
+            fieldinfoScreen.setDatabase(databaseParam.getValue())
             fieldinfoScreen.setDocumentid(keyValueEntity.getValue("ID").toString())
             fieldinfoScreen.show()
         }
