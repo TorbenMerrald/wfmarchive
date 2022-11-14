@@ -484,7 +484,7 @@ class Documents extends Screen {
                     }
                     .build()
 
-            commentsScreen.setDatabase(database)
+            commentsScreen.setDatabase(databaseParam.getValue())
             commentsScreen.setDocumentid(keyValueEntity.getValue("ID").toString())
 
             commentsScreen.show()
