@@ -6,7 +6,7 @@ import dk.bpas.wfmarchive.entity.SortOrderEnum
 public interface MongoService {
     String NAME = "wfmarchive_MongoService"
 
-    def getFieldsFromKey(String name)
+    def getFieldsFromKey(String tenant, String database, String name)
 
     Foldertype getFolderTypeFromKey(String tenant, String database, String keyName)
 

@@ -78,40 +78,31 @@ public class MongoServiceBean implements MongoService {
     Configuration configuration
 
     @Override
-    def getFieldsFromKey(String keyName) {
+    def getFieldsFromKey(String tenant, String database, String keyName) {
 
-
-        log.debug("Retrieving fields for key: ${keyName}")
+        log.debug("Retrieving fields for key: ${tenant},${database},${keyName}")
 
         try {
 
-            def foldertype = dataManager.load(Foldertype.class).view("foldertype-view")
-                    .query("select e from wfmarchive_Foldertype e where e.name = :name")
-                    .parameter("name", keyName)
-                    .one()
+            def foldertype = getFolderTypeFromKey(tenant, database, keyName)
 
             if (foldertype) {
                 def foldertypefields = dataManager.load(FolderTypeFields.class).view("folderTypeFields-view")
                 // Sorteringen af kolonnerne i oversigten over dokumenter, findes ved at sortere udfra feltet columnorder
-                        .query("select e from wfmarchive_FolderTypeFields e where e.foldertype.id = :id order by e.columnorder asc")
+                        .query("select e from wfmarchive_FolderTypeFields e where e.tenantId = :tenant and e.foldertype.id = :id order by e.columnorder asc")
+                        .parameter("tenant", tenant)
                         .parameter("id", foldertype.id)
                         .list()
 
                 if (foldertypefields.size() > 0) {
                     return foldertypefields
                 } else {
-
-                    throw new RuntimeException("You have not defined any fields for key: ${keyName}")
-
+                    throw new RuntimeException("You have not defined any fields for key: ${tenant},${database},${keyName}")
                 }
-
-
             }
 
         } catch (RuntimeException ex) {
-
             throw ex
-
         }
 
 
@@ -138,7 +129,7 @@ public class MongoServiceBean implements MongoService {
 
         } catch (RuntimeException ex) {
 
-            throw new RuntimeException("The key: ${keyName} is not defined in ${tenant},${dataManager}. Goto Configuration/Foldertypes")
+            throw new RuntimeException("The key: ${keyName} is not defined in ${tenant},${database}. Goto Configuration/Foldertypes")
         }
 
 

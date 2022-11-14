@@ -171,11 +171,9 @@ class Documents extends Screen {
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
 
+        // If this screen is called through the folder display, then we are not able to get the parameters from the querystring
         if (tenant) {
             tenantParam.setValue(tenant)
-        } else {
-            // TODO Læs tenant her
-            //  tenantParam.setValue(event.getP)
         }
 
         // If this screen is called through the folder display, then we are not able to get the parameters from the querystring
@@ -371,7 +369,7 @@ class Documents extends Screen {
             List<KeyValueEntity> keyValueEntityList = []
 
             // Hent den rækkefølge som kolonnerne skal vises i
-            mongoService.getFieldsFromKey(keyParam.getValue()).each {FolderTypeFields key ->
+            mongoService.getFieldsFromKey(tenantParam.getValue(), databaseParam.getValue(), keyParam.getValue()).each {FolderTypeFields key ->
 
                 fieldNo = fieldNo + 1
 
@@ -499,7 +497,6 @@ class Documents extends Screen {
 
     @Subscribe("documentsDataGrid.fieldinfo")
     void onDocumentsDataGridFieldInfo(Action.ActionPerformedEvent event) {
-
 
         // Hvilket dokument står vi på
         KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
