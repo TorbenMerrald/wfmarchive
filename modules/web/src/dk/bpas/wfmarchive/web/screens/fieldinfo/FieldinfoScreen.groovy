@@ -16,6 +16,7 @@ import com.haulmont.cuba.gui.screen.Target
 import com.haulmont.cuba.gui.screen.UiController
 import com.haulmont.cuba.gui.screen.UiDescriptor
 import dk.bpas.wfmarchive.service.MongoService
+import groovy.util.logging.Slf4j
 import org.bson.Document
 
 import javax.inject.Inject
@@ -25,6 +26,7 @@ import java.text.SimpleDateFormat
 @UiDescriptor("fieldinfo-screen.xml")
 @LoadDataBeforeShow(false)
 @DialogMode(width = "50%", height = "75%")
+@Slf4j
 class FieldinfoScreen extends Screen {
 
     String database
@@ -98,11 +100,12 @@ class FieldinfoScreen extends Screen {
         keyValueEntityList.add(identity)
 
         // Tilføj oprettelsesdato for dokumentet
-        identity = new KeyValueEntity()
-        identity.setValue("Name", "uploadDate")
-        identity.setValue("Datatype", "Date")
-        identity.setValue("Value", new SimpleDateFormat("yyyyMMdd").format(doc.getDate("uploadDate").toString()))
-        keyValueEntityList.add(identity)
+        // identity = new KeyValueEntity()
+        // identity.setValue("Name", "uploadDate")
+        // identity.setValue("Datatype", "Date")
+        log.info(doc.dump().toString())
+        // identity.setValue("Value", new SimpleDateFormat("yyyyMMdd").format(doc.getDate("uploadDate").toString()))
+        // keyValueEntityList.add(identity)
 
         return keyValueEntityList.sort {
             it.getValue("Name")
