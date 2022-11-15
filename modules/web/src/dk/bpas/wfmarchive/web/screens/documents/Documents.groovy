@@ -2,7 +2,6 @@ package dk.bpas.wfmarchive.web.screens.documents
 
 import com.haulmont.addon.bproc.web.services.TenantUiHelper
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
-import com.haulmont.chile.core.annotations.NumberFormat
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.*
 import com.haulmont.cuba.gui.*
@@ -42,6 +41,7 @@ import org.slf4j.Logger
 import javax.inject.Inject
 import javax.inject.Named
 import java.text.DecimalFormat
+import java.text.NumberFormat
 
 @Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
@@ -355,7 +355,7 @@ class Documents extends Screen {
             //       tenantId = tenant
             //   }
 
-            def DecimalFormat = percentFormat = (DecimalFormat) NumberFormat.getPercentInstance(userSessionSource.getLocale());
+            DecimalFormat percentFormat = (DecimalFormat) NumberFormat.getPercentInstance(userSessionSource.getLocale());
             percentFormat.setMultiplier(1);
             percentFormat.setMaximumFractionDigits(2);
 
