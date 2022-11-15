@@ -44,7 +44,7 @@ import java.text.DecimalFormat
 
 @Route(path = "archive", parentPrefix = "main")
 @UiController("wfmarchive_Archive")
-@UiDescriptor("Archive.xml")
+@UiDescriptor("archive.xml")
 // LoadDataBeforeShow giver en nullpointer fejl - Derfor disabled indtil videre
 // @LoadDataBeforeShow
 class Archive extends Screen {
