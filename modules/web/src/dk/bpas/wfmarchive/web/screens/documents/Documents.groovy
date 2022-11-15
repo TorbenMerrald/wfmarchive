@@ -22,7 +22,7 @@ import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
 import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
-import com.haulmont.cuba.web.gui.components.renderers.WebNumberRenderer
+import com.haulmont.cuba.web.gui.components.renderers.WebHtmlRenderer
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.*
@@ -41,7 +41,6 @@ import org.slf4j.Logger
 import javax.inject.Inject
 import javax.inject.Named
 import java.text.DecimalFormat
-import java.text.NumberFormat
 
 @Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
@@ -355,10 +354,6 @@ class Documents extends Screen {
             //       tenantId = tenant
             //   }
 
-            DecimalFormat percentFormat = (DecimalFormat) NumberFormat.getPercentInstance(userSessionSource.getLocale());
-            percentFormat.setMultiplier(1);
-            percentFormat.setMaximumFractionDigits(2);
-
             Foldertype folderType = mongoService.getFolderTypeFromKey(tenantParam.getValue(), databaseParam.getValue(), keyParam.getValue())
 
             //   String sortField = folderType.sortfield
@@ -406,7 +401,7 @@ class Documents extends Screen {
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
                         documentsDataGrid.getColumn(fieldname).setSortable(false)
-                        documentsDataGrid.getColumn(fieldname).setRenderer(new WebNumberRenderer(percentFormat, ""))
+                        documentsDataGrid.getColumn(fieldname).setRenderer(new WebHtmlRenderer(""))
                         break
                     case FieldType.DATE:
                         documentsDc.addProperty(fieldname, Date.class)
