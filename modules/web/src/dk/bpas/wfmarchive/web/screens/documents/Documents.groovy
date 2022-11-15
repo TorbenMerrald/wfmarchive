@@ -2,6 +2,7 @@ package dk.bpas.wfmarchive.web.screens.documents
 
 import com.haulmont.addon.bproc.web.services.TenantUiHelper
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
+import com.haulmont.chile.core.annotations.NumberFormat
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.*
 import com.haulmont.cuba.gui.*
@@ -22,6 +23,7 @@ import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
 import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
+import com.haulmont.cuba.web.gui.components.renderers.WebNumberRenderer
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.*
@@ -353,6 +355,10 @@ class Documents extends Screen {
             //       tenantId = tenant
             //   }
 
+            def DecimalFormat = percentFormat = (DecimalFormat) NumberFormat.getPercentInstance(userSessionSource.getLocale());
+            percentFormat.setMultiplier(1);
+            percentFormat.setMaximumFractionDigits(2);
+
             Foldertype folderType = mongoService.getFolderTypeFromKey(tenantParam.getValue(), databaseParam.getValue(), keyParam.getValue())
 
             //   String sortField = folderType.sortfield
@@ -400,14 +406,7 @@ class Documents extends Screen {
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
                         documentsDataGrid.getColumn(fieldname).setSortable(false)
-                        documentsDataGrid.getColumn(fieldname).setRenderer(documentsDataGrid.createRenderer(DataGrid.NumberRenderer.class), {value ->
-                            if (value instanceof Double) {
-                                return value
-                            } else {
-                                return ""
-                            }
-                        });
-
+                        documentsDataGrid.getColumn(fieldname).setRenderer(new WebNumberRenderer(percentFormat, ""))
                         break
                     case FieldType.DATE:
                         documentsDc.addProperty(fieldname, Date.class)
