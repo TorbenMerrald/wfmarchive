@@ -294,7 +294,9 @@ public class ArchiveServiceBean implements ArchiveService {
 
         try {
 
-            def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeys(tenant, database, org, archivingEvents, key)
+            //   def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeys(tenant, database, org, archivingEvents, key)
+            // TODO Denne rutine returnerer intet
+            def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysPerformance(tenant, database, org, archivingEvents, key)
 
             if (folderKeys) {
 
@@ -317,7 +319,10 @@ public class ArchiveServiceBean implements ArchiveService {
 
             }
 
-        } catch (RuntimeException ex) {
+        }
+        catch (RuntimeException ex) {
+            log.warn(ex.getMessage())
+            // TODO Undertrykker fejl pga unique key, som bør opstå når vi bare bevidstløst forsøger at oprette records i tabellen
             throw ex
         }
 

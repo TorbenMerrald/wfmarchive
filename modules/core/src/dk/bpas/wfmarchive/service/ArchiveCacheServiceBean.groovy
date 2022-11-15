@@ -1,5 +1,9 @@
 package dk.bpas.wfmarchive.service
 
+import com.haulmont.cuba.core.EntityManager
+import com.haulmont.cuba.core.Persistence
+import com.haulmont.cuba.core.Query
+import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.DataManager
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.DocumentType
@@ -15,6 +19,8 @@ import javax.inject.Inject
 @Service(ArchiveCacheService.NAME)
 public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
+    @Inject
+    private Persistence persistence
 
     @Inject
     DataManager dataManager
@@ -103,6 +109,80 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
             log.info("finished select folderkeys uden org - returned rows: ${folderKeys.size().toString()} - elapsed ${timeelapsed.toString()}")
 
         }
+
+        return [folderKeys, organization]
+    }
+
+    // TODO Vi snyder og returnerer bare null
+    def getCachedFolderKeysFake(String tenant, String database, String org, ArchivingEvents archivingEvents, String key) {
+
+        Organization organization
+
+        organization = null
+
+        List<FolderKeys> folderKeys
+
+        return [folderKeys, organization]
+    }
+
+    def getCachedFolderKeysPerformance(String tenant, String database, String org, ArchivingEvents archivingEvents, String key) {
+
+        Transaction tx = persistence.createTransaction()
+        EntityManager em = persistence.getEntityManager()
+
+        Organization organization
+
+        organization = null
+
+        List<FolderKeys> folderKeys
+
+        if (org) {
+            List<Organization> organizationList = dataManager.load(Organization.class)
+                    .query("select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database = :database and e.externalkey = :org")
+                    .parameter("tenant", tenant)
+                    .parameter("database", archivingEvents.documenttype.database)
+                    .parameter("org", org)
+                    .view("organization-view")
+                    .list()
+
+            if (organizationList) {
+                organization = organizationList[0]
+            } else {
+                throw new RuntimeException("Organization ${org} was not found - Please verify that an organization has been created")
+            }
+
+            log.info("select folderkeys med org")
+
+            folderKeys = dataManager.load(FolderKeys.class)
+                    .query("select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and  e.foldertype = :foldertype and e.organization = :organization and e.key = :key")
+                    .parameter("tenant", tenant)
+                    .parameter("foldertype", archivingEvents.foldertype)
+                    .parameter("organization", organization)
+                    .parameter("key", key)
+                    .view("folderKeys-view")
+                    .list()
+
+        } else {
+
+            log.info("select folderkeys uden org - ${tenant}, ${archivingEvents.foldertype.name}, ${key}")
+
+            long startTime = System.currentTimeMillis()
+
+            Query query = em.createNativeQuery("select e from wfmarchive_FolderKeys e where e.tenantId = #tenant and e.organization = #organization and e.foldertype = #foldertype and e.key = #key", FolderKeys.class)
+            query.setParameter("tenant", tenant)
+            query.setParameter("organization", null)
+            query.setParameter("foldertype", archivingEvents.foldertype.id.toString())
+            query.setParameter("key", key)
+            folderKeys = (List<FolderKeys>) query.getResultList()
+
+            long endtime = System.currentTimeMillis()
+            long timeelapsed = endtime - startTime
+
+            log.info("finished select folderkeys uden org - returned rows: ${folderKeys.size().toString()} - elapsed ${timeelapsed.toString()}")
+
+        }
+
+        tx.commit()
 
         return [folderKeys, organization]
     }
