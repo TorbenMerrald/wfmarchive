@@ -321,7 +321,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         }
         catch (RuntimeException ex) {
-            log.warn(ex.getMessage())
+            // log.warn(ex.getMessage())
             // TODO Undertrykker fejl pga unique key, som bør opstå når vi bare bevidstløst forsøger at oprette records i tabellen
             //throw ex
         }
