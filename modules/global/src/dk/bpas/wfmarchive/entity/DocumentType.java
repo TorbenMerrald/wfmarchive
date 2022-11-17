@@ -13,7 +13,7 @@ import java.util.List;
 
 @NamePattern("%s|name")
 @Table(name = "WFMARCHIVE_DOCUMENT_TYPE", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_DOCUMENT_TYPE", columnList = "TENANT_ID, DATABASE_ID, NAME")
+        @Index(name = "IDX_WFMARCHIVE_DOCUMENT_TYPE_UNQ", columnList = "TENANT_ID, DATABASE_ID, NAME", unique = true)
 })
 @Entity(name = "wfmarchive_DocumentType")
 public class DocumentType extends StandardTenantEntity {

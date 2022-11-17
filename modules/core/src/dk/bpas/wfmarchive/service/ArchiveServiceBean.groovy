@@ -517,7 +517,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                             Object fileId = doc.getObjectId("_id")
 
-                            UpdateFolder(metaData.getString("documentType"), fsFilesCollection, fileId)
+                            UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, fileId)
 
                             fsFilesCollection.updateOne(doc, new Document('$push', new Document(notExistsStampFieldName, true)))
 
