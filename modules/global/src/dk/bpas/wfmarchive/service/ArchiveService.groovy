@@ -1,6 +1,6 @@
 package dk.bpas.wfmarchive.service
 
-import com.haulmont.cuba.core.entity.FileDescriptor
+
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoDatabase
 import dk.bpas.wfmarchive.entity.DocumentType
@@ -38,6 +38,10 @@ public interface ArchiveService {
     def CalculateFolderOnSelectedDocuments(String tenant, String databaseName, String documentTypeName, String existsFieldName)
 
     def CalculateFolderOnExistingDocuments(String tenant, String databaseName, String existsFieldName, String notExistsStampFieldName)
+
+    def CalculateFolderOnMissingMaps()
+
+    def CalculateFolderOnMissingMaps(String tenant, String databaseName)
 
     def StartDocumentOnPostProcess(String tenant, String database, String archive, String barcode, String preprocess, String workflow)
 

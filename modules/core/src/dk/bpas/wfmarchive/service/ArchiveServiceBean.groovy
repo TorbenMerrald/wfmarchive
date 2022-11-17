@@ -545,6 +545,88 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+    def CalculateFolderOnMissingMaps() {
+
+        List<Database> databaseList = dataManager.load(Database.class)
+                .query("select e from wfmarchive_Database e")
+                .view("database-view")
+                .list()
+
+        databaseList.each {Database database ->
+
+            CalculateFolderOnMissingMaps(database.tenantId, database.name)
+
+        }
+
+    }
+
+    def CalculateFolderOnMissingMaps(String tenant, String databaseName) {
+
+        List<Database> databaseList = dataManager.load(Database.class)
+                .query("select e from wfmarchive_Database e where e.tenantId = :tenant and e.name=:db")
+                .parameter("tenant", tenant)
+                .parameter("db", databaseName)
+                .view("database-view")
+                .list()
+
+        def count = 0
+        def countAll = 0
+
+        databaseList.each {Database database ->
+
+            log.info("Starting to calculate on folder maps for the tenant <${tenant}> database <${database.name}>")
+
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
+
+
+            count = 0
+
+            if (mongoDatabase) {
+
+                MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+                MongoCursor<Document> iterator = fsFilesCollection.find(exists("maps", false)).iterator()
+
+                while (iterator.hasNext()) {
+
+                    Document doc = iterator.next()
+
+                    try {
+
+                        Document metaData = (Document) doc.get("metadata")
+
+                        if (metaData) {
+
+                            log.debug(metaData.getString("documentType"))
+
+                            Object fileId = doc.getObjectId("_id")
+
+                            UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, fileId)
+
+                            count = count + 1
+                            countAll = countAll + 1
+
+                        }
+
+
+                    } catch (RuntimeException ex) {
+
+                        log.warn(ex.getMessage())
+
+                    }
+
+                }
+
+            }
+
+            log.info("Finished recalculating folders for ${count.toString()} documents in the database ${database.name}")
+
+        }
+
+        return "Finished recalculating ${countAll.toString()} documents"
+
+    }
+
 
 /**
  * Start document on workflow - used from iSeries - based on barcode search
