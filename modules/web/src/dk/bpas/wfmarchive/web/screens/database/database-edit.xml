@@ -41,6 +41,7 @@
                     <column width="350px">
                         <checkBox id="isRunMigrationAgentsField" property="isRunMigrationAgents"/>
                         <checkBox id="isRunIntegrationAgentsField" property="isRunIntegrationAgents"/>
+                        <checkBox id="isRunFolderAgentsField" property="isRunFolderAgents"/>
                     </column>
                 </form>
             </tab>
