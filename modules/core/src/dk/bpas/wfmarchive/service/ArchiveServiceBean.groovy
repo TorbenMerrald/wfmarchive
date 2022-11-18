@@ -227,7 +227,8 @@ public class ArchiveServiceBean implements ArchiveService {
         if (docTypeList[0]) {
             UpdateFolder(tenant, database, docTypeList[0], fsFilesCollection, fileId)
         } else {
-            log.warn("The documenttype ${documentType} was not found - unable to update folder")
+            log.warn(docTypeList[0].dump().toString())
+            log.warn("The documenttype <${documentType}> was not found for tenant <${tenant}>, database <${database}> - unable to update folder maps for the document")
         }
 
 
@@ -554,9 +555,15 @@ public class ArchiveServiceBean implements ArchiveService {
 
         databaseList.each {Database database ->
 
-            CalculateFolderOnMissingMaps(database.tenantId, database.name)
+            if (database.isRunFolderAgents) {
+                CalculateFolderOnMissingMaps(database.tenantId, database.name)
+            } else {
+                log.info("Folder recalculation is not enabled on tenant <${database.tenantId}>, database <${database.name}>")
+            }
 
         }
+
+        return ""
 
     }
 
@@ -577,7 +584,6 @@ public class ArchiveServiceBean implements ArchiveService {
             log.info("Starting to calculate on folder maps for the tenant <${tenant}> database <${database.name}>")
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
-
 
             count = 0
 
