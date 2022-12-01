@@ -39,9 +39,9 @@
                 <action id="selectKey"/>
             </actions>
             <columns>
-                <column id="organization" property="organization"/>
-                <column id="key" property="key"/>
-                <column id="description" property="description"/>
+                <column id="organization" property="organization" caption="msg://organization.caption"/>
+                <column id="key" property="key" caption="msg://key.caption"/>
+                <column id="description" property="description" caption="msg://description.caption"/>
             </columns>
             <rowsCount/>
         </dataGrid>
