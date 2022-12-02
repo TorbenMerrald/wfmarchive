@@ -1,10 +1,9 @@
 package dk.bpas.wfmarchive.web.screens.loginscreen;
 
 import com.haulmont.cuba.gui.components.Button;
-import com.haulmont.cuba.gui.screen.*;
+import com.haulmont.cuba.gui.screen.UiController;
+import com.haulmont.cuba.gui.screen.UiDescriptor;
 import dk.bpas.wfmarchive.web.screens.AppLoginScreen;
-import dk.bpas.wfmarchive.web.screens.register.RegisterScreen;
-import dk.bpas.wfmarchive.web.screens.restorepassword.RestorePasswordScreen;
 
 import javax.inject.Inject;
 
@@ -42,7 +41,7 @@ public class ExtAppLoginScreen extends AppLoginScreen {
     /**
      * "Restore password" link click handler.
      */
-    @Subscribe("restorePasswordBtn")
+   /* @Subscribe("restorePasswordBtn")
     public void onRestorePasswordBtnClick(Button.ClickEvent event) {
         // Create "RestorePassword" screen with dialog mode
         RestorePasswordScreen restorePasswordScreen = screens.create(RestorePasswordScreen.class, OpenMode.DIALOG);
@@ -61,6 +60,6 @@ public class ExtAppLoginScreen extends AppLoginScreen {
 
         // Show "RestorePassword" screen
         restorePasswordScreen.show();
-    }
+    }*/
 
 }

@@ -9,7 +9,7 @@
                 <vbox>
                     <hbox align="MIDDLE_CENTER" colspan="2" margin="true,false,true,false" spacing="true">
                         <!--                        <linkButton id="registerBtn" caption="Register"/>-->
-                        <linkButton id="restorePasswordBtn" caption="Restore password"/>
+                        <!--                        <linkButton id="restorePasswordBtn" caption="Restore password"/>-->
                     </hbox>
                 </vbox>
             </vbox>
