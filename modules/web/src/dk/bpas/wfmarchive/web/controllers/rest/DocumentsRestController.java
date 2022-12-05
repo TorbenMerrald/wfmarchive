@@ -12,6 +12,7 @@ import groovy.util.logging.Slf4j;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -83,7 +84,10 @@ class DocumentsRestController {
                     HttpStatus.BAD_REQUEST);
         }
 
-        return restMappingService.adddocument(tenant, archive, documenttype, mapping, tempfile, file.getOriginalFilename(), file.getContentType(), metadata);
+        Tika tika = new Tika();
+        String contentType = tika.detect(file.getOriginalFilename());
+
+        return restMappingService.adddocument(tenant, archive, documenttype, mapping, tempfile, file.getOriginalFilename(), contentType, metadata);
 
     }
 
