@@ -185,12 +185,14 @@ class Documents extends Screen {
             // fillGridWithData("", "")
             // documentsDl.load()
         }
+/*
 
         if (security.isSpecificPermitted("document.isStartDocumentOnWorkflow")) {
             documentsDataGridStartonflow.setVisible(true)
         } else {
             documentsDataGridStartonflow.setVisible(false)
         }
+*/
 
 
         // Feltet skal først vises hvis et søgefelt vælges
