@@ -42,7 +42,7 @@ public class RestCachedServiceBean implements RestCachedService {
     @Cacheable(cacheNames = "restmappedfield", keyGenerator = "loggedInUserKeyGenerator")
     RestMappingFields getRestMappedField(String tenant, RestMapping restMapping, DocumentFields documentField) {
 
-        log.info("getRestMappedField ${restMapping.rest.name}")
+        // log.info("getRestMappedField ${restMapping.rest.name}")
 
         def list = dataManager.load(RestMappingFields.class)
                 .query('select e from wfmarchive_RestMappingFields e where e.tenantId = :tenant and e.restMapping = :mapping and e.documentfield = :documentfield')
