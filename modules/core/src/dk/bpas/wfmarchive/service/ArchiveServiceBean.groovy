@@ -269,7 +269,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     docFolder.append(getFOLDERSFIELD(), folderMap)
 
                     fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
-                    fsFilesCollection.updateOne(eq("_id", fileId), set("foldersLastCalculated", new Date()))
+                    fsFilesCollection.updateOne(eq("_id", fileId), combine(set("foldersLastCalculated", new Date()), set("metadata.documentTypeDesc", documentType.description)))
 
                     UpdateFolderKeys(tenant, database, archivingEventsInstance, orgValue, keyValue, descrValue)
 
@@ -420,6 +420,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         def count = 0
         def countAll = 0
+
 
         databaseList.each {Database database ->
 
