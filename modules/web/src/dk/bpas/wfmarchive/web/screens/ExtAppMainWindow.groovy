@@ -157,12 +157,18 @@ class ExtAppMainWindow extends AbstractMainWindow {
     }
 
     private void DisplaySuperAdminMenus() {
-        sideMenu.getMenuItemNN("application-wfmarchive").visible = false
-        sideMenu.getMenuItemNN("tenant-management").visible = true
-        sideMenu.getMenuItemNN("bproc").visible = false
-        sideMenu.getMenuItemNN("configuration").visible = false
-        sideMenu.getMenuItemNN("administration").visible = true
-        standardDatabase.visible = false
+
+        try {
+            sideMenu.getMenuItemNN("application-wfmarchive").visible = true
+            sideMenu.getMenuItemNN("tenant-management").visible = true
+            sideMenu.getMenuItemNN("bproc").visible = true
+            sideMenu.getMenuItemNN("configuration").visible = true
+            sideMenu.getMenuItemNN("administration").visible = true
+
+            standardDatabase.visible = false
+        } catch (Exception ex) {
+            log.warn(ex.message)
+        }
     }
 
 
