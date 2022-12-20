@@ -1,17 +1,19 @@
 package dk.bpas.wfmarchive.web.screens;
 
-import com.haulmont.cuba.gui.Notifications;
 import com.haulmont.cuba.gui.Route;
 import com.haulmont.cuba.gui.components.*;
-import com.haulmont.cuba.gui.screen.*;
+import com.haulmont.cuba.gui.screen.Subscribe;
+import com.haulmont.cuba.gui.screen.UiController;
+import com.haulmont.cuba.gui.screen.UiDescriptor;
 import com.haulmont.cuba.web.app.login.LoginScreen;
 import com.haulmont.cuba.web.gui.screen.ScreenDependencyUtils;
 import com.vaadin.ui.Dependency;
+
 import javax.inject.Inject;
 
 
 @Route(path = "login", root = true)
-@UiController("login")
+@UiController("mylogin")
 @UiDescriptor("app-login-screen.xml")
 public class AppLoginScreen extends LoginScreen {
 
