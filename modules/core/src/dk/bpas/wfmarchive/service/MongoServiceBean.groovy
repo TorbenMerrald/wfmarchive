@@ -7,19 +7,16 @@ import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.GlobalConfig
-import com.haulmont.cuba.core.sys.AppContext
-import com.haulmont.cuba.core.sys.SecurityContext
 import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.app.TrustedClientService
-import com.haulmont.cuba.security.global.UserSession
 import com.mongodb.BasicDBObject
 import com.mongodb.client.*
-
-// import com.mongodb.MongoClientURI
-
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.model.IndexOptions
+
+// import com.mongodb.MongoClientURI
+
 import com.mongodb.client.model.Indexes
 import com.mongodb.client.model.Updates
 import dk.bpas.wfmarchive.config.MongoConfig
@@ -244,19 +241,23 @@ public class MongoServiceBean implements MongoService {
         // Create the index in the background to prevent blocking operations
         indexOptions.background(true)
 
-        log.info("Creating index for: ${database}")
         // Create the index if it does not exist
-        mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps"), Indexes.descending("metadata.sortdate")), indexOptions)
+
+        log.info("Deleting index for: ${database}")
+        mongoDatabase.getCollection("fs.files").dropIndex("maps")
+
+        log.info("Creating index for: ${database}")
+        mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps"), Indexes.descending("metadata.sortdate"), Indexes.descending("uploadDate")), indexOptions)
 
     }
 
     def createIndexForAllDatabases() {
 
-        String trustedClientPassword = configuration.getConfig(WebAuthConfig.class).getTrustedClientPassword();
-        UserSession systemSession = trustedClientService.getSystemSession(trustedClientPassword);
-        SecurityContext securityContext = new SecurityContext(systemSession);
-        SecurityContext previousSecurityContext = AppContext.getSecurityContext();
-        AppContext.setSecurityContext(securityContext);
+        //  String trustedClientPassword = configuration.getConfig(WebAuthConfig.class).getTrustedClientPassword();
+        //  UserSession systemSession = trustedClientService.getSystemSession(trustedClientPassword);
+        //  SecurityContext securityContext = new SecurityContext(systemSession);
+        //  SecurityContext previousSecurityContext = AppContext.getSecurityContext();
+        //  AppContext.setSecurityContext(securityContext);
 
         authentication.begin()
         Transaction tx = persistence.createTransaction()
@@ -356,10 +357,12 @@ public class MongoServiceBean implements MongoService {
             if (sortOrderEnum == SortOrderEnum.DESCENDING) {
                 BasicDBObject sort = new BasicDBObject()
                 sort.put("metadata.sortdate", -1)
+                sort.put("uploadDate", -1)
                 iterator = mongoCollection.find(foldersRoot).sort(sort).skip(start).limit(pageSize).noCursorTimeout(true).iterator()
             } else {
                 BasicDBObject sort = new BasicDBObject()
                 sort.put("metadata.sortdate", 1)
+                sort.put("uploadDate", -1)
                 iterator = mongoCollection.find(foldersRoot).sort(sort).skip(start).limit(pageSize).noCursorTimeout(true).iterator()
             }
 
