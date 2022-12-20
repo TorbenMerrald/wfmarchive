@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
-        messagesPack="dk.bpas.wfmarchive.web.screens.archive" caption="msg://documentsHeader">
+        messagesPack="dk.bpas.wfmarchive.web.screens.docs" caption="msg://documentsHeader">
     <data readOnly="true">
         <keyValueCollection id="documentsDc">
             <loader id="documentsDl" maxResults="25"/>
@@ -53,10 +53,6 @@
                         <rowsCount/>
                         <buttonsPanel alwaysVisible="true">
                             <button id="btnRefresh" action="documentsDataGrid.refresh"/>
-                            <button id="btnFieldInfo" action="documentsDataGrid.fieldinfo"
-                                    caption="msg://fieldinfo.caption"/>
-                            <button id="btnComments" action="documentsDataGrid.documentcomments"
-                                    caption="msg://documentcomments.caption"/>
                         </buttonsPanel>
                     </dataGrid>
                 </vbox>

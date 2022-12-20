@@ -1,4 +1,4 @@
-package dk.bpas.wfmarchive.web.screens.archive
+package dk.bpas.wfmarchive.web.screens.docs
 
 import com.haulmont.addon.bproc.web.services.TenantUiHelper
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
@@ -42,12 +42,12 @@ import javax.inject.Inject
 import javax.inject.Named
 import java.text.DecimalFormat
 
-@Route(path = "archive", parentPrefix = "main")
-@UiController("wfmarchive_Archive")
-@UiDescriptor("archive.xml")
+@Route(path = "docs", parentPrefix = "folder")
+@UiController("wfmarchive_Docs")
+@UiDescriptor("docs.xml")
 // LoadDataBeforeShow giver en nullpointer fejl - Derfor disabled indtil videre
 // @LoadDataBeforeShow
-class Archive extends Screen {
+class Docs extends Screen {
 
 
     // Used when called in the application
@@ -185,12 +185,14 @@ class Archive extends Screen {
             // fillGridWithData("", "")
             // documentsDl.load()
         }
+/*
 
         if (security.isSpecificPermitted("document.isStartDocumentOnWorkflow")) {
             documentsDataGridStartonflow.setVisible(true)
         } else {
             documentsDataGridStartonflow.setVisible(false)
         }
+*/
 
 
         // Feltet skal først vises hvis et søgefelt vælges
@@ -397,7 +399,7 @@ class Archive extends Screen {
 
                         break
                     case FieldType.DOUBLE:
-                        documentsDc.addProperty(fieldname, String.class)
+                        documentsDc.addProperty(fieldname, Double.class)
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
                         documentsDataGrid.getColumn(fieldname).setSortable(false)
