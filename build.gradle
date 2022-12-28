@@ -365,12 +365,14 @@ restart.finalizedBy start
 task buildUberJar(type: CubaUberJarBuilding) {
     logbackConfigurationFile = 'etc/uber-jar-logback.xml'
     singleJar = true
-    appProperties = ['cuba.automaticDatabaseUpdate'       : true,
-                     'cuba.web.pushEnabled'               : false,
-                     'cuba.dataSourceProvider'            : 'application',
-                     'cuba.web.loginDialogDefaultUser'    : '<disabled>',
-                     'cuba.web.loginDialogDefaultPassword': '<disabled>',
-                     'cuba.web.productionMode'            : true]
+    appProperties = ['cuba.automaticDatabaseUpdate'        : true,
+                     'cuba.web.pushEnabled'                : false,
+                     'cuba.dataSourceProvider'             : 'application',
+                     'cuba.web.loginDialogDefaultUser'     : '<disabled>',
+                     'cuba.web.loginDialogDefaultPassword' : '<disabled>',
+                     'cuba.httpSessionExpirationTimeoutSec': 36000,
+                     'cuba.userSessionExpirationTimeoutSec': 36000,
+                     'cuba.web.productionMode'             : true]
 }
 
 

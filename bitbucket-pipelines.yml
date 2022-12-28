@@ -82,7 +82,7 @@ pipelines:
 
       - step:
           name: Deploy this to docker hub with new version
-          deployment: test
+          deployment: docker
           trigger: manual
           script:
             - IMAGE="torbenmerrald/wfmarchive"
@@ -99,6 +99,7 @@ pipelines:
 
       - step:
           name: Create install4j file
+          deployment: windows
           trigger: manual
           image: torbenmerrald/install4j
           caches:
@@ -111,13 +112,13 @@ pipelines:
           artifacts: # defining the artifacts to be passed to each future step.
             - deploy/install4j/**
 
-      - step:
-          name: Upload of EXE to download area
-          script:
-            - pipe: atlassian/bitbucket-upload-file:0.3.2
-              variables:
-                BITBUCKET_USERNAME: $BITBUCKET_USERNAME
-                BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
-                FILENAME: 'deploy/install4j/*.exe'
+          - step:
+              name: Upload of EXE to download area
+              script:
+                - pipe: atlassian/bitbucket-upload-file:0.3.2
+                  variables:
+                    BITBUCKET_USERNAME: $BITBUCKET_USERNAME
+                    BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
+                    FILENAME: 'deploy/install4j/*.exe'
 
 
