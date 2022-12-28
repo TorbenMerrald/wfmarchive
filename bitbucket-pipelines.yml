@@ -95,41 +95,10 @@ pipelines:
           caches:
             - docker # adds docker layer caching
 
-      #      - step:
-      #          name: Upload to ECR - wfmarchive
-      #          script:
-      #            # build the image
-      #            - docker build -t wfmarchive .
-      #            # use the pipe to push the image to AWS ECR
-      #            - pipe: atlassian/aws-ecr-push-image:1.5.0
-      #              variables:
-      #                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
-      #                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
-      #                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
-      #                IMAGE_NAME: wfmarchive
-      #                TAGS: '${IMAGE}'
-      #
-      #      - step:
-      #          name: Deploy to ECS - wfmarchive-develop
-      #          script:
-      #
-      #            - pipe: atlassian/aws-ecs-deploy:1.6.1
-      #              variables:
-      #                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID # Optional if already defined in the context.
-      #                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY # Optional if already defined in the context.
-      #                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION # Optional if already defined in the context.
-      #                # AWS_OIDC_ROLE_ARN: "<string>" # Optional by default. Required for OpenID Connect (OIDC) authentication.
-      #                CLUSTER_NAME: 'wfmarchive-develop' # Needs to exist
-      #                SERVICE_NAME: 'wfmarchive'
-      #                TASK_DEFINITION: 'aws/wfmarchive-develop-revision3.json' # Optional, but the file needs to exist
-      #                FORCE_NEW_DEPLOYMENT: 'true' # Optional
-      #                # WAIT: '<boolean>' # Optional
-      #                DEBUG: 'true' # Optional
-
-
       - step:
           name: Create install4j file
           deployment: Test
+          trugger: manual
           image: torbenmerrald/install4j
           caches:
             - gradle
