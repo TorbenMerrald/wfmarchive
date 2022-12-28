@@ -97,8 +97,7 @@ pipelines:
 
       - step:
           name: Create install4j file
-          deployment: Test
-          trugger: manual
+          trigger: manual
           image: torbenmerrald/install4j
           caches:
             - gradle
