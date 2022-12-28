@@ -112,13 +112,13 @@ pipelines:
           artifacts: # defining the artifacts to be passed to each future step.
             - deploy/install4j/**
 
-          - step:
-              name: Upload of EXE to download area
-              script:
-                - pipe: atlassian/bitbucket-upload-file:0.3.2
-                  variables:
-                    BITBUCKET_USERNAME: $BITBUCKET_USERNAME
-                    BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
-                    FILENAME: 'deploy/install4j/*.exe'
+      - step:
+          name: Upload of EXE to download area
+          script:
+            - pipe: atlassian/bitbucket-upload-file:0.3.2
+              variables:
+                BITBUCKET_USERNAME: $BITBUCKET_USERNAME
+                BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
+                FILENAME: 'deploy/install4j/*.exe'
 
 
