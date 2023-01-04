@@ -2,6 +2,7 @@ package dk.bpas.wfmarchive.web.screens.docs
 
 import com.haulmont.addon.bproc.web.services.TenantUiHelper
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
+import com.haulmont.cuba.core.app.EmailService
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.*
 import com.haulmont.cuba.gui.*
@@ -23,6 +24,7 @@ import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import com.haulmont.cuba.web.gui.components.renderers.WebHtmlRenderer
+import com.mchange.io.FileUtils
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.*
@@ -144,6 +146,8 @@ class Docs extends Screen {
     TenantProvider tenantProvider
     @Inject
     TenantUiHelper tenantUiHelper
+    @Inject
+    EmailService emailService
 
 
 /**
@@ -162,8 +166,7 @@ class Docs extends Screen {
     }
 
     /**
-     * Saves screen settings.
-     */
+     * Saves screen settings.*/
     @Override
     protected void saveSettings() {
         super.saveSettings()
@@ -449,8 +452,7 @@ class Docs extends Screen {
                 StreamResource resource = new MyStreamResource();
 
                 // Write to screen
-                resource.setStreamSupplier() {->
-                    new FileInputStream(oFile)
+                resource.setStreamSupplier() {-> new FileInputStream(oFile)
                 }
 
                 resource.setFileName(oFile.getName())
@@ -472,6 +474,88 @@ class Docs extends Screen {
 
     }
 
+    @Subscribe("documentsDataGrid.documentemail")
+    void onDocumentsDataGridDocumentemail(Action.ActionPerformedEvent event) {
+
+        // Hvilket dokument står vi på
+        KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+        if (keyValueEntity) {
+
+            def database = databaseParam.getValue()
+            def documentId = keyValueEntity.getValue("ID").toString()
+
+
+            dialogs.createInputDialog(this)
+                    .withCaption(messages.formatMessage(getClass(), "sendDocumentCaption"))
+                    .withParameters(
+
+                            InputParameter.parameter("to").withCaption(messages.formatMessage(getClass(), "sendDocumentTo")).withRequired(true),
+                            InputParameter.stringParameter("cc").withCaption(messages.formatMessage(getClass(), "sendDocumentCc")),
+                            InputParameter.stringParameter("bcc").withCaption(messages.formatMessage(getClass(), "sendDocumentBcc")),
+                            InputParameter.stringParameter("subject").withCaption(messages.formatMessage(getClass(), "sendDocumentSubject")).withRequired(true),
+                            InputParameter.stringParameter("body").withCaption(messages.formatMessage(getClass(), "sendDocumentBody")).withField {
+                                TextArea field = uiComponents.create(TextArea.NAME)
+                                field.setRows(5)
+                                field.setCaption(messages.formatMessage(getClass(), "sendDocumentBody"))
+                                field.setWidthFull()
+                                return field
+                            }
+                    )
+                    .withValidator {context ->
+                        def to = context.getValue("to").toString()
+
+                        def emailRegex = ~/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/
+                        // def emailRegex = ~/.+@.+\\..+/
+
+                        def isValidEmail = emailRegex.matcher(to).matches()
+                        if (!isValidEmail) {
+                            return ValidationErrors.of(messages.formatMessage(getClass(), "sendDocumentEmailInvalid"))
+                        } else {
+                            return ValidationErrors.none()
+                        }
+
+                    }
+                    .withActions(DialogActions.OK_CANCEL)
+
+                    .withCloseListener({closeEvent ->
+                        if (closeEvent.closedWith(DialogOutcome.OK)) {
+
+                            String tempFile = mongoService.getTempFilePathFromMongo(database, documentId)
+                            File oFile = new File(tempFile)
+                            EmailAttachment emailAttachment = new EmailAttachment(FileUtils.getBytes(oFile), oFile.name)
+
+                            String body = closeEvent.getValue("body").toString()
+                            if (body.isEmpty()) {
+                                body = ""
+                            }
+
+                            EmailInfo emailInfo = EmailInfoBuilder.create()
+                                    .setAddresses(closeEvent.getValue("to")?.toString())
+                                    .setFrom(null)
+                                    .addAttachment(emailAttachment)
+                                    .setCc(closeEvent.getValue("cc")?.toString())
+                                    .setBcc(closeEvent.getValue("bcc")?.toString())
+                                    .setCaption(closeEvent.getValue("subject")?.toString())
+                                    .setBody(body)
+                                    .setSendInOneMessage(true)
+                                    .build()
+
+                            emailService.sendEmailAsync(emailInfo)
+
+                            notifications.create()
+                                    .withCaption(messages.formatMessage(getClass(), "sendDocumentEmailWasSend"))
+                                    .show();
+                        }
+                    })
+
+                    .show();
+
+
+        }
+
+    }
+
+
     @Subscribe("documentsDataGrid.documentcomments")
     void onDocumentsDataGridDocumentcomments(Action.ActionPerformedEvent event) {
 
@@ -483,8 +567,7 @@ class Docs extends Screen {
 
                     .withScreenClass(CommentsScreen.class)
                     .withLaunchMode(OpenMode.DIALOG)
-                    .withAfterCloseListener {e ->
-                        documentsDl.load()
+                    .withAfterCloseListener {e -> documentsDl.load()
                     }
                     .build()
 
@@ -533,8 +616,7 @@ class Docs extends Screen {
             StreamResource resource = new MyStreamResource();
 
             // Write to screen
-            resource.setStreamSupplier() {->
-                new FileInputStream(oFile)
+            resource.setStreamSupplier() {-> new FileInputStream(oFile)
             }
 
             resource.setFileName(oFile.getName())
@@ -648,8 +730,7 @@ class Docs extends Screen {
                                             field.setCaption(messages.formatMessage(getClass(), "workflowfieldcaption"))
                                             field.setWidthFull()
                                             return field;
-                                        }
-                        )
+                                        })
                         .withActions(DialogActions.OK_CANCEL)
                         .withCloseListener {closeEvent ->
                             if (closeEvent.closedWith(DialogOutcome.OK)) {
