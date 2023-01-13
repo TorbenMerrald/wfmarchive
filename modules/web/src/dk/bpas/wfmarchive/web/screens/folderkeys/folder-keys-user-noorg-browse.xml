@@ -8,7 +8,7 @@
         <collection id="folderKeysCollectionDc"
                     class="dk.bpas.wfmarchive.entity.FolderKeys"
                     view="_local">
-            <loader id="folderKeysCollectionDl">
+            <loader id="folderKeysCollectionDl" maxResults="100">
                 <query>
                     <![CDATA[select e from wfmarchive_FolderKeys e order by e.tenantId, e.foldertype, e.organization, e.key]]>
                     <condition>
