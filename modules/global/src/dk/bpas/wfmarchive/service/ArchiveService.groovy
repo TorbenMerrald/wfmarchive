@@ -1,10 +1,10 @@
 package dk.bpas.wfmarchive.service
 
-
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoDatabase
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.FolderPolling
+import dk.bpas.wfmarchive.pojos.Field
 import org.bson.Document
 import org.bson.types.ObjectId
 
@@ -24,6 +24,8 @@ public interface ArchiveService {
     def UpdateFolder(String tenant, String database, String documentType, MongoCollection fsFilesCollection, ObjectId fileId)
 
     def UpdateFolder(String tenant, String database, DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId)
+
+    def UpdateFieldsOnDocument(String tenant, String database, String documentId, ArrayList<Field> fields)
 
     def DeleteDocument(def database, ObjectId objectId)
 

@@ -23,6 +23,7 @@ import com.mongodb.client.gridfs.model.GridFSUploadOptions
 import com.mongodb.client.model.Filters
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.entity.*
+import dk.bpas.wfmarchive.pojos.Field
 import groovy.json.JsonSlurper
 import groovy.sql.Sql
 import groovy.time.TimeCategory
@@ -290,6 +291,94 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+    @Override
+    def UpdateFieldsOnDocument(String tenant, String database, String documentId, ArrayList<Field> fieldsToUpdate) {
+
+        try {
+
+            String dateFormatStr = "yyyyMMdd"
+
+            DateTimeFormatter fDate = DateTimeFormatter.ofPattern(dateFormatStr)
+
+            MongoDatabase mongoDatabase = (MongoDatabase) mongoService.getMongoDatabase(database)
+            MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
+
+            ObjectId objectId = new ObjectId(documentId)
+
+            Document mongoDocument = mongoCollection.find(eq("_id", objectId)).first()
+
+            // Get the documenttype field directly from mongo
+            String documentType = mongoDocument.get("metadata").get("documentType")
+
+            List<DocumentType> docTypeList = dataManager.load(DocumentType.class)
+                    .query("select e from wfmarchive_DocumentType e where e.tenantId = :tenant and e.database.name = :database and e.name = :doctype")
+                    .parameter("tenant", tenant)
+                    .parameter("database", database)
+                    .parameter("doctype", documentType)
+                    .view("documentType-view")
+                    .list()
+
+            // We now have the documenttype, so we can get the fields from the documenttype
+            DocumentType documentTypeInstance = docTypeList[0]
+
+            if (!documentTypeInstance) throw new RuntimeException("The documentType: ${documentType} was not found in the configuration for ${tenant} - ${database}")
+
+            log.debug("Updating the fields in Mongo for the ${documentType} - documentid - ${documentId}")
+
+            // Only update the fields which are defined on the documenttype
+            documentTypeInstance.documentfields.each {DocumentFields documentFields ->
+                // Document fieldname
+                String fieldName = documentFields.name
+
+                // Using java 8 streams to find the field in the fieldsToUpdate list
+                // https://www.baeldung.com/find-list-element-java
+                Field foundfield = fieldsToUpdate.stream().filter {Field lookForField -> lookForField.name.equalsIgnoreCase(fieldName)
+                }.findFirst().orElse(null)
+
+                // Does this fieldname exist among the fields to update
+                if (foundfield) {
+
+                    def value = foundfield.value
+
+                    log.debug("The fieldName ${fieldName} with value ${value.toString()} exist on the documenttype - Lets update it")
+
+                    switch (documentFields.fieldtype) {
+                        case FieldType.TEXT:
+                            def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value.toString()))
+                            break
+                        case FieldType.DOUBLE:
+                            mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value))
+                            break
+                        case FieldType.DATE:
+                            // Convert an integer value of 20200520 to a real localdate
+                            if (value.toString().length() == 8) {
+                                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+                                LocalDate dateValue = LocalDate.parse(value.toString(), formatter)
+                                mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, dateValue))
+                            } else {
+                                mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value))
+                            }
+                            break
+
+                        default:
+                            def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value.toString()))
+                            break
+                    }
+
+                } else {
+                    log.debug("The fieldName ${fieldName} does not exist on the documenttype - Just ignoring it")
+                }
+            }
+
+            // Always then update the folders on this document
+            archiveService.UpdateFolder(tenant, database, documentId)
+
+
+        } catch (RuntimeException ex) {
+            throw new RuntimeException(ex.getMessage())
+        }
+
+    }
 
     private def UpdateFolderKeys(String tenant, String database, ArchivingEvents archivingEvents, String org, String key, String description) {
 
@@ -767,6 +856,7 @@ public class ArchiveServiceBean implements ArchiveService {
         log.info("The document was deleted ${objectId.toString()}")
 
     }
+
 
     /***
      *

@@ -1,10 +1,7 @@
 package dk.bpas.wfmarchive.portal.controllers;
 
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import dk.bpas.wfmarchive.pojos.GetDocumentFields;
-import dk.bpas.wfmarchive.pojos.GetDocumentFieldsReply;
-import dk.bpas.wfmarchive.pojos.StartDocumentOnPostProcess;
-import dk.bpas.wfmarchive.pojos.UpdateFolderOnDocument;
+import dk.bpas.wfmarchive.pojos.*;
 import dk.bpas.wfmarchive.service.CustomControllerService;
 import groovy.util.logging.Slf4j;
 import io.swagger.annotations.*;
@@ -80,6 +77,28 @@ class WorkflowManagerRestController {
             return new ResponseEntity<String>(xmlMapper.writeValueAsString(customControllerService.UpdateFolderOnDocument(updateFolderOnDocument)), HttpStatus.OK);
         } catch (Exception e) {
             throw new RuntimeException("Cannot serialize UpdateFolderOnDocumentReply", e);
+        }
+    }
+
+    /**
+     * Method does the XML serialization and deserialization itself using the extension for Jackson JSON processor for
+     * XML (https://github.com/FasterXML/jackson-dataformat-xml). Method takes String as request body and returns string
+     * with a POJO serialized into string XML.
+     */
+    @PostMapping(value = "/updateFieldsOnDocument")
+    public @ResponseBody ResponseEntity<String> updateFieldsOnDocument(@ApiParam("{controller.mycustomcontroller}") @RequestBody String updateFieldsOnDocumentStr) {
+        XmlMapper xmlMapper = new XmlMapper();
+        UpdateFieldsOnDocument updateFieldsOnDocument;
+        try {
+            updateFieldsOnDocument = xmlMapper.readValue(updateFieldsOnDocumentStr, UpdateFieldsOnDocument.class);
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+
+        try {
+            return new ResponseEntity<String>(xmlMapper.writeValueAsString(customControllerService.UpdateFieldsOnDocument(updateFieldsOnDocument)), HttpStatus.OK);
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage(), e);
         }
     }
 
