@@ -7,6 +7,8 @@ import com.haulmont.cuba.core.global.*;
 import com.haulmont.cuba.gui.upload.FileUploadingAPI;
 import com.haulmont.cuba.security.global.UserSession;
 import dk.bpas.wfmarchive.service.CustomRestAPIException;
+import dk.bpas.wfmarchive.service.MongoService;
+import dk.bpas.wfmarchive.service.RestCachedService;
 import dk.bpas.wfmarchive.service.RestMappingService;
 import groovy.util.logging.Slf4j;
 import io.swagger.annotations.Api;
@@ -15,8 +17,10 @@ import io.swagger.annotations.ApiParam;
 import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,6 +28,7 @@ import javax.annotation.Nullable;
 import javax.inject.Inject;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.UUID;
 
 @Slf4j
@@ -55,6 +60,11 @@ class DocumentsRestController {
     @Autowired
     private RestMappingService restMappingService;
 
+    @Autowired
+    private RestCachedService restCachedService;
+
+    @Autowired
+    private MongoService mongoService;
 
     @ApiOperation("Add a new document")
     @PostMapping(value = "/{tenant}/{archive}")
@@ -117,17 +127,29 @@ class DocumentsRestController {
     }
 
 
-
-   /* @GetMapping(value = "/documents/{tenant}/{archive}/{guid}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    @GetMapping(value = "/{tenant}/{archive}/{guid}")
     @ResponseBody
-    @ApiOperation("Retrieve a specific document")
-    public boolean getdocument(
+    @ApiOperation("Retrieve a specific document - remember to set access_token in querystring")
+    public ResponseEntity<InputStreamResource> getdocument(
             @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
             @ApiParam(value = "Archive from where to retrieve the document", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
-            @ApiParam(value = "GUID of the document", name = "guid", type = "String", required = true, example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid) {
-        return true;
+            @ApiParam(value = "GUID of the document", name = "guid", type = "String", required = true, example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid,
+            @ApiParam(value = "access_token received from authentication", name = "access_token", type = "String", required = false, example = "OuvkEvkTBE9Exqcsp3c-NDYZkSo") @RequestParam(required = false) String access_token) throws IOException {
+
+        restCachedService.isTenantValid(tenant);
+        restCachedService.isArchiveValid(tenant, archive);
+
+        String tempfileString = mongoService.getTempFilePathFromMongo(archive, guid).toString();
+        File tempfile = new File(tempfileString);
+
+        Tika tika = new Tika();
+        String contentType = tika.detect(tempfileString);
+
+        return ResponseEntity.ok().contentType(MediaType.valueOf(contentType)).body(new InputStreamResource(Files.newInputStream(tempfile.toPath())));
+
     }
 
+    /*
     @GetMapping(value = "/documents/{tenant}/{archive}")
     @ResponseBody
     @ApiOperation("Retrieve a list of documents from a specific folder - all metadata for each document is returned")
