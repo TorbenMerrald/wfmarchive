@@ -48,6 +48,10 @@
 
     </bean>
 
+    <bean name="cuba_RedirectHandler"
+          class="dk.bpas.wfmarchive.web.app.CustomRedirectHandler"
+          scope="prototype"/>
+
     <task:scheduled-tasks scheduler="scheduler">
         <task:scheduled ref="cuba_FileUploading" method="clearTempDirectory" cron="0 0 0 * * 2,4,6"/>
     </task:scheduled-tasks>

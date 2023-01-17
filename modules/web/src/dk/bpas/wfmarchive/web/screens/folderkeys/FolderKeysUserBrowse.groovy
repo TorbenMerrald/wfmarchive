@@ -11,7 +11,7 @@ import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.FolderKeys
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.service.DatabaseService
-import dk.bpas.wfmarchive.web.screens.docs.Docs
+import dk.bpas.wfmarchive.web.screens.documents.Documents
 import org.slf4j.Logger
 
 import javax.inject.Inject
@@ -59,7 +59,7 @@ class FolderKeysUserBrowse extends StandardLookup<FolderKeys> {
     void onFolderKeysTableSelectKey(Action.ActionPerformedEvent event) {
 
         // Documents screen = screens.create(Documents.class)
-        Docs screen = screens.create(Docs.class)
+        Documents screen = screens.create(Documents.class)
         FolderKeys folderKeys = folderKeysTable.getSingleSelected()
         screen.tenant = tenantProvider.currentUserTenantId
         screen.database = selectedFoldertype.database.name

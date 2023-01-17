@@ -43,6 +43,8 @@
                             <action id="fieldinfo" visible="true" enable="true" caption="msg://fieldinfo.caption"/>
                             <action id="documentcomments" visible="true" enable="true"
                                     caption="msg://documentcomments.caption"/>
+                            <action id="documentemail" visible="true" enable="true"
+                                    caption="msg://sendDocumentMenu.caption"/>
                         </actions>
                         <columns>
                             <column sortable="false" id="icon" property="icon" width="35px"
