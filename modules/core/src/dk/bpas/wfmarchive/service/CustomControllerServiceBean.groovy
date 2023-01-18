@@ -177,6 +177,8 @@ public class CustomControllerServiceBean implements CustomControllerService {
             startDocumentOnPostProcessReply.documentid = startDocumentOnPostProcess.documentid
             startDocumentOnPostProcessReply.postprocess = startDocumentOnPostProcess.postprocess
             startDocumentOnPostProcessReply.workflow = startDocumentOnPostProcess.workflow
+            startDocumentOnPostProcessReply.setRequeststatus("true")
+
 
             archiveService.StartDocumentOnPostProcess("", startDocumentOnPostProcess.database,
                     startDocumentOnPostProcess.documentid, startDocumentOnPostProcess.postprocess, startDocumentOnPostProcess.workflow)
@@ -236,6 +238,7 @@ public class CustomControllerServiceBean implements CustomControllerService {
             updateFieldsOnDocumentReply.tenant = updateFieldsOnDocument.tenant
             updateFieldsOnDocumentReply.database = updateFieldsOnDocument.database
             updateFieldsOnDocumentReply.documentid = updateFieldsOnDocument.documentid
+            updateFieldsOnDocumentReply.setRequeststatus("true")
 
             archiveService.UpdateFieldsOnDocument(updateFieldsOnDocument.tenant, updateFieldsOnDocument.database, updateFieldsOnDocument.documentid, updateFieldsOnDocument.fields)
 
