@@ -11,19 +11,21 @@
 
     <layout spacing="true">
 
-        <vbox spacing="true" margin="true">
+        <vbox margin="true">
             <table id="commentsTable" width="100%" dataContainer="commentsDc"
-                       textSelectionEnabled="true" multiLineCells="true">
+                   textSelectionEnabled="true" multiLineCells="true">
                 <columns/>
                 <rowsCount/>
             </table>
-            <vbox spacing="true">
-                <textArea id="newComment" width="25%" caption="msg://newComment.caption"/>
-            </vbox>
-            <buttonsPanel>
+            <hbox width="100%" expand="wfComment" spacing="true" margin="true,false,true,false">
+                <textArea id="newComment" caption="msg://newComment.caption" height="100px" width="350px"/>
+                <richTextArea id="wfComment" caption="msg://wfComment.caption" editable="false" height="100px"/>
+            </hbox>
+            <buttonsPanel margin="true">
                 <button id="btnSave" caption="msg://btnSave.caption" invoke="onBtnSaveClick"/>
                 <button id="btnCancel" primary="true" caption="msg://btnCancel.caption" invoke="onBtnCancelClick"/>
             </buttonsPanel>
+
 
         </vbox>
 

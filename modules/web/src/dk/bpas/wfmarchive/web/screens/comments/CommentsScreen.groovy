@@ -3,20 +3,12 @@ package dk.bpas.wfmarchive.web.screens.comments
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.core.global.ValueLoadContext
+import com.haulmont.cuba.gui.components.RichTextArea
 import com.haulmont.cuba.gui.components.Table
 import com.haulmont.cuba.gui.components.TextArea
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
-import com.haulmont.cuba.gui.screen.CloseAction
-import com.haulmont.cuba.gui.screen.DialogMode
-import com.haulmont.cuba.gui.screen.Install
-import com.haulmont.cuba.gui.screen.LoadDataBeforeShow
-import com.haulmont.cuba.gui.screen.Screen
-import com.haulmont.cuba.gui.screen.StandardOutcome
-import com.haulmont.cuba.gui.screen.Subscribe
-import com.haulmont.cuba.gui.screen.Target
-import com.haulmont.cuba.gui.screen.UiController
-import com.haulmont.cuba.gui.screen.UiDescriptor
+import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.security.global.UserSession
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.util.logging.Slf4j
@@ -33,6 +25,7 @@ class CommentsScreen extends Screen {
 
     String database
     String documentid
+    String wfcomment
 
     @Inject
     MongoService mongoService
@@ -51,6 +44,8 @@ class CommentsScreen extends Screen {
     UserSession userSession
     @Inject
     TextArea<String> newComment
+    @Inject
+    RichTextArea wfComment
 
 
     @Install(to = "commentsDl", target = Target.DATA_LOADER)
@@ -65,8 +60,14 @@ class CommentsScreen extends Screen {
             throw new RuntimeException("The documentid was not found in the database")
         }
 
-        // Only interested in the comments
+        // Only interested in the comments AND the wfComments
         def commentsData = doc.get("comments")
+
+        Document metaData = doc.get("metadata") as Document
+        if (metaData.getString("wfComment")) {
+            wfcomment = metaData.get("wfComment") as String
+        }
+
 
         commentsData.each {Document comment ->
 
@@ -87,7 +88,7 @@ class CommentsScreen extends Screen {
                         entity.setValue(key, comment.getDouble(key))
                         break
                     case "Date":
-                       entity.setValue(key, comment.getDate(key))
+                        entity.setValue(key, comment.getDate(key))
                         break
                     default:
                         entity.setValue(key, comment.get(key).toString())
@@ -100,7 +101,9 @@ class CommentsScreen extends Screen {
 
         }
 
-        keyValueEntityList.sort {it.getValue("createdDate")}
+        keyValueEntityList.sort {
+            it.getValue("createdDate")
+        }
         return keyValueEntityList.reverse(true)
 
 
@@ -113,24 +116,29 @@ class CommentsScreen extends Screen {
         commentsTable.addColumn(new Table.Column(commentsDc.getEntityMetaClass().getPropertyPath("createdDate"), messages.getMessage(getClass(), "createdDate")))
 
         commentsDc.addProperty("comment", String.class)
-        commentsTable.addColumn(new Table.Column(commentsDc.getEntityMetaClass().getPropertyPath("comment"), messages.getMessage(getClass(), "comment")))
+        def commentCol = new Table.Column(commentsDc.getEntityMetaClass().getPropertyPath("comment"), messages.getMessage(getClass(), "comment"))
+        commentsTable.addColumn(commentCol)
 
         commentsDc.addProperty("author", String.class)
         commentsTable.addColumn(new Table.Column(commentsDc.getEntityMetaClass().getPropertyPath("author"), messages.getMessage(getClass(), "author")))
 
         commentsDl.load()
+
+        wfComment.setValue(wfcomment)
+
     }
 
 
-    public void onBtnCancelClick ( ) {
+    public void onBtnCancelClick() {
 
         this.close(StandardOutcome.CLOSE)
 
     }
 
-    public void onBtnSaveClick ( ) {
+    public void onBtnSaveClick() {
 
         mongoService.addCommentToDocument(database, documentid, newComment.value, userSession.user.name)
         this.close(StandardOutcome.CLOSE)
 
-    } }
+    }
+}
