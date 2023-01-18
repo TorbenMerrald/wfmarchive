@@ -35,6 +35,7 @@ import org.slf4j.Logger
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.nio.charset.StandardCharsets
 import java.sql.Connection
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -338,32 +339,45 @@ public class ArchiveServiceBean implements ArchiveService {
                 // Does this fieldname exist among the fields to update
                 if (foundfield) {
 
-                    def value = foundfield.value
+                    def value
 
-                    log.debug("The fieldName ${fieldName} with value ${value.toString()} exist on the documenttype - Lets update it")
+                    if (foundfield.value) {
 
-                    switch (documentFields.fieldtype) {
-                        case FieldType.TEXT:
-                            def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value.toString()))
-                            break
-                        case FieldType.DOUBLE:
-                            mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value))
-                            break
-                        case FieldType.DATE:
-                            // Convert an integer value of 20200520 to a real localdate
-                            if (value.toString().length() == 8) {
-                                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-                                LocalDate dateValue = LocalDate.parse(value.toString(), formatter)
-                                mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, dateValue))
-                            } else {
+                        if (foundfield.decodeuri) {
+                            value = URLDecoder.decode(foundfield.value.toString(), StandardCharsets.UTF_8)
+                        } else {
+                            value = foundfield.value
+                        }
+
+                        log.debug("The fieldName ${fieldName} with value ${value.toString()} exist on the documenttype - Lets update it")
+
+
+                        switch (documentFields.fieldtype) {
+                            case FieldType.TEXT:
+                                def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value.toString()))
+                                break
+                            case FieldType.DOUBLE:
                                 mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value))
-                            }
-                            break
+                                break
+                            case FieldType.DATE:
+                                // Convert an integer value of 20200520 to a real localdate
+                                if (value.toString().length() == 8) {
+                                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+                                    LocalDate dateValue = LocalDate.parse(value.toString(), formatter)
+                                    mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, dateValue))
+                                } else {
+                                    mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value))
+                                }
+                                break
 
-                        default:
-                            def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value.toString()))
-                            break
+                            default:
+                                def ret = mongoCollection.findOneAndUpdate(eq("_id", objectId), set("metadata." + fieldName, value.toString()))
+                                break
+                        }
+
+
                     }
+
 
                 } else {
                     log.debug("The fieldName ${fieldName} does not exist on the documenttype - Just ignoring it")
