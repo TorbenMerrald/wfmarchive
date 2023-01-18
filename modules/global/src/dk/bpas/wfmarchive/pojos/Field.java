@@ -4,12 +4,9 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlText;
 
-import javax.xml.bind.annotation.XmlAttribute;
-import javax.xml.bind.annotation.XmlRootElement;
 import java.io.Serializable;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
-import java.text.NumberFormat;
 import java.util.Locale;
 
 @JacksonXmlRootElement(localName = "field")
@@ -19,6 +16,10 @@ public class Field implements Serializable {
     private String type;
     @JacksonXmlProperty(isAttribute = true)
     private String name;
+
+    @JacksonXmlProperty(isAttribute = true)
+    private Boolean decodeuri;
+
     @JacksonXmlText()
     private Object value;
 
@@ -41,10 +42,17 @@ public class Field implements Serializable {
 
     public Object getValue() {
 
-        if (value.getClass().getSimpleName().equals("Double")) {
-            return new DecimalFormat("#.##", new DecimalFormatSymbols(Locale.GERMAN)).format((Double) value);
+        // Test that value is not null
+        if (value == null) {
+            return null;
         } else {
-            return value;
+
+            if (value.getClass().getSimpleName().equals("Double")) {
+                return new DecimalFormat("#.##", new DecimalFormatSymbols(Locale.GERMAN)).format((Double) value);
+            } else {
+                return value;
+            }
+
         }
 
     }
@@ -54,5 +62,11 @@ public class Field implements Serializable {
     }
 
 
+    public Boolean getDecodeuri() {
+        return decodeuri;
+    }
 
+    public void setDecodeuri(Boolean decodeuri) {
+        this.decodeuri = decodeuri;
+    }
 }
