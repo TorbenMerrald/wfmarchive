@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://workflowstatusScreen.caption"
+        messagesPack="dk.bpas.wfmarchive.web.screens.workflowstatus">
+    <data readOnly="true">
+        <keyValueCollection id="fieldValuesDc">
+            <loader id="fieldValuesDl" maxResults="25"/>
+            <properties/>
+        </keyValueCollection>
+    </data>
+    <layout expand="fieldsDataGrid">
+        <dataGrid id="fieldsDataGrid" width="100%" dataContainer="fieldValuesDc"
+                  reorderingAllowed="false" settingsEnabled="false" textSelectionEnabled="true">
+            <columns/>
+            <rowsCount/>
+        </dataGrid>
+    </layout>
+</window>

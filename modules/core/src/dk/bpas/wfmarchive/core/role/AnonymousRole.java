@@ -14,7 +14,7 @@ import dk.bpas.wfmarchive.entity.*;
 public class AnonymousRole extends AnnotatedRoleDefinition {
     public final static String NAME = "Anonymous";
 
-    @ScreenAccess(screenIds = {"wfmarchive_Documents", "wfmarchive_RestorepasswordScreen", "wfmarchive_Document", "wfmarchive_FieldinfoScreen", "wfmarchive_Archive", "wfmarchive_Docs", "wfmarchive_Doc"})
+    @ScreenAccess(screenIds = {"wfmarchive_Documents", "wfmarchive_RestorepasswordScreen", "wfmarchive_Document", "wfmarchive_FieldinfoScreen", "wfmarchive_Archive", "wfmarchive_Docs", "wfmarchive_Doc", "wfmarchive_WorkflowstatusScreen"})
     @Override
     public ScreenPermissionsContainer screenPermissions() {
         return super.screenPermissions();

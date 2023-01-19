@@ -36,6 +36,7 @@ import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.service.MongoService
 import dk.bpas.wfmarchive.web.screens.comments.CommentsScreen
 import dk.bpas.wfmarchive.web.screens.fieldinfo.FieldinfoScreen
+import dk.bpas.wfmarchive.web.screens.workflowstatus.WorkflowstatusScreen
 import groovy.json.JsonSlurper
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
@@ -124,6 +125,9 @@ class Documents extends Screen {
 
     @Named("documentsDataGrid.documentcomments")
     BaseAction documentsDataGridDocumentcomments
+
+    @Named("documentsDataGrid.flowstatus")
+    BaseAction documentsDataGridFlowstatus
 
     @Inject
     LookupField fieldPicker
@@ -475,6 +479,24 @@ class Documents extends Screen {
 
 
     }
+
+    @Subscribe("documentsDataGrid.flowstatus")
+    void onDocumentsDataGridFlowstatus(Action.ActionPerformedEvent event) {
+        // Hvilket dokument står vi på
+        KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+        if (keyValueEntity) {
+            WorkflowstatusScreen workflowstatusScreen = screenBuilders.screen(this)
+                    .withScreenClass(WorkflowstatusScreen.class)
+                    .withLaunchMode(OpenMode.DIALOG)
+                    .build()
+
+            workflowstatusScreen.setDatabase(databaseParam.getValue())
+            workflowstatusScreen.setDocumentid(keyValueEntity.getValue("ID").toString())
+            workflowstatusScreen.show()
+        }
+
+    }
+
 
     @Subscribe("documentsDataGrid.documentemail")
     void onDocumentsDataGridDocumentemail(Action.ActionPerformedEvent event) {

@@ -45,6 +45,8 @@
                                     caption="msg://documentcomments.caption"/>
                             <action id="documentemail" visible="true" enable="true"
                                     caption="msg://sendDocumentMenu.caption"/>
+                            <action id="flowstatus" visible="true" enable="true"
+                                    caption="msg://getWorkflowStatusMenu.caption"/>
                         </actions>
                         <columns>
                             <column sortable="false" id="icon" property="icon" width="35px"

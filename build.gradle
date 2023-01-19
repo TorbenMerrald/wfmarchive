@@ -242,6 +242,9 @@ configure(webModule) {
         compile('io.springfox:springfox-swagger-ui:2.10.5')
         compile('io.springfox:springfox-swagger2:2.9.2')
         compile('org.springframework:spring-oxm:5.3.20')
+        compile 'com.squareup.okhttp3:okhttp:3.14.9'
+        compile 'com.squareup.okhttp3:logging-interceptor:3.14.9'
+        compile 'com.squareup.okhttp3:okhttp-urlconnection:3.14.9'
     }
 
     task webArchive(type: Zip) {

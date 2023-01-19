@@ -14,7 +14,7 @@ import dk.bpas.wfmarchive.entity.*;
 public class DisplayFolderRole extends AnnotatedRoleDefinition {
     public final static String NAME = "DisplayFolder";
 
-    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "help", "aboutWindow", "settings", "wfmarchive_Documents", "wfmarchive_FolderKeysUser.browse", "sec$User.edit", "sec$User.lookup", "sec$User.copySettings", "sec$User.changePassword", "sec$User.resetPasswords", "sec$User.newPasswords", "sec$UserSubstitution.edit", "sec$SessionAttribute.edit", "sec$ScreenHistory.browse", "sec$Role.lookup", "sec$Role.edit", "sec$Group.lookup", "sec$Group.edit", "sec$Constraint.edit", "userGroupUser.lookup", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_Document", "wfmarchive_FieldinfoScreen", "wfmarchive_Archive", "wfmarchive_Doc", "wfmarchive_Docs"})
+    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "help", "aboutWindow", "settings", "wfmarchive_Documents", "wfmarchive_FolderKeysUser.browse", "sec$User.edit", "sec$User.lookup", "sec$User.copySettings", "sec$User.changePassword", "sec$User.resetPasswords", "sec$User.newPasswords", "sec$UserSubstitution.edit", "sec$SessionAttribute.edit", "sec$ScreenHistory.browse", "sec$Role.lookup", "sec$Role.edit", "sec$Group.lookup", "sec$Group.edit", "sec$Constraint.edit", "userGroupUser.lookup", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_Document", "wfmarchive_FieldinfoScreen", "wfmarchive_Archive", "wfmarchive_Doc", "wfmarchive_Docs", "wfmarchive_WorkflowstatusScreen"})
     @Override
     public ScreenPermissionsContainer screenPermissions() {
         return super.screenPermissions();

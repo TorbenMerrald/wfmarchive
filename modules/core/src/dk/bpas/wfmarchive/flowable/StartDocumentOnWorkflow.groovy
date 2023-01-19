@@ -1,13 +1,11 @@
 package dk.bpas.wfmarchive.flowable
 
 import com.haulmont.cuba.core.global.AppBeans
-import dk.bpas.components.workflowmanager.CommonLogin
 import dk.bpas.components.workflowmanager.ConnectionParameters
 import dk.bpas.components.workflowmanager.SimpleOkHttpCookieJar
 import dk.bpas.components.workflowmanager.StartDocumentOnProcess
 import dk.bpas.wfmarchive.entity.DocumentType
-import dk.bpas.wfmarchive.service.ConfigService
-import dk.bpas.wfmarchive.service.DatabaseService
+import dk.bpas.wfmarchive.service.WorkflowStatusService
 import groovy.util.logging.Slf4j
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -32,6 +30,8 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
     @Override
     void execute(DelegateExecution execution) {
 
+        WorkflowStatusService workflowStatusService = AppBeans.get(WorkflowStatusService.class)
+
         HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor()
 
         // Vi logger alt, for bedre at kunne fejlfinde
@@ -43,34 +43,8 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
                 .addInterceptor(loggingInterceptor)
                 .build()
 
-        ConfigService configServiceBean = AppBeans.get(ConfigService.class)
-        DatabaseService databaseService = AppBeans.get(DatabaseService.class)
-
-        def conn = new ConnectionParameters()
-        conn.client = okHttpClient
-        conn.url = configServiceBean.wfmManagerConfig().hostName
-        conn.port = configServiceBean.wfmManagerConfig().port
-        conn.user = configServiceBean.wfmManagerConfig().userName
-        conn.password = configServiceBean.wfmManagerConfig().password
-        conn.domain = (String) archive.getValue(execution)
-
-        log.info("hostname: ${conn.url}")
-        log.info("port: ${conn.port}")
-        log.info("user: ${conn.user}")
-        log.info("password: ${conn.password}")
-        log.info("domain: ${conn.domain}")
-
-        // Fyr denne af - hermed valideres parametre
-        conn.exec()
-
-        def login = new CommonLogin()
-        // Vigtig for at bruge samme session
-        login.setConnectionparameters(conn)
-        login.client = okHttpClient
-
-        // Log nu ind med parametre
-        login.exec()
-
+        String archive = (String) archive.getValue(execution)
+        ConnectionParameters conn = workflowStatusService.LoginToWorkflowManager(okHttpClient, archive)
 
         def startOnProcess = new StartDocumentOnProcess()
         startOnProcess.client = okHttpClient
@@ -96,5 +70,6 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
         }
 
     }
+
 }
 
