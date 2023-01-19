@@ -439,7 +439,7 @@ public class MongoServiceBean implements MongoService {
 
 
         // if comments has a value or wfcomments has a value, then we have a comment
-        if (doc.get("comments") != null || doc.get("wfcomment") != null) {
+        if (doc.get("comments") != null || metadata.get("wfcomment") != null) {
             mongoDocument.isComments = true
         } else {
             mongoDocument.isComments = false
