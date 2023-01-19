@@ -53,11 +53,14 @@ class WorkflowStatus {
             parameters.put("taskStatus", "in progress")
             parameters.put("taskIsEndNode", "false")
             parameters.put("counttotaldocs", "false")
-            parameters.put("resultFormat", "fullresfalse")
+            parameters.put("resultFormat", "fullres")
             parameters.put("boFields", "wfTaskName, editors, wfstatus")
             parameters.put("useADNames", "false")
-            parameters.put("boFilter", "[barcode] [${barcode}] [text]")
+            // Vi ønsker kun at få returneret det første dokument
+            parameters.put("no", "1")
 
+            // Der kan forekomme flere med samme barcode
+            parameters.put("boFilter", "[barcode] [${barcode}] [text]")
 
             String fullUrl = getFullUrl(connectionparameters.url + ":" + connectionparameters.port + "/api/appdesigner/applications/" + applicationid + "/documents", parameters)
 

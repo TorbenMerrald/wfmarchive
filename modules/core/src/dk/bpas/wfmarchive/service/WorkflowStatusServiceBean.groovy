@@ -81,6 +81,8 @@ public class WorkflowStatusServiceBean implements WorkflowStatusService {
 
         workflowStatus.exec()
 
+        log.info(workflowStatus.dump())
+
         if (workflowStatus.requeststatus == 'true') {
             log.info("Successfully retrieved the workflow status for the document")
             return workflowStatus.wfTaskName

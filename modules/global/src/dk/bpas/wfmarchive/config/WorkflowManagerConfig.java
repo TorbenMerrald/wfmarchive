@@ -28,7 +28,6 @@ public interface WorkflowManagerConfig extends Config {
     String getPassword();
 
     @Property("workflowmanager.applicationidalias")
-    @Secret
     @Default("Kreditorbilag")
     String getApplicationIdAlias();
 
