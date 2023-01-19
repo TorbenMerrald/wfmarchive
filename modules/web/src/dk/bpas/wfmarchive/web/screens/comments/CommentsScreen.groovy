@@ -64,8 +64,8 @@ class CommentsScreen extends Screen {
         def commentsData = doc.get("comments")
 
         Document metaData = doc.get("metadata") as Document
-        if (metaData.getString("wfComment")) {
-            wfcomment = metaData.get("wfComment") as String
+        if (metaData.getString("wfcomment")) {
+            wfcomment = metaData.get("wfcomment") as String
         }
 
 

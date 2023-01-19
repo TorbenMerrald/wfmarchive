@@ -437,7 +437,9 @@ public class MongoServiceBean implements MongoService {
         mongoDocument.mimetype = doc.getString("contentType")
         mongoDocument.filename = doc.getString("filename")
 
-        if (doc.get("comments")) {
+
+        // if comments has a value or wfcomments has a value, then we have a comment
+        if (doc.get("comments") != null || doc.get("wfcomments") != null) {
             mongoDocument.isComments = true
         } else {
             mongoDocument.isComments = false
