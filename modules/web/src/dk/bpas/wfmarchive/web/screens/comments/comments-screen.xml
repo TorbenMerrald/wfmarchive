@@ -18,8 +18,8 @@
                 <rowsCount/>
             </table>
             <hbox width="100%" expand="wfComment" spacing="true" margin="true,false,true,false">
-                <textArea id="newComment" caption="msg://newComment.caption" height="100px" width="350px"/>
-                <richTextArea id="wfComment" caption="msg://wfComment.caption" editable="false" height="100px"/>
+                <textArea id="newComment" caption="msg://newComment.caption" height="150px" width="350px"/>
+                <richTextArea id="wfComment" caption="msg://wfComment.caption" editable="false" height="150px"/>
             </hbox>
             <buttonsPanel margin="true">
                 <button id="btnSave" caption="msg://btnSave.caption" invoke="onBtnSaveClick"/>
