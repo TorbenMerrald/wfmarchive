@@ -13,7 +13,6 @@ import dk.bpas.wfmarchive.service.WorkflowStatusService
 import org.bson.Document
 
 import javax.inject.Inject
-import java.text.SimpleDateFormat
 
 @UiController("wfmarchive_WorkflowstatusScreen")
 @UiDescriptor("workflowstatus-screen.xml")
@@ -44,54 +43,7 @@ class WorkflowstatusScreen extends Screen {
     @Install(to = "fieldValuesDl", target = Target.DATA_LOADER)
     private List<KeyValueEntity> fieldValuesDlLoadDelegate(ValueLoadContext valueLoadContext) {
 
-        List<KeyValueEntity> keyValueEntityList = []
 
-        // Get this 1 document
-        Document doc = mongoService.getMongoDataOne(database, documentid)
-
-        if (!doc) {
-            throw new RuntimeException("The documentid was not found in the database")
-        }
-
-        // Only interested in the metadata
-        Document metaData = doc.get("metadata")
-        String barcode = metaData.getString("barcode")
-
-        workflowStatusService.getWorkflowStatus(database, barcode)
-
-        metaData.keySet().each {key ->
-
-            // Objektets type
-            def o = metaData.get(key)
-
-            KeyValueEntity entity = new KeyValueEntity()
-
-            entity.setValue("Name", key)
-            entity.setValue("Datatype", o.getClass().getSimpleName())
-
-            switch (o.getClass().getSimpleName()) {
-                case "String":
-                    entity.setValue("Value", metaData.getString(key).toString())
-                    break
-                case "Double":
-                    entity.setValue("Value", metaData.getDouble(key).toString())
-                    break
-                case "Date":
-                    entity.setValue("Value", new SimpleDateFormat("yyyyMMdd").format(metaData.getDate(key)).toString())
-                    break
-                default:
-                    entity.setValue("Value", metaData.get(key).toString())
-                    break
-            }
-
-            keyValueEntityList.add(entity)
-
-        }
-
-
-        return keyValueEntityList.sort {
-            it.getValue("Name")
-        }
     }
 
     @Subscribe
@@ -112,6 +64,21 @@ class WorkflowstatusScreen extends Screen {
 
     @Subscribe
     void onInit(InitEvent event) {
+
+
+        // Get this 1 document
+        Document doc = mongoService.getMongoDataOne(database, documentid)
+
+        if (!doc) {
+            throw new RuntimeException("The documentid was not found in the database")
+        }
+
+        // Only interested in the metadata
+        Document metaData = doc.get("metadata")
+        String barcode = metaData.getString("barcode")
+
+        def retu = workflowStatusService.getWorkflowStatus(database, barcode)
+
 
     }
 

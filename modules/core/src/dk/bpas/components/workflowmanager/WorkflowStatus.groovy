@@ -79,15 +79,18 @@ class WorkflowStatus {
                 def jsonSlurper = new JsonSlurper()
 
                 def content = jsonSlurper.parseText(response.body().string())
+
+                log.info("JSON content: ${content}")
+
                 this.responseJson = content
 
-                this.wfTaskName = content."#!#"[0].wfTaskName
-                this.editorsResolved = content."#!#"[0].editorsResolved
-                this.wfStatus = content."#!#"[0].wfstatus
-                this.editorsLastModified = new Date(content."#!#"[0].editorsLastModified)
+                this.wfTaskName = content?."#!#"[0]?.wfTaskName
+                this.editorsResolved = content?."#!#"[0]?.editorsResolved
+                this.wfStatus = content?."#!#"[0]?.wfstatus
+                this.editorsLastModified = new Date(content?."#!#"[0]?.editorsLastModified)
 
                 if (!response.isSuccessful()) {
-                    throw new RuntimeException(content?.errordescription?.text())
+                    throw new RuntimeException(response.dump())
                 } else {
                     log.info("Workflow status was retrieved successfully from workflowmanager")
                 }
