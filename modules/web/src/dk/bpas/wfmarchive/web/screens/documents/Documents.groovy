@@ -34,11 +34,12 @@ import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.CustomControllerService
 import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.service.MongoService
+import dk.bpas.wfmarchive.service.WorkflowStatusService
 import dk.bpas.wfmarchive.web.screens.comments.CommentsScreen
 import dk.bpas.wfmarchive.web.screens.fieldinfo.FieldinfoScreen
-import dk.bpas.wfmarchive.web.screens.workflowstatus.WorkflowstatusScreen
 import groovy.json.JsonSlurper
 import org.apache.commons.io.FilenameUtils
+import org.bson.Document
 import org.slf4j.Logger
 
 import javax.inject.Inject
@@ -152,6 +153,8 @@ class Documents extends Screen {
     TenantUiHelper tenantUiHelper
     @Inject
     EmailService emailService
+    @Inject
+    WorkflowStatusService workflowStatusService
 
 
 /**
@@ -485,14 +488,28 @@ class Documents extends Screen {
         // Hvilket dokument står vi på
         KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
         if (keyValueEntity) {
-            WorkflowstatusScreen workflowstatusScreen = screenBuilders.screen(this)
-                    .withScreenClass(WorkflowstatusScreen.class)
-                    .withLaunchMode(OpenMode.DIALOG)
-                    .build()
 
-            workflowstatusScreen.setDatabase(databaseParam.getValue())
-            workflowstatusScreen.setDocumentid(keyValueEntity.getValue("ID").toString())
-            workflowstatusScreen.show()
+            // Get this 1 document
+            Document doc = mongoService.getMongoDataOne(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+
+            if (!doc) {
+                throw new RuntimeException("The documentid was not found in the database")
+            }
+
+            // Only interested in the metadata
+            Document metaData = doc.get("metadata")
+            String barcode = metaData.getString("barcode")
+
+            if (barcode) {
+                def status = workflowStatusService.getWorkflowStatus(database, barcode)
+                notifications.create(Notifications.NotificationType.HUMANIZED)
+                        .withCaption("Workflow status for barcode: " + barcode)
+                        .withDescription(status.toString())
+                        .show()
+            } else {
+                log.info("No barcode found in the metadata")
+            }
+            
         }
 
     }
