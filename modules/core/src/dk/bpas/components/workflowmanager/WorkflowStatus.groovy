@@ -1,6 +1,5 @@
 package dk.bpas.components.workflowmanager
 
-
 import groovy.json.JsonSlurper
 import groovy.util.logging.Slf4j
 import okhttp3.HttpUrl
@@ -74,26 +73,23 @@ class WorkflowStatus {
 
                 response = client.newCall(request).execute()
 
-                if (!response.isSuccessful()) throw new IOException("Unexpected error:" + response.dump())
-
-                def jsonSlurper = new JsonSlurper()
-
-                def content = jsonSlurper.parseText(response.body().string())
-
-                log.info("JSON content: ${content}")
-
-                this.responseJson = content
-
-                this.wfTaskName = content?."#!#"[0]?.wfTaskName
-                this.editorsResolved = content?."#!#"[0]?.editorsResolved
-                this.wfStatus = content?."#!#"[0]?.wfstatus
-                this.editorsLastModified = new Date(content?."#!#"[0]?.editorsLastModified)
-
                 if (!response.isSuccessful()) {
-                    throw new RuntimeException(response.dump())
+                    this.requeststatus = "false"
+                    this.errordescription = "Unexpected code " + response.toString()
                 } else {
-                    log.info("Workflow status was retrieved successfully from workflowmanager")
+
+                    def jsonSlurper = new JsonSlurper()
+
+                    def content = jsonSlurper.parseText(response.body().string())
+
+                    this.responseJson = content.toString()
+                    this.wfTaskName = content?."#!#"[0]?.wfTaskName
+                    this.editorsResolved = content?."#!#"[0]?.editorsResolved
+                    this.wfStatus = content?."#!#"[0]?.wfstatus
+                    this.editorsLastModified = new Date(content?."#!#"[0]?.editorsLastModified)
                 }
+
+                return this
 
             }
 
