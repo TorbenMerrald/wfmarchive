@@ -37,6 +37,7 @@ import dk.bpas.wfmarchive.service.MongoService
 import dk.bpas.wfmarchive.service.WorkflowStatusService
 import dk.bpas.wfmarchive.web.screens.comments.CommentsScreen
 import dk.bpas.wfmarchive.web.screens.fieldinfo.FieldinfoScreen
+import dk.bpas.wfmarchive.web.screens.workflowstatus.WorkflowstatusScreen
 import groovy.json.JsonSlurper
 import org.apache.commons.io.FilenameUtils
 import org.bson.Document
@@ -501,15 +502,35 @@ class Documents extends Screen {
             String barcode = metaData.getString("barcode")
 
             if (barcode) {
+
                 def status = workflowStatusService.getWorkflowStatus(database, barcode)
-                notifications.create(Notifications.NotificationType.HUMANIZED)
-                        .withCaption("Workflow status for barcode: " + barcode)
-                        .withDescription(status.toString())
-                        .show()
+                // def status = workflowStatusService.getWorkflowStatus("TS2", barcode)
+
+                WorkflowstatusScreen workflowstatusScreen = screenBuilders.screen(this)
+
+                        .withScreenClass(WorkflowstatusScreen.class)
+                        .withLaunchMode(OpenMode.DIALOG)
+                        .build()
+
+                workflowstatusScreen.setMessage(status.message)
+                workflowstatusScreen.setWfStatus(status.wfStatus)
+                workflowstatusScreen.setWfTaskName(status.wfTaskName)
+                workflowstatusScreen.setEditorsResolved(status.editorsResolved.toString())
+                workflowstatusScreen.show()
+
+
             } else {
-                log.info("No barcode found in the metadata")
+                WorkflowstatusScreen workflowstatusScreen = screenBuilders.screen(this)
+
+                        .withScreenClass(WorkflowstatusScreen.class)
+                        .withLaunchMode(OpenMode.DIALOG)
+                        .build()
+
+                workflowstatusScreen.setMessage(messages.formatMessage(getClass(), "noBarcodeFoundOnDocument"))
+                workflowstatusScreen.show()
+
             }
-            
+
         }
 
     }

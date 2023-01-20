@@ -2,17 +2,19 @@
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         caption="msg://workflowstatusScreen.caption"
         messagesPack="dk.bpas.wfmarchive.web.screens.workflowstatus">
-    <data readOnly="true">
-        <keyValueCollection id="fieldValuesDc">
-            <loader id="fieldValuesDl" maxResults="25"/>
-            <properties/>
-        </keyValueCollection>
-    </data>
-    <layout expand="fieldsDataGrid">
-        <dataGrid id="fieldsDataGrid" width="100%" dataContainer="fieldValuesDc"
-                  reorderingAllowed="false" settingsEnabled="false" textSelectionEnabled="true">
-            <columns/>
-            <rowsCount/>
-        </dataGrid>
+    <dialogMode height="600"
+                width="800"/>
+    <layout>
+        <form>
+            <column width="250px">
+                <textArea id="messageField" editable="false" caption="msg://message.caption"/>
+                <textField id="wfstatusField" editable="false" caption="msg://wfstatus.caption" rowspan="3"/>
+                <textField id="wftasknameField" editable="false" caption="msg://wftaskname.caption"/>
+                <textArea id="editorsresolvedField" editable="false" caption="msg://editorsresolved.caption"/>
+            </column>
+        </form>
+        <hbox id="editActions" spacing="true">
+
+        </hbox>
     </layout>
 </window>

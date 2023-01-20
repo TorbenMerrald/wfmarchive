@@ -48,8 +48,8 @@ class WorkflowStatus {
             parameters.put("userAccessLevel", "all")
             parameters.put("botype", "text")
             parameters.put("search", "false")
-            parameters.put("workflowStatus", "in progress")
-            parameters.put("taskStatus", "in progress")
+            //  parameters.put("workflowStatus", "in progress")
+            //  parameters.put("taskStatus", "in progress")
             parameters.put("taskIsEndNode", "false")
             parameters.put("counttotaldocs", "false")
             parameters.put("resultFormat", "fullres")
@@ -80,13 +80,32 @@ class WorkflowStatus {
 
                     def jsonSlurper = new JsonSlurper()
 
-                    def content = jsonSlurper.parseText(response.body().string())
+                    def content
+                    try {
+                        content = jsonSlurper.parseText(response.body().string())
 
-                    this.responseJson = content.toString()
-                    this.wfTaskName = content?."#!#"[0]?.wfTaskName
-                    this.editorsResolved = content?."#!#"[0]?.editorsResolved
-                    this.wfStatus = content?."#!#"[0]?.wfstatus
-                    this.editorsLastModified = new Date(content?."#!#"[0]?.editorsLastModified)
+                        this.responseJson = content.toString()
+
+                        def root = content?."#!#"
+
+                        if (root == null) {
+                            this.requeststatus = "true"
+                            this.errordescription = "Not on workflow"
+                        } else {
+                            this.errordescription = "On workflow"
+                            this.requeststatus = "true"
+                            this.wfTaskName = root?."wfTaskName"
+                            this.editorsResolved = root?."editorsResolved"
+                            this.wfStatus = root?."wfstatus"
+                            this.editorsLastModified = root?."editorsLastModified"
+                        }
+
+                    } catch (Exception e) {
+                        this.requeststatus = "false"
+                        this.errordescription = "Unexpected code " + response.body().toString()
+                    }
+
+
                 }
 
                 return this

@@ -81,7 +81,7 @@ public class WorkflowStatusServiceBean implements WorkflowStatusService {
 
         workflowStatus.exec()
 
-        return workflowStatus.responseJson
+        return ["wfTaskName": workflowStatus.wfTaskName, "wfStatus": workflowStatus.wfStatus, "editorsResolved": workflowStatus.editorsResolved, "editorsLastModified": workflowStatus.editorsLastModified, "message": workflowStatus.errordescription, "responseJson": workflowStatus.responseJson]
 
     }
 }
