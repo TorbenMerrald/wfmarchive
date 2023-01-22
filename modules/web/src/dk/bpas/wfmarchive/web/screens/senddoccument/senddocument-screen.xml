@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://senddocumentScreen.caption"
+        messagesPack="dk.bpas.wfmarchive.web.screens.senddoccument">
+    <layout>
+        <form id="sendMailForm">
+            <column width="250px">
+                <textField id="toField" caption="msg://toField.caption">
+                    <validators>
+                        <regexp regexp="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}"
+                                message="msg://toField.regexp"/>
+                    </validators>
+                </textField>
+                <textField id="ccField" rowspan="3" caption="msg://ccField.caption">
+                    <validators>
+                        <regexp regexp="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}"
+                                message="msg://toField.regexp"/>
+                    </validators>
+                </textField>
+
+                <textField id="bccField" caption="msg://bccField.caption">
+                    <validators>
+                        <regexp regexp="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}"
+                                message="msg://toField.regexp"/>
+                    </validators>
+                </textField>
+                <textField id="subjectField" caption="msg://subjectField.caption"/>
+                <textArea id="bodyField" rowspan="3" caption="msg://bodyField.caption"/>
+            </column>
+
+
+        </form>
+
+
+        <hbox id="editActions" spacing="true" margin="true,false,true,false">
+            <button id="sendMail" caption="msg://sendMail.caption"/>
+            <button id="cancel" caption="msg://cancel.caption"/>
+        </hbox>
+
+    </layout>
+</window>

@@ -6,9 +6,6 @@ import com.haulmont.cuba.core.app.EmailService
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.*
 import com.haulmont.cuba.gui.*
-import com.haulmont.cuba.gui.app.core.inputdialog.DialogActions
-import com.haulmont.cuba.gui.app.core.inputdialog.DialogOutcome
-import com.haulmont.cuba.gui.app.core.inputdialog.InputParameter
 import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.export.ByteArrayDataProvider
@@ -24,23 +21,19 @@ import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import com.haulmont.cuba.web.gui.components.renderers.WebHtmlRenderer
-import com.mchange.io.FileUtils
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
-import dk.bpas.wfmarchive.entity.*
+import dk.bpas.wfmarchive.entity.FieldType
+import dk.bpas.wfmarchive.entity.FolderTypeFields
+import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.pojo.MyStreamResource
 import dk.bpas.wfmarchive.pojos.MongoTempDocument
-import dk.bpas.wfmarchive.service.ArchiveService
-import dk.bpas.wfmarchive.service.CustomControllerService
-import dk.bpas.wfmarchive.service.DatabaseService
-import dk.bpas.wfmarchive.service.MongoService
-import dk.bpas.wfmarchive.service.WorkflowStatusService
+import dk.bpas.wfmarchive.service.*
+import dk.bpas.wfmarchive.web.DocumentsActionsBean
 import dk.bpas.wfmarchive.web.screens.comments.CommentsScreen
 import dk.bpas.wfmarchive.web.screens.fieldinfo.FieldinfoScreen
-import dk.bpas.wfmarchive.web.screens.workflowstatus.WorkflowstatusScreen
 import groovy.json.JsonSlurper
 import org.apache.commons.io.FilenameUtils
-import org.bson.Document
 import org.slf4j.Logger
 
 import javax.inject.Inject
@@ -156,6 +149,8 @@ class Documents extends Screen {
     EmailService emailService
     @Inject
     WorkflowStatusService workflowStatusService
+    @Inject
+    DocumentsActionsBean documentsBean
 
 
 /**
@@ -489,48 +484,7 @@ class Documents extends Screen {
         // Hvilket dokument står vi på
         KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
         if (keyValueEntity) {
-
-            // Get this 1 document
-            Document doc = mongoService.getMongoDataOne(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
-
-            if (!doc) {
-                throw new RuntimeException("The documentid was not found in the database")
-            }
-
-            // Only interested in the metadata
-            Document metaData = doc.get("metadata")
-            String barcode = metaData.getString("barcode")
-
-            if (barcode) {
-
-                def status = workflowStatusService.getWorkflowStatus(database, barcode)
-                // def status = workflowStatusService.getWorkflowStatus("TS2", barcode)
-
-                WorkflowstatusScreen workflowstatusScreen = screenBuilders.screen(this)
-
-                        .withScreenClass(WorkflowstatusScreen.class)
-                        .withLaunchMode(OpenMode.DIALOG)
-                        .build()
-
-                workflowstatusScreen.setMessage(status.message)
-                workflowstatusScreen.setWfStatus(status.wfStatus)
-                workflowstatusScreen.setWfTaskName(status.wfTaskName)
-                workflowstatusScreen.setEditorsResolved(status.editorsResolved.toString())
-                workflowstatusScreen.show()
-
-
-            } else {
-                WorkflowstatusScreen workflowstatusScreen = screenBuilders.screen(this)
-
-                        .withScreenClass(WorkflowstatusScreen.class)
-                        .withLaunchMode(OpenMode.DIALOG)
-                        .build()
-
-                workflowstatusScreen.setMessage(messages.formatMessage(getClass(), "noBarcodeFoundOnDocument"))
-                workflowstatusScreen.show()
-
-            }
-
+            documentsBean.showWorkflowStatusOfDocument(this, databaseParam.getValue(), keyValueEntity)
         }
 
     }
@@ -542,77 +496,7 @@ class Documents extends Screen {
         // Hvilket dokument står vi på
         KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
         if (keyValueEntity) {
-
-            def database = databaseParam.getValue()
-            def documentId = keyValueEntity.getValue("ID").toString()
-
-
-            dialogs.createInputDialog(this)
-                    .withCaption(messages.formatMessage(getClass(), "sendDocumentCaption"))
-                    .withParameters(
-
-                            InputParameter.parameter("to").withCaption(messages.formatMessage(getClass(), "sendDocumentTo")).withRequired(true),
-                            InputParameter.stringParameter("cc").withCaption(messages.formatMessage(getClass(), "sendDocumentCc")),
-                            InputParameter.stringParameter("bcc").withCaption(messages.formatMessage(getClass(), "sendDocumentBcc")),
-                            InputParameter.stringParameter("subject").withCaption(messages.formatMessage(getClass(), "sendDocumentSubject")).withRequired(true),
-                            InputParameter.stringParameter("body").withCaption(messages.formatMessage(getClass(), "sendDocumentBody")).withField {
-                                TextArea field = uiComponents.create(TextArea.NAME)
-                                field.setRows(5)
-                                field.setCaption(messages.formatMessage(getClass(), "sendDocumentBody"))
-                                field.setWidthFull()
-                                return field
-                            }
-                    )
-                    .withValidator {context ->
-                        def to = context.getValue("to").toString()
-
-                        def emailRegex = ~/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/
-                        // def emailRegex = ~/.+@.+\\..+/
-
-                        def isValidEmail = emailRegex.matcher(to).matches()
-                        if (!isValidEmail) {
-                            return ValidationErrors.of(messages.formatMessage(getClass(), "sendDocumentEmailInvalid"))
-                        } else {
-                            return ValidationErrors.none()
-                        }
-
-                    }
-                    .withActions(DialogActions.OK_CANCEL)
-
-                    .withCloseListener({closeEvent ->
-                        if (closeEvent.closedWith(DialogOutcome.OK)) {
-
-                            String tempFile = mongoService.getTempFilePathFromMongo(database, documentId)
-                            File oFile = new File(tempFile)
-                            EmailAttachment emailAttachment = new EmailAttachment(FileUtils.getBytes(oFile), oFile.name)
-
-                            String body = closeEvent.getValue("body").toString()
-                            if (body.isEmpty()) {
-                                body = ""
-                            }
-
-                            EmailInfo emailInfo = EmailInfoBuilder.create()
-                                    .setAddresses(closeEvent.getValue("to")?.toString())
-                                    .setFrom(null)
-                                    .addAttachment(emailAttachment)
-                                    .setCc(closeEvent.getValue("cc")?.toString())
-                                    .setBcc(closeEvent.getValue("bcc")?.toString())
-                                    .setCaption(closeEvent.getValue("subject")?.toString())
-                                    .setBody(body)
-                                    .setSendInOneMessage(true)
-                                    .build()
-
-                            emailService.sendEmailAsync(emailInfo)
-
-                            notifications.create()
-                                    .withCaption(messages.formatMessage(getClass(), "sendDocumentEmailWasSend"))
-                                    .show();
-                        }
-                    })
-
-                    .show();
-
-
+            documentsBean.sendDocumentWithEmail(this, databaseParam.getValue(), keyValueEntity)
         }
 
     }
@@ -777,45 +661,7 @@ class Documents extends Screen {
 
             // Er der egentlig markeret et dokument
             if (keyValueEntity) {
-
-
-                dialogs.createInputDialog(this)
-                        .withCaption(messages.formatMessage(getClass(), "chooseworkflowcaption"))
-                        .withParameters(
-
-                                InputParameter.parameter("workflow")
-                                        .withField {
-                                            LookupField<Workflows> field = uiComponents.create(LookupField.of(Workflows.class))
-                                            field.setRequired(true)
-                                            field.setOptionsList(dataManager.load(Workflows.class)
-                                                    .query("e.database.name = :database")
-                                                    .parameter("database", database)
-                                                    .list())
-                                            field.setCaption(messages.formatMessage(getClass(), "workflowfieldcaption"))
-                                            field.setWidthFull()
-                                            return field;
-                                        }
-                        )
-                        .withActions(DialogActions.OK_CANCEL)
-                        .withCloseListener {closeEvent ->
-                            if (closeEvent.closedWith(DialogOutcome.OK)) {
-
-                                // Hvilket flow blev valgt
-                                Workflows workflows = (Workflows) closeEvent.getValue("workflow");
-
-                                def caption = messages.formatMessage(getClass(), "docstartedonflow", workflows.name)
-
-                                Database thisDatabase = databaseService.getDatabase(database)
-
-                                // Start dette dokument på O flow via preprocess "startonflow"
-                                archiveService.StartDocumentOnPostProcess(database,
-                                        keyValueEntity.getValue("ID").toString(), thisDatabase.iseriesPreprocess(), workflows.name)
-                                notifications.create(Notifications.NotificationType.TRAY).withCaption(caption).show()
-
-                            }
-                        }
-                        .show();
-
+                documentsBean.startOnWorkflow(this, databaseParam.getValue(), keyValueEntity)
             }
 
         } catch (RuntimeException ex) {
@@ -828,38 +674,4 @@ class Documents extends Screen {
 
     }
 
-/*    @Subscribe("documentsDataGridFieldinfoBtn")
-    void onDocumentsDataGridFieldinfoBtnClick(Button.ClickEvent event) {
-        try {
-
-            // Hvilket dokument står vi på
-            def keyValueEntity = documentsDataGrid.getSingleSelected()
-
-            // Er der egentlig markeret et dokument
-            if (keyValueEntity) {
-
-                def props = keyValueEntity.metaPropertyValues
-
-                Dialogs.InputDialogBuilder builder = dialogs.createInputDialog(this)
-                        .withCaption(messages.formatMessage(getClass(), "chooseworkflowcaption"))
-                        .withActions(DialogActions.OK_CANCEL)
-
-                props.each { prop ->
-
-                    builder.build().parameters.add(InputParameter.stringParameter(prop.key).withCaption(prop.key).withDefaultValue(prop.value.toString()))
-
-
-                }
-
-                builder.show()
-
-            }
-
-        } catch (RuntimeException ex) {
-
-            // Der skete en fejl - Vis fejlmeldingen
-            notifications.create(Notifications.NotificationType.WARNING).withCaption(ex.getMessage()).show()
-
-        }
-    }*/
 }
