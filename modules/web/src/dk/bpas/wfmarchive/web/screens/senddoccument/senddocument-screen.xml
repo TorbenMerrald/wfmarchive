@@ -5,7 +5,7 @@
     <layout>
         <form id="sendMailForm">
             <column width="250px">
-                <textField id="toField" caption="msg://toField.caption">
+                <textField id="toField" caption="msg://toField.caption" required="true">
                     <validators>
                         <regexp regexp="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}"
                                 message="msg://toField.regexp"/>
@@ -24,7 +24,8 @@
                                 message="msg://toField.regexp"/>
                     </validators>
                 </textField>
-                <textField id="subjectField" caption="msg://subjectField.caption"/>
+                <textField id="subjectField" caption="msg://subjectField.caption" required="true"
+                           requiredMessage="msg://subjectField.requiredMessage"/>
                 <textArea id="bodyField" rowspan="3" caption="msg://bodyField.caption"/>
             </column>
 
@@ -32,9 +33,9 @@
         </form>
 
 
-        <hbox id="editActions" spacing="true" margin="true,false,true,false">
-            <button id="sendMail" caption="msg://sendMail.caption"/>
-            <button id="cancel" caption="msg://cancel.caption"/>
+        <hbox id="editActions" spacing="true" margin="true,false,true,false" align="TOP_RIGHT">
+            <button id="sendMail" caption="msg://sendMail.caption" align="TOP_RIGHT" icon="OK"/>
+            <button id="cancel" caption="msg://cancel.caption" align="TOP_RIGHT" icon="CANCEL"/>
         </hbox>
 
     </layout>
