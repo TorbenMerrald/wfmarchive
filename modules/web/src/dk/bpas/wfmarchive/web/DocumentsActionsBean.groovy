@@ -61,10 +61,12 @@ public class DocumentsActionsBean {
         Document metaData = doc.get("metadata")
         String barcode = metaData.getString("barcode")
 
+        barcode = "SS"
+
         if (barcode) {
 
             def status = workflowStatusService.getWorkflowStatus(database, barcode)
-            // def status = workflowStatusService.getWorkflowStatus("TS2", barcode)
+            // def status = workflowStatusService.getWorkflowStatus("TS2", "3001002000000001281937")
 
             WorkflowstatusScreen workflowstatusScreen = screenBuilders.screen(frame)
 
