@@ -36,8 +36,8 @@ class WorkflowstatusScreen extends Screen {
     void onBeforeShow(BeforeShowEvent event) {
         if (message == "ONWORKFLOW") {
             messageField.value = messages.getMessage(WorkflowstatusScreen.class, "onworkflow")
-            wftasknameField.value = wfTaskName?.replaceAll(~/\[|\]/, '')
-            editorsresolvedField.value = editorsResolved?.replaceAll(~/\[|\]/, '')
+            wftasknameField.value = wfTaskName.toString().replaceAll(~/\[|\]/, '')
+            editorsresolvedField.value = editorsResolved.toString().replaceAll(~/\[|\]/, '')
         } else {
             messageField.value = messages.getMessage(WorkflowstatusScreen.class, "notonworkflow")
         }
