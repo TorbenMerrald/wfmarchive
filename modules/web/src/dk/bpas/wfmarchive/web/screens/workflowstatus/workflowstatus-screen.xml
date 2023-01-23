@@ -8,7 +8,6 @@
         <form>
             <column width="250px">
                 <textArea id="messageField" editable="false" caption="msg://message.caption"/>
-                <textField id="wfstatusField" editable="false" caption="msg://wfstatus.caption" rowspan="3"/>
                 <textField id="wftasknameField" editable="false" caption="msg://wftaskname.caption"/>
                 <textArea id="editorsresolvedField" editable="false" caption="msg://editorsresolved.caption"/>
             </column>

@@ -90,9 +90,9 @@ class WorkflowStatus {
 
                         if (root == null) {
                             this.requeststatus = "true"
-                            this.errordescription = "Not on workflow"
+                            this.errordescription = "NOTONWORKFLOW"
                         } else {
-                            this.errordescription = "On workflow"
+                            this.errordescription = "ONWORKFLOW"
                             this.requeststatus = "true"
                             this.wfTaskName = root?."wfTaskName"
                             this.editorsResolved = root?."editorsResolved"

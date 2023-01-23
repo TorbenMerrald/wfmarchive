@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.web.screens.workflowstatus
 
+import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.gui.components.TextArea
 import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.screen.Screen
@@ -29,14 +30,21 @@ class WorkflowstatusScreen extends Screen {
     TextField<String> wftasknameField
     @Inject
     TextArea<String> messageField
+    @Inject
+    Messages messages
 
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
+        if (message == "ONWORKFLOW") {
+            messageField.value = messages.getMessage(getClass(), "onworkflow")
+        } else {
+            messageField.value = message.getMessage(getClass(), "notonworkflow")
+        }
         messageField.value = message
-        wfstatusField.value = wfStatus
-        wftasknameField.value = wfTaskName
-        editorsresolvedField.value = editorsResolved
+        wfstatusField.value = wfStatus.replaceAll(/[]/, '')
+        wftasknameField.value = wfTaskName.replaceAll(/[]/, '')
+        editorsresolvedField.value = editorsResolved.replaceAll(/[]/, '')
     }
 
 
