@@ -25,8 +25,6 @@ class WorkflowstatusScreen extends Screen {
     @Inject
     TextArea<String> editorsresolvedField
     @Inject
-    TextField<String> wfstatusField
-    @Inject
     TextField<String> wftasknameField
     @Inject
     TextArea<String> messageField
@@ -42,7 +40,6 @@ class WorkflowstatusScreen extends Screen {
             messageField.value = message.getMessage(getClass(), "notonworkflow")
         }
         messageField.value = message
-        wfstatusField.value = wfStatus.replaceAll(/[]/, '')
         wftasknameField.value = wfTaskName.replaceAll(/[]/, '')
         editorsresolvedField.value = editorsResolved.replaceAll(/[]/, '')
     }
