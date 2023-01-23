@@ -60,7 +60,7 @@ public class DocumentsActionsBean {
         // Only interested in the metadata
         Document metaData = doc.get("metadata")
         String barcode = metaData.getString("barcode")
-        
+
 
         if (barcode) {
 
@@ -76,7 +76,7 @@ public class DocumentsActionsBean {
             workflowstatusScreen.setMessage(status.message)
             workflowstatusScreen.setWfStatus(status.wfStatus)
             workflowstatusScreen.setWfTaskName(status.wfTaskName)
-            workflowstatusScreen.setEditorsResolved(status.editorsResolved.toString())
+            workflowstatusScreen.setEditorsResolved(status.editorsResolved)
             workflowstatusScreen.show()
 
 
