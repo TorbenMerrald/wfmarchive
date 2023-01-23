@@ -60,8 +60,7 @@ public class DocumentsActionsBean {
         // Only interested in the metadata
         Document metaData = doc.get("metadata")
         String barcode = metaData.getString("barcode")
-
-        barcode = "SS"
+        
 
         if (barcode) {
 
