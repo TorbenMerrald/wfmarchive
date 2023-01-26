@@ -31,4 +31,5 @@ public interface WorkflowManagerConfig extends Config {
     @Default("Kreditorbilag")
     String getApplicationIdAlias();
 
+    // @Property("workflowmanager.applicationid")
 }
