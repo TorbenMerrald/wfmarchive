@@ -47,6 +47,13 @@ import java.text.DecimalFormat
 // @LoadDataBeforeShow
 class Documents extends Screen {
 
+    @Subscribe
+    void onAfterInit(AfterInitEvent event) {
+        // TODO Er det her den første række skal selectes
+        //    documentsDataGrid.setSelected(documentsDc.getF)
+        //    documentsDataGrid.getItems()
+    }
+
 
     // Used when called in the application
     String tenant
@@ -216,6 +223,8 @@ class Documents extends Screen {
     @Subscribe(id = "documentsDl", target = Target.DATA_LOADER)
     void onDocumentsDlPostLoad(KeyValueCollectionLoader.PostLoadEvent event) {
         try {
+            // TODO Bør denne først sættes når alle data er vist i grid'et
+            // Start med IKKE at selecte nogen række
             documentsDataGrid.setSelected(event.getLoadedEntities().first())
         } catch (RuntimeException re) {
 
