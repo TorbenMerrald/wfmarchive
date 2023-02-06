@@ -179,18 +179,24 @@ public class MongoServiceBean implements MongoService {
 
             MongoDatabase mongoDatabase
 
-
-            if (!mongoConfig.mongoReadOnlyUri.equalsIgnoreCase("")) {
-                // If a readonly connection has been configured, then use this connection string -
-                mongoDatabase = getMongoClientReadOnlyFrom().getDatabase(database)
-            } else {
-                // Use normal connection string
-                mongoDatabase = getMongoClientFrom().getDatabase(database)
-            }
+            // Use normal connection string
+            mongoDatabase = getMongoClientFrom().getDatabase(database)
 
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
+            // Find the file in the database using the normal connection string
             Document doc = (Document) mongoCollection.find(eq("_id", new ObjectId(id))).first()
+
+            if (!doc) {
+
+                // If the file is not found, then try to find it using the readonly connection string
+                mongoDatabase = getMongoClientReadOnlyFrom().getDatabase(database)
+                mongoCollection = mongoDatabase.getCollection("fs.files")
+
+                // Find the file in the database using the online archive connection string
+                doc = (Document) mongoCollection.find(eq("_id", new ObjectId(id))).first()
+
+            }
 
             String extension = FilenameUtils.getExtension(doc.getString("filename"))
 
