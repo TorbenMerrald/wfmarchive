@@ -10,15 +10,16 @@ import com.haulmont.cuba.core.global.GlobalConfig
 import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.app.TrustedClientService
 import com.mongodb.BasicDBObject
+import com.mongodb.MongoCommandException
 import com.mongodb.MongoGridFSException
 import com.mongodb.client.*
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.model.IndexOptions
+import com.mongodb.client.model.Indexes
 
 // import com.mongodb.MongoClientURI
 
-import com.mongodb.client.model.Indexes
 import com.mongodb.client.model.Updates
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.Database
@@ -256,10 +257,20 @@ public class MongoServiceBean implements MongoService {
         // Create the index if it does not exist
 
         log.info("Deleting index for: ${database}")
-        mongoDatabase.getCollection("fs.files").dropIndex("maps")
+        try {
+            mongoDatabase.getCollection("fs.files").dropIndex("maps")
+        } catch (MongoCommandException ex) {
+            log.info("Index does not exist for: ${database}")
+        }
+
 
         log.info("Creating index for: ${database}")
-        mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps"), Indexes.descending("metadata.sortdate"), Indexes.descending("uploadDate")), indexOptions)
+        try {
+            mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps.name"), Indexes.ascending("maps.org"), Indexes.ascending("maps.key"), Indexes.descending("metadata.sortdate"), Indexes.descending("uploadDate")), indexOptions)
+        } catch (MongoCommandException ex) {
+            log.info("Index already exists for: ${database}")
+        }
+
 
     }
 
@@ -351,6 +362,10 @@ public class MongoServiceBean implements MongoService {
                 foldersRoot.append(entry.key.toString(), regex)
             }
 
+
+            // find using projection in maps field
+
+
             // Opbygning af søgekriteriet for folderne
             jsonFilter.each {entry ->
                 if (entry.key.toString().contains(getFOLDERSFIELDDOT())) {
@@ -363,7 +378,7 @@ public class MongoServiceBean implements MongoService {
 
             foldersRoot.append(getFOLDERSFIELD(), folderKeysQuery)
 
-            log.debug(foldersRoot.toMapString())
+            log.info(foldersRoot.toMapString())
 
             MongoCursor<Document> iterator
             if (sortOrderEnum == SortOrderEnum.DESCENDING) {
