@@ -17,13 +17,13 @@ import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.model.IndexOptions
 import com.mongodb.client.model.Indexes
-
-// import com.mongodb.MongoClientURI
-
 import com.mongodb.client.model.Updates
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.FolderTypeFields
+
+// import com.mongodb.MongoClientURI
+
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.SortOrderEnum
 import dk.bpas.wfmarchive.pojos.Field
@@ -343,7 +343,7 @@ public class MongoServiceBean implements MongoService {
         }
     }
 
-    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter, int start, int pageSize, SortOrderEnum sortOrderEnum) {
+    def getMongoDataPage(String database, LinkedHashMap mapsFilter, LinkedHashMap searchFilter, int start, int pageSize, SortOrderEnum sortOrderEnum) {
         def mongoDocuments = []
 
         try {
@@ -363,20 +363,26 @@ public class MongoServiceBean implements MongoService {
             }
 
 
-            // find using projection in maps field
+            if (mapsFilter) {
 
+                folderKeysQuery.append("maps", new Document().append("$elemMatch", new Document()))
 
-            // Opbygning af søgekriteriet for folderne
-            jsonFilter.each {entry ->
-                if (entry.key.toString().contains(getFOLDERSFIELDDOT())) {
-                    folderKeysQuery.append(entry.key.toString().replace(getFOLDERSFIELDDOT(), ''), entry.value)
-                } else {
-                    // Alle andre parametre opfattes som søgekriterier
-                    foldersRoot.append(entry.key.toString(), entry.value)
+                // Opbygning af søgekriteriet for folderne
+                mapsFilter.each {entry ->
+                    if (entry.key.toString().contains(getFOLDERSFIELDDOT())) {
+                        folderKeysQuery.append(entry.key.toString().replace(getFOLDERSFIELDDOT(), ''), entry.value)
+                    } else {
+                        // Alle andre parametre opfattes som søgekriterier
+                        foldersRoot.append(entry.key.toString(), entry.value)
+                    }
                 }
+
+                log.info(folderKeysQuery.toMapString())
+
+                foldersRoot.append(getFOLDERSFIELD(), folderKeysQuery)
+
             }
 
-            foldersRoot.append(getFOLDERSFIELD(), folderKeysQuery)
 
             log.info(foldersRoot.toMapString())
 
