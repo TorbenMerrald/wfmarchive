@@ -309,7 +309,7 @@ public class MongoServiceBean implements MongoService {
 
     }
 
-    def getMongoDataCount(String database, LinkedHashMap jsonFilter) {
+    def getMongoDataCount(String database, LinkedHashMap mapsFilter) {
 
         try {
 
@@ -320,19 +320,24 @@ public class MongoServiceBean implements MongoService {
             Document foldersRoot = new Document()
             Document folderKeysQuery = new Document()
 
-            // Opbygning af søgekriteriet for folderne
-            jsonFilter.each {entry ->
-                if (entry.key.toString().contains(getFOLDERSFIELDDOT())) {
-                    folderKeysQuery.append(entry.key.toString().replace(getFOLDERSFIELDDOT(), ''), entry.value)
-                } else {
-                    // Alle andre parametre opfattes som søgekriterier
-                    foldersRoot.append(entry.key.toString(), entry.value)
+            if (mapsFilter) {
+
+                // Opbygning af søgekriteriet for folderne
+                mapsFilter.each {entry ->
+                    if (entry.key.toString().contains(getFOLDERSFIELDDOT())) {
+                        folderKeysQuery.append(entry.key.toString().replace(getFOLDERSFIELDDOT(), ''), entry.value)
+                    } else {
+                        // Alle andre parametre opfattes som søgekriterier
+                        foldersRoot.append(entry.key.toString(), entry.value)
+                    }
                 }
+
+                log.info(folderKeysQuery.toMapString())
+                foldersRoot.append(getFOLDERSFIELD(), new Document().append('$elemMatch', folderKeysQuery))
             }
 
-            foldersRoot.append(getFOLDERSFIELD(), folderKeysQuery)
 
-            log.debug(foldersRoot.toMapString())
+            log.info(foldersRoot.toMapString())
 
             return mongoCollection.countDocuments(foldersRoot)
 
