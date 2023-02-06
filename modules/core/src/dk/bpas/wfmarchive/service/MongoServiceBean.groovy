@@ -202,21 +202,11 @@ public class MongoServiceBean implements MongoService {
             } catch (RuntimeException ex) {
 
                 log.info("Now trying to retrieve the file from online archive: database: ${database} - id: ${id}")
-                
+
                 // If the file is not found, then try to find it using the readonly connection string
                 mongoDatabase = getMongoClientReadOnlyFrom().getDatabase(database)
-                mongoCollection = mongoDatabase.getCollection("fs.files")
-
-                // Find the file in the database using the online archive connection string
-                doc = (Document) mongoCollection.find(eq("_id", new ObjectId(id))).first()
-
-                extension = FilenameUtils.getExtension(doc.getString("filename"))
 
                 gridFSBucket = GridFSBuckets.create(mongoDatabase)
-
-                tempFile = File.createTempFile("file-", "." + extension, new File(globalConfig.tempDir))
-
-                log.debug(tempFile.toString())
 
                 fos = new FileOutputStream(tempFile)
                 gridFSBucket.downloadToStream(new ObjectId(id), fos)
