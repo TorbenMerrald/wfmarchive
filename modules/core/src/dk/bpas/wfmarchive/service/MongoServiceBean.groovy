@@ -365,7 +365,7 @@ public class MongoServiceBean implements MongoService {
 
             if (mapsFilter) {
 
-                folderKeysQuery.append("maps", new Document().append("$elemMatch", new Document()))
+                folderKeysQuery.append("maps", new Document().append('$elemMatch', new Document()))
 
                 // Opbygning af søgekriteriet for folderne
                 mapsFilter.each {entry ->
