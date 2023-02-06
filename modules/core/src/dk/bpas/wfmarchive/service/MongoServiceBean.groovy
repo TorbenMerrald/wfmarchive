@@ -358,14 +358,12 @@ public class MongoServiceBean implements MongoService {
             // Hvis søgefilteret har en værdi, så tilføj til filteret
             searchFilter.each {entry ->
                 // Alle andre parametre opfattes som søgekriterier
-                Pattern regex = Pattern.compile(entry.value, Pattern.CASE_INSENSITIVE);
+                Pattern regex = Pattern.compile(entry.value as String, Pattern.CASE_INSENSITIVE);
                 foldersRoot.append(entry.key.toString(), regex)
             }
 
 
             if (mapsFilter) {
-
-                folderKeysQuery.append("maps", new Document().append('$elemMatch', new Document()))
 
                 // Opbygning af søgekriteriet for folderne
                 mapsFilter.each {entry ->
@@ -379,7 +377,7 @@ public class MongoServiceBean implements MongoService {
 
                 log.info(folderKeysQuery.toMapString())
 
-                foldersRoot.append(getFOLDERSFIELD(), folderKeysQuery)
+                foldersRoot.append(getFOLDERSFIELD(), new Document().append('$elemMatch', folderKeysQuery))
 
             }
 
