@@ -10,6 +10,7 @@ import com.haulmont.cuba.core.global.GlobalConfig
 import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.app.TrustedClientService
 import com.mongodb.BasicDBObject
+import com.mongodb.MongoGridFSException
 import com.mongodb.client.*
 import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
@@ -199,7 +200,7 @@ public class MongoServiceBean implements MongoService {
 
             try {
                 gridFSBucket.downloadToStream(new ObjectId(id), fos)
-            } catch (RuntimeException ex) {
+            } catch (MongoGridFSException ex) {
 
                 log.info("Now trying to retrieve the file from online archive: database: ${database} - id: ${id}")
 
