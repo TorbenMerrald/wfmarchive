@@ -98,17 +98,17 @@ public class ArchiveServiceBean implements ArchiveService {
     def AddDocument(String tenant, String archive, DocumentType docType, File file, String fileName, String contentType, Document metadata) {
 
 
-        AddDocument(tenant, mongoService.getMongoDatabase(archive) as MongoDatabase, docType as DocumentType, new FileInputStream(file), fileName, contentType, metadata)
+        AddDocument(tenant, mongoService.getMongoDatabase(archive) as MongoDatabase, docType as DocumentType, new FileInputStream(file), fileName, contentType, metadata, true)
 
     }
 
     @Override
     def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType) {
-        AddDocument(tenant, database, documentType, fileInputStream, fileName, contentType, new Document())
+        AddDocument(tenant, database, documentType, fileInputStream, fileName, contentType, new Document(), true)
     }
 
     @Override
-    def AddDocument(String tenant, MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData) {
+    def AddDocument(String tenant, MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData, Boolean startOnProcess) {
 
         ObjectId fileId
 
@@ -156,7 +156,7 @@ public class ArchiveServiceBean implements ArchiveService {
             UpdateFolder(tenant, mongoDatabase.name, documentTypeInstance, fsFilesCollection, fileId)
             log.info("Finished update folder")
             // See if there is any Post Processing involved
-            if (documentTypeInstance.postprocessing) {
+            if (startOnProcess && documentTypeInstance.postprocessing) {
 
                 try {
 
