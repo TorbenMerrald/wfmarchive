@@ -380,6 +380,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                     // Now update the status, so that we know that the there has been an error when converting this document
                     String errorMessage = ex.getMessage()?.take(256)
+                    errorMessage = errorMessage.replace("'", "#")
                     String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE = '" + errorMessage + "' WHERE ID = ${row.ID}"
                     log.info(updateSql)
                     sql.execute(updateSql)
