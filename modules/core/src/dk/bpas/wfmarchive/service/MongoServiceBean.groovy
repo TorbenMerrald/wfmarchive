@@ -247,12 +247,17 @@ public class MongoServiceBean implements MongoService {
 
         MongoDatabase mongoDatabase = getMongoDatabase(database)
 
-        IndexOptions indexOptions = new IndexOptions()
+        IndexOptions indexMapsOptions = new IndexOptions()
+        IndexOptions indexSortDateOptions = new IndexOptions()
 
         // Name of the index
-        indexOptions.name("maps")
+        indexMapsOptions.name("maps")
         // Create the index in the background to prevent blocking operations
-        indexOptions.background(true)
+        indexMapsOptions.background(true)
+
+        indexSortDateOptions.name("sortdate")
+        indexSortDateOptions.background(true)
+
 
         // Create the index if it does not exist
 
@@ -266,11 +271,22 @@ public class MongoServiceBean implements MongoService {
 
         log.info("Creating index for: ${database}")
         try {
-            mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps.name"), Indexes.ascending("maps.org"), Indexes.ascending("maps.key"), Indexes.descending("metadata.sortdate"), Indexes.descending("uploadDate")), indexOptions)
+            mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps.name"), Indexes.ascending("maps.org"), Indexes.ascending("maps.key"), Indexes.descending("metadata.sortdate"), Indexes.descending("uploadDate")), indexMapsOptions)
         } catch (MongoCommandException ex) {
             log.info("Index already exists for: ${database}")
         }
 
+        try {
+            mongoDatabase.getCollection("fs.chunks").dropIndex("sortdate")
+        } catch (MongoCommandException ex) {
+            log.info("Index sortdate does not exist for: ${database}")
+        }
+
+        try {
+            mongoDatabase.getCollection("fs.chunks").createIndex(Indexes.ascending("sortdate"), indexSortDateOptions)
+        } catch (MongoCommandException ex) {
+            log.info("Index already exists for: ${database}")
+        }
 
     }
 
