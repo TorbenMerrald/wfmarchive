@@ -225,7 +225,7 @@ class Documents extends Screen {
         try {
             // TODO Bør denne først sættes når alle data er vist i grid'et
             // Start med IKKE at selecte nogen række
-            documentsDataGrid.setSelected(event.getLoadedEntities().first())
+            // documentsDataGrid.setSelected(event.getLoadedEntities().first())
         } catch (RuntimeException re) {
 
         }
@@ -435,6 +435,12 @@ class Documents extends Screen {
             }
 
             documentsDl.load() //  fillGridWithData("", sortField)
+
+            // Select the first row in the grid, but wait until the screen has actually loaded
+            Iterator<KeyValueEntity> iterator = documentsDc.getItems().iterator()
+            if (iterator.hasNext()) {
+                documentsDataGrid.setSelected(iterator.next())
+            }
 
 
         } catch (RuntimeException ex) {
