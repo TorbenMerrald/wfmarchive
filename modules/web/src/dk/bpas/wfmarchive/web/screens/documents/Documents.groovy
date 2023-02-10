@@ -8,6 +8,9 @@ import com.haulmont.cuba.core.global.*
 import com.haulmont.cuba.gui.*
 import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.components.actions.BaseAction
+import com.haulmont.cuba.gui.executors.BackgroundTask
+import com.haulmont.cuba.gui.executors.BackgroundWorker
+import com.haulmont.cuba.gui.executors.TaskLifeCycle
 import com.haulmont.cuba.gui.export.ByteArrayDataProvider
 import com.haulmont.cuba.gui.export.ExportDisplay
 import com.haulmont.cuba.gui.export.ExportFormat
@@ -46,6 +49,7 @@ import java.text.DecimalFormat
 // LoadDataBeforeShow giver en nullpointer fejl - Derfor disabled indtil videre
 // @LoadDataBeforeShow
 class Documents extends Screen {
+
 
     @Subscribe
     void onAfterInit(AfterInitEvent event) {
@@ -158,6 +162,8 @@ class Documents extends Screen {
     WorkflowStatusService workflowStatusService
     @Inject
     DocumentsActionsBean documentsBean
+    @Inject
+    BackgroundWorker backgroundWorker
 
 
 /**
@@ -223,11 +229,81 @@ class Documents extends Screen {
     @Subscribe(id = "documentsDl", target = Target.DATA_LOADER)
     void onDocumentsDlPostLoad(KeyValueCollectionLoader.PostLoadEvent event) {
         try {
-            // TODO Bør denne først sættes når alle data er vist i grid'et
-            // Start med IKKE at selecte nogen række
-            // documentsDataGrid.setSelected(event.getLoadedEntities().first())
+            documentsDataGrid.setSelected(event.getLoadedEntities().first())
         } catch (RuntimeException re) {
 
+        }
+    }
+
+    protected class LoadPDFTask extends BackgroundTask<Integer, Void> {
+
+        KeyValueEntity keyValueEntity
+
+        public LoadPDFTask(long timeout, Screen screen, KeyValueEntity currentkeyValueEntity) {
+            super(timeout, screen);
+            this.keyValueEntity = currentkeyValueEntity
+        }
+
+        @Override
+        public Void run(TaskLifeCycle<Integer> taskLifeCycle) throws Exception {
+
+
+            KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+
+
+            if (keyValueEntity) {
+
+                String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+
+                File oFile = new File(tempFile)
+
+
+                if (tempFile.toUpperCase().contains(".PDF")) {
+
+                    // Modificeret da der var en fejl i CUBA standard
+                    StreamResource resource = new MyStreamResource();
+
+                    // Write to screen
+                    resource.setStreamSupplier() {->
+                        new FileInputStream(oFile)
+                    }
+
+                    resource.setFileName(oFile.getName())
+
+                    image.setVisible(true)
+                    downloadFile.setVisible(false)
+                    image.setSource(resource)
+
+                } else {
+
+                    image.setVisible(false)
+                    downloadFile.setVisible(true)
+
+                }
+
+
+            }
+
+            return null
+
+        }
+
+        @Override
+        public void canceled() {
+            // Do something in UI thread if the task is canceled
+        }
+
+        @Override
+        public void progress(List<Integer> changes) {
+            // Show current progress in UI thread
+        }
+
+        @Override
+        public void done(Void result) {
+            // Update UI
+            notifications.create()
+                    .withCaption("PDF loaded: ")
+                    .show();
         }
     }
 
@@ -436,11 +512,11 @@ class Documents extends Screen {
 
             documentsDl.load() //  fillGridWithData("", sortField)
 
-            // Select the first row in the grid, but wait until the screen has actually loaded
-            Iterator<KeyValueEntity> iterator = documentsDc.getItems().iterator()
-            if (iterator.hasNext()) {
-                documentsDataGrid.setSelected(iterator.next())
-            }
+            /*   // Select the first row in the grid, but wait until the screen has actually loaded
+               Iterator<KeyValueEntity> iterator = documentsDc.getItems().iterator()
+               if (iterator.hasNext()) {
+                   documentsDataGrid.setSelected(iterator.next())
+               }*/
 
 
         } catch (RuntimeException ex) {
@@ -455,41 +531,43 @@ class Documents extends Screen {
     @Subscribe("documentsDataGrid")
     void onDocumentsDataGridSelection(DataGrid.SelectionEvent event) {
 
-        KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+        new LoadPDFTask(10, this, (KeyValueEntity) documentsDataGrid.getSingleSelected())
+
+        /*    KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
 
 
-        if (keyValueEntity) {
+            if (keyValueEntity) {
 
-            String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+                String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
 
-            File oFile = new File(tempFile)
+                File oFile = new File(tempFile)
 
 
-            if (tempFile.toUpperCase().contains(".PDF")) {
+                if (tempFile.toUpperCase().contains(".PDF")) {
 
-                // Modificeret da der var en fejl i CUBA standard
-                StreamResource resource = new MyStreamResource();
+                    // Modificeret da der var en fejl i CUBA standard
+                    StreamResource resource = new MyStreamResource();
 
-                // Write to screen
-                resource.setStreamSupplier() {->
-                    new FileInputStream(oFile)
+                    // Write to screen
+                    resource.setStreamSupplier() {->
+                        new FileInputStream(oFile)
+                    }
+
+                    resource.setFileName(oFile.getName())
+
+                    image.setVisible(true)
+                    downloadFile.setVisible(false)
+                    image.setSource(resource)
+
+                } else {
+
+                    image.setVisible(false)
+                    downloadFile.setVisible(true)
+
                 }
 
-                resource.setFileName(oFile.getName())
 
-                image.setVisible(true)
-                downloadFile.setVisible(false)
-                image.setSource(resource)
-
-            } else {
-
-                image.setVisible(false)
-                downloadFile.setVisible(true)
-
-            }
-
-
-        }
+            }*/
 
 
     }
