@@ -8,7 +8,7 @@
         <file>${logDir}/app.log</file>
 
         <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
-            <level>DEBUG</level>
+            <level>INFO</level>
         </filter>
 
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
@@ -62,11 +62,11 @@
     <logger name="org.springframework.cache" level="trace"/>
 
     <logger name="org.flowable" level="WARN"/>
-    <logger name="org.mongodb" level="DEBUG"/>
+    <logger name="org.mongodb" level="INFO"/>
 
     <logger name="eclipselink" level="WARN"/>
 
-    <logger name="eclipselink.sql" level="DEBUG"/>
+    <logger name="eclipselink.sql" level="INFO"/>
 
     <logger name="org.springframework" level="WARN"/>
 

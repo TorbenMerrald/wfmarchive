@@ -9,7 +9,7 @@ import com.haulmont.cuba.gui.*
 import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.executors.BackgroundTask
-import com.haulmont.cuba.gui.executors.BackgroundWorker
+import com.haulmont.cuba.gui.executors.BackgroundTaskWrapper
 import com.haulmont.cuba.gui.executors.TaskLifeCycle
 import com.haulmont.cuba.gui.export.ByteArrayDataProvider
 import com.haulmont.cuba.gui.export.ExportDisplay
@@ -42,6 +42,7 @@ import org.slf4j.Logger
 import javax.inject.Inject
 import javax.inject.Named
 import java.text.DecimalFormat
+import java.util.concurrent.TimeUnit
 
 @Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
@@ -162,8 +163,8 @@ class Documents extends Screen {
     WorkflowStatusService workflowStatusService
     @Inject
     DocumentsActionsBean documentsBean
-    @Inject
-    BackgroundWorker backgroundWorker
+
+    BackgroundTaskWrapper<Integer, String> refreshTaskWrapper = new BackgroundTaskWrapper<>();
 
 
 /**
@@ -239,18 +240,22 @@ class Documents extends Screen {
 
         KeyValueEntity keyValueEntity
 
-        public LoadPDFTask(long timeout, Screen screen, KeyValueEntity currentkeyValueEntity) {
-            super(timeout, screen);
+        public LoadPDFTask(KeyValueEntity currentkeyValueEntity) {
+            super(15, TimeUnit.SECONDS, Documents.this);
             this.keyValueEntity = currentkeyValueEntity
         }
 
         @Override
-        public String run(TaskLifeCycle<Integer> taskLifeCycle) throws Exception {
+        String run(TaskLifeCycle<Integer> taskLifeCycle) throws Exception {
+
+            log.info("run")
 
             KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
 
             if (keyValueEntity) {
+                log.info("Getting file from mongo")
                 String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+                log.info("File retrieved from mongo: ${tempFile}")
                 return tempFile
             } else {
                 return null
@@ -260,6 +265,7 @@ class Documents extends Screen {
 
         @Override
         public void canceled() {
+            log.info("canceled")
             // Do something in UI thread if the task is canceled
         }
 
@@ -272,10 +278,14 @@ class Documents extends Screen {
         public void done(String tempFile) {
             // Update UI
 
+            log.info(tempFile)
+
             if (tempFile) {
                 File oFile = new File(tempFile)
 
                 if (tempFile.toUpperCase().contains(".PDF")) {
+
+                    log.info("Updating screen with PDF")
 
                     // Modificeret da der var en fejl i CUBA standard
                     StreamResource resource = new MyStreamResource();
@@ -527,7 +537,9 @@ class Documents extends Screen {
     @Subscribe("documentsDataGrid")
     void onDocumentsDataGridSelection(DataGrid.SelectionEvent event) {
 
-        new LoadPDFTask(10, this, (KeyValueEntity) documentsDataGrid.getSingleSelected())
+        log.info("new load task")
+        refreshTaskWrapper.restart(new LoadPDFTask((KeyValueEntity) documentsDataGrid.getSingleSelected()))
+
 
         /*    KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
 
