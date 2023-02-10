@@ -235,7 +235,7 @@ class Documents extends Screen {
         }
     }
 
-    protected class LoadPDFTask extends BackgroundTask<Integer, Void> {
+    protected class LoadPDFTask extends BackgroundTask<Integer, String> {
 
         KeyValueEntity keyValueEntity
 
@@ -245,18 +245,35 @@ class Documents extends Screen {
         }
 
         @Override
-        public Void run(TaskLifeCycle<Integer> taskLifeCycle) throws Exception {
-
+        public String run(TaskLifeCycle<Integer> taskLifeCycle) throws Exception {
 
             KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
 
-
             if (keyValueEntity) {
-
                 String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+                return tempFile
+            } else {
+                return null
+            }
 
+        }
+
+        @Override
+        public void canceled() {
+            // Do something in UI thread if the task is canceled
+        }
+
+        @Override
+        public void progress(List<Integer> changes) {
+            // Show current progress in UI thread
+        }
+
+        @Override
+        public void done(String tempFile) {
+            // Update UI
+
+            if (tempFile) {
                 File oFile = new File(tempFile)
-
 
                 if (tempFile.toUpperCase().contains(".PDF")) {
 
@@ -280,30 +297,9 @@ class Documents extends Screen {
                     downloadFile.setVisible(true)
 
                 }
-
-
             }
 
-            return null
 
-        }
-
-        @Override
-        public void canceled() {
-            // Do something in UI thread if the task is canceled
-        }
-
-        @Override
-        public void progress(List<Integer> changes) {
-            // Show current progress in UI thread
-        }
-
-        @Override
-        public void done(Void result) {
-            // Update UI
-            notifications.create()
-                    .withCaption("PDF loaded: ")
-                    .show();
         }
     }
 
