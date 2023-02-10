@@ -29,6 +29,7 @@ import javax.inject.Inject;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -127,25 +128,49 @@ class DocumentsRestController {
     }
 
 
-    @GetMapping(value = "/{tenant}/{archive}/{guid}")
+    @GetMapping(value = "/{tenant}/{archive}/{documentid}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     @ResponseBody
     @ApiOperation("Retrieve a specific document - remember to set access_token in querystring")
     public ResponseEntity<InputStreamResource> getdocument(
             @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
             @ApiParam(value = "Archive from where to retrieve the document", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
-            @ApiParam(value = "GUID of the document", name = "guid", type = "String", required = true, example = "c4203308-31c0-43b2-9bbc-a76f75336d43") @PathVariable("guid") String guid,
+            @ApiParam(value = "Document ID of the document", name = "documentid", type = "String", required = true, example = "62a83a7a65cb030b2903e75d") @PathVariable("documentid") String documentid,
             @ApiParam(value = "access_token received from authentication", name = "access_token", type = "String", required = false, example = "OuvkEvkTBE9Exqcsp3c-NDYZkSo") @RequestParam(required = false) String access_token) throws IOException {
 
         restCachedService.isTenantValid(tenant);
         restCachedService.isArchiveValid(tenant, archive);
 
-        String tempfileString = mongoService.getTempFilePathFromMongo(archive, guid).toString();
+        String tempfileString = mongoService.getTempFilePathFromMongo(archive, documentid).toString();
         File tempfile = new File(tempfileString);
 
         Tika tika = new Tika();
         String contentType = tika.detect(tempfileString);
 
         return ResponseEntity.ok().contentType(MediaType.valueOf(contentType)).body(new InputStreamResource(Files.newInputStream(tempfile.toPath())));
+
+    }
+
+
+    @DeleteMapping(value = "/{tenant}/{archive}/{documentid}")
+    @ResponseBody
+    @ApiOperation("Delete a specific document - remember to set access_token in querystring")
+    public Map<String, Boolean> deletedocument(
+            @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
+            @ApiParam(value = "Archive from where to retrieve the document", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "Document ID of the document", name = "documentid", type = "String", required = true, example = "62a83a7a65cb030b2903e75d") @PathVariable("documentid") String documentid,
+            @ApiParam(value = "access_token received from authentication", name = "access_token", type = "String", required = false, example = "OuvkEvkTBE9Exqcsp3c-NDYZkSo") @RequestParam(required = false) String access_token) throws IOException {
+
+        restCachedService.isTenantValid(tenant);
+        restCachedService.isArchiveValid(tenant, archive);
+
+        String tempfileString = mongoService.getTempFilePathFromMongo(archive, documentid).toString();
+        File tempfile = new File(tempfileString);
+
+        Tika tika = new Tika();
+        String contentType = tika.detect(tempfileString);
+
+        return null;
+        // return ["deleted": true];
 
     }
 
