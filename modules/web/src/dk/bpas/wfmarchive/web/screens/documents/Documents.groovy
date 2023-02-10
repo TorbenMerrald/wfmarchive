@@ -252,9 +252,15 @@ class Documents extends Screen {
 
             KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
 
+            if (taskLifeCycle.isCancelled()) {
+                log.info("run - was cancelled")
+                return null
+            }
+
             if (keyValueEntity) {
                 log.info("Getting file from mongo")
                 String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+                taskLifeCycle.publish(1)
                 log.info("File retrieved from mongo: ${tempFile}")
                 return tempFile
             } else {
@@ -290,6 +296,8 @@ class Documents extends Screen {
                     // Modificeret da der var en fejl i CUBA standard
                     StreamResource resource = new MyStreamResource();
 
+                    resource.setBufferSize(1024)
+
                     // Write to screen
                     resource.setStreamSupplier() {->
                         new FileInputStream(oFile)
@@ -299,7 +307,9 @@ class Documents extends Screen {
 
                     image.setVisible(true)
                     downloadFile.setVisible(false)
+
                     image.setSource(resource)
+
 
                 } else {
 
