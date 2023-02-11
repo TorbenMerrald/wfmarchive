@@ -8,9 +8,6 @@ import com.haulmont.cuba.core.global.*
 import com.haulmont.cuba.gui.*
 import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.components.actions.BaseAction
-import com.haulmont.cuba.gui.executors.BackgroundTask
-import com.haulmont.cuba.gui.executors.BackgroundTaskWrapper
-import com.haulmont.cuba.gui.executors.TaskLifeCycle
 import com.haulmont.cuba.gui.export.ByteArrayDataProvider
 import com.haulmont.cuba.gui.export.ExportDisplay
 import com.haulmont.cuba.gui.export.ExportFormat
@@ -24,7 +21,6 @@ import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import com.haulmont.cuba.web.gui.components.renderers.WebHtmlRenderer
-import com.haulmont.cuba.web.widgets.CubaBrowserFrame
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
@@ -43,7 +39,6 @@ import org.slf4j.Logger
 import javax.inject.Inject
 import javax.inject.Named
 import java.text.DecimalFormat
-import java.util.concurrent.TimeUnit
 
 @Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
@@ -52,11 +47,6 @@ import java.util.concurrent.TimeUnit
 // @LoadDataBeforeShow
 class Documents extends Screen {
 
-    @Subscribe("image")
-    void onImageSourceChange(ResourceView.SourceChangeEvent event) {
-        log.info("image was changed - marking as dirty")
-        // image.unwrap(CubaBrowserFrame.class).markAsDirty()
-    }
 
     // Used when called in the application
     String tenant
@@ -162,8 +152,6 @@ class Documents extends Screen {
     @Inject
     DocumentsActionsBean documentsBean
 
-    BackgroundTaskWrapper<Integer, String> refreshTaskWrapper = new BackgroundTaskWrapper<>();
-
 
 /**
  * @return screen settings
@@ -234,108 +222,6 @@ class Documents extends Screen {
         }
     }
 
-    protected class LoadPDFTask extends BackgroundTask<Integer, String> {
-
-        KeyValueEntity keyValueEntity
-
-        public LoadPDFTask(KeyValueEntity currentkeyValueEntity) {
-            super(15, TimeUnit.SECONDS, Documents.this);
-            this.keyValueEntity = currentkeyValueEntity
-        }
-
-        @Override
-        String run(TaskLifeCycle<Integer> taskLifeCycle) throws Exception {
-
-            log.info("run")
-
-            // KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
-
-            if (taskLifeCycle.isCancelled()) {
-                log.info("run - was cancelled")
-                return null
-            }
-
-            if (keyValueEntity) {
-                log.info("Getting file from mongo")
-                String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
-                taskLifeCycle.publish(1)
-                log.info("File retrieved from mongo: ${tempFile}")
-                return tempFile
-            } else {
-                return null
-            }
-
-        }
-
-        @Override
-        public void canceled() {
-            log.info("canceled")
-            // Do something in UI thread if the task is canceled
-        }
-
-        @Override
-        public void progress(List<Integer> changes) {
-            // Show current progress in UI thread
-            log.info("progress")
-        }
-
-        @Override
-        public boolean handleTimeoutException() {
-            log.info("handleTimeoutException")
-            return true;
-        }
-
-        @Override
-        public boolean handleException(Exception ex) {
-            log.info("Exception", ex);
-            return true;
-        }
-
-        @Override
-        public void done(String tempFile) {
-            // Update UI
-
-            log.info(tempFile)
-
-            if (tempFile) {
-                File oFile = new File(tempFile)
-
-                if (tempFile.toUpperCase().contains(".PDF")) {
-
-                    log.info("Updating screen with PDF")
-
-                    // Modificeret da der var en fejl i CUBA standard
-                    StreamResource resource = new MyStreamResource();
-
-                    resource.setBufferSize(1024)
-
-                    // Write to screen
-                    resource.setStreamSupplier() {->
-                        new FileInputStream(oFile)
-                    }
-
-                    resource.setFileName(oFile.getName())
-
-                    //   image.setVisible(true)
-                    //   downloadFile.setVisible(false)
-
-                    image.setSource(resource)
-
-
-                } else {
-
-                    //  image.setVisible(false)
-                    //  downloadFile.setVisible(true)
-
-                }
-            }
-
-            image.unwrap(CubaBrowserFrame.class).markAsDirty()
-
-
-        }
-    }
-
     @Subscribe("fieldPicker")
     void onFieldPickerValueChange(HasValue.ValueChangeEvent event) {
 
@@ -370,6 +256,15 @@ class Documents extends Screen {
     private Object documentsDataGridIconColumnGenerator(DataGrid.ColumnGeneratorEvent event) {
         return CubaIcon.valueOf(event.getItem().getValue("icon"))
     }
+
+/*
+    @Install(to = "rendererEntitiesTable.iconRenderer", subject = "columnGenerator")
+    private Object rendererEntitiesTableIconRendererColumnGenerator(DataGrid.ColumnGeneratorEvent<RendererEntity> event) {
+        return CubaIcon.valueOf("AMAZON");
+    }
+
+*/
+
 
     @Subscribe
     void onUrlParamsChanged(UrlParamsChangedEvent event) {
@@ -532,12 +427,6 @@ class Documents extends Screen {
 
             documentsDl.load() //  fillGridWithData("", sortField)
 
-            /*   // Select the first row in the grid, but wait until the screen has actually loaded
-               Iterator<KeyValueEntity> iterator = documentsDc.getItems().iterator()
-               if (iterator.hasNext()) {
-                   documentsDataGrid.setSelected(iterator.next())
-               }*/
-
 
         } catch (RuntimeException ex) {
 
@@ -551,11 +440,45 @@ class Documents extends Screen {
     @Subscribe("documentsDataGrid")
     void onDocumentsDataGridSelection(DataGrid.SelectionEvent event) {
 
-        log.info("Creating new async PDF load task")
-        //   image.reset()
-        //   image.unwrap(CubaBrowserFrame.class).markAsDirty()
-        image.setAlternateText("Loading PDF...")
-        refreshTaskWrapper.restart(new LoadPDFTask((KeyValueEntity) documentsDataGrid.getSingleSelected()))
+        KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+
+
+        if (keyValueEntity) {
+
+            image.reset()
+            image.setAlternateText("Retrieving document ...")
+
+            String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+
+            File oFile = new File(tempFile)
+
+
+            if (tempFile.toUpperCase().contains(".PDF")) {
+
+                // Modificeret da der var en fejl i CUBA standard
+                StreamResource resource = new MyStreamResource();
+
+                // Write to screen
+                resource.setStreamSupplier() {->
+                    new FileInputStream(oFile)
+                }
+
+                resource.setFileName(oFile.getName())
+
+                image.setVisible(true)
+                downloadFile.setVisible(false)
+                image.setSource(resource)
+
+            } else {
+
+                image.setVisible(false)
+                downloadFile.setVisible(true)
+
+            }
+
+
+        }
+
 
     }
 
@@ -707,6 +630,9 @@ class Documents extends Screen {
                 keyValueEntityList.add(entity)
 
             }
+
+            image.reset()
+            image.setAlternateText("Loading image ...")
 
             return keyValueEntityList
 // return []
