@@ -24,6 +24,7 @@ import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import com.haulmont.cuba.web.gui.components.renderers.WebHtmlRenderer
+import com.haulmont.cuba.web.widgets.CubaBrowserFrame
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
@@ -309,12 +310,14 @@ class Documents extends Screen {
                     downloadFile.setVisible(false)
 
                     image.setSource(resource)
+                    image.unwrap(CubaBrowserFrame.class).markAsDirty()
 
 
                 } else {
 
                     image.setVisible(false)
                     downloadFile.setVisible(true)
+                    image.unwrap(CubaBrowserFrame.class).markAsDirty()
 
                 }
             }
