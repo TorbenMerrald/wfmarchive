@@ -451,10 +451,8 @@ class Documents extends Screen {
 
         KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
 
-
         if (keyValueEntity) {
 
-            image.reset()
             progressBar.setVisible(true)
             String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
             progressBar.setVisible(false)
