@@ -230,13 +230,11 @@ class Documents extends Screen {
 
     protected class LoadPDFTask extends BackgroundTask<Integer, String> {
 
-        BrowserFrame image
         KeyValueEntity keyValueEntity
 
-        public LoadPDFTask(KeyValueEntity currentkeyValueEntity, BrowserFrame image) {
+        public LoadPDFTask(KeyValueEntity currentkeyValueEntity) {
             super(15, TimeUnit.SECONDS, Documents.this);
             this.keyValueEntity = currentkeyValueEntity
-            this.image = image
         }
 
         @Override
@@ -312,21 +310,21 @@ class Documents extends Screen {
 
                     resource.setFileName(oFile.getName())
 
-                    this.image.setVisible(true)
+                    image.setVisible(true)
                     downloadFile.setVisible(false)
 
-                    this.image.setSource(resource)
-                    this.image.unwrap(CubaBrowserFrame.class).markAsDirty()
+                    image.setSource(resource)
 
 
                 } else {
 
-                    this.image.setVisible(false)
+                    image.setVisible(false)
                     downloadFile.setVisible(true)
-                    this.image.unwrap(CubaBrowserFrame.class).markAsDirty()
 
                 }
             }
+
+            image.unwrap(CubaBrowserFrame.class).markAsDirty()
 
 
         }
@@ -366,7 +364,7 @@ class Documents extends Screen {
     private Object documentsDataGridIconColumnGenerator(DataGrid.ColumnGeneratorEvent event) {
         return CubaIcon.valueOf(event.getItem().getValue("icon"))
     }
-    
+
     @Subscribe
     void onUrlParamsChanged(UrlParamsChangedEvent event) {
 
@@ -548,7 +546,9 @@ class Documents extends Screen {
     void onDocumentsDataGridSelection(DataGrid.SelectionEvent event) {
 
         log.info("Creating new async PDF load task")
-        refreshTaskWrapper.restart(new LoadPDFTask((KeyValueEntity) documentsDataGrid.getSingleSelected(), image))
+        image.reset()
+        image.unwrap(CubaBrowserFrame.class).markAsDirty()
+        refreshTaskWrapper.restart(new LoadPDFTask((KeyValueEntity) documentsDataGrid.getSingleSelected()))
 
     }
 
