@@ -52,6 +52,12 @@ import java.util.concurrent.TimeUnit
 // @LoadDataBeforeShow
 class Documents extends Screen {
 
+    @Subscribe("image")
+    void onImageSourceChange(ResourceView.SourceChangeEvent event) {
+        log.info("image was changed - marking as dirty")
+        image.unwrap(CubaBrowserFrame.class).markAsDirty()
+    }
+
     // Used when called in the application
     String tenant
     String database
