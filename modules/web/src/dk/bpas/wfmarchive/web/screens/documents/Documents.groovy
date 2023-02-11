@@ -55,7 +55,7 @@ class Documents extends Screen {
     @Subscribe("image")
     void onImageSourceChange(ResourceView.SourceChangeEvent event) {
         log.info("image was changed - marking as dirty")
-        image.unwrap(CubaBrowserFrame.class).markAsDirty()
+        // image.unwrap(CubaBrowserFrame.class).markAsDirty()
     }
 
     // Used when called in the application
@@ -316,16 +316,16 @@ class Documents extends Screen {
 
                     resource.setFileName(oFile.getName())
 
-                    image.setVisible(true)
-                    downloadFile.setVisible(false)
+                    //   image.setVisible(true)
+                    //   downloadFile.setVisible(false)
 
                     image.setSource(resource)
 
 
                 } else {
 
-                    image.setVisible(false)
-                    downloadFile.setVisible(true)
+                    //  image.setVisible(false)
+                    //  downloadFile.setVisible(true)
 
                 }
             }
@@ -552,8 +552,9 @@ class Documents extends Screen {
     void onDocumentsDataGridSelection(DataGrid.SelectionEvent event) {
 
         log.info("Creating new async PDF load task")
-        image.reset()
-        image.unwrap(CubaBrowserFrame.class).markAsDirty()
+        //   image.reset()
+        //   image.unwrap(CubaBrowserFrame.class).markAsDirty()
+        image.setAlternateText("Loading PDF...")
         refreshTaskWrapper.restart(new LoadPDFTask((KeyValueEntity) documentsDataGrid.getSingleSelected()))
 
     }
