@@ -366,16 +366,7 @@ class Documents extends Screen {
     private Object documentsDataGridIconColumnGenerator(DataGrid.ColumnGeneratorEvent event) {
         return CubaIcon.valueOf(event.getItem().getValue("icon"))
     }
-
-/*
-    @Install(to = "rendererEntitiesTable.iconRenderer", subject = "columnGenerator")
-    private Object rendererEntitiesTableIconRendererColumnGenerator(DataGrid.ColumnGeneratorEvent<RendererEntity> event) {
-        return CubaIcon.valueOf("AMAZON");
-    }
-
-*/
-
-
+    
     @Subscribe
     void onUrlParamsChanged(UrlParamsChangedEvent event) {
 
@@ -558,44 +549,6 @@ class Documents extends Screen {
 
         log.info("Creating new async PDF load task")
         refreshTaskWrapper.restart(new LoadPDFTask((KeyValueEntity) documentsDataGrid.getSingleSelected(), image))
-
-
-        /*    KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
-
-
-            if (keyValueEntity) {
-
-                String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
-
-                File oFile = new File(tempFile)
-
-
-                if (tempFile.toUpperCase().contains(".PDF")) {
-
-                    // Modificeret da der var en fejl i CUBA standard
-                    StreamResource resource = new MyStreamResource();
-
-                    // Write to screen
-                    resource.setStreamSupplier() {->
-                        new FileInputStream(oFile)
-                    }
-
-                    resource.setFileName(oFile.getName())
-
-                    image.setVisible(true)
-                    downloadFile.setVisible(false)
-                    image.setSource(resource)
-
-                } else {
-
-                    image.setVisible(false)
-                    downloadFile.setVisible(true)
-
-                }
-
-
-            }*/
-
 
     }
 
