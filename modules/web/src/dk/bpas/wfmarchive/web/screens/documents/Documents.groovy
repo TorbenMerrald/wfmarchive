@@ -151,6 +151,8 @@ class Documents extends Screen {
     WorkflowStatusService workflowStatusService
     @Inject
     DocumentsActionsBean documentsBean
+    @Inject
+    ProgressBar progressBar
 
 
 /**
@@ -453,12 +455,11 @@ class Documents extends Screen {
         if (keyValueEntity) {
 
             image.reset()
-            image.setAlternateText("Retrieving document ...")
-
+            progressBar.setVisible(true)
             String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+            progressBar.setVisible(false)
 
             File oFile = new File(tempFile)
-
 
             if (tempFile.toUpperCase().contains(".PDF")) {
 
@@ -639,7 +640,6 @@ class Documents extends Screen {
             }
 
             image.reset()
-            image.setAlternateText("Retrieving document ...")
 
             return keyValueEntityList
 // return []
