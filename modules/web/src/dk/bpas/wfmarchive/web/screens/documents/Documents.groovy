@@ -52,15 +52,6 @@ import java.util.concurrent.TimeUnit
 // @LoadDataBeforeShow
 class Documents extends Screen {
 
-
-    @Subscribe
-    void onAfterInit(AfterInitEvent event) {
-        // TODO Er det her den første række skal selectes
-        //    documentsDataGrid.setSelected(documentsDc.getF)
-        //    documentsDataGrid.getItems()
-    }
-
-
     // Used when called in the application
     String tenant
     String database
@@ -239,11 +230,13 @@ class Documents extends Screen {
 
     protected class LoadPDFTask extends BackgroundTask<Integer, String> {
 
+        BrowserFrame image
         KeyValueEntity keyValueEntity
 
-        public LoadPDFTask(KeyValueEntity currentkeyValueEntity) {
+        public LoadPDFTask(KeyValueEntity currentkeyValueEntity, BrowserFrame image) {
             super(15, TimeUnit.SECONDS, Documents.this);
             this.keyValueEntity = currentkeyValueEntity
+            this.image = image
         }
 
         @Override
@@ -251,7 +244,7 @@ class Documents extends Screen {
 
             log.info("run")
 
-            KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+            // KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
 
             if (taskLifeCycle.isCancelled()) {
                 log.info("run - was cancelled")
@@ -279,6 +272,19 @@ class Documents extends Screen {
         @Override
         public void progress(List<Integer> changes) {
             // Show current progress in UI thread
+            log.info("progress")
+        }
+
+        @Override
+        public boolean handleTimeoutException() {
+            log.info("handleTimeoutException")
+            return true;
+        }
+
+        @Override
+        public boolean handleException(Exception ex) {
+            log.info("Exception", ex);
+            return true;
         }
 
         @Override
@@ -306,18 +312,18 @@ class Documents extends Screen {
 
                     resource.setFileName(oFile.getName())
 
-                    image.setVisible(true)
+                    this.image.setVisible(true)
                     downloadFile.setVisible(false)
 
-                    image.setSource(resource)
-                    image.unwrap(CubaBrowserFrame.class).markAsDirty()
+                    this.image.setSource(resource)
+                    this.image.unwrap(CubaBrowserFrame.class).markAsDirty()
 
 
                 } else {
 
-                    image.setVisible(false)
+                    this.image.setVisible(false)
                     downloadFile.setVisible(true)
-                    image.unwrap(CubaBrowserFrame.class).markAsDirty()
+                    this.image.unwrap(CubaBrowserFrame.class).markAsDirty()
 
                 }
             }
@@ -550,8 +556,8 @@ class Documents extends Screen {
     @Subscribe("documentsDataGrid")
     void onDocumentsDataGridSelection(DataGrid.SelectionEvent event) {
 
-        log.info("new load task")
-        refreshTaskWrapper.restart(new LoadPDFTask((KeyValueEntity) documentsDataGrid.getSingleSelected()))
+        log.info("Creating new async PDF load task")
+        refreshTaskWrapper.restart(new LoadPDFTask((KeyValueEntity) documentsDataGrid.getSingleSelected(), image))
 
 
         /*    KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
