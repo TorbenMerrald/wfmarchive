@@ -299,6 +299,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                 archiveService.AddDocument(tenant, mongoDatabase, documentTypeInstance, is, filename,
                                         contentType, archiveService.getMetadataFromJson(row.WFMVALUES), false)
 
+                                // Remember to close the inputstream
+                                is.close()
                                 // Now update the status, so that we know that the file has been migrated
                                 String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
                                 log.info("Ready to call SQL")
