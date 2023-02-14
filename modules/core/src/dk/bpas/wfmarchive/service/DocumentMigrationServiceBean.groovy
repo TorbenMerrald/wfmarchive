@@ -201,6 +201,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                 log.info(" -> Start on new document")
 
+                InputStream is
+
                 try {
 
                     String docType
@@ -253,7 +255,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                 log.info("After return of row with BLOB - Now ready to retrieve BLOB")
 
                                 Blob blobData = resultSet.getBlob("DOCBLOB")
-                                InputStream is = blobData.getBinaryStream()
+                                is = blobData.getBinaryStream()
 
                                 log.info("Finished retrieving BLOB")
 
@@ -387,8 +389,11 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                     log.info(updateSql)
                     sql.execute(updateSql)
 
+                } finally {
+                    if (is != null) {
+                        is.close()
+                    }
                 }
-
 
             }
 
