@@ -305,6 +305,9 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                                 // Remember to close the inputstream
                                 is.close()
+                                blobData.free()
+                                resultSet.close()
+
                                 // Now update the status, so that we know that the file has been migrated
                                 String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
                                 log.info("Ready to call SQL")
