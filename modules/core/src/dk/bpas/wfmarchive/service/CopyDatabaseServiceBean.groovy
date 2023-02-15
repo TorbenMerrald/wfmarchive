@@ -1082,7 +1082,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
         if (theString) {
             String encodedString = URLEncoder.encode(theString, "UTF-8")
-            encodedString = StringUtils.replace(encodedString, replString, replWith)
+            encodedString = StringUtils.replace(encodedString, replString.trim(), replWith.trim())
             return URLDecoder.decode(encodedString, "UTF-8")
         } else return null
 
