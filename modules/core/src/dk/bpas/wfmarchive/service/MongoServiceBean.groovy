@@ -243,7 +243,7 @@ public class MongoServiceBean implements MongoService {
         return clientSession
     }
 
-    def createIndex(String database) {
+    def createIndex(String database, Boolean deleteExisting) {
 
         MongoDatabase mongoDatabase = getMongoDatabase(database)
 
@@ -261,11 +261,13 @@ public class MongoServiceBean implements MongoService {
 
         // Create the index if it does not exist
 
-        log.info("Deleting index for: ${database}")
-        try {
-            mongoDatabase.getCollection("fs.files").dropIndex("maps")
-        } catch (MongoCommandException ex) {
-            log.info("Index does not exist for: ${database}")
+        if (deleteExisting) {
+            log.info("Deleting index for: ${database}")
+            try {
+                mongoDatabase.getCollection("fs.files").dropIndex("maps")
+            } catch (MongoCommandException ex) {
+                log.info("Index does not exist for: ${database}")
+            }
         }
 
 
@@ -276,10 +278,12 @@ public class MongoServiceBean implements MongoService {
             log.info("Index already exists for: ${database}")
         }
 
-        try {
-            mongoDatabase.getCollection("fs.chunks").dropIndex("sortdate")
-        } catch (MongoCommandException ex) {
-            log.info("Index sortdate does not exist for: ${database}")
+        if (deleteExisting) {
+            try {
+                mongoDatabase.getCollection("fs.chunks").dropIndex("sortdate")
+            } catch (MongoCommandException ex) {
+                log.info("Index sortdate does not exist for: ${database}")
+            }
         }
 
         try {
@@ -290,7 +294,7 @@ public class MongoServiceBean implements MongoService {
 
     }
 
-    def createIndexForAllDatabases() {
+    def createIndexForAllDatabases(Boolean deleteExisting) {
 
         //  String trustedClientPassword = configuration.getConfig(WebAuthConfig.class).getTrustedClientPassword();
         //  UserSession systemSession = trustedClientService.getSystemSession(trustedClientPassword);
@@ -309,7 +313,7 @@ public class MongoServiceBean implements MongoService {
             Query query = em.createQuery('select e from wfmarchive_Database e', Database.class)
 
             query.getResultList().each {database ->
-                createIndex(database.name)
+                createIndex(database.name, deleteExisting)
             }
 
 

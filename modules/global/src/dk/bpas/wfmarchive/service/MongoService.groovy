@@ -32,7 +32,7 @@ public interface MongoService {
 
     def copyDocuments(String fromDatabase, String toDatabase, String nDocuments)
 
-    def createIndex(String database)
+    def createIndex(String database, Boolean deleteExisting)
 
-    def createIndexForAllDatabases()
+    def createIndexForAllDatabases(Boolean deleteExisting)
 }
