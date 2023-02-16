@@ -213,6 +213,8 @@ public class MongoServiceBean implements MongoService {
                 fos = new FileOutputStream(tempFile)
                 gridFSBucket.downloadToStream(new ObjectId(id), fos)
 
+                log.info("File retrieved from online archive: database: ${database} - id: ${id}")
+
             } finally {
                 fos.close()
             }
