@@ -451,38 +451,43 @@ class Documents extends Screen {
 
         KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
 
-        if (keyValueEntity) {
+        try {
+            if (keyValueEntity) {
 
-            progressBar.setVisible(true)
-            String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
-            progressBar.setVisible(false)
+                progressBar.setVisible(true)
+                String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+                progressBar.setVisible(false)
 
-            File oFile = new File(tempFile)
+                File oFile = new File(tempFile)
 
-            if (tempFile.toUpperCase().contains(".PDF")) {
+                if (tempFile.toUpperCase().contains(".PDF")) {
 
-                // Modificeret da der var en fejl i CUBA standard
-                StreamResource resource = new MyStreamResource();
+                    // Modificeret da der var en fejl i CUBA standard
+                    StreamResource resource = new MyStreamResource();
 
-                // Write to screen
-                resource.setStreamSupplier() {->
-                    new FileInputStream(oFile)
+                    // Write to screen
+                    resource.setStreamSupplier() {->
+                        new FileInputStream(oFile)
+                    }
+
+                    resource.setFileName(oFile.getName())
+
+                    image.setVisible(true)
+                    downloadFile.setVisible(false)
+                    image.setSource(resource)
+
+                } else {
+
+                    image.setVisible(false)
+                    downloadFile.setVisible(true)
+
                 }
 
-                resource.setFileName(oFile.getName())
-
-                image.setVisible(true)
-                downloadFile.setVisible(false)
-                image.setSource(resource)
-
-            } else {
-
-                image.setVisible(false)
-                downloadFile.setVisible(true)
 
             }
 
-
+        } catch (RuntimeException ex) {
+            notifications.create().withCaption("Information").withDescription(ex.getMessage()).withType(Notifications.NotificationType.HUMANIZED).show()
         }
 
 
@@ -562,25 +567,32 @@ class Documents extends Screen {
 
         KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
 
-        if (keyValueEntity) {
+        try {
 
-            String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+            if (keyValueEntity) {
 
-            File oFile = new File(tempFile)
+                String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
 
-            // Modificeret da der var en fejl i CUBA standard
-            StreamResource resource = new MyStreamResource();
+                File oFile = new File(tempFile)
 
-            // Write to screen
-            resource.setStreamSupplier() {->
-                new FileInputStream(oFile)
+                // Modificeret da der var en fejl i CUBA standard
+                StreamResource resource = new MyStreamResource();
+
+                // Write to screen
+                resource.setStreamSupplier() {->
+                    new FileInputStream(oFile)
+                }
+
+                resource.setFileName(oFile.getName())
+
+                exportDisplay.show(new ByteArrayDataProvider(resource.getStreamSupplier().get().getBytes()), oFile.getName(), ExportFormat.getByExtension(FilenameUtils.getExtension(oFile.getName())))
+
             }
 
-            resource.setFileName(oFile.getName())
-
-            exportDisplay.show(new ByteArrayDataProvider(resource.getStreamSupplier().get().getBytes()), oFile.getName(), ExportFormat.getByExtension(FilenameUtils.getExtension(oFile.getName())))
-
+        } catch (RuntimeException ex) {
+            notifications.create().withCaption("Information").withDescription(ex.getMessage()).withType(Notifications.NotificationType.HUMANIZED).show()
         }
+
 
     }
 
