@@ -6,6 +6,7 @@ import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.entity.Database
+import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.service.MongoService
 import groovy.sql.Sql
 
@@ -34,11 +35,14 @@ class DatabaseEdit extends StandardEditor<Database> {
     @Inject
     TextField<String> iseriesTenantLibraryField
 
+    @Inject
+    DatabaseService databaseService
+
     @Subscribe
-    void onInit(InitEvent event) {
-
+    void onBeforeCommitChanges(BeforeCommitChangesEvent event) {
+        Database current = getEditedEntity()
+        databaseService.createDatabaseRoles(current.tenantId, current.name)
     }
-
 
     @Subscribe("testConnection")
     void onTestConnectionClick(Button.ClickEvent event) {
