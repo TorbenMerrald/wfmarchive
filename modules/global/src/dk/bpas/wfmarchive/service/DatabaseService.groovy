@@ -1,7 +1,7 @@
 package dk.bpas.wfmarchive.service
 
-import com.haulmont.cuba.core.entity.KeyValueEntity
-import dk.bpas.wfmarchive.entity.Database;
+
+import dk.bpas.wfmarchive.entity.Database
 
 public interface DatabaseService {
     String NAME = "wfmarchive_DatabaseService"
@@ -17,5 +17,7 @@ public interface DatabaseService {
     def getValidDatabases()
 
     def isDatabaseValid(String tenant, String database)
+
+    def createDatabaseRoles(String tenant, String database)
 
 }

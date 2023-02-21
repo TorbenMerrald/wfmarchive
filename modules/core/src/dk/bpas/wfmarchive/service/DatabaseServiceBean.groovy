@@ -1,6 +1,5 @@
 package dk.bpas.wfmarchive.service
 
-
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.addon.sdbmt.core.tools.MultiTenancyHelperService
 import com.haulmont.cuba.core.EntityManager
@@ -11,10 +10,12 @@ import com.haulmont.cuba.core.global.Metadata
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.app.UserSettingService
+import com.haulmont.cuba.security.entity.Role
 import com.haulmont.cuba.security.entity.User
 import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.config.WorkflowManagerConfig
 import dk.bpas.wfmarchive.entity.Database
+import dk.bpas.wfmarchive.entity.DatabaseAccessRole
 import groovy.util.logging.Slf4j
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.cache.CacheManager
@@ -53,6 +54,7 @@ public class DatabaseServiceBean implements DatabaseService {
     @Inject
     WfmArchiveConfig wfmArchiveConfig
 
+
     @Override
     Database getDatabase(UUID database_id) {
 
@@ -69,9 +71,7 @@ public class DatabaseServiceBean implements DatabaseService {
             query.setParameter("database_id", database_id)
             query.setViewName("database-view")
 
-            Database firstDatabase = metadata.create(Database.class)
-
-            firstDatabase = query.getFirstResult()
+            Database firstDatabase = query.getFirstResult()
 
 
         } catch (Exception ex) {
@@ -263,6 +263,7 @@ public class DatabaseServiceBean implements DatabaseService {
         }
     }
 
+
     @Override
     Database getFirstDatabase() {
         authentication.begin()
@@ -276,9 +277,9 @@ public class DatabaseServiceBean implements DatabaseService {
 
             Query query = em.createQuery('select e from wfmarchive_Database e', Database.class)
 
-            Database firstDatabase = new Database()
+            //  Database firstDatabase = new Database()
 
-            firstDatabase = query.getFirstResult()
+            Database firstDatabase = query.getFirstResult()
 
             return firstDatabase
 
@@ -309,7 +310,87 @@ public class DatabaseServiceBean implements DatabaseService {
 
         }
 
+    }
 
+    @Override
+    def createDatabaseRoles(String tenant, String database) {
+
+        authentication.begin()
+
+        Transaction tx = persistence.createTransaction()
+
+        try {
+
+            // Forbindelse til CUBA
+            EntityManager em = persistence.getEntityManager()
+
+            def roleName = tenant.toLowerCase() + "_" + database.toUpperCase() + "_access"
+            createArchiveAccessRole(tenant, database, em, roleName)
+
+            roleName = tenant.toLowerCase() + "_TOTAL_access"
+            createArchiveAccessRole(tenant, database, em, roleName)
+
+            // Gem ændringer
+            tx.commit()
+
+
+        } catch (Exception ex) {
+
+            throw ex
+
+        } finally {
+
+            tx.end()
+            authentication.end()
+
+
+        }
+    }
+
+    def createArchiveAccessRole(String tenant, String databaseName, EntityManager em, String roleName) {
+
+        Database db = getDatabase(tenant, databaseName)
+        if (!db) {
+            throw new RuntimeException("Archive ${databaseName} does not exist")
+        }
+
+        Query query = em.createQuery('select e from sec$Role e where e.sysTenantId=:tenant and e.name=:name', Role.class)
+        query.setParameter("tenant", tenant)
+        query.setParameter("name", roleName)
+
+        def existRole = query.getFirstResult()
+        if (existRole) {
+            log.info("Role ${roleName} already exists")
+            createDatabaseAccess(em, tenant, db, existRole, roleName)
+        } else {
+            log.info("Role ${roleName} does not exist - create it")
+            Role role = metadata.create(Role.class)
+            role.setSecurityScope("GENERIC_UI")
+            role.sysTenantId = tenant
+            role.name = roleName
+            role.description = "Access to database ${databaseName} in tenant ${tenant}"
+            createDatabaseAccess(em, tenant, db, role, roleName)
+        }
+    }
+
+    def createDatabaseAccess(EntityManager em, String tenant, Database db, Role role, String roleName) {
+        Query accessQuery = em.createQuery('select e from wfmarchive_DatabaseAccessRole e where e.tenantId=:tenant and e.database=:database and e.role=:role', DatabaseAccessRole.class)
+        accessQuery.setParameter("tenant", tenant)
+        accessQuery.setParameter("database", db)
+        accessQuery.setParameter("role", role)
+        em.persist(role)
+
+        def existAccessRole = accessQuery.getFirstResult()
+        if (existAccessRole) {
+            log.info("Access role ${roleName} already exists")
+        } else {
+            log.info("Access role ${roleName} does not exist - create it")
+            DatabaseAccessRole accessRole = metadata.create(DatabaseAccessRole.class)
+            accessRole.tenantId = tenant
+            accessRole.database = db
+            accessRole.role = role
+            em.persist(accessRole)
+        }
     }
 
 }
