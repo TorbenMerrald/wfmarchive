@@ -77,6 +77,7 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 em.persist(toDatabase)
 
+
                 // Copy foldertypes
                 Query folderTypesQuery = em.createQuery('select e from wfmarchive_Foldertype e where e.tenantId = :tenant and e.database = :database', Foldertype.class)
                 folderTypesQuery.setView(Foldertype.class, 'foldertype-view')
@@ -214,6 +215,9 @@ public class CopyDatabaseServiceBean implements CopyDatabaseService {
 
                 log.info("Commit transactions")
                 tx.commit()
+
+                // Create the roles which are needed for the database - Placed last, as we need to have the ned database committed before we can create the roles
+                databaseService.createDatabaseRoles(toTenantId, toDatabase.name)
 
                 return true
 
