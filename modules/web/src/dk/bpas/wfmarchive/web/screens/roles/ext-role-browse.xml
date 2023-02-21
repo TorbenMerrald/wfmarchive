@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/window.xsd"
+        xmlns:ext="http://schemas.haulmont.com/cuba/window-ext.xsd"
+        class="dk.bpas.wfmarchive.web.screens.roles.ExtRoleBrowser"
+        extends="com/haulmont/cuba/gui/app/security/role/browse/role-browse.xml"
+        messagesPack="dk.bpas.wfmarchive.web.screens.roles">
+    <dsContext>
+        <collectionDatasource id="rolesDs"
+                              datasourceClass="dk.bpas.wfmarchive.web.screens.roles.ExtRoleDatasource"/>
+    </dsContext>
+    <layout/>
+</window>
