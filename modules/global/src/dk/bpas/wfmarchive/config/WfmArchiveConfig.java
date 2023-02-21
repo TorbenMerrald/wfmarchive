@@ -13,5 +13,9 @@ public interface WfmArchiveConfig extends Config {
     @DefaultBoolean(true)
     boolean isDisplayOrganization();
 
+    @Property("wfmarchive.isUseArchiveRolesForAccess")
+    @DefaultBoolean(false)
+    boolean isUseArchiveRolesForAccess();
+
 
 }

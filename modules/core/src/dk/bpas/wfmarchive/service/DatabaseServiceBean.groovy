@@ -12,6 +12,8 @@ import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.app.UserSettingService
 import com.haulmont.cuba.security.entity.User
+import dk.bpas.wfmarchive.config.WfmArchiveConfig
+import dk.bpas.wfmarchive.config.WorkflowManagerConfig
 import dk.bpas.wfmarchive.entity.Database
 import groovy.util.logging.Slf4j
 import org.springframework.beans.factory.annotation.Autowired
@@ -46,6 +48,10 @@ public class DatabaseServiceBean implements DatabaseService {
 
     @Autowired
     CacheManager cacheManager
+    @Inject
+    WorkflowManagerConfig workflowManagerConfig
+    @Inject
+    WfmArchiveConfig wfmArchiveConfig
 
     @Override
     Database getDatabase(UUID database_id) {
@@ -152,10 +158,14 @@ public class DatabaseServiceBean implements DatabaseService {
                 log.info("We are logged in using the tenant admin user - retrieve databases in the tenant")
                 query = em.createQuery('SELECT d FROM wfmarchive_Database d order by d.name', Database.class)
             } else {
-                log.info("Only retrieve databases which the current user has access to")
-                query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.id=d.id', Database.class)
-                query.setParameter("currentUser", currentUser)
-                // query = em.createQuery('SELECT d FROM wfmarchive_Database d order by d.name', Database.class)
+                if (wfmArchiveConfig.useArchiveRolesForAccess) {
+                    log.info("Only retrieve databases which the current user has access to")
+                    query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.id=d.id', Database.class)
+                    query.setParameter("currentUser", currentUser)
+                } else {
+                    log.info("Retrieve all databases in the tenant, as archiveroles has been configured not to be used")
+                    query = em.createQuery('SELECT d FROM wfmarchive_Database d order by d.name', Database.class)
+                }
             }
 
             def resultList = query.getResultList()
