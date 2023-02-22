@@ -160,7 +160,7 @@ public class DatabaseServiceBean implements DatabaseService {
             } else {
                 if (wfmArchiveConfig.useArchiveRolesForAccess) {
                     log.info("Only retrieve databases which the current user has access to")
-                    query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.id=d.id', Database.class)
+                    query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.id=d.id order by d.name', Database.class)
                     query.setParameter("currentUser", currentUser)
                 } else {
                     log.info("Retrieve all databases in the tenant, as archiveroles has been configured not to be used")
