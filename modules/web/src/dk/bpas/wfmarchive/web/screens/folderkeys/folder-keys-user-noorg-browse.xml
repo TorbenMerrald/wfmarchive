@@ -7,7 +7,7 @@
     <data readOnly="true">
         <collection id="folderKeysCollectionDc"
                     class="dk.bpas.wfmarchive.entity.FolderKeys"
-                    view="folderKeysNoOrg-view">
+                    view="_local">
             <loader id="folderKeysCollectionDl">
                 <query>
                     <![CDATA[select e from wfmarchive_FolderKeys e order by e.tenantId, e.foldertype, e.key]]>
