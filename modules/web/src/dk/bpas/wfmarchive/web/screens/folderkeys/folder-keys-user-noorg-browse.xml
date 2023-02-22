@@ -14,6 +14,9 @@
                     <condition>
                         <and>
                             <c:jpql>
+                                <c:where>e.tenantId=:tenantId</c:where>
+                            </c:jpql>
+                            <c:jpql>
                                 <c:where>e.foldertype=:foldertype</c:where>
                             </c:jpql>
                         </and>

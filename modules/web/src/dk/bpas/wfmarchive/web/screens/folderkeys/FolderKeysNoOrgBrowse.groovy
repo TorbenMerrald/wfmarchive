@@ -30,6 +30,7 @@ class FolderKeysNoOrgBrowse extends StandardLookup<FolderKeys> {
     @Inject
     DataGrid<FolderKeys> folderKeysTable
 
+    public String tenantId
     public Foldertype selectedFoldertype
 
     @Inject
@@ -50,6 +51,7 @@ class FolderKeysNoOrgBrowse extends StandardLookup<FolderKeys> {
 
         folderKeysTable.setItemClickAction(folderKeysTableSelectKey)
 
+        folderKeysCollectionDl.setParameter("tenantId", tenantId)
         folderKeysCollectionDl.setParameter("foldertype", selectedFoldertype)
 
         log.debug("Before loading folderkeys for foldertype: " + selectedFoldertype.toString())
