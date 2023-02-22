@@ -12,7 +12,7 @@ import dk.bpas.wfmarchive.entity.*;
 public class LocalAdministratorRole extends AnnotatedRoleDefinition {
     public final static String NAME = "LocalAdministrator";
 
-    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "administration", "sec$User.browse", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "sec$UserSubstitution.edit", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_FieldinfoScreen", "wfmarchive_DatabaseAccessRole.browse", "wfmarchive_Archive", "wfmarchive_Docs", "sec$Role.browse", "sec$Role.edit", "saveFilter", "wfmarchive_Database.browse", "configuration", "wfmarchive_Database.edit", "wfmarchive_DatabaseAccessRole.edit"})
+    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "administration", "sec$User.browse", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_FieldinfoScreen", "wfmarchive_DatabaseAccessRole.browse", "wfmarchive_Archive", "wfmarchive_Docs", "sec$Role.edit", "saveFilter"})
     @Override
     public ScreenPermissionsContainer screenPermissions() {
         return super.screenPermissions();
@@ -57,7 +57,7 @@ public class LocalAdministratorRole extends AnnotatedRoleDefinition {
     @EntityAttributeAccess(entityClass = UserDatabase.class, modify = "*")
     @EntityAttributeAccess(entityClass = com.haulmont.cuba.security.entity.Role.class, modify = "*")
     @EntityAttributeAccess(entityClass = UserRole.class, modify = "*")
-    @EntityAttributeAccess(entityClass = User.class, modify = "*")
+    @EntityAttributeAccess(entityClass = User.class, modify = "*", view = {"position", "timeZone", "timeZoneAuto", "substitutions", "ipMask", "group", "groupNames"})
     @EntityAttributeAccess(entityClass = Group.class, modify = "*")
     @Override
     public EntityAttributePermissionsContainer entityAttributePermissions() {
@@ -69,7 +69,7 @@ public class LocalAdministratorRole extends AnnotatedRoleDefinition {
         return super.screenComponentPermissions();
     }
 
-    @SpecificAccess(permissions = {"cuba.gui.filter.customConditions", "cuba.gui.filter.edit", "cuba.gui.filter.maxResults"})
+    @SpecificAccess(permissions = {"cuba.gui.filter.customConditions", "cuba.gui.filter.edit"})
     @Override
     public SpecificPermissionsContainer specificPermissions() {
         return super.specificPermissions();

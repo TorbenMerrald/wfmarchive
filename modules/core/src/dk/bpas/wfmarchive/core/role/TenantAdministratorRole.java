@@ -244,7 +244,7 @@ public class TenantAdministratorRole extends AnnotatedRoleDefinition {
         return super.screenComponentPermissions();
     }
 
-    @SpecificAccess(permissions = {"document.isStartDocumentOnWorkflow", "cuba.restApi.enabled", "cuba.restApi.fileUpload.enabled", "cuba.gui.filter.customConditions", "cuba.gui.filter.edit", "cuba.gui.filter.global", "cuba.gui.filter.maxResults"})
+    @SpecificAccess(permissions = {"document.isStartDocumentOnWorkflow", "cuba.restApi.enabled", "cuba.restApi.fileUpload.enabled", "cuba.gui.filter.customConditions", "cuba.gui.filter.edit", "cuba.gui.filter.global"})
     @Override
     public SpecificPermissionsContainer specificPermissions() {
         return super.specificPermissions();
