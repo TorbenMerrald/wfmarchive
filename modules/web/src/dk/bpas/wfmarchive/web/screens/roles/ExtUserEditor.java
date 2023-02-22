@@ -65,11 +65,11 @@ public class ExtUserEditor extends UserEditor {
             // Skal kun kunne se rollerne: default_XXX_access, default_TOTAL_access, LocalAdministrator
             // Må ikke kun se en bruger med rollen: TenantAdministratordataManager
             for (Database database : databaseList) {
-                if (database.getName().equals(databaseName)) {
-                    if (role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_" + database.getName() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder")) {
-                        return true;
-                    }
+                //  if (database.getName().equals(databaseName)) {
+                if (role.getName().equals(tenantProvider.getCurrentUserTenantId().trim().toLowerCase() + "_" + database.getName().trim().toUpperCase() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder")) {
+                    return true;
                 }
+                //  }
             }
             return false;
 
