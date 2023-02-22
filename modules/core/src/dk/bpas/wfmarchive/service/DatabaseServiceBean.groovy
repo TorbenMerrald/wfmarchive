@@ -325,10 +325,10 @@ public class DatabaseServiceBean implements DatabaseService {
             EntityManager em = persistence.getEntityManager()
 
             def roleName = tenant.toLowerCase() + "_" + database.toUpperCase() + "_access"
-            createArchiveAccessRole(tenant, database, em, roleName)
+            createArchiveAccessRole(tenant, database, em, roleName, "")
 
             roleName = tenant.toLowerCase() + "_TOTAL_access"
-            createArchiveAccessRole(tenant, database, em, roleName)
+            createArchiveAccessRole(tenant, database, em, roleName, "TOTAL")
 
             // Gem ændringer
             tx.commit()
@@ -347,7 +347,7 @@ public class DatabaseServiceBean implements DatabaseService {
         }
     }
 
-    def createArchiveAccessRole(String tenant, String databaseName, EntityManager em, String roleName) {
+    def createArchiveAccessRole(String tenant, String databaseName, EntityManager em, String roleName, String roleType) {
 
         Database db = getDatabase(tenant, databaseName)
         if (!db) {
@@ -368,7 +368,11 @@ public class DatabaseServiceBean implements DatabaseService {
             role.setSecurityScope("GENERIC_UI")
             role.sysTenantId = tenant
             role.name = roleName
-            role.description = "Access to database ${databaseName} in tenant ${tenant}"
+            if (roleType == "TOTAL") {
+                role.description = "Access to all archives in the tenant"
+            } else {
+                role.description = "Access to archive ${databaseName} in tenant ${tenant}"
+            }
             createDatabaseAccess(em, tenant, db, role, roleName)
         }
     }

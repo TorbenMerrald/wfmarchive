@@ -1,7 +1,7 @@
 package dk.bpas.wfmarchive.web.screens.roles;
 
+
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider;
-import com.haulmont.cuba.core.global.AppBeans;
 import com.haulmont.cuba.core.global.DataManager;
 import com.haulmont.cuba.core.global.UserSessionSource;
 import com.haulmont.cuba.gui.app.security.user.edit.UserEditor;
@@ -19,12 +19,17 @@ import java.util.Objects;
 
 public class ExtUserEditor extends UserEditor {
 
-    protected UserSettingService userSettingService = AppBeans.get(UserSettingService.NAME);
-    protected UserSessionSource userSessionSource = AppBeans.get(UserSessionSource.NAME);
-    protected TenantProvider tenantProvider = AppBeans.get(TenantProvider.NAME);
+
+    @Inject
+    private UserSettingService userSettingService;
+    @Inject
+    private UserSessionSource userSessionSource;
+
+    @Inject
+    private TenantProvider tenantProvider;
+
     @Inject
     private DataManager dataManager;
-
 
     @Subscribe
     public void onAfterShow(AfterShowEvent event) {
@@ -36,27 +41,32 @@ public class ExtUserEditor extends UserEditor {
             }
         }
 
+    /*    excludeRoles.each {
+            rolesDs.excludeItem(it);
+        }*/
         excludeRoles.forEach(rolesDs::excludeItem);
     }
 
     protected boolean isConditionApplied(Role role) {
+        return returnValid(role);
+    }
 
-        String databaseName = userSettingService.loadSetting("database_name");
+    public boolean returnValid(Role role) {
 
         UserSession userSession = userSessionSource.getUserSession();
         boolean normalUser = !Objects.equals(tenantProvider.getCurrentUserTenantId(), TenantProvider.NO_TENANT) && !userSession.getRoles().contains("TenantAdministrator");
         boolean tenantAdminUser = !Objects.equals(tenantProvider.getCurrentUserTenantId(), TenantProvider.NO_TENANT) && userSession.getRoles().contains("TenantAdministrator");
         boolean superAdminUser = Objects.equals(tenantProvider.getCurrentUserTenantId(), TenantProvider.NO_TENANT);
 
-        // All databases in the tenant
-        List<Database> databaseList = dataManager.load(Database.class).list();
-
         if (normalUser) {
+            String databaseName = userSettingService.loadSetting("database_name");
+            // All databases in the tenant
+            List<Database> databaseList = dataManager.load(Database.class).list();
             // Skal kun kunne se rollerne: default_XXX_access, default_TOTAL_access, LocalAdministrator
             // Må ikke kun se en bruger med rollen: TenantAdministratordataManager
             for (Database database : databaseList) {
                 if (database.getName().equals(databaseName)) {
-                    if (role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_" + database.getName() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator")) {
+                    if (role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_" + database.getName() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder")) {
                         return true;
                     }
                 }
@@ -74,7 +84,6 @@ public class ExtUserEditor extends UserEditor {
         } else {
             return false;
         }
-
     }
 }
 
