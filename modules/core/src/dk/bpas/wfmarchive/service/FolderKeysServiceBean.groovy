@@ -42,16 +42,11 @@ public class FolderKeysServiceBean implements FolderKeysService {
             query.setParameter(3, offset);
             query.setParameter(4, pageSize);
 
-            log.info(query.getQueryString())
-
             List<KeyValueEntity> keyValueEntityList = [];
-            // Loop over the result set and create a KeyValueEntity for each row, by using the each() method
-
+            
             def resultList = query.getResultList();
-            log.info("After Query - now doing loop");
+
             resultList.each {def folderKeyObjects ->
-                log.info(folderKeyObjects.toString())
-                log.info(folderKeyObjects.dump())
                 KeyValueEntity keyValueEntity = metadata.create(KeyValueEntity.class);
 
                 if (folderKeyObjects[2] != null) {
@@ -61,7 +56,6 @@ public class FolderKeysServiceBean implements FolderKeysService {
                 if (folderKeyObjects[3] != null) {
                     keyValueEntity.setValue("description", folderKeyObjects[3].toString())
                 }
-
 
                 keyValueEntityList.add(keyValueEntity);
             }
