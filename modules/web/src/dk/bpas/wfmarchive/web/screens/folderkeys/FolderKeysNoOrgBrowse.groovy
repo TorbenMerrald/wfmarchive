@@ -24,7 +24,6 @@ import javax.inject.Named
 @UiController("wfmarchive_FolderKeysNoOrg.browse")
 @UiDescriptor("folder-keys-user-noorg-browse.xml")
 @LookupComponent("folderKeysTable")
-@LoadDataBeforeShow
 class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
 
     @Inject
