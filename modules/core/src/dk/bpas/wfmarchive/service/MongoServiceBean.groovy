@@ -245,7 +245,7 @@ public class MongoServiceBean implements MongoService {
         return clientSession
     }
 
-    def createIndex(String database, Boolean deleteExisting) {
+    def createIndex(String database, String deleteExisting) {
 
         MongoDatabase mongoDatabase = getMongoDatabase(database)
 
@@ -263,7 +263,7 @@ public class MongoServiceBean implements MongoService {
 
         // Create the index if it does not exist
 
-        if (deleteExisting) {
+        if (deleteExisting.equalsIgnoreCase("true")) {
             log.info("Deleting index for: ${database}")
             try {
                 mongoDatabase.getCollection("fs.files").dropIndex("maps")
@@ -280,7 +280,7 @@ public class MongoServiceBean implements MongoService {
             log.info("Index already exists for: ${database}")
         }
 
-        if (deleteExisting) {
+        if (deleteExisting.equalsIgnoreCase("true")) {
             try {
                 mongoDatabase.getCollection("fs.chunks").dropIndex("sortdate")
             } catch (MongoCommandException ex) {
@@ -296,7 +296,7 @@ public class MongoServiceBean implements MongoService {
 
     }
 
-    def createIndexForAllDatabases(Boolean deleteExisting) {
+    def createIndexForAllDatabases(String deleteExisting) {
 
         //  String trustedClientPassword = configuration.getConfig(WebAuthConfig.class).getTrustedClientPassword();
         //  UserSession systemSession = trustedClientService.getSystemSession(trustedClientPassword);
