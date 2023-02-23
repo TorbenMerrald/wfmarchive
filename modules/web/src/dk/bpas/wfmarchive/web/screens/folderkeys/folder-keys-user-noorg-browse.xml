@@ -14,11 +14,14 @@
                 width="800"/>
     <layout expand="folderKeysTable"
             spacing="true">
-        <filter id="filter"
-                applyTo="folderKeysTable"
-                dataLoader="folderKeysCollectionDl">
-            <properties include=".*"/>
-        </filter>
+        <groupBox id="FilterBox" spacing="true" caption="Filter">
+            <hbox spacing="true">
+                <textField id="keyField" caption="msg://keyField.caption"/>
+                <textField id="currentKeyValue" visible="false"/>
+                <textField id="descriptionField" caption="msg://descriptionField.caption"/>
+                <textField id="currentDescriptionValue" visible="false"/>
+            </hbox>
+        </groupBox>
         <dataGrid id="folderKeysTable"
                   width="100%"
                   dataContainer="folderKeysCollectionDc" reorderingAllowed="false" sortable="false">
@@ -33,5 +36,7 @@
             <button action="lookupSelectAction"/>
             <button action="lookupCancelAction"/>
         </hbox>
+
+
     </layout>
 </window>

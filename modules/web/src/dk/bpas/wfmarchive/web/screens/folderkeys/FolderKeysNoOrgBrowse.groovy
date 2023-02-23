@@ -7,6 +7,8 @@ import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.Screens
 import com.haulmont.cuba.gui.components.Action
 import com.haulmont.cuba.gui.components.DataGrid
+import com.haulmont.cuba.gui.components.TextField
+import com.haulmont.cuba.gui.components.TextInputField
 import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.model.DataComponents
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
@@ -25,6 +27,7 @@ import javax.inject.Named
 @UiDescriptor("folder-keys-user-noorg-browse.xml")
 @LookupComponent("folderKeysTable")
 class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
+
 
     @Inject
     Screens screens
@@ -55,6 +58,14 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
 
     @Inject
     private DataComponents dataComponents;
+    @Inject
+    TextField<String> keyField
+    @Inject
+    TextField<String> descriptionField
+    @Inject
+    TextField<String> currentKeyValue
+    @Inject
+    TextField<String> currentDescriptionValue
 
     @Subscribe
     void onInit(InitEvent event) {
@@ -65,6 +76,9 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
 
         folderKeysTable.addColumn("key", folderKeysCollectionDc.getEntityMetaClass().getPropertyPath("key"))
         folderKeysTable.addColumn("description", folderKeysCollectionDc.getEntityMetaClass().getPropertyPath("description"))
+
+        keyField.setValue("")
+        descriptionField.setValue("")
     }
 
     @Subscribe
@@ -82,6 +96,22 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         this.window.setCaption(selectedFoldertype.name)
 
     }
+
+    @Subscribe("keyField")
+    void onKeyFieldTextChange(TextInputField.TextChangeEvent event) {
+
+        currentKeyValue.setValue(event.getText())
+
+        folderKeysCollectionDl.load()
+    }
+
+    @Subscribe("descriptionField")
+    void onDescriptionFieldTextChange(TextInputField.TextChangeEvent event) {
+        currentDescriptionValue.setValue(event.getText())
+
+        folderKeysCollectionDl.load()
+    }
+
 
     @Subscribe("folderKeysTable.selectKey")
     void onFolderKeysTableSelectKey(Action.ActionPerformedEvent event) {
@@ -104,7 +134,7 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
 
     @Install(to = "folderKeysCollectionDl", target = Target.DATA_LOADER)
     protected List<KeyValueEntity> customersDlLoadDelegate(ValueLoadContext valueLoadContext) {
-        return folderKeysService.getFolderKeys(tenantId, selectedFoldertype, folderKeysCollectionDl.firstResult, folderKeysCollectionDl.maxResults)
+        return folderKeysService.getFolderKeys(tenantId, selectedFoldertype, folderKeysCollectionDl.firstResult, folderKeysCollectionDl.maxResults, currentKeyValue.getValue(), currentDescriptionValue.getValue())
     }
 
 
