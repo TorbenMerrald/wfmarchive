@@ -65,6 +65,7 @@
                 <entry key="wfmarchive_CustomControllerService"
                        value="dk.bpas.wfmarchive.service.CustomControllerService"/>
                 <entry key="wfmarchive_WorkflowStatusService" value="dk.bpas.wfmarchive.service.WorkflowStatusService"/>
+                <entry key="wfmarchive_FolderKeysService" value="dk.bpas.wfmarchive.service.FolderKeysService"/>
             </map>
         </property>
     </bean>

@@ -5,25 +5,10 @@
         focusComponent="folderKeysTable"
         messagesPack="dk.bpas.wfmarchive.web.screens.folderkeys">
     <data readOnly="true">
-        <collection id="folderKeysCollectionDc"
-                    class="dk.bpas.wfmarchive.entity.FolderKeys"
-                    view="_local">
-            <loader id="folderKeysCollectionDl" maxResults="25" cacheable="false">
-                <query>
-                    <![CDATA[select e from wfmarchive_FolderKeys e order by e.tenantId, e.foldertype, e.key]]>
-                    <condition>
-                        <and>
-                            <c:jpql>
-                                <c:where>e.tenantId=:tenantId</c:where>
-                            </c:jpql>
-                            <c:jpql>
-                                <c:where>e.foldertype=:foldertype</c:where>
-                            </c:jpql>
-                        </and>
-                    </condition>
-                </query>
-            </loader>
-        </collection>
+        <keyValueCollection id="folderKeysCollectionDc">
+            <loader id="folderKeysCollectionDl" maxResults="25"/>
+            <properties/>
+        </keyValueCollection>
     </data>
     <dialogMode height="600"
                 width="800"/>
@@ -41,10 +26,7 @@
                 <action id="refresh" type="refresh"/>
                 <action id="selectKey"/>
             </actions>
-            <columns>
-                <column id="key" property="key" caption="msg://key.caption_1"/>
-                <column id="description" property="description" caption="msg://description.caption_1"/>
-            </columns>
+
             <rowsCount/>
         </dataGrid>
         <hbox id="lookupActions" spacing="true" visible="false">

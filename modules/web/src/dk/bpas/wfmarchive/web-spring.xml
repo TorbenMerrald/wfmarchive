@@ -43,6 +43,7 @@
                 <entry key="wfmarchive_ArchiveCacheService" value="dk.bpas.wfmarchive.service.ArchiveCacheService"/>
                 <entry key="wfmarchive_ProcessRuntimeService" value="dk.bpas.wfmarchive.service.ProcessRuntimeService"/>
                 <entry key="wfmarchive_WorkflowStatusService" value="dk.bpas.wfmarchive.service.WorkflowStatusService"/>
+                <entry key="wfmarchive_FolderKeysService" value="dk.bpas.wfmarchive.service.FolderKeysService"/>
             </map>
         </property>
 
