@@ -224,7 +224,7 @@ public class MongoServiceBean implements MongoService {
         } catch (RuntimeException e) {
 
             mongoClient_From = null
-            throw new RuntimeException(e.getMessage())
+            throw new RuntimeException("Error - Unable to retrieve file from the archive: database: ${database} - document id: ${id}")
 
         }
     }
