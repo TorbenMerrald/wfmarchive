@@ -36,7 +36,7 @@
         <anonymous enabled="true"/>
         <csrf disabled="true"/>
         <headers>
-            <frame-options policy="SAMEORIGIN"/>
+            <frame-options disabled="true"/>
             <cache-control/>
         </headers>
         <cors configuration-source-ref="cuba_RestCorsSource"/>
