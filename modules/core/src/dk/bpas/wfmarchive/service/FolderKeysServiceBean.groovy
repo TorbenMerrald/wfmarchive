@@ -123,23 +123,23 @@ public class FolderKeysServiceBean implements FolderKeysService {
 
             if (!keyField?.isEmpty() && descField?.isEmpty()) {
 
-                selectSql = "SELECT COUNT(*) FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.KEY_ LIKE '%${keyField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY"
+                selectSql = "SELECT COUNT(*) as NUMBEROFROWS FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.KEY_ LIKE '%${keyField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY"
 
             } else if (keyField?.isEmpty() && !descField?.isEmpty()) {
 
-                selectSql = "SELECT COUNT(*) FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}'  AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.DESCRIPTION LIKE '%${descField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
+                selectSql = "SELECT COUNT(*) as NUMBEROFROWS FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}'  AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.DESCRIPTION LIKE '%${descField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
 
             } else {
 
-                selectSql = "SELECT COUNT(*) FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
+                selectSql = "SELECT COUNT(*) as NUMBEROFROWS FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
 
             }
 
             log.info(selectSql)
 
-            Long count = sql.firstRow(selectSql)
+            def countRows = sql.firstRow(selectSql)
 
-            return count;
+            return countRows.NUMBEROFROWS as Long;
 
 
         } finally {
