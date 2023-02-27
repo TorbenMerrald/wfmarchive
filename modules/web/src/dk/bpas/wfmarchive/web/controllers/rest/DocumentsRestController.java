@@ -18,7 +18,6 @@ import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -147,10 +146,10 @@ class DocumentsRestController {
         Tika tika = new Tika();
         String contentType = tika.detect(tempfileString);
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.add("X-Frame-Options", "SAMEORIGIN");
+        // HttpHeaders headers = new HttpHeaders();
+        // headers.add("X-Frame-Options", "SAMEORIGIN");
 
-        return ResponseEntity.ok().contentType(MediaType.valueOf(contentType)).headers(headers).body(new InputStreamResource(Files.newInputStream(tempfile.toPath())));
+        return ResponseEntity.ok().contentType(MediaType.valueOf(contentType)).body(new InputStreamResource(Files.newInputStream(tempfile.toPath())));
 
     }
 
