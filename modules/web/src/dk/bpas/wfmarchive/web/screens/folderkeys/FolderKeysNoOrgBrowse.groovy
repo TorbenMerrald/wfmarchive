@@ -135,7 +135,7 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
 
     @Install(to = "folderKeysTable", subject = "rowsCountTotalCountDelegate")
     private Long folderKeysTableRowsCountTotalCountDelegate(DataLoadContext dataLoadContext) {
-        return folderKeysService.getFolderKeysCount(tenantId, selectedFoldertype, folderKeysCollectionDl.firstResult, folderKeysCollectionDl.maxResults, currentKeyValue.getValue(), currentDescriptionValue.getValue())
+        return folderKeysService.getFolderKeysCount(tenantId, selectedFoldertype, currentKeyValue.getValue(), currentDescriptionValue.getValue())
     }
 
     @Install(to = "folderKeysCollectionDl", target = Target.DATA_LOADER)

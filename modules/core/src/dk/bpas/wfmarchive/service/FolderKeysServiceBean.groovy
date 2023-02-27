@@ -96,7 +96,7 @@ public class FolderKeysServiceBean implements FolderKeysService {
     }
 
     @Override
-    public Long getFolderKeysCount(String tenantId, Foldertype foldertype, int offset, int pageSize, String keyField, String descField) {
+    public Long getFolderKeysCount(String tenantId, Foldertype foldertype, String keyField, String descField) {
 
         authentication.begin();
 
@@ -123,15 +123,15 @@ public class FolderKeysServiceBean implements FolderKeysService {
 
             if (!keyField?.isEmpty() && descField?.isEmpty()) {
 
-                selectSql = "SELECT COUNT(*) as NUMBEROFROWS FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.KEY_ LIKE '%${keyField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY"
+                selectSql = "SELECT COUNT(*) as NUMBEROFROWS FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.KEY_ LIKE '%${keyField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_"
 
             } else if (keyField?.isEmpty() && !descField?.isEmpty()) {
 
-                selectSql = "SELECT COUNT(*) as NUMBEROFROWS FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}'  AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.DESCRIPTION LIKE '%${descField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
+                selectSql = "SELECT COUNT(*) as NUMBEROFROWS FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}'  AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.DESCRIPTION LIKE '%${descField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_";
 
             } else {
 
-                selectSql = "SELECT COUNT(*) as NUMBEROFROWS FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
+                selectSql = "SELECT COUNT(*) as NUMBEROFROWS FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_";
 
             }
 
