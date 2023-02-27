@@ -35,10 +35,9 @@
         <intercept-url pattern="/rest/api/**" access="isAuthenticated()"/>
         <anonymous enabled="true"/>
         <csrf disabled="true"/>
-        <headers>
-            <frame-options disabled="true"/>
-            <cache-control/>
-        </headers>
+        <security:headers>
+            <security:frame-options disabled="true"/>
+        </security:headers>
         <cors configuration-source-ref="cuba_RestCorsSource"/>
         <custom-filter ref="resourceFilter" before="PRE_AUTH_FILTER"/>
         <custom-filter ref="cuba_AnonymousAuthenticationFilter" after="PRE_AUTH_FILTER"/>
