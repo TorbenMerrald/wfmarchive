@@ -7,4 +7,6 @@ public interface FolderKeysService {
     String NAME = "wfmarchive_FolderKeysService";
 
     List<KeyValueEntity> getFolderKeys(String tenantId, Foldertype foldertype, int start, int pageSize, String keyField, String descField);
+
+    Long getFolderKeysCount(String tenantId, Foldertype foldertype, int start, int pageSize, String keyField, String descField);
 }

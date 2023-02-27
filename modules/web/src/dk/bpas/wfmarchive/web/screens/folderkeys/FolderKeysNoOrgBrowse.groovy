@@ -2,6 +2,7 @@ package dk.bpas.wfmarchive.web.screens.folderkeys
 
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.cuba.core.entity.KeyValueEntity
+import com.haulmont.cuba.core.global.DataLoadContext
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.Screens
@@ -130,6 +131,11 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
 
         screens.show(screen)
 
+    }
+
+    @Install(to = "folderKeysTable", subject = "rowsCountTotalCountDelegate")
+    private Long folderKeysTableRowsCountTotalCountDelegate(DataLoadContext dataLoadContext) {
+        return folderKeysService.getFolderKeysCount(tenantId, selectedFoldertype, folderKeysCollectionDl.firstResult, folderKeysCollectionDl.maxResults, currentKeyValue.getValue(), currentDescriptionValue.getValue())
     }
 
     @Install(to = "folderKeysCollectionDl", target = Target.DATA_LOADER)

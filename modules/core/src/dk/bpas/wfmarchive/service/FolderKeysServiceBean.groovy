@@ -94,4 +94,59 @@ public class FolderKeysServiceBean implements FolderKeysService {
         }
 
     }
+
+    @Override
+    public Long getFolderKeysCount(String tenantId, Foldertype foldertype, int offset, int pageSize, String keyField, String descField) {
+
+        authentication.begin();
+
+        Transaction tx = persistence.createTransaction();
+
+        if (!keyField) {
+            keyField = ""
+        }
+
+        if (!descField) {
+            descField = ""
+        }
+
+
+        try {
+
+            EntityManager em = persistence.getEntityManager();
+
+            def connection = em.getConnection()
+
+            def sql = Sql.newInstance(connection)
+
+            String selectSql = ""
+
+            if (!keyField?.isEmpty() && descField?.isEmpty()) {
+
+                selectSql = "SELECT COUNT(*) FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.KEY_ LIKE '%${keyField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY"
+
+            } else if (keyField?.isEmpty() && !descField?.isEmpty()) {
+
+                selectSql = "SELECT COUNT(*) FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}'  AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.DESCRIPTION LIKE '%${descField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
+
+            } else {
+
+                selectSql = "SELECT COUNT(*) FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
+
+            }
+
+            log.info(selectSql)
+
+            Long count = sql.firstRow(selectSql)
+
+            return count;
+
+
+        } finally {
+
+            tx.end();
+            authentication.end();
+        }
+
+    }
 }
