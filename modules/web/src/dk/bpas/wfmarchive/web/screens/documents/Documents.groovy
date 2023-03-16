@@ -339,10 +339,10 @@ class Documents extends Screen {
 
             }
 
-            if (!databaseService.isDatabaseValid(tenantParam.getValue(), databaseParam.getValue())) {
-                throw new RuntimeException(messages.formatMessage(getClass(), "databaseNotValid", tenantParam.getValue(), databaseParam.getValue()))
-            }
-            
+            //    if (!databaseService.isDatabaseValid(tenantParam.getValue(), databaseParam.getValue())) {
+            //        throw new RuntimeException(messages.formatMessage(getClass(), "databaseNotValid", tenantParam.getValue(), databaseParam.getValue()))
+            //    }
+
 
         } catch (RuntimeException ex) {
 
@@ -367,6 +367,10 @@ class Documents extends Screen {
             //   if (tenantId.equalsIgnoreCase('no_tenant')) {
             //       tenantId = tenant
             //   }
+
+            if (!databaseService.isDatabaseValid(tenantParam.getValue(), databaseParam.getValue())) {
+                throw new RuntimeException(messages.formatMessage(getClass(), "databaseNotValid", tenantParam.getValue(), databaseParam.getValue()))
+            }
 
             Foldertype folderType = mongoService.getFolderTypeFromKey(tenantParam.getValue(), databaseParam.getValue(), keyParam.getValue())
 
@@ -665,10 +669,7 @@ class Documents extends Screen {
 
     private void handleExceptionWithNotification(Exception e) {
         log.error(e.getMessage());
-        notifications.create(Notifications.NotificationType.ERROR)
-                .withPosition(Notifications.Position.BOTTOM_RIGHT)
-                .withCaption(e.getMessage())
-                .show();
+        notifications.create().withCaption(e.getMessage()).show();
     }
 
     @Subscribe("documentsDataGrid.refresh")
