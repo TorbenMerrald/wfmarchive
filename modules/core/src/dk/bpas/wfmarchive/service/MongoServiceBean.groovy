@@ -7,6 +7,7 @@ import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.GlobalConfig
+import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.app.TrustedClientService
 import com.mongodb.BasicDBObject
@@ -21,12 +22,12 @@ import com.mongodb.client.model.Updates
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.FolderTypeFields
-
-// import com.mongodb.MongoClientURI
-
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.SortOrderEnum
 import dk.bpas.wfmarchive.pojos.Field
+
+// import com.mongodb.MongoClientURI
+
 import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import groovy.util.logging.Slf4j
 import org.apache.commons.io.FilenameUtils
@@ -75,6 +76,9 @@ public class MongoServiceBean implements MongoService {
     TrustedClientService trustedClientService
     @Inject
     Configuration configuration
+    @Inject
+    Messages messages
+
 
     @Override
     def getFieldsFromKey(String tenant, String database, String keyName) {
@@ -96,7 +100,7 @@ public class MongoServiceBean implements MongoService {
                 if (foldertypefields.size() > 0) {
                     return foldertypefields
                 } else {
-                    throw new RuntimeException("You have not defined any fields for key: ${tenant},${database},${keyName}")
+                    throw new RuntimeException(messages.forgetMessage(messages.getMainMessagePack(), "noFieldsDefinedForFolderType", tenant, database, keyName))
                 }
             }
 
@@ -127,8 +131,7 @@ public class MongoServiceBean implements MongoService {
 
 
         } catch (RuntimeException ex) {
-
-            throw new RuntimeException("The key: ${keyName} is not defined in ${tenant},${database}. Goto Configuration/Foldertypes")
+            throw new RuntimeException(messages.forgetMessage(messages.getMainMessagePack(), "noAccessOrKeyDoesNotExist", tenant, database, keyName))
         }
 
 
@@ -224,7 +227,7 @@ public class MongoServiceBean implements MongoService {
         } catch (RuntimeException e) {
 
             mongoClient_From = null
-            throw new RuntimeException("Error - Unable to retrieve file from the archive: database: ${database} - document id: ${id}")
+            throw new RuntimeException(messages.formatMessage(messages.getMainMessagePack(), "errorRetrievingFileFromArchive", database, id))
 
         }
     }
