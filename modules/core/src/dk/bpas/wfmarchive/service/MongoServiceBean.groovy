@@ -420,7 +420,7 @@ public class MongoServiceBean implements MongoService {
             } else {
                 BasicDBObject sort = new BasicDBObject()
                 sort.put("metadata.sortdate", 1)
-                sort.put("uploadDate", -1)
+                sort.put("uploadDate", 1)
                 iterator = mongoCollection.find(foldersRoot).sort(sort).skip(start).limit(pageSize).noCursorTimeout(true).iterator()
             }
 
