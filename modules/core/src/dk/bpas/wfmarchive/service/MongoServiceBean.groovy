@@ -100,7 +100,7 @@ public class MongoServiceBean implements MongoService {
                 if (foldertypefields.size() > 0) {
                     return foldertypefields
                 } else {
-                    throw new RuntimeException(messages.forgetMessage(messages.getMainMessagePack(), "noFieldsDefinedForFolderType", tenant, database, keyName))
+                    throw new RuntimeException(messages.formatMessage(messages.getMainMessagePack(), "noFieldsDefinedForFolderType", tenant, database, keyName))
                 }
             }
 
@@ -131,7 +131,7 @@ public class MongoServiceBean implements MongoService {
 
 
         } catch (RuntimeException ex) {
-            throw new RuntimeException(messages.forgetMessage(messages.getMainMessagePack(), "noAccessOrKeyDoesNotExist", tenant, database, keyName))
+            throw new RuntimeException(messages.formatMessage(messages.getMainMessagePack(), "noAccessOrKeyDoesNotExist", tenant, database, keyName))
         }
 
 
