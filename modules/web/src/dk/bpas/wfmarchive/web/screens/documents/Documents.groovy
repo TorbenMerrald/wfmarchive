@@ -151,8 +151,6 @@ class Documents extends Screen {
     WorkflowStatusService workflowStatusService
     @Inject
     DocumentsActionsBean documentsBean
-    @Inject
-    ProgressBar progressBar
 
 
 /**
@@ -454,9 +452,7 @@ class Documents extends Screen {
         try {
             if (keyValueEntity) {
 
-                progressBar.setVisible(true)
                 String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
-                progressBar.setVisible(false)
 
                 File oFile = new File(tempFile)
 
