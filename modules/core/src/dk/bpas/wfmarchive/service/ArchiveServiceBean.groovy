@@ -454,7 +454,7 @@ public class ArchiveServiceBean implements ArchiveService {
             Transaction tx = persistence.createTransaction()
             EntityManager em = persistence.getEntityManager()
 
-            Query query = em.createQuery("delete from wfmarchive_FolderKeys e where e.database = :db")
+            Query query = em.createQuery("delete from wfmarchive_FolderKeys e where e.tenantId=:tenant and e.database = :db")
             query.setParameter("db", database)
             query.executeUpdate()
 
