@@ -189,11 +189,11 @@ public class DatabaseServiceBean implements DatabaseService {
     @Override
     @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
     def isDatabaseValid(String tenant, String database) {
-        
+
         // Get the current user, so that we only retrieve databases which this user has access to
         User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
 
-        log.info("Checking if database is valid for <${currentUser.name}> using: ${tenant}/${database}")
+        log.info("Checking if database is valid for <${currentUser.login}> using: ${tenant}/${database}")
 
         // Trying to cache the result to improve performance
         //def cacheKey = [currentUser: currentUser, tenant: tenant, database: database]
@@ -238,7 +238,7 @@ public class DatabaseServiceBean implements DatabaseService {
                 query = em.createQuery('SELECT d FROM wfmarchive_Database d where d.name=:database', Database.class)
                 query.setParameter("database", database)
             } else {
-                log.info("Only retrieve databases which the current user has access to")
+                log.info("Only retrieve databases which the current ordinary user has access to")
                 query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.name=:database', Database.class)
                 query.setParameter("database", database)
                 query.setParameter("currentUser", currentUser)
