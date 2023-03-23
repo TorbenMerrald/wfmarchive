@@ -189,9 +189,11 @@ public class DatabaseServiceBean implements DatabaseService {
     @Override
     @Cacheable(cacheNames = "config", keyGenerator = "loggedInUserKeyGenerator")
     def isDatabaseValid(String tenant, String database) {
-
+        
         // Get the current user, so that we only retrieve databases which this user has access to
         User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+
+        log.info("Checking if database is valid for <${currentUser.name}> using: ${tenant}/${database}")
 
         // Trying to cache the result to improve performance
         //def cacheKey = [currentUser: currentUser, tenant: tenant, database: database]
