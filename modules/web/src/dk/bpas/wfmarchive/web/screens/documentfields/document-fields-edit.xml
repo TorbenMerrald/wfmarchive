@@ -25,6 +25,7 @@
                 <textField id="nameField" property="name"/>
                 <lookupField id="fieldtypeField" property="fieldtype"/>
                 <checkBox id="requiredField" property="required"/>
+                <textField id="descriptionField" property="description"/>
             </column>
         </form>
         <hbox id="editActions" spacing="true">

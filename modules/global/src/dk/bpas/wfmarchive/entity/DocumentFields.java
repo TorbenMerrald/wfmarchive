@@ -23,12 +23,23 @@ public class DocumentFields extends StandardTenantEntity {
     @Column(name = "NAME", nullable = false)
     protected String name;
 
+    @Column(name = "DESCRIPTION")
+    private String description;
+
     @NotNull
     @Column(name = "FIELDTYPE", nullable = false)
     protected String fieldtype;
 
     @Column(name = "REQUIRED")
     protected Boolean required;
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
     public Boolean getRequired() {
         return required;

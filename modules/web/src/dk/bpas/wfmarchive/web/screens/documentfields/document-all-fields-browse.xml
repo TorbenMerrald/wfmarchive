@@ -45,6 +45,7 @@
                 <column id="name"/>
                 <column id="fieldtype"/>
                 <column id="required"/>
+                <column id="description"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

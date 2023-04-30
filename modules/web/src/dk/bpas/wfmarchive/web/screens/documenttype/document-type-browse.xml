@@ -41,6 +41,7 @@
                 <column id="name"/>
                 <column id="description"/>
                 <column id="postprocessing"/>
+                <column id="manual"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"
@@ -55,7 +56,6 @@
                 <button id="createRestMappingBtn" action="documentTypeTable.createRestMapping"
                         caption="msg://createRestMappingBtn.caption"
                         icon="CREATE_ACTION"/>
-
             </buttonsPanel>
         </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">

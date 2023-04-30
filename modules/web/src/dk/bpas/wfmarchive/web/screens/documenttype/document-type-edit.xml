@@ -22,6 +22,7 @@
                 <textField id="stepsField" property="postprocessing"/>
                 <upload id="demofileField" property="demofile" fileStoragePutMode="IMMEDIATE"/>
                 <checkBox id="enabledField" property="enabled"/>
+                <checkBox id="manualField" property="manual"/>
             </column>
         </form>
         <groupBox id="documentfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.documentfields">

@@ -52,6 +52,17 @@ public class DocumentType extends StandardTenantEntity {
     @Column(name = "ENABLED")
     protected Boolean enabled;
 
+    @Column(name = "MANUAL")
+    private Boolean manual;
+
+    public Boolean getManual() {
+        return manual;
+    }
+
+    public void setManual(Boolean manual) {
+        this.manual = manual;
+    }
+
     public Boolean getEnabled() {
         return enabled;
     }

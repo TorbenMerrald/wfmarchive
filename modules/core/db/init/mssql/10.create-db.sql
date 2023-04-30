@@ -80,6 +80,7 @@ create table WFMARCHIVE_DOCUMENT_FIELDS (
     --
     DOCUMENTTYPE_ID uniqueidentifier not null,
     NAME varchar(255) not null,
+    DESCRIPTION varchar(255),
     FIELDTYPE varchar(50) not null,
     REQUIRED tinyint,
     --
@@ -204,6 +205,7 @@ create table WFMARCHIVE_DOCUMENT_TYPE (
     DESCRIPTION varchar(255),
     DEMOFILE_ID uniqueidentifier,
     ENABLED tinyint,
+    MANUAL tinyint,
     --
     primary key nonclustered (ID)
 )^
