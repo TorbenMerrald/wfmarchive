@@ -1,6 +1,5 @@
 package dk.bpas.wfmarchive.core.role;
 
-import com.haulmont.addon.bproc.entity.UserGroup;
 import com.haulmont.cuba.security.app.role.AnnotatedRoleDefinition;
 import com.haulmont.cuba.security.app.role.annotation.EntityAccess;
 import com.haulmont.cuba.security.app.role.annotation.EntityAttributeAccess;
@@ -40,7 +39,6 @@ public class DisplayFolderRole extends AnnotatedRoleDefinition {
     @EntityAttributeAccess(entityClass = ExtUser.class, view = "*")
     @EntityAttributeAccess(entityClass = UserSessionEntity.class, view = "*")
     @EntityAttributeAccess(entityClass = UserRole.class, view = "*")
-    @EntityAttributeAccess(entityClass = UserGroup.class, view = "*")
     @EntityAttributeAccess(entityClass = User.class, view = "*")
     @EntityAttributeAccess(entityClass = FolderPolling.class, view = "*")
     @EntityAttributeAccess(entityClass = MappingFields.class, view = "*")

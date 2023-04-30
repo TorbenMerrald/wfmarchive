@@ -26,16 +26,16 @@ public class LocalAdministratorRole extends AnnotatedRoleDefinition {
     @EntityAccess(entityClass = DocumentType.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = DocumentFields.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = Database.class, operations = {EntityOp.READ, EntityOp.UPDATE})
-    @EntityAccess(entityName = "sec$GroupCondition", operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
-    @EntityAccess(entityClass = GroupHierarchy.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
+    @EntityAccess(entityName = "sec$GroupCondition", operations = EntityOp.READ)
+    @EntityAccess(entityClass = GroupHierarchy.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = FilterEntity.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = UserSetting.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = DatabaseAccessRole.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = UserDatabase.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
-    @EntityAccess(entityClass = com.haulmont.cuba.security.entity.Role.class, operations = {EntityOp.READ, EntityOp.CREATE, EntityOp.UPDATE, EntityOp.DELETE})
+    @EntityAccess(entityClass = com.haulmont.cuba.security.entity.Role.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = UserRole.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = User.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
-    @EntityAccess(entityClass = Group.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
+    @EntityAccess(entityClass = Group.class, operations = EntityOp.READ)
     @Override
     public EntityPermissionsContainer entityPermissions() {
         return super.entityPermissions();
