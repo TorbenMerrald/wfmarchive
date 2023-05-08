@@ -142,11 +142,11 @@ public class ArchiveServiceBean implements ArchiveService {
                 log.debug("Sortdate: " + tmpdate.getClass().toString())
                 if (tmpdate instanceof String) {
                     LocalDate sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
-                    fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", sortdate))
+                    fsChunksCollection.updateMany(eq("files_id", fileId), set("sortdate", sortdate))
 
                 } else {
                     LocalDate sortdate = metaData.get("sortdate") as LocalDate
-                    fsChunksCollection.updateOne(eq("files_id", fileId), set("sortdate", sortdate))
+                    fsChunksCollection.updateMany(eq("files_id", fileId), set("sortdate", sortdate))
                 }
             }
 
