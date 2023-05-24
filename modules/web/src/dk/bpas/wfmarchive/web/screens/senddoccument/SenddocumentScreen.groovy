@@ -50,6 +50,13 @@ class SenddocumentScreen extends Screen {
     @Inject
     Button cancel
 
+    @Subscribe
+    void onInit(InitEvent event) {
+        toField.setValue("")
+        subjectField.setValue("")
+        bodyField.setValue("")
+    }
+
     @Subscribe("sendMail")
     void onSendMailClick(Button.ClickEvent closeEvent) {
 
