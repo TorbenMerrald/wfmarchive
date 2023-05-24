@@ -64,7 +64,9 @@ class SenddocumentScreen extends Screen {
             EmailAttachment emailAttachment = new EmailAttachment(FileUtils.getBytes(oFile), oFile.name)
 
             String body = bodyField.getValue().toString()
-            if (body.isEmpty()) {
+
+            if (body == null || body.isEmpty()) {
+                // Code to handle the case where body is null or empty
                 body = ""
             }
 
