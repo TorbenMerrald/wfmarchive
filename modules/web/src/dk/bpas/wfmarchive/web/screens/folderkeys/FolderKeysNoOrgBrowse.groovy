@@ -104,6 +104,14 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         currentKeyValue.setValue(event.getText())
 
         folderKeysCollectionDl.load()
+
+        // Select the first row in the grid, but wait until the screen has actually loaded
+        Iterator<KeyValueEntity> iterator = folderKeysCollectionDc.getItems().iterator()
+        if (iterator.hasNext()) {
+            folderKeysTable.setSelected(iterator.next())
+        }
+
+
     }
 
     @Subscribe("descriptionField")
@@ -111,6 +119,13 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         currentDescriptionValue.setValue(event.getText())
 
         folderKeysCollectionDl.load()
+
+        // Select the first row in the grid, but wait until the screen has actually loaded
+        Iterator<KeyValueEntity> iterator = folderKeysCollectionDc.getItems().iterator()
+        if (iterator.hasNext()) {
+            folderKeysTable.setSelected(iterator.next())
+        }
+
     }
 
 
