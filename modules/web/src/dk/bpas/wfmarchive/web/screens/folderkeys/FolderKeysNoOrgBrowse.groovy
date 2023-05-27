@@ -108,8 +108,8 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         // Select the first row in the grid, but wait until the screen has actually loaded
         Iterator<KeyValueEntity> iterator = folderKeysCollectionDc.getItems().iterator()
         if (iterator.hasNext()) {
-            folderKeysTable.repaint()
             folderKeysTable.setSelected(iterator.next())
+            folderKeysTable.scrollToStart()
         }
 
 
@@ -124,8 +124,8 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         // Select the first row in the grid, but wait until the screen has actually loaded
         Iterator<KeyValueEntity> iterator = folderKeysCollectionDc.getItems().iterator()
         if (iterator.hasNext()) {
-            folderKeysTable.repaint()
             folderKeysTable.setSelected(iterator.next())
+            folderKeysTable.scrollToStart()
         }
 
     }
