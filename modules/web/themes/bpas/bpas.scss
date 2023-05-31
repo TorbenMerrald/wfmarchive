@@ -25,4 +25,9 @@
     padding-left: 20px;
     margin-left: 5px;
   }
+
+  // Right align numeric cells in a datagrid
+  .v-grid-cell.align-right {
+    text-align: right;
+  }
 }
