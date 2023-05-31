@@ -57,6 +57,16 @@ public class Field implements Serializable {
 
     }
 
+    public Object getObjectValue() {
+
+        if (value == null) {
+            return null;
+        } else {
+            return value;
+        }
+
+    }
+
     public void setValue(Object value) {
         this.value = value;
     }
