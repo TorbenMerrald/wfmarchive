@@ -20,7 +20,7 @@ import com.haulmont.cuba.gui.navigation.UrlParamsChangedEvent
 import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
-import com.haulmont.cuba.web.gui.components.renderers.WebHtmlRenderer
+import com.haulmont.cuba.web.gui.components.renderers.WebNumberRenderer
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
@@ -39,6 +39,7 @@ import org.slf4j.Logger
 import javax.inject.Inject
 import javax.inject.Named
 import java.text.DecimalFormat
+import java.text.NumberFormat
 
 @Route(path = "documents", root = true)
 @UiController("wfmarchive_Documents")
@@ -419,7 +420,10 @@ class Documents extends Screen {
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
                         documentsDataGrid.getColumn(fieldname).setSortable(false)
-                        documentsDataGrid.getColumn(fieldname).setRenderer(new WebHtmlRenderer(""))
+                        documentsDataGrid.getColumnNN(fieldname).setStyleProvider {
+                            return "align-right"
+                        }
+                        documentsDataGrid.getColumn(fieldname).setRenderer(new WebNumberRenderer(NumberFormat.getInstance(Locale.GERMAN), ""))
                         break
                     case FieldType.DATE:
                         documentsDc.addProperty(fieldname, Date.class)
@@ -629,6 +633,16 @@ class Documents extends Screen {
 
             def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, searchObject, documentsDl.getFirstResult(), pageSize, folderType.sort)
 
+            // Find out which fields are double fields
+            String configuredDoubleColumns = ""
+            folderType.foldertypefields.each {FolderTypeFields folderTypeFields ->
+                if (folderTypeFields.fieldtype == FieldType.DOUBLE) {
+                    // Save each field name in a concatenated string
+                    configuredDoubleColumns = configuredDoubleColumns + folderTypeFields.fieldname + ","
+                }
+
+            }
+
             mongoDocuments.each {MongoTempDocument doc ->
 
                 KeyValueEntity entity = new KeyValueEntity()
@@ -648,7 +662,26 @@ class Documents extends Screen {
 
                 doc.mongoFields.each {field ->
                     // log.debug("Field ${field.name}: value: ${field.value}")
-                    entity.setValue(field.name, field.value)
+                    if (configuredDoubleColumns.contains(field.name)) {
+                        // Get the type of field.value
+                        if (field.type == "String") {
+                            // Convert the string to double if it actually a string - hopefully it is not a string
+                            field.value = field.getObjectValue().toString().replace(",", ".")
+                            try {
+                                entity.setValue(field.name, Double.parseDouble((String) field.getObjectValue()))
+                            } catch (Exception e) {
+                                log.warn("Could not convert field ${field.name} to double")
+                            }
+
+                        } else {
+                            entity.setValue(field.name, (Double) field.getObjectValue())
+                        }
+
+                    } else {
+                        entity.setValue(field.name, field.getObjectValue())
+                    }
+
+
                 }
 
                 keyValueEntityList.add(entity)
