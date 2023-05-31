@@ -420,10 +420,18 @@ class Documents extends Screen {
                         documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
                         documentsDataGrid.getColumn(fieldname).setCaption(key.text)
                         documentsDataGrid.getColumn(fieldname).setSortable(false)
+                        documentsDataGrid.getColumn(fieldname).setRenderer(new WebNumberRenderer(NumberFormat.getInstance(), ""));
+                        break
+                    case FieldType.AMOUNT:
+                        documentsDc.addProperty(fieldname, Double.class)
+                        documentsDataGrid.addColumn(fieldname, documentsDc.getEntityMetaClass().getPropertyPath(fieldname));
+                        documentsDataGrid.getColumn(fieldname).setCaption(key.text)
+                        documentsDataGrid.getColumn(fieldname).setSortable(false)
                         documentsDataGrid.getColumnNN(fieldname).setStyleProvider {
                             return "align-right"
                         }
-                        documentsDataGrid.getColumn(fieldname).setRenderer(new WebNumberRenderer(NumberFormat.getInstance(Locale.GERMAN), ""))
+                        DecimalFormat currencyFormat = new DecimalFormat("#,##0.00");
+                        documentsDataGrid.getColumn(fieldname).setRenderer(new WebNumberRenderer(currencyFormat, ""));
                         break
                     case FieldType.DATE:
                         documentsDc.addProperty(fieldname, Date.class)
@@ -636,7 +644,9 @@ class Documents extends Screen {
             // Find out which fields are double fields
             String configuredDoubleColumns = ""
             folderType.foldertypefields.each {FolderTypeFields folderTypeFields ->
-                if (folderTypeFields.fieldtype == FieldType.DOUBLE) {
+                // Or FieldType.AMOUNT
+
+                if (folderTypeFields.fieldtype == FieldType.DOUBLE || folderTypeFields.fieldtype == FieldType.AMOUNT) {
                     // Save each field name in a concatenated string
                     configuredDoubleColumns = configuredDoubleColumns + folderTypeFields.fieldname + ","
                 }

@@ -9,7 +9,8 @@ public enum FieldType implements EnumClass<String> {
 
     TEXT("String"),
     DATE("date"),
-    DOUBLE("Double");
+    DOUBLE("Double"),
+    AMOUNT("Amount");
 
     private String id;
 
