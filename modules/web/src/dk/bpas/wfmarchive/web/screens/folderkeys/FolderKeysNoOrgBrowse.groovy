@@ -100,34 +100,16 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
 
     @Subscribe("keyField")
     void onKeyFieldTextChange(TextInputField.TextChangeEvent event) {
-
         currentKeyValue.setValue(event.getText())
-
+        folderKeysCollectionDl.setFirstResult(0)
         folderKeysCollectionDl.load()
-
-        // Select the first row in the grid, but wait until the screen has actually loaded
-        Iterator<KeyValueEntity> iterator = folderKeysCollectionDc.getItems().iterator()
-        if (iterator.hasNext()) {
-            folderKeysTable.setSelected(iterator.next())
-            folderKeysTable.scrollToStart()
-        }
-
-
     }
 
     @Subscribe("descriptionField")
     void onDescriptionFieldTextChange(TextInputField.TextChangeEvent event) {
         currentDescriptionValue.setValue(event.getText())
-
+        folderKeysCollectionDl.setFirstResult(0)
         folderKeysCollectionDl.load()
-
-        // Select the first row in the grid, but wait until the screen has actually loaded
-        Iterator<KeyValueEntity> iterator = folderKeysCollectionDc.getItems().iterator()
-        if (iterator.hasNext()) {
-            folderKeysTable.setSelected(iterator.next())
-            folderKeysTable.scrollToStart()
-        }
-
     }
 
 

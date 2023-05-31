@@ -250,6 +250,7 @@ class Documents extends Screen {
             searchObject = searchFilter
         }
 
+        documentsDl.setFirstResult(0)
         documentsDl.load()
 
     }
