@@ -405,7 +405,7 @@ public class MongoServiceBean implements MongoService {
                     }
                 }
 
-                log.info(folderKeysQuery.toMapString())
+                //  log.info(folderKeysQuery.toMapString())
 
                 foldersRoot.append(getFOLDERSFIELD(), new Document().append('$elemMatch', folderKeysQuery))
 
@@ -522,7 +522,8 @@ public class MongoServiceBean implements MongoService {
             def object = metadata.get(field)
             String fieldtype = object.getClass().getSimpleName()
 
-            // log.debug(fieldtype)
+            // log field name and fieldtype
+            // log.info("Field name: " + field + " - Field type: " + fieldtype)
 
             // Hvilken felttype
             switch (fieldtype) {
