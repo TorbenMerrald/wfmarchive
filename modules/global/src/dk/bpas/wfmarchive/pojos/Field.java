@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.pojos;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlText;
@@ -57,6 +58,8 @@ public class Field implements Serializable {
 
     }
 
+
+    @JsonIgnore
     public Object getObjectValue() {
 
         if (value == null) {
