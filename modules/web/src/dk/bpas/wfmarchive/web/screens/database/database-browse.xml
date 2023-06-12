@@ -39,6 +39,9 @@
                 <column id="isRunIntegrationAgents"/>
                 <column id="iseriesLibrary"/>
                 <column id="iseriesTenantLibrary"/>
+                <column id="isS3enabled"/>
+                <column id="s3Bucketname"/>
+                <column id="isS3AccessVerified"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

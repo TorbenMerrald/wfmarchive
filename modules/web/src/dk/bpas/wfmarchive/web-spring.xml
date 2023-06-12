@@ -44,6 +44,7 @@
                 <entry key="wfmarchive_ProcessRuntimeService" value="dk.bpas.wfmarchive.service.ProcessRuntimeService"/>
                 <entry key="wfmarchive_WorkflowStatusService" value="dk.bpas.wfmarchive.service.WorkflowStatusService"/>
                 <entry key="wfmarchive_FolderKeysService" value="dk.bpas.wfmarchive.service.FolderKeysService"/>
+                <entry key="wfmarchive_S3ClientService" value="dk.bpas.wfmarchive.service.S3ClientService"/>
             </map>
         </property>
 

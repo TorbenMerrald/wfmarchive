@@ -108,6 +108,39 @@ public class Database extends StandardTenantEntity {
     @Column(name = "IS_RUN_FOLDER_AGENTS")
     private Boolean isRunFolderAgents;
 
+    @Column(name = "IS_S3ENABLED")
+    private Boolean isS3enabled;
+
+    @Column(name = "S3_BUCKETNAME")
+    private String s3Bucketname;
+
+    @Column(name = "IS_S3_ACCESS_VERIFIED")
+    private Boolean isS3AccessVerified;
+
+    public Boolean getIsS3AccessVerified() {
+        return isS3AccessVerified;
+    }
+
+    public void setIsS3AccessVerified(Boolean isS3AccessVerified) {
+        this.isS3AccessVerified = isS3AccessVerified;
+    }
+
+    public String getS3Bucketname() {
+        return s3Bucketname;
+    }
+
+    public void setS3Bucketname(String s3Bucketname) {
+        this.s3Bucketname = s3Bucketname;
+    }
+
+    public Boolean getIsS3enabled() {
+        return isS3enabled;
+    }
+
+    public void setIsS3enabled(Boolean isS3enabled) {
+        this.isS3enabled = isS3enabled;
+    }
+
     public List<RestMapping> getRestmappings() {
         return restmappings;
     }
