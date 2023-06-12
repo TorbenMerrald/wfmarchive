@@ -39,6 +39,7 @@ import org.slf4j.Logger
 import javax.inject.Inject
 import javax.inject.Named
 import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 
 @Route(path = "documents", root = true)
@@ -431,7 +432,10 @@ class Documents extends Screen {
                         documentsDataGrid.getColumnNN(fieldname).setStyleProvider {
                             return "align-right"
                         }
-                        DecimalFormat currencyFormat = new DecimalFormat("#,##0.00");
+                        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.GERMAN)
+                        symbols.setGroupingSeparator('.' as char)
+                        symbols.setDecimalSeparator(',' as char)
+                        DecimalFormat currencyFormat = new DecimalFormat("#,##0.00", symbols);
                         documentsDataGrid.getColumn(fieldname).setRenderer(new WebNumberRenderer(currencyFormat, ""));
                         break
                     case FieldType.DATE:
