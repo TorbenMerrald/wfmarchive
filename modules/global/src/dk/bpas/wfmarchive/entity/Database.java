@@ -10,7 +10,7 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
-@NamePattern("%s|name")
+@NamePattern("%s - %s|name,description")
 @Table(name = "WFMARCHIVE_DATABASE", indexes = {
         @Index(name = "IDX_WFMARCHIVE_DATABASE_UNQ", columnList = "TENANT_ID, NAME", unique = true)
 })
