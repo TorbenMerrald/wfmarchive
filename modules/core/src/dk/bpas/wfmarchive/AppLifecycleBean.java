@@ -8,7 +8,6 @@ import com.haulmont.cuba.core.sys.events.AppContextStoppedEvent;
 import org.flowable.engine.ProcessEngineConfiguration;
 import org.flowable.engine.impl.cfg.ProcessEngineConfigurationImpl;
 import org.slf4j.Logger;
-import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -22,8 +21,7 @@ public class AppLifecycleBean {
 
     @Inject
     private Logger log;
-
-
+    
     // event type is defined by annotation parameter
     @EventListener(AppContextInitializedEvent.class)
     // run after all platform listeners

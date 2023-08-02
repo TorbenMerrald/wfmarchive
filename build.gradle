@@ -153,9 +153,9 @@ configure(globalModule) {
         compile 'com.squareup.okhttp3:okhttp:3.14.9'
         compile 'com.squareup.okhttp3:logging-interceptor:3.14.9'
         compile 'com.squareup.okhttp3:okhttp-urlconnection:3.14.9'
-        compile 'org.codehaus.gpars:gpars:1.2.1'
         server('com.sun.mail:javax.mail:1.6.2')
-        compile 'org.codehaus.gpars:gpars:1.2.1'
+        compile('software.amazon.awssdk:s3:2.20.115')
+
     }
 
     entitiesEnhancing {
