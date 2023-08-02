@@ -25,14 +25,15 @@ import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.entity.SortOrderEnum
 import dk.bpas.wfmarchive.pojos.Field
-
-// import com.mongodb.MongoClientURI
-
 import dk.bpas.wfmarchive.pojos.MongoTempDocument
 import groovy.util.logging.Slf4j
 import org.apache.commons.io.FilenameUtils
+import org.apache.commons.io.IOUtils
 import org.bson.Document
 import org.bson.types.ObjectId
+
+// import com.mongodb.MongoClientURI
+
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
@@ -78,6 +79,8 @@ public class MongoServiceBean implements MongoService {
     Configuration configuration
     @Inject
     Messages messages
+    @Inject
+    AmazonS3Service amazonS3Service
 
 
     @Override
@@ -179,56 +182,65 @@ public class MongoServiceBean implements MongoService {
     }
 
     def getTempFilePathFromMongo(String database, String id) {
-
         try {
+            // Connect to the MongoDB database.
+            MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database)
 
-            MongoDatabase mongoDatabase
-
-            // Use normal connection string
-            mongoDatabase = getMongoClientFrom().getDatabase(database)
-
+            // Get the "fs.files" collection from the MongoDB database.
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
 
-            // Find the file in the database using the normal connection string
+            // Query the MongoDB collection to find the document with the specified ID.
             Document doc = (Document) mongoCollection.find(eq("_id", new ObjectId(id))).first()
 
+            // Extract metadata from the MongoDB document.
+            Document metadata = (Document) doc.get("metadata")
+            def s3_enabled = metadata.getString("s3_enabled")
+
+            // Extract file extension from the MongoDB document.
             String extension = FilenameUtils.getExtension(doc.getString("filename"))
 
-            GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase)
-
+            // Create a temporary file to store the retrieved file.
             File tempFile = File.createTempFile("file-", "." + extension, new File(globalConfig.tempDir))
 
-            log.debug(tempFile.toString())
+            // Check if file is stored in S3
+            if (s3_enabled == "1") {
+                // Get the input stream from S3 and write it to the file output stream.
+                amazonS3Service.openStream(metadata.getString("S3_bucket"), metadata.getString("S3_key")).withCloseable {is ->
+                    new FileOutputStream(tempFile).withCloseable {fos ->
+                        IOUtils.copy(is, fos)
+                    }
+                }
+            } else {
+                // If file is not in S3, it must be in the MongoDB GridFS.
+                GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase)
+                new FileOutputStream(tempFile).withCloseable {fos ->
+                    try {
+                        // Try to download the file from GridFS.
+                        gridFSBucket.downloadToStream(new ObjectId(id), fos)
+                    } catch (MongoGridFSException ex) {
+                        // If the file is not found in the GridFS, log the event and try to retrieve the file from the online archive.
+                        log.info("Now trying to retrieve the file from online archive: database: ${database} - id: ${id}")
 
-            FileOutputStream fos = new FileOutputStream(tempFile)
+                        mongoDatabase = getMongoClientReadOnlyFrom().getDatabase(database)
+                        gridFSBucket = GridFSBuckets.create(mongoDatabase)
 
-            try {
-                gridFSBucket.downloadToStream(new ObjectId(id), fos)
-            } catch (MongoGridFSException ex) {
+                        // Download the file from the online archive.
+                        new FileOutputStream(tempFile).withCloseable {fos2 ->
+                            gridFSBucket.downloadToStream(new ObjectId(id), fos2)
+                        }
 
-                log.info("Now trying to retrieve the file from online archive: database: ${database} - id: ${id}")
-
-                // If the file is not found, then try to find it using the readonly connection string
-                mongoDatabase = getMongoClientReadOnlyFrom().getDatabase(database)
-
-                gridFSBucket = GridFSBuckets.create(mongoDatabase)
-
-                fos = new FileOutputStream(tempFile)
-                gridFSBucket.downloadToStream(new ObjectId(id), fos)
-
-                log.info("File retrieved from online archive: database: ${database} - id: ${id}")
-
-            } finally {
-                fos.close()
+                        log.info("File retrieved from online archive: database: ${database} - id: ${id}")
+                    }
+                }
             }
 
+            // Return the absolute path of the temporary file.
             return tempFile.absolutePath
-
         } catch (RuntimeException e) {
-
+            // If any exceptions occur, log the error and throw a RuntimeException.
             mongoClient_From = null
-            throw new RuntimeException(messages.formatMessage(messages.getMainMessagePack(), "errorRetrievingFileFromArchive", database, id))
-
+            log.error("Error while retrieving file from archive", e)
+            throw new RuntimeException(messages.formatMessage(messages.getMainMessagePack(), "errorRetrievingFileFromArchive", database, id), e)
         }
     }
 
