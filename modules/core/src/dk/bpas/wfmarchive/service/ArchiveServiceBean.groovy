@@ -21,6 +21,7 @@ import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.gridfs.model.GridFSUploadOptions
 import com.mongodb.client.model.Filters
+import dk.bpas.wfmarchive.config.AmazonS3Config
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.entity.*
 import dk.bpas.wfmarchive.pojos.Field
@@ -93,6 +94,10 @@ public class ArchiveServiceBean implements ArchiveService {
 
     @Inject
     ProcessRuntimeService processRuntimeService
+    @Inject
+    AmazonS3Config amazonS3Config
+    @Inject
+    AmazonS3Service amazonS3Service
 
     @Override
     def AddDocument(String tenant, String archive, DocumentType docType, File file, String fileName, String contentType, Document metadata) {
@@ -114,6 +119,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
         try {
 
+            MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
             DocumentType documentTypeInstance = archiveCacheService.getReloadedDocumentType(tenant, mongoDatabase.getName(), documentType)
 
             metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
@@ -121,18 +128,51 @@ public class ArchiveServiceBean implements ArchiveService {
             metaData.put("documentTypeDesc", documentTypeInstance.description)
 
             GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
-            GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
 
-            log.info("Ready to upload the docunment to MongoDB")
 
-            fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
+            log.info("Ready to upload the document to MongoDB or to S3")
+
+            // If we have configured that this document in this database should be stored in S3, then do it
+            // Otherwise store it in MongoDB
+            if (documentTypeInstance.database.isS3enabled) {
+
+                log.info("Uploading to S3")
+                // We then need to store an empty file in MongoDb and then upload the correct file to S3
+
+                // First we store an empty file in MongoDb, as this will fake gridFs into thinking that the file is stored in MongoDb
+                InputStream emptyFileInputStream = new ByteArrayInputStream("".getBytes(StandardCharsets.UTF_8))
+                // We need to add some additional metadata to the empty file, so that we reflect that the file is stored in S3
+                GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
+                fileId = bucket.uploadFromStream(fileName, emptyFileInputStream, options)
+                emptyFileInputStream.close()
+
+                // Now store the correct file in S3, using the present bucket and calculated key
+                def s3_bucket = amazonS3Config.getS3Bucketname()
+                def s3_key = "${tenant}/${mongoDatabase.getName()}/${fileId.toString()}_${fileName}"
+
+                log.info("Ready to uploading the file to S3")
+                amazonS3Service.saveStream(s3_bucket, s3_key, contentType, fileInputStream)
+
+                metaData.put("S3_enabled", 1)
+                metaData.put("S3_bucket", s3_bucket)
+                metaData.put("S3_key", s3_key)
+
+                // Mofiying the metadata on the empty file in MongoDb, so that we can find the file in S3
+                fsFilesCollection.updateOne(eq("_id", fileId), set("metadata", metaData))
+
+
+            } else {
+                log.info("Uploading to MongoDB")
+                GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
+                fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
+            }
+
 
             log.info("A document was archived with the id: ${fileId.toString()} on documenttype: ${documentTypeInstance.name}")
 
             fileInputStream.close()
 
             // Update fields on a level higher than metadata
-            MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
             fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
 
             // Set sortdate on fs.chunks, to be able to use online archive in Atlas
