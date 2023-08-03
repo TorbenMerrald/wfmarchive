@@ -148,7 +148,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 // Now store the correct file in S3, using the present bucket and calculated key
                 def s3_bucket = amazonS3Config.getS3Bucketname()
-                def s3_key = "${tenant}/${mongoDatabase.getName()}/${fileId.toString()}_${URLEncoder.encode(fileName, "UTF-8")}".toString()
+                // Replace certain chars with underscores, as S3 does not allow them. Then URL encode the filename
+                def s3_key = "${tenant}/${mongoDatabase.getName()}/${fileId.toString()}_${sanitizeForS3(fileName)}".toString()
 
                 log.info("Ready to uploading the file to S3")
                 amazonS3Service.saveStream(s3_bucket, s3_key, contentType, fileInputStream)
@@ -1173,5 +1174,23 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
     }
+
+    private static String sanitizeForS3(String inputName) {
+        String result = inputName.replaceAll("[^A-Za-z0-9_.\\-/]+", "_");
+
+        try {
+            result = URLEncoder.encode(result, StandardCharsets.UTF_8.toString());
+        } catch (UnsupportedEncodingException e) {
+            // Handle the exception
+        }
+
+        // Ensuring the length is under the 1024 bytes limit when URL-encoded.
+        if (result.length() > 1024) {
+            result = result.substring(0, 1024);
+        }
+
+        return result;
+    }
+
 
 }

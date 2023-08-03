@@ -16,6 +16,7 @@ import org.bson.types.ObjectId
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.nio.charset.StandardCharsets
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Filters.exists
@@ -114,8 +115,8 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
                                 // Now store the correct file in S3, using the present bucket and calculated key
                                 def s3_bucket = amazonS3Config.getS3Bucketname()
-                                def s3_key = "${tenant}/${databaseName}/${fileId.toString()}_${URLEncoder.encode(fileName, "UTF-8")}".toString()
-
+                                // Replace certain chars with underscores, as S3 does not allow them. Then URL encode the filename
+                                def s3_key = "${tenant}/${databaseName}/${fileId.toString()}_${sanitizeForS3(fileName)}".toString()
 
                                 log.debug("Ready to uploading the file to S3 - bucket: ${s3_bucket} key: ${s3_key}")
                                 amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length)
@@ -161,6 +162,23 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
         return "Finished migrating ${countAll.toString()} documents"
 
+    }
+
+    private static String sanitizeForS3(String inputName) {
+        String result = inputName.replaceAll("[^A-Za-z0-9_.\\-/]+", "_");
+
+        try {
+            result = URLEncoder.encode(result, StandardCharsets.UTF_8.toString());
+        } catch (UnsupportedEncodingException e) {
+            // Handle the exception
+        }
+
+        // Ensuring the length is under the 1024 bytes limit when URL-encoded.
+        if (result.length() > 1024) {
+            result = result.substring(0, 1024);
+        }
+
+        return result;
     }
 
 
