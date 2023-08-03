@@ -34,7 +34,7 @@ public class AmazonS3ClientBean {
     @EventListener
     public void initS3Client(AppContextStartedEvent event) {
         log.info("Initializing S3 client");
-        // refreshS3Client();
+        refreshS3Client();
     }
 
     protected AwsCredentialsProvider getAwsCredentialsProvider() {
