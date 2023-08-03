@@ -148,12 +148,12 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 // Now store the correct file in S3, using the present bucket and calculated key
                 def s3_bucket = amazonS3Config.getS3Bucketname()
-                def s3_key = "${tenant}/${mongoDatabase.getName()}/${fileId.toString()}_${fileName}".toString()
+                def s3_key = "${tenant}/${mongoDatabase.getName()}/${fileId.toString()}_${URLEncoder.encode(fileName, "UTF-8")}".toString()
 
                 log.info("Ready to uploading the file to S3")
                 amazonS3Service.saveStream(s3_bucket, s3_key, contentType, fileInputStream)
 
-                metaData.put("S3_enabled", 1)
+                metaData.put("S3_enabled", "1")
                 metaData.put("S3_bucket", s3_bucket)
                 metaData.put("S3_key", s3_key)
 
