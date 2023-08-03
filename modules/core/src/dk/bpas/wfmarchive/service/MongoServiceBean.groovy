@@ -194,7 +194,7 @@ public class MongoServiceBean implements MongoService {
 
             // Extract metadata from the MongoDB document.
             Document metadata = (Document) doc.get("metadata")
-            def s3_enabled = metadata.getString("s3_enabled")
+            def s3_enabled = metadata.getString("S3_enabled")
 
             // Extract file extension from the MongoDB document.
             String extension = FilenameUtils.getExtension(doc.getString("filename"))
