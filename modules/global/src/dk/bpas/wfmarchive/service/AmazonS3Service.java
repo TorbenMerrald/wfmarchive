@@ -26,6 +26,8 @@ public interface AmazonS3Service {
      */
     void saveFile(String bucketName, String key, String contentType, byte[] data) throws FileStorageException;
 
+    void saveFile(String bucketName, String key, String contentType, InputStream dataStream, long contentLength) throws FileStorageException;
+
     /**
      * Remove a file from the file storage.
      *

@@ -72,6 +72,27 @@ public class AmazonS3ServiceBean implements AmazonS3Service {
         }
     }
 
+    @Override
+    public void saveFile(String bucketName, String key, String contentType, InputStream dataStream, long contentLength) throws FileStorageException {
+
+        checkNotNullArgument(dataStream, "File content is null");
+
+        try {
+
+            S3Client s3Client = amazonS3ClientBean.s3ClientReference.get();
+
+            s3Client.putObject(PutObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(key)
+                    .contentType(contentType)
+                    .build(), RequestBody.fromInputStream(dataStream, contentLength));
+
+        } catch (S3Exception e) {
+            String message = String.format("Could not save file %s. - %s", key, e.awsErrorDetails().errorMessage());
+            throw new FileStorageException(FileStorageException.Type.IO_EXCEPTION, message);
+        }
+    }
+
 
     public void saveFileMultiPart(String key, String contentType, byte[] data) throws FileStorageException {
 
