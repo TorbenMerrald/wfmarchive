@@ -1,0 +1,3 @@
+alter table WFMARCHIVE_DATABASE add IS_S3_ACCESS_VERIFIED tinyint ;
+alter table WFMARCHIVE_DATABASE add S3_BUCKETNAME varchar(255) ;
+alter table WFMARCHIVE_DATABASE add IS_S3ENABLED tinyint ;
