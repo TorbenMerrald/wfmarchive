@@ -45,12 +45,10 @@
                     </column>
                 </form>
             </tab>
-            <tab id="s3" caption="msg://agents.caption" spacing="true" margin="true">
+            <tab id="s3" caption="msg://s3.caption" spacing="true" margin="true">
                 <form id="s3Form" dataContainer="databaseDc">
                     <column width="350px">
                         <checkBox id="isS3enabledField" property="isS3enabled"/>
-                        <textField id="s3BucketnameField" property="s3Bucketname"/>
-                        <checkBox id="isS3AccessVerifiedField" property="isS3AccessVerified"/>
                     </column>
                 </form>
             </tab>

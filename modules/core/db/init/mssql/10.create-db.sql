@@ -43,8 +43,6 @@ create table WFMARCHIVE_DATABASE (
     IS_RUN_INTEGRATION_AGENTS tinyint,
     IS_RUN_FOLDER_AGENTS tinyint,
     IS_S3ENABLED tinyint,
-    S3_BUCKETNAME varchar(255),
-    IS_S3_ACCESS_VERIFIED tinyint,
     --
     primary key nonclustered (ID)
 )^
