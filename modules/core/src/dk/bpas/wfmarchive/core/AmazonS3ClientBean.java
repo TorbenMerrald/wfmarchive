@@ -33,8 +33,16 @@ public class AmazonS3ClientBean {
 
     @EventListener
     public void initS3Client(AppContextStartedEvent event) {
-        log.info("Initializing S3 client");
-        refreshS3Client();
+
+        String createS3Client = System.getenv("CREATE_S3_CLIENT");
+
+        if ("true".equalsIgnoreCase(createS3Client)) {
+            log.info("Initializing S3 client");
+            refreshS3Client();
+        } else {
+            log.info("S3 client creation is disabled as CREATE_S3_CLIENT is not set to true");
+        }
+
     }
 
     protected AwsCredentialsProvider getAwsCredentialsProvider() {
@@ -42,13 +50,14 @@ public class AmazonS3ClientBean {
             AwsCredentials awsCredentials = AwsBasicCredentials.create(getAccessKey(), getSecretAccessKey());
             return StaticCredentialsProvider.create(awsCredentials);
         } else {
+            // Retrieves the credentials from environment variables - AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY
             return DefaultCredentialsProvider.builder().build();
         }
+
     }
 
     public void refreshS3Client() {
         AwsCredentialsProvider awsCredentialsProvider = getAwsCredentialsProvider();
-
 
         if (Strings.isNullOrEmpty(amazonS3Config.getS3EndpointUrl())) {
 
@@ -74,10 +83,6 @@ public class AmazonS3ClientBean {
 
     protected String getRegionName() {
         return amazonS3Config.getS3Region();
-    }
-
-    protected String getBucket() {
-        return amazonS3Config.getS3Bucketname();
     }
 
     protected String getSecretAccessKey() {
