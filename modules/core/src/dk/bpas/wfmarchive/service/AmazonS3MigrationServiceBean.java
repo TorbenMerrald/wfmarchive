@@ -1,6 +1,8 @@
 package dk.bpas.wfmarchive.service;
 
 import com.haulmont.cuba.core.global.DataManager;
+import com.haulmont.cuba.core.sys.AppContext;
+import com.haulmont.cuba.core.sys.SecurityContext;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoDatabase;
@@ -13,6 +15,7 @@ import dk.bpas.wfmarchive.entity.Database;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.codehaus.groovy.runtime.StringGroovyMethods;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Inject;
@@ -43,6 +46,8 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
     private DatabaseService databaseService;
     @Inject
     private DataManager dataManager;
+    @Inject
+    private ApplicationContext applicationContext;
 
     @Override
     public String Exec(final String tenant, final String databaseName, final String nDocs, final String nParallelUploadsLimit, final String nPermitsPerSecond) {
@@ -64,6 +69,8 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
     }
 
     private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs) {
+
+        SecurityContext securityContext = AppContext.getSecurityContext();
 
         // Create an ExecutorService with a fixed number of threads
         final int numberOfThreads = 10; // You can adjust this value based on your needs
@@ -93,6 +100,9 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                     Document doc = iterator.next();
 
                     futures.add(CompletableFuture.runAsync(() -> {
+
+                        AppContext.setSecurityContext(securityContext);
+                        
                         final Document metaData = doc.get("metadata", Document.class);
                         if (metaData != null) {
                             final ObjectId fileId = doc.getObjectId("_id");
