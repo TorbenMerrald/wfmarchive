@@ -1,6 +1,5 @@
 package dk.bpas.wfmarchive.service;
 
-import com.google.common.util.concurrent.RateLimiter;
 import com.haulmont.cuba.core.global.DataManager;
 import com.haulmont.cuba.core.global.FileStorageException;
 import com.mongodb.client.MongoCollection;
@@ -23,10 +22,7 @@ import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 
@@ -66,10 +62,6 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
     }
 
     private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int parallelUploadsLimit, final double permitsPerSecond) {
-        // Define semaphore for concurrent uploads limit and rate limiter for uploads per second
-        final Semaphore semaphore = new Semaphore(parallelUploadsLimit);
-        final RateLimiter rateLimiter = RateLimiter.create(permitsPerSecond);
-
         List<Database> databaseList = dataManager.load(Database.class)
                 .query("select e from wfmarchive_Database e where e.tenantId = :tenant and e.name=:db")
                 .parameter("tenant", tenant).parameter("db", databaseName).view("database-view").list();
@@ -86,7 +78,6 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                 final MongoCollection<Document> fsFilesCollection = mongoDatabase.getCollection("fs.files");
                 MongoCursor<Document> iterator = fsFilesCollection.find(Filters.exists("metadata.S3_key", false)).iterator();
 
-                final List<CompletableFuture<Void>> futures = new ArrayList<>();
                 final AtomicInteger count = new AtomicInteger();
 
                 while (iterator.hasNext() && count.get() < nDocs) {
@@ -99,63 +90,41 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                         final String contentType = doc.getString("contentType");
                         final long length = doc.getLong("length");
 
-                        // Now store the correct file in S3, using the present bucket and calculated key
                         final String s3_bucket = amazonS3Config.getS3Bucketname();
                         final String s3_key = tenant + "/" + databaseName + "/" + fileId + "_" + sanitizeForS3(fileName);
 
-                        // Acquire a permit from the semaphore before starting an upload
-                        try {
-                            semaphore.acquire();
-                            // Acquire a permit from the rate limiter (this will block if we're exceeding the rate limit)
-                            rateLimiter.acquire();
+                        try (InputStream fileInputStream = gridFSBucket.openDownloadStream(fileId)) {
+                            amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length);
 
-                            futures.add(CompletableFuture.runAsync(() -> {
-                                try (InputStream fileInputStream = gridFSBucket.openDownloadStream(fileId)) {
-                                    amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length);
+                            metaData.put("S3_enabled", "1");
+                            metaData.put("S3_bucket", s3_bucket);
+                            metaData.put("S3_key", s3_key);
 
-                                    metaData.put("S3_enabled", "1");
-                                    metaData.put("S3_bucket", s3_bucket);
-                                    metaData.put("S3_key", s3_key);
-
-                                    // Update the metadata in the database
-                                    fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
-
-                                    // Now delete the fs.chunks documents - to offload the database
-                                    mongoDatabase.getCollection("fs.chunks").deleteMany(Filters.eq("files_id", fileId));
-                                } catch (Exception e) {
-                                    // Handle the exception accordingly
-                                    try {
-                                        throw e;
-                                    } catch (FileStorageException ex) {
-                                        throw new RuntimeException(ex);
-                                    } catch (IOException ex) {
-                                        throw new RuntimeException(ex);
-                                    }
-                                } finally {
-                                    // Ensure the permit is released in case of any exceptions
-                                    semaphore.release();
-                                }
-                            }));
-
-                            count.incrementAndGet();
-                            countAll.incrementAndGet();
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                            // handle the exception
+                            fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
+                            mongoDatabase.getCollection("fs.chunks").deleteMany(Filters.eq("files_id", fileId));
+                        } catch (Exception e) {
+                            // Handle the exception accordingly
+                            try {
+                                throw e;
+                            } catch (FileStorageException ex) {
+                                throw new RuntimeException(ex);
+                            } catch (IOException ex) {
+                                throw new RuntimeException(ex);
+                            }
                         }
+
+                        count.incrementAndGet();
+                        countAll.incrementAndGet();
                     }
                 }
-
-                // Wait for all uploads to complete
-                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
                 log.info("Finished migrating documents for " + count.get() + " documents in the database " + database.getName());
-
             } else {
                 log.warning("Database " + database.getName() + " not found.");
             }
         });
         log.info("Finished migrating documents for " + countAll.get() + " documents in all databases.");
     }
+
 
     private static String sanitizeForS3(String inputName) {
         String result = inputName.replaceAll("[^A-Za-z0-9_.\\-/]+", "_");
