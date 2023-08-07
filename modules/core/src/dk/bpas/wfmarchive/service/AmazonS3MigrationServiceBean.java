@@ -59,7 +59,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
         if (thisDatabase.getIsS3enabled()) {
             log.info("Migrating tenant: " + tenant + ", database: " + databaseName + ", nDocs: " + nDocs + ", nParallelUploadsLimit: " + nParallelUploadsLimit + ", nPermitsPerSecond: " + nPermitsPerSecond);
-            MigrateDocumentsToAmazonS3(tenant, databaseName, Integer.parseInt(nDocs));
+            MigrateDocumentsToAmazonS3(tenant, databaseName, Integer.parseInt(nDocs), Integer.parseInt(nParallelUploadsLimit));
             log.info("Finished migrating tenant: " + tenant + ", database: " + databaseName);
             return "Migration finished.";
 
@@ -68,14 +68,12 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
         }
     }
 
-    private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs) {
+    private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int nParallelUploadsLimit) {
 
         SecurityContext securityContext = AppContext.getSecurityContext();
 
         // Create an ExecutorService with a fixed number of threads
-        final int numberOfThreads = 10; // You can adjust this value based on your needs
-        ExecutorService executorService = Executors.newFixedThreadPool(numberOfThreads);
-
+        ExecutorService executorService = Executors.newFixedThreadPool(nParallelUploadsLimit);
 
         List<Database> databaseList = dataManager.load(Database.class)
                 .query("select e from wfmarchive_Database e where e.tenantId = :tenant and e.name=:db")
@@ -99,10 +97,13 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                 while (iterator.hasNext() && count.get() < nDocs) {
                     Document doc = iterator.next();
 
+                    count.incrementAndGet();
+                    countAll.incrementAndGet();
+
                     futures.add(CompletableFuture.runAsync(() -> {
 
                         AppContext.setSecurityContext(securityContext);
-                        
+
                         final Document metaData = doc.get("metadata", Document.class);
                         if (metaData != null) {
                             final ObjectId fileId = doc.getObjectId("_id");
@@ -126,8 +127,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                                 throw new RuntimeException(e);
                             }
 
-                            count.incrementAndGet();
-                            countAll.incrementAndGet();
+
                         }
                     }, executorService));
                 }
