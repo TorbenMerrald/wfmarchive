@@ -1,7 +1,6 @@
 package dk.bpas.wfmarchive.service;
 
 import com.haulmont.cuba.core.global.DataManager;
-import com.haulmont.cuba.core.global.FileStorageException;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoDatabase;
@@ -17,12 +16,15 @@ import org.codehaus.groovy.runtime.StringGroovyMethods;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Inject;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 
@@ -61,12 +63,19 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
         }
     }
 
-    private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int parallelUploadsLimit, final double permitsPerSecond) {
+    private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs) {
+
+        // Create an ExecutorService with a fixed number of threads
+        final int numberOfThreads = 10; // You can adjust this value based on your needs
+        ExecutorService executorService = Executors.newFixedThreadPool(numberOfThreads);
+
+
         List<Database> databaseList = dataManager.load(Database.class)
                 .query("select e from wfmarchive_Database e where e.tenantId = :tenant and e.name=:db")
                 .parameter("tenant", tenant).parameter("db", databaseName).view("database-view").list();
 
         final AtomicInteger countAll = new AtomicInteger();
+        final List<CompletableFuture<Void>> futures = new ArrayList<>();
 
         databaseList.forEach(database -> {
             log.info("Starting to migrate documents to S3 for the tenant <" + tenant + "> database <" + database.getName() + ">");
@@ -83,45 +92,45 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                 while (iterator.hasNext() && count.get() < nDocs) {
                     Document doc = iterator.next();
 
-                    final Document metaData = doc.get("metadata", Document.class);
-                    if (metaData != null) {
-                        final ObjectId fileId = doc.getObjectId("_id");
-                        final String fileName = doc.getString("filename");
-                        final String contentType = doc.getString("contentType");
-                        final long length = doc.getLong("length");
+                    futures.add(CompletableFuture.runAsync(() -> {
+                        final Document metaData = doc.get("metadata", Document.class);
+                        if (metaData != null) {
+                            final ObjectId fileId = doc.getObjectId("_id");
+                            final String fileName = doc.getString("filename");
+                            final String contentType = doc.getString("contentType");
+                            final long length = doc.getLong("length");
 
-                        final String s3_bucket = amazonS3Config.getS3Bucketname();
-                        final String s3_key = tenant + "/" + databaseName + "/" + fileId + "_" + sanitizeForS3(fileName);
+                            final String s3_bucket = amazonS3Config.getS3Bucketname();
+                            final String s3_key = tenant + "/" + databaseName + "/" + fileId + "_" + sanitizeForS3(fileName);
 
-                        try (InputStream fileInputStream = gridFSBucket.openDownloadStream(fileId)) {
-                            amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length);
+                            try (InputStream fileInputStream = gridFSBucket.openDownloadStream(fileId)) {
+                                amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length);
 
-                            metaData.put("S3_enabled", "1");
-                            metaData.put("S3_bucket", s3_bucket);
-                            metaData.put("S3_key", s3_key);
+                                metaData.put("S3_enabled", "1");
+                                metaData.put("S3_bucket", s3_bucket);
+                                metaData.put("S3_key", s3_key);
 
-                            fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
-                            mongoDatabase.getCollection("fs.chunks").deleteMany(Filters.eq("files_id", fileId));
-                        } catch (Exception e) {
-                            // Handle the exception accordingly
-                            try {
-                                throw e;
-                            } catch (FileStorageException ex) {
-                                throw new RuntimeException(ex);
-                            } catch (IOException ex) {
-                                throw new RuntimeException(ex);
+                                fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
+                                mongoDatabase.getCollection("fs.chunks").deleteMany(Filters.eq("files_id", fileId));
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
                             }
-                        }
 
-                        count.incrementAndGet();
-                        countAll.incrementAndGet();
-                    }
+                            count.incrementAndGet();
+                            countAll.incrementAndGet();
+                        }
+                    }, executorService));
                 }
                 log.info("Finished migrating documents for " + count.get() + " documents in the database " + database.getName());
             } else {
                 log.warning("Database " + database.getName() + " not found.");
             }
         });
+
+        // Wait for all migrations to finish
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+        // Shut down the executor service when you're done
+        executorService.shutdown();
         log.info("Finished migrating documents for " + countAll.get() + " documents in all databases.");
     }
 
