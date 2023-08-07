@@ -59,25 +59,26 @@ public class AmazonS3ClientBean {
     public void refreshS3Client() {
         AwsCredentialsProvider awsCredentialsProvider = getAwsCredentialsProvider();
 
-        if (Strings.isNullOrEmpty(amazonS3Config.getS3EndpointUrl())) {
+        try {
+            if (Strings.isNullOrEmpty(amazonS3Config.getS3EndpointUrl())) {
+                log.info("Refreshing S3 client without specifying endpoint URL");
+                s3ClientReference.set(S3Client.builder()
+                        .credentialsProvider(awsCredentialsProvider)
+                        .region(Region.of(getRegionName()))
+                        .build());
+            } else {
+                log.info("Refreshing S3 client with endpoint URL {}", amazonS3Config.getS3EndpointUrl());
+                log.info(amazonS3Config.getS3Bucketname());
 
-            log.info("Refreshing S3 client without specifying endpoint URL");
-
-            s3ClientReference.set(S3Client.builder()
-                    .credentialsProvider(awsCredentialsProvider)
-                    .region(Region.of(getRegionName()))
-                    .build());
-        } else {
-
-            log.info("Refreshing S3 client with endpoint URL {}", amazonS3Config.getS3EndpointUrl());
-            log.info(amazonS3Config.getS3Bucketname());
-
-
-            s3ClientReference.set(S3Client.builder()
-                    .credentialsProvider(awsCredentialsProvider)
-                    .endpointOverride(URI.create(amazonS3Config.getS3EndpointUrl()))
-                    .region(Region.of(getRegionName()))
-                    .build());
+                s3ClientReference.set(S3Client.builder()
+                        .credentialsProvider(awsCredentialsProvider)
+                        .endpointOverride(URI.create(amazonS3Config.getS3EndpointUrl()))
+                        .region(Region.of(getRegionName()))
+                        .build());
+            }
+        } catch (RuntimeException e) {
+            log.error(e.getMessage());
+            // Additional error handling or logging if needed.
         }
     }
 
