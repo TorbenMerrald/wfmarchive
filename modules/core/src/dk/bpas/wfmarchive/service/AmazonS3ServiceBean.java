@@ -232,9 +232,8 @@ public class AmazonS3ServiceBean implements AmazonS3Service {
         int month = cal.get(Calendar.MONTH) + 1;
         int day = cal.get(Calendar.DAY_OF_MONTH);
 
-        return String.format("%d/%s/%s", year,
-                StringUtils.leftPad(String.valueOf(month), 2, '0'),
-                StringUtils.leftPad(String.valueOf(day), 2, '0'));
+        return String.format("%d/%s", year,
+                StringUtils.leftPad(String.valueOf(month), 2, '0'));
     }
 
     protected String getFileName(FileDescriptor fileDescriptor) {

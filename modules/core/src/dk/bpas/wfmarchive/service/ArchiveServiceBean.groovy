@@ -29,6 +29,7 @@ import groovy.json.JsonSlurper
 import groovy.sql.Sql
 import groovy.time.TimeCategory
 import groovy.util.slurpersupport.GPathResult
+import org.apache.commons.lang3.StringUtils
 import org.bson.BsonDocument
 import org.bson.Document
 import org.bson.types.ObjectId
@@ -149,16 +150,17 @@ public class ArchiveServiceBean implements ArchiveService {
                 // Now store the correct file in S3, using the present bucket and calculated key
                 def s3_bucket = amazonS3Config.getS3Bucketname()
                 // Replace certain chars with underscores, as S3 does not allow them. Then URL encode the filename
-                def s3_key = "${tenant}/${mongoDatabase.getName()}/${fileId.toString()}_${sanitizeForS3(fileName)}".toString()
+                def s3_key = "${tenant}/${mongoDatabase.getName()}/${getStorageDir(getSortDate(metaData))}/${fileId.toString()}_${sanitizeForS3(fileName)}".toString()
 
                 log.info("Ready to uploading the file to S3")
                 amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, -1)
                 log.info("File uploaded to S3")
+
                 metaData.put("S3_enabled", "1")
                 metaData.put("S3_bucket", s3_bucket)
                 metaData.put("S3_key", s3_key)
 
-                // Mofiying the metadata on the empty file in MongoDb, so that we can find the file in S3
+                // Modifying the metadata on the empty file in MongoDb, so that we can find the file in S3
                 fsFilesCollection.updateOne(eq("_id", fileId), set("metadata", metaData))
 
 
@@ -232,6 +234,22 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
 
+    }
+
+    static LocalDate getSortDate(Document metaData) {
+        LocalDate sortdate
+        if (metaData.containsKey("sortdate")) {
+            def tmpdate = metaData.get("sortdate")
+            if (tmpdate instanceof String) {
+                sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
+            } else {
+                sortdate = metaData.get("sortdate") as LocalDate
+            }
+        } else {
+            sortdate = LocalDate.now()
+        }
+
+        return sortdate
     }
 
 
@@ -1190,6 +1208,11 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
         return result;
+    }
+
+    private static String getStorageDir(LocalDate createDate) {
+        return String.format("%d/%s", createDate.getYear(),
+                StringUtils.leftPad(String.valueOf(createDate.getMonthValue()), 2, '0'));
     }
 
 
