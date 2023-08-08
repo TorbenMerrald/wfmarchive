@@ -6,6 +6,8 @@ import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.GlobalConfig
 import com.haulmont.cuba.core.global.Resources
+import com.haulmont.cuba.core.sys.AppContext
+import com.haulmont.cuba.core.sys.SecurityContext
 import com.mongodb.client.MongoDatabase
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.entity.Database
@@ -22,10 +24,7 @@ import org.springframework.stereotype.Service
 import javax.inject.Inject
 import java.sql.Blob
 import java.sql.Connection
-import java.util.concurrent.ExecutionException
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
-import java.util.concurrent.Future
+import java.util.concurrent.*
 
 @Service(DocumentMigrationService.NAME)
 public class DocumentMigrationServiceBean implements DocumentMigrationService {
@@ -167,6 +166,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
     private def ExecOnSpecifiedTables(String tenant, String databaseName, String nRows, String isDemo, String table, String tableBlob, String fromSortDate, String toSortDate) {
 
+        SecurityContext securityContext = AppContext.getSecurityContext();
+
         Connection conn = null
 
         if (!tenant) {
@@ -215,8 +216,9 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             def record = sql.eachRow(selectDocuments) {row ->
 
 
-                Future<Integer> future = executor.submit({->
+                Callable<Integer> task = ({->
 
+                    AppContext.setSecurityContext(securityContext);
 
                     log.info(" -> Start on new document")
 
@@ -433,7 +435,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
                 });
 
-
+                Future<Integer> future = executor.submit(task);
+                futures.add(future);
             }
 
             // Gather results and close resources
