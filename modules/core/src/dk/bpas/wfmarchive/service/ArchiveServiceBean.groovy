@@ -152,8 +152,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 def s3_key = "${tenant}/${mongoDatabase.getName()}/${fileId.toString()}_${sanitizeForS3(fileName)}".toString()
 
                 log.info("Ready to uploading the file to S3")
-                amazonS3Service.saveStream(s3_bucket, s3_key, contentType, fileInputStream)
-
+                amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, -1)
+                log.info("File uploaded to S3")
                 metaData.put("S3_enabled", "1")
                 metaData.put("S3_bucket", s3_bucket)
                 metaData.put("S3_key", s3_key)
