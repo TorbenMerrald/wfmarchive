@@ -121,9 +121,11 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             def docMigrationBlobTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationBlobTable
 
             log.info("Migrating tenant: ${tenant}, database: ${databaseName}, nRows: ${nRows}, isDemo: ${isDemo}, docMigrationTable: ${docMigrationTable}, docMigrationBlobTable: ${docMigrationBlobTable}")
-            def message = ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable, null, null)
-            log.info("Finished migrating tenant: ${tenant}, database: ${databaseName}")
+            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable, null, null)
+            def message = "Finished migrating tenant: ${tenant}, database: ${databaseName}, rows: ${nRows}"
+            log.info(message)
             return message
+
         } else {
             return "Migration agent is disabled for this database"
         }
@@ -404,9 +406,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                 }
 
             }
-
-            return "Migrated ${counter} documents"
-
+            
         }
 
         catch (RuntimeException ex) {
