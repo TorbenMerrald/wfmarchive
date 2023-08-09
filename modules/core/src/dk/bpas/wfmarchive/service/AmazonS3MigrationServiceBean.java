@@ -12,6 +12,7 @@ import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import dk.bpas.wfmarchive.config.AmazonS3Config;
 import dk.bpas.wfmarchive.entity.Database;
+import org.apache.commons.lang3.StringUtils;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.codehaus.groovy.runtime.StringGroovyMethods;
@@ -23,6 +24,8 @@ import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -112,7 +115,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                             final long length = doc.getLong("length");
 
                             final String s3_bucket = amazonS3Config.getS3Bucketname();
-                            final String s3_key = tenant + "/" + databaseName + "/" + fileId + "_" + sanitizeForS3(fileName);
+                            final String s3_key = tenant + "/" + databaseName + "/" + getStorageDir(getSortDate(metaData)) + "/" + fileId + "_" + sanitizeForS3(fileName);
 
                             try (InputStream fileInputStream = gridFSBucket.openDownloadStream(fileId)) {
                                 amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length);
@@ -157,5 +160,28 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
             result = result.substring(0, 1024);
         }
         return result;
+    }
+
+
+    private static String getStorageDir(LocalDate createDate) {
+        return String.format("%d/%s", createDate.getYear(),
+                StringUtils.leftPad(String.valueOf(createDate.getMonthValue()), 2, '0'));
+    }
+
+
+    static LocalDate getSortDate(Document metaData) {
+        LocalDate sortdate;
+        if (metaData.containsKey("sortdate")) {
+            Object tmpdate = metaData.get("sortdate");
+            if (tmpdate instanceof String) {
+                sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"));
+            } else {
+                sortdate = (LocalDate) metaData.get("sortdate");
+            }
+        } else {
+            sortdate = LocalDate.now();
+        }
+
+        return sortdate;
     }
 }
