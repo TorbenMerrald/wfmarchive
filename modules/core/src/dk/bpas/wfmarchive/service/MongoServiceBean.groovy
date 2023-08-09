@@ -262,53 +262,84 @@ public class MongoServiceBean implements MongoService {
 
     def createIndex(String database, String deleteExisting) {
 
+        // Obtain a reference to the database
         MongoDatabase mongoDatabase = getMongoDatabase(database)
 
+        // Define options for the two indexes to be created
         IndexOptions indexMapsOptions = new IndexOptions()
+                .name("maps")
+                .background(true)
+
         IndexOptions indexSortDateOptions = new IndexOptions()
-
-        // Name of the index
-        indexMapsOptions.name("maps")
-        // Create the index in the background to prevent blocking operations
-        indexMapsOptions.background(true)
-
-        indexSortDateOptions.name("sortdate")
-        indexSortDateOptions.background(true)
+                .name("sortdate")
+                .background(true)
 
 
-        // Create the index if it does not exist
+        IndexOptions indexS3Options = new IndexOptions()
+                .name("s3key")
+                .background(true)
 
+        // Delete existing indexes if specified
         if (deleteExisting.equalsIgnoreCase("true")) {
-            log.info("Deleting index for: ${database}")
-            try {
-                mongoDatabase.getCollection("fs.files").dropIndex("maps")
-            } catch (MongoCommandException ex) {
-                log.info("Index does not exist for: ${database}")
-            }
+            deleteIndex(mongoDatabase, "fs.files", "maps", database)
+            deleteIndex(mongoDatabase, "fs.files", "s3key", database)
+            deleteIndex(mongoDatabase, "fs.chunks", "sortdate", database)
         }
 
+        // Create indexes
+        createMapsIndex(mongoDatabase, database)
+        createSortDateIndex(mongoDatabase, database)
+        createS3Index(mongoDatabase, database)
+    }
 
-        log.info("Creating index for: ${database}")
+    def deleteIndex(MongoDatabase mongoDatabase, String collectionName, String indexName, String database) {
+        log.info("Deleting index $indexName for: $database")
         try {
-            mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps.name"), Indexes.ascending("maps.org"), Indexes.ascending("maps.key"), Indexes.descending("metadata.sortdate"), Indexes.descending("uploadDate")), indexMapsOptions)
+            mongoDatabase.getCollection(collectionName).dropIndex(indexName)
         } catch (MongoCommandException ex) {
-            log.info("Index already exists for: ${database}")
+            log.info("Index $indexName does not exist for: $database")
         }
+    }
 
-        if (deleteExisting.equalsIgnoreCase("true")) {
-            try {
-                mongoDatabase.getCollection("fs.chunks").dropIndex("sortdate")
-            } catch (MongoCommandException ex) {
-                log.info("Index sortdate does not exist for: ${database}")
-            }
-        }
-
+    def createMapsIndex(MongoDatabase mongoDatabase, String database) {
+        log.info("Creating index for: $database")
         try {
-            mongoDatabase.getCollection("fs.chunks").createIndex(Indexes.ascending("sortdate"), indexSortDateOptions)
+            mongoDatabase.getCollection("fs.files").createIndex(
+                    Indexes.compoundIndex(
+                            Indexes.ascending("maps.name"),
+                            Indexes.ascending("maps.org"),
+                            Indexes.ascending("maps.key"),
+                            Indexes.descending("metadata.sortdate"),
+                            Indexes.descending("uploadDate")
+                    ),
+                    new IndexOptions().name("maps").background(true)
+            )
         } catch (MongoCommandException ex) {
-            log.info("Index already exists for: ${database}")
+            log.info("Index already exists for: $database")
         }
+    }
 
+    def createSortDateIndex(MongoDatabase mongoDatabase, String database) {
+        try {
+            mongoDatabase.getCollection("fs.chunks").createIndex(
+                    Indexes.ascending("sortdate"),
+                    new IndexOptions().name("sortdate").background(true)
+            )
+        } catch (MongoCommandException ex) {
+            log.info("Index already exists for: $database")
+        }
+    }
+
+    def createS3Index(MongoDatabase mongoDatabase, String database) {
+        log.info("Creating index for: $database")
+        try {
+            mongoDatabase.getCollection("fs.files").createIndex(
+                    Indexes.ascending("metadata.S3_key"),
+                    new IndexOptions().name("s3key").background(true)
+            )
+        } catch (MongoCommandException ex) {
+            log.info("Index already exists for: $database")
+        }
     }
 
     def createIndexForAllDatabases(String deleteExisting) {
