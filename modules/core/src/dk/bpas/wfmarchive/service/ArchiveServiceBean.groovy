@@ -102,19 +102,34 @@ public class ArchiveServiceBean implements ArchiveService {
 
     @Override
     def AddDocument(String tenant, String archive, DocumentType docType, File file, String fileName, String contentType, Document metadata) {
-
-
-        AddDocument(tenant, mongoService.getMongoDatabase(archive) as MongoDatabase, docType as DocumentType, new FileInputStream(file), fileName, contentType, metadata, true)
-
+        AddDocument(tenant, mongoService.getMongoDatabase(archive) as MongoDatabase, docType as DocumentType, new FileInputStream(file), fileName, file.size(), contentType, metadata, true)
     }
+
 
     @Override
     def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType) {
         AddDocument(tenant, database, documentType, fileInputStream, fileName, contentType, new Document(), true)
     }
 
+    /*
+        * This method will add a document to the archive
+        * It will store the document in the database, and then start the process
+        * This is the method that has been used for many years, and is the one that is used by the archive web service
+     */
+
     @Override
     def AddDocument(String tenant, MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData, Boolean startOnProcess) {
+        AddDocument(tenant, mongoDatabase, documentType, fileInputStream, fileName, null, contentType, metaData, startOnProcess)
+    }
+
+    /*
+        * This method will add a document to the archive
+        * It will store the document in the database, and then start the process
+        * fileLength haa been added to support the S3 upload, which is too slow without it
+     */
+
+    @Override
+    def AddDocument(String tenant, MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, def fileLength, String contentType, Document metaData, Boolean startOnProcess) {
 
         ObjectId fileId
 
@@ -135,7 +150,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
             // If we have configured that this document in this database should be stored in S3, then do it
             // Otherwise store it in MongoDB
-            if (documentTypeInstance.database.isS3enabled) {
+            // When doing document migration the fileLength will be null, so we need to temporary store the file in MongoDB
+            if (documentTypeInstance.database.isS3enabled && fileLength != null) {
 
                 log.info("Uploading to S3")
                 // We then need to store an empty file in MongoDb and then upload the correct file to S3
@@ -152,9 +168,15 @@ public class ArchiveServiceBean implements ArchiveService {
                 // Replace certain chars with underscores, as S3 does not allow them. Then URL encode the filename
                 def s3_key = "${tenant}/${mongoDatabase.getName()}/${getStorageDir(getSortDate(metaData))}/${fileId.toString()}_${sanitizeForS3(fileName)}".toString()
 
-                log.info("Ready to uploading the file to S3")
-                amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, -1)
-                log.info("File uploaded to S3")
+                if (fileLength) {
+                    log.info("Ready to uploading the file to S3 using the faster method")
+                    amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, (long) fileLength)
+                    log.info("File uploaded to S3")
+                } else {
+                    log.info("Ready to uploading the file to S3 using the slower method")
+                    amazonS3Service.saveStream(s3_bucket, s3_key, contentType, fileInputStream)
+                    log.info("File uploaded to S3")
+                }
 
                 metaData.put("S3_enabled", "1")
                 metaData.put("S3_bucket", s3_bucket)
