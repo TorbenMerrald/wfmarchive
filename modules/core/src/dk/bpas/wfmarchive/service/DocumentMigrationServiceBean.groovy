@@ -49,6 +49,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
     FileStorageAPI fileStorageAPI
     @Inject
     ISeriesConfig iSeriesConfig
+    @Inject
+    AmazonS3MigrationService amazonS3MigrationService
 
     def ExecAllTenants(String nRows, String isDemo) {
 
@@ -122,6 +124,10 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
             log.info("Migrating tenant: ${tenant}, database: ${databaseName}, nRows: ${nRows}, isDemo: ${isDemo}, docMigrationTable: ${docMigrationTable}, docMigrationBlobTable: ${docMigrationBlobTable}")
             ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable, null, null)
+
+            log.info("Migrating temp Mongo documents to S3")
+            amazonS3MigrationService.Exec(tenant, databaseName, nRows.toString(), 10.toString(), 100.toString())
+
             def message = "Finished migrating tenant: ${tenant}, database: ${databaseName}, rows: ${nRows}"
             log.info(message)
             return message
@@ -406,7 +412,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                 }
 
             }
-            
+
         }
 
         catch (RuntimeException ex) {
