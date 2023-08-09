@@ -41,8 +41,10 @@ import java.nio.charset.StandardCharsets
 import java.sql.Connection
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 import static com.mongodb.client.model.Filters.eq
@@ -259,19 +261,22 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
     static LocalDate getSortDate(Document metaData) {
-        LocalDate sortdate
+        LocalDate sortdate;
+        Instant instant;
         if (metaData.containsKey("sortdate")) {
-            def tmpdate = metaData.get("sortdate")
+            Object tmpdate = metaData.get("sortdate");
             if (tmpdate instanceof String) {
-                sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
+                sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"));
             } else {
-                sortdate = metaData.get("sortdate") as LocalDate
+                instant = metaData.getDate("sortdate").toInstant();
+                ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
+                sortdate = zonedDateTime.toLocalDate();
             }
         } else {
-            sortdate = LocalDate.now()
+            sortdate = LocalDate.now();
         }
 
-        return sortdate
+        return sortdate;
     }
 
 

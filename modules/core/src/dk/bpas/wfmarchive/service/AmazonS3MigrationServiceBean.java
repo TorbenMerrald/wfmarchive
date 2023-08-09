@@ -24,7 +24,10 @@ import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -171,12 +174,15 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
     static LocalDate getSortDate(Document metaData) {
         LocalDate sortdate;
+        Instant instant;
         if (metaData.containsKey("sortdate")) {
             Object tmpdate = metaData.get("sortdate");
             if (tmpdate instanceof String) {
                 sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"));
             } else {
-                sortdate = (LocalDate) metaData.get("sortdate");
+                instant = metaData.getDate("sortdate").toInstant();
+                ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
+                sortdate = zonedDateTime.toLocalDate();
             }
         } else {
             sortdate = LocalDate.now();
