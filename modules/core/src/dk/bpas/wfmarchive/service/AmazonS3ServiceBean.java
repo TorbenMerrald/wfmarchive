@@ -83,6 +83,8 @@ public class AmazonS3ServiceBean implements AmazonS3Service {
 
             S3Client s3Client = amazonS3ClientBean.s3ClientReference.get();
 
+            log.info("Client has been returned");
+
             PutObjectResponse putObjectResponse = s3Client.putObject(PutObjectRequest.builder()
                     .bucket(bucketName)
                     .key(key)
