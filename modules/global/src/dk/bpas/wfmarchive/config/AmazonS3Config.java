@@ -27,7 +27,6 @@ public interface AmazonS3Config extends Config {
     int getS3ChunkSize();
 
     @Property("s3.endpointurl")
-    @DefaultString("https://s3.amazonaws.com")
     String getS3EndpointUrl();
 
     @Property("s3.bucketname")
