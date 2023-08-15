@@ -9,11 +9,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.auth.credentials.*;
+import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 
 import javax.inject.Inject;
 import java.net.URI;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Component(AmazonS3ClientBean.NAME)
@@ -59,12 +62,18 @@ public class AmazonS3ClientBean {
     public void refreshS3Client() {
         AwsCredentialsProvider awsCredentialsProvider = getAwsCredentialsProvider();
 
+        // Configure timeouts
+        SdkHttpClient httpClient = UrlConnectionHttpClient.builder()
+                .connectionTimeout(Duration.ofSeconds(4)) // Connection timeout
+                .build();
+
         try {
             if (Strings.isNullOrEmpty(amazonS3Config.getS3EndpointUrl())) {
                 log.info("Refreshing S3 client without specifying endpoint URL");
                 s3ClientReference.set(S3Client.builder()
                         .credentialsProvider(awsCredentialsProvider)
                         .region(Region.of(getRegionName()))
+                        .httpClient(httpClient)  // Set the httpClient with timeout configurations
                         .build());
             } else {
                 log.info("Refreshing S3 client with endpoint URL {}", amazonS3Config.getS3EndpointUrl());
@@ -74,6 +83,7 @@ public class AmazonS3ClientBean {
                         .credentialsProvider(awsCredentialsProvider)
                         .endpointOverride(URI.create(amazonS3Config.getS3EndpointUrl()))
                         .region(Region.of(getRegionName()))
+                        .httpClient(httpClient)  // Set the httpClient with timeout configurations
                         .build());
             }
         } catch (RuntimeException e) {
