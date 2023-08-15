@@ -31,10 +31,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 
@@ -132,7 +129,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
                                     fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
                                     mongoDatabase.getCollection("fs.chunks").deleteMany(Filters.eq("files_id", fileId));
-                                    
+
                                 } catch (Exception e) {
                                     log.severe(e.getMessage());
                                     throw new RuntimeException(e.getMessage());
@@ -151,7 +148,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                     }));
 
                 }
-                log.info("Finished migrating documents for " + count.get() + " documents in the database " + database.getName());
+
             } else {
                 log.warning("Database " + database.getName() + " not found.");
             }
@@ -161,6 +158,21 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
         // Shut down the executor service when you're done
         executorService.shutdown();
+        try {
+            // Wait for existing tasks to terminate, but no longer than 10 minutes
+            if (!executorService.awaitTermination(5, TimeUnit.MINUTES)) {
+                executorService.shutdownNow(); // Cancel currently executing tasks
+                // Wait a bit more for tasks to respond to being cancelled
+                if (!executorService.awaitTermination(60, TimeUnit.SECONDS))
+                    log.severe("Executor service did not terminate");
+            }
+        } catch (InterruptedException ie) {
+            // (Re-)Cancel if current thread also interrupted
+            executorService.shutdownNow();
+            // Preserve interrupt status
+            Thread.currentThread().interrupt();
+        }
+
         log.info("Finished migrating documents for " + countAll.get() + " documents in all databases.");
     }
 
