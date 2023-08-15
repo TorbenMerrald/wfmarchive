@@ -99,8 +99,6 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                 final MongoCollection<Document> fsFilesCollection = mongoDatabase.getCollection("fs.files");
                 MongoCursor<Document> iterator = fsFilesCollection.find(Filters.exists("metadata.S3_key", false)).limit(nDocs).iterator();
 
-                log.info("Starting to migrate documents to S3 for the tenant <" + tenant + "> database <" + database.getName() + "> - found " + nDocs + " documents to migrate");
-
                 final AtomicInteger count = new AtomicInteger();
 
                 while (iterator.hasNext()) {
@@ -123,6 +121,8 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                                 final String s3_bucket = amazonS3Config.getS3Bucketname();
                                 final String s3_key = tenant + "/" + databaseName + "/" + getStorageDir(getSortDate(metaData)) + "/" + fileId + "_" + sanitizeForS3(fileName);
 
+                                log.info("Migrating file: " + fileName + " to S3 bucket: " + s3_bucket + " with key: " + s3_key);
+
                                 try (InputStream fileInputStream = gridFSBucket.openDownloadStream(fileId)) {
                                     amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length);
 
@@ -132,8 +132,10 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
                                     fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
                                     mongoDatabase.getCollection("fs.chunks").deleteMany(Filters.eq("files_id", fileId));
+                                    
                                 } catch (Exception e) {
-                                    throw new RuntimeException(e);
+                                    log.severe(e.getMessage());
+                                    throw new RuntimeException(e.getMessage());
                                 }
                             }
                         } catch (Exception e) {

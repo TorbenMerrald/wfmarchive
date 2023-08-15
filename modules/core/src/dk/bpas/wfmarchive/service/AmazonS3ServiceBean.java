@@ -79,6 +79,8 @@ public class AmazonS3ServiceBean implements AmazonS3Service {
 
         try {
 
+            log.info("Saving file to S3: " + key + " - " + contentType + " - " + contentLength + " bytes");
+
             S3Client s3Client = amazonS3ClientBean.s3ClientReference.get();
 
             s3Client.putObject(PutObjectRequest.builder()
