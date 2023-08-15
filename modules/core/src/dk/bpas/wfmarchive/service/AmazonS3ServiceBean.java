@@ -83,13 +83,13 @@ public class AmazonS3ServiceBean implements AmazonS3Service {
 
             S3Client s3Client = amazonS3ClientBean.s3ClientReference.get();
 
-            s3Client.putObject(PutObjectRequest.builder()
+            PutObjectResponse putObjectResponse = s3Client.putObject(PutObjectRequest.builder()
                     .bucket(bucketName)
                     .key(key)
                     .contentType(contentType)
                     .build(), RequestBody.fromInputStream(dataStream, contentLength));
 
-            log.info("File saved to S3: " + key);
+            log.info("File saved to S3 with response: " + putObjectResponse.toString());
 
         } catch (S3Exception e) {
             String message = String.format("Could not save file %s. - %s", key, e.awsErrorDetails().errorMessage());
