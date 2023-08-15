@@ -29,9 +29,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 
@@ -72,7 +70,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
         }
     }
 
-    private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int nParallelUploadsLimit) {
+  /*  private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int nParallelUploadsLimit) {
 
         SecurityContext securityContext = AppContext.getSecurityContext();
 
@@ -155,6 +153,9 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
         });
 
         // Wait for all migrations to finish
+        ThreadPoolExecutor threadPoolExecutor = (ThreadPoolExecutor) executorService;
+
+
         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
         // Shut down the executor service when you're done
         executorService.shutdown();
@@ -172,6 +173,77 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
             // Preserve interrupt status
             Thread.currentThread().interrupt();
         }
+
+        log.info("Finished migrating documents for " + countAll.get() + " documents in all databases.");
+    }*/
+
+    private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int nParallel) {
+        SecurityContext securityContext = AppContext.getSecurityContext();
+
+        List<Database> databaseList = dataManager.load(Database.class)
+                .query("select e from wfmarchive_Database e where e.tenantId = :tenant and e.name=:db")
+                .parameter("tenant", tenant).parameter("db", databaseName).view("database-view").list();
+
+        final AtomicInteger countAll = new AtomicInteger();
+
+        databaseList.forEach(database -> {
+            log.info("Starting to migrate documents to S3 for the tenant <" + tenant + "> database <" + database.getName() + ">");
+
+            final MongoDatabase mongoDatabase = (MongoDatabase) mongoService.getMongoDatabase(database.getName());
+
+            if (mongoDatabase != null) {
+                GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase);
+                final MongoCollection<Document> fsFilesCollection = mongoDatabase.getCollection("fs.files");
+                MongoCursor<Document> iterator = fsFilesCollection.find(Filters.exists("metadata.S3_key", false)).limit(nDocs).iterator();
+
+                final AtomicInteger count = new AtomicInteger();
+
+                while (iterator.hasNext()) {
+                    Document doc = iterator.next();
+
+                    count.incrementAndGet();
+                    countAll.incrementAndGet();
+
+                    try {
+                        AppContext.setSecurityContext(securityContext);
+
+                        final Document metaData = doc.get("metadata", Document.class);
+                        if (metaData != null) {
+                            final ObjectId fileId = doc.getObjectId("_id");
+                            final String fileName = doc.getString("filename");
+                            final String contentType = doc.getString("contentType");
+                            final long length = doc.getLong("length");
+
+                            final String s3_bucket = amazonS3Config.getS3Bucketname();
+                            final String s3_key = tenant + "/" + databaseName + "/" + getStorageDir(getSortDate(metaData)) + "/" + fileId + "_" + sanitizeForS3(fileName);
+
+                            log.info("Migrating file: " + fileName + " to S3 bucket: " + s3_bucket + " with key: " + s3_key);
+
+                            try (InputStream fileInputStream = gridFSBucket.openDownloadStream(fileId)) {
+                                amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length);
+
+                                metaData.put("S3_enabled", "1");
+                                metaData.put("S3_bucket", s3_bucket);
+                                metaData.put("S3_key", s3_key);
+
+                                fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
+                                mongoDatabase.getCollection("fs.chunks").deleteMany(Filters.eq("files_id", fileId));
+
+                            } catch (Exception e) {
+                                log.severe(e.getMessage());
+                                throw new RuntimeException(e.getMessage());
+                            }
+                        }
+                    } catch (Exception e) {
+                        log.severe("Error during migration: " + e.getMessage());
+                    }
+
+                }
+
+            } else {
+                log.warning("Database " + database.getName() + " not found.");
+            }
+        });
 
         log.info("Finished migrating documents for " + countAll.get() + " documents in all databases.");
     }
