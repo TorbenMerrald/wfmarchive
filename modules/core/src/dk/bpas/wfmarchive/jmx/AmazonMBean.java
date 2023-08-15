@@ -8,4 +8,6 @@ import com.haulmont.cuba.core.sys.jmx.JmxBean;
 public interface AmazonMBean {
 
     void refreshS3Client();
+
+    String testConfiguredBucket();
 }
