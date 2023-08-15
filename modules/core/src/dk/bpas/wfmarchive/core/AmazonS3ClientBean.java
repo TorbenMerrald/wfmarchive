@@ -64,7 +64,7 @@ public class AmazonS3ClientBean {
 
         // Configure timeouts
         SdkHttpClient httpClient = UrlConnectionHttpClient.builder()
-                .connectionTimeout(Duration.ofSeconds(4)) // Connection timeout
+                .connectionTimeout(Duration.ofSeconds(30)) // Connection timeout
                 .build();
 
         try {
