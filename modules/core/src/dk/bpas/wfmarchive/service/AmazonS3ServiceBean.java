@@ -94,6 +94,9 @@ public class AmazonS3ServiceBean implements AmazonS3Service {
         } catch (S3Exception e) {
             String message = String.format("Could not save file %s. - %s", key, e.awsErrorDetails().errorMessage());
             throw new FileStorageException(FileStorageException.Type.IO_EXCEPTION, message);
+        } catch (Exception exception) {
+            String message = String.format("Could not save file %s. - %s", key, exception.getMessage());
+            throw new FileStorageException(FileStorageException.Type.IO_EXCEPTION, message);
         }
     }
 
