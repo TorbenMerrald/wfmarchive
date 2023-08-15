@@ -83,7 +83,6 @@ public class AmazonS3ClientBean {
                         .credentialsProvider(awsCredentialsProvider)
                         .endpointOverride(URI.create(amazonS3Config.getS3EndpointUrl()))
                         .region(Region.of(getRegionName()))
-                        .httpClient(httpClient)  // Set the httpClient with timeout configurations
                         .build());
             }
         } catch (RuntimeException e) {
