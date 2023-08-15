@@ -96,11 +96,13 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
             if (mongoDatabase != null) {
                 GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase);
                 final MongoCollection<Document> fsFilesCollection = mongoDatabase.getCollection("fs.files");
-                MongoCursor<Document> iterator = fsFilesCollection.find(Filters.exists("metadata.S3_key", false)).iterator();
+                MongoCursor<Document> iterator = fsFilesCollection.find(Filters.exists("metadata.S3_key", false)).limit(nDocs).iterator();
+
+                log.info("Starting to migrate documents to S3 for the tenant <" + tenant + "> database <" + database.getName() + "> - found " + nDocs + " documents to migrate");
 
                 final AtomicInteger count = new AtomicInteger();
 
-                while (iterator.hasNext() && count.get() < nDocs) {
+                while (iterator.hasNext()) {
                     Document doc = iterator.next();
 
                     count.incrementAndGet();
