@@ -61,4 +61,6 @@ public interface AmazonS3Service {
      * @throws IllegalArgumentException if arguments are incorrect
      */
     boolean fileExists(String bucketName, String key) throws FileStorageException;
+
+    void refreshS3Client();
 }

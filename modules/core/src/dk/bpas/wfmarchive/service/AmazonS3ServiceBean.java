@@ -226,6 +226,11 @@ public class AmazonS3ServiceBean implements AmazonS3Service {
                 .contains(key);
     }
 
+    @Override
+    public void refreshS3Client() {
+        amazonS3ClientBean.refreshS3Client();
+    }
+
     protected String resolveFileName(String tenantId, String databaseName, ObjectId objectId, String fileName) {
         String key = tenantId + "/" + databaseName + "/" + objectId.toString() + fileName;
         return key;
