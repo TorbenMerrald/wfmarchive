@@ -29,7 +29,9 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 
@@ -70,7 +72,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
         }
     }
 
-  /*  private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int nParallelUploadsLimit) {
+    private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int nParallelUploadsLimit) {
 
         SecurityContext securityContext = AppContext.getSecurityContext();
 
@@ -152,15 +154,12 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
             }
         });
 
-        // Wait for all migrations to finish
-        ThreadPoolExecutor threadPoolExecutor = (ThreadPoolExecutor) executorService;
-
-
+        // Wait until all threads are done
         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
         // Shut down the executor service when you're done
         executorService.shutdown();
         try {
-            // Wait for existing tasks to terminate, but no longer than 10 minutes
+            // Wait for existing tasks to terminate, but no longer than 5 minutes
             if (!executorService.awaitTermination(5, TimeUnit.MINUTES)) {
                 executorService.shutdownNow(); // Cancel currently executing tasks
                 // Wait a bit more for tasks to respond to being cancelled
@@ -175,9 +174,13 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
         }
 
         log.info("Finished migrating documents for " + countAll.get() + " documents in all databases.");
-    }*/
+    }
 
-    private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int nParallel) {
+ /*
+
+ // Nedenstående kode overfører ca 17 dokumenter i sekundet. Det er for langsomt.
+
+ private void MigrateDocumentsToAmazonS3(final String tenant, final String databaseName, final int nDocs, final int nParallel) {
         SecurityContext securityContext = AppContext.getSecurityContext();
 
         List<Database> databaseList = dataManager.load(Database.class)
@@ -247,7 +250,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
         log.info("Finished migrating documents for " + countAll.get() + " documents in all databases.");
     }
-
+*/
 
     private static String sanitizeForS3(String inputName) {
         String result = inputName.replaceAll("[^A-Za-z0-9_.\\-/]+", "_");
