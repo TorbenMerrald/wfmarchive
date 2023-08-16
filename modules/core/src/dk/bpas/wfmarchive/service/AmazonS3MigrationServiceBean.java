@@ -94,60 +94,63 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
             if (mongoDatabase != null) {
                 GridFSBucket gridFSBucket = GridFSBuckets.create(mongoDatabase);
                 final MongoCollection<Document> fsFilesCollection = mongoDatabase.getCollection("fs.files");
-                MongoCursor<Document> iterator = fsFilesCollection.find(Filters.exists("metadata.S3_key", false)).limit(nDocs).iterator();
+                try (MongoCursor<Document> iterator = fsFilesCollection.find(Filters.exists("metadata.S3_key", false)).limit(nDocs).iterator()) {
+                    final AtomicInteger count = new AtomicInteger();
 
-                final AtomicInteger count = new AtomicInteger();
+                    while (iterator.hasNext()) {
+                        Document doc = iterator.next();
 
-                while (iterator.hasNext()) {
-                    Document doc = iterator.next();
+                        count.incrementAndGet();
+                        countAll.incrementAndGet();
 
-                    count.incrementAndGet();
-                    countAll.incrementAndGet();
+                        futures.add(CompletableFuture.runAsync(() -> {
+                            try {
+                                AppContext.setSecurityContext(securityContext);
 
-                    futures.add(CompletableFuture.runAsync(() -> {
-                        try {
-                            AppContext.setSecurityContext(securityContext);
+                                final Document metaData = doc.get("metadata", Document.class);
+                                if (metaData != null) {
+                                    final ObjectId fileId = doc.getObjectId("_id");
+                                    final String fileName = doc.getString("filename");
+                                    final String contentType = doc.getString("contentType");
+                                    final long length = doc.getLong("length");
 
-                            final Document metaData = doc.get("metadata", Document.class);
-                            if (metaData != null) {
-                                final ObjectId fileId = doc.getObjectId("_id");
-                                final String fileName = doc.getString("filename");
-                                final String contentType = doc.getString("contentType");
-                                final long length = doc.getLong("length");
+                                    final String s3_bucket = amazonS3Config.getS3Bucketname();
+                                    final String s3_key = tenant + "/" + databaseName + "/" + getStorageDir(getSortDate(metaData)) + "/" + fileId + "_" + sanitizeForS3(fileName);
 
-                                final String s3_bucket = amazonS3Config.getS3Bucketname();
-                                final String s3_key = tenant + "/" + databaseName + "/" + getStorageDir(getSortDate(metaData)) + "/" + fileId + "_" + sanitizeForS3(fileName);
+                                    log.info("Migrating file: " + fileName + " to S3 bucket: " + s3_bucket + " with key: " + s3_key);
 
-                                log.info("Migrating file: " + fileName + " to S3 bucket: " + s3_bucket + " with key: " + s3_key);
+                                    try (InputStream fileInputStream = gridFSBucket.openDownloadStream(fileId)) {
+                                        amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length);
 
-                                try (InputStream fileInputStream = gridFSBucket.openDownloadStream(fileId)) {
-                                    amazonS3Service.saveFile(s3_bucket, s3_key, contentType, fileInputStream, length);
+                                        metaData.put("S3_enabled", "1");
+                                        metaData.put("S3_bucket", s3_bucket);
+                                        metaData.put("S3_key", s3_key);
 
-                                    metaData.put("S3_enabled", "1");
-                                    metaData.put("S3_bucket", s3_bucket);
-                                    metaData.put("S3_key", s3_key);
+                                        fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
+                                        mongoDatabase.getCollection("fs.chunks").deleteMany(Filters.eq("files_id", fileId));
 
-                                    fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
-                                    mongoDatabase.getCollection("fs.chunks").deleteMany(Filters.eq("files_id", fileId));
-
-                                } catch (Exception e) {
-                                    log.severe(e.getMessage());
-                                    throw new RuntimeException(e.getMessage());
+                                    } catch (Exception e) {
+                                        log.severe(e.getMessage());
+                                        throw e;
+                                    }
                                 }
+                            } catch (Exception e) {
+                                log.severe("Error during migration: " + e.getMessage());
                             }
-                        } catch (Exception e) {
-                            log.severe("Error during migration: " + e.getMessage());
-                        }
-                    }, executorService).exceptionally(ex -> {
-                        if (ex instanceof CompletionException && ex.getCause() != null) {
-                            log.severe("Error in CompletableFuture: " + ex.getCause().getMessage());
-                        } else {
-                            log.severe("Error in CompletableFuture: " + ex.getMessage());
-                        }
-                        return null;
-                    }));
+                        }, executorService).exceptionally(ex -> {
+                            if (ex instanceof CompletionException && ex.getCause() != null) {
+                                log.severe("Error in CompletableFuture: " + ex.getCause().getMessage());
+                            } else {
+                                log.severe("Error in CompletableFuture: " + ex.getMessage());
+                            }
+                            return null;
+                        }));
+
+                    }
 
                 }
+                ;
+
 
             } else {
                 log.warning("Database " + database.getName() + " not found.");
