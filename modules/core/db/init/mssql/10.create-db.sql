@@ -207,6 +207,9 @@ create table WFMARCHIVE_DOCUMENT_TYPE (
     DEMOFILE_ID uniqueidentifier,
     ENABLED tinyint,
     MANUAL tinyint,
+    DELETEOLDDOCS tinyint,
+    DELETEAFTERMONTHS integer,
+    DELETEMETHOD varchar(50),
     --
     primary key nonclustered (ID)
 )^

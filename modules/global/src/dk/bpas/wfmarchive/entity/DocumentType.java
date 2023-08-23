@@ -55,6 +55,39 @@ public class DocumentType extends StandardTenantEntity {
     @Column(name = "MANUAL")
     private Boolean manual;
 
+    @Column(name = "DELETEOLDDOCS")
+    private Boolean deleteolddocs;
+
+    @Column(name = "DELETEAFTERMONTHS")
+    private Integer deleteaftermonths;
+
+    @Column(name = "DELETEMETHOD")
+    private String deletemethod;
+
+    public DeletionMethodEnum getDeletemethod() {
+        return deletemethod == null ? null : DeletionMethodEnum.fromId(deletemethod);
+    }
+
+    public void setDeletemethod(DeletionMethodEnum deletemethod) {
+        this.deletemethod = deletemethod == null ? null : deletemethod.getId();
+    }
+
+    public Integer getDeleteaftermonths() {
+        return deleteaftermonths;
+    }
+
+    public void setDeleteaftermonths(Integer deleteaftermonths) {
+        this.deleteaftermonths = deleteaftermonths;
+    }
+
+    public Boolean getDeleteolddocs() {
+        return deleteolddocs;
+    }
+
+    public void setDeleteolddocs(Boolean deleteenabled) {
+        this.deleteolddocs = deleteenabled;
+    }
+
     public Boolean getManual() {
         return manual;
     }

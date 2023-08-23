@@ -14,61 +14,77 @@
     </data>
     <dialogMode height="600"
                 width="800"/>
-    <layout expand="editActions" spacing="true">
-        <form id="form" dataContainer="documentTypeDc">
-            <column width="250px">
-                <textField id="nameField" property="name"/>
-                <textField id="descriptionField" property="description"/>
-                <textField id="stepsField" property="postprocessing"/>
-                <upload id="demofileField" property="demofile" fileStoragePutMode="IMMEDIATE"/>
-                <checkBox id="enabledField" property="enabled"/>
-                <checkBox id="manualField" property="manual"/>
-            </column>
-        </form>
-        <groupBox id="documentfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.documentfields">
-            <table id="documentfieldsTable" dataContainer="documentfieldsDc" width="100%" height="AUTO"
-                   multiselect="true">
-                <actions>
-                    <action id="create" type="create"/>
-                    <action id="edit" type="edit"/>
-                    <action id="remove" type="remove"/>
-                    <action id="excel" type="excel"/>
-                </actions>
-                <columns>
-                    <column id="name"/>
-                    <column id="fieldtype"/>
-                    <column id="required"/>
-                </columns>
-                <buttonsPanel>
-                    <button action="documentfieldsTable.create"/>
-                    <button action="documentfieldsTable.edit"/>
-                    <button action="documentfieldsTable.remove"/>
-                    <button action="documentfieldsTable.excel"/>
-                </buttonsPanel>
-                <rowsCount/>
-            </table>
-        </groupBox>
-        <groupBox id="archivingeventsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.archivingevents">
-            <table id="archivingeventsTable" dataContainer="archivingeventsDc" width="100%" height="AUTO">
-                <actions>
-                    <action id="create" type="create"/>
-                    <action id="edit" type="edit"/>
-                    <action id="remove" type="remove"/>
-                </actions>
-                <columns>
-                    <column id="foldertype"/>
-                    <column id="keyfield"/>
-                    <column id="descfield"/>
-                    <column id="orgfield"/>
-                </columns>
-                <buttonsPanel>
-                    <button action="archivingeventsTable.create"/>
-                    <button action="archivingeventsTable.edit"/>
-                    <button action="archivingeventsTable.remove"/>
-                </buttonsPanel>
-                <rowsCount/>
-            </table>
-        </groupBox>
+    <layout expand="editActions" spacing="true" margin="true">
+        <tabSheet>
+            <tab id="settings" caption="Settings" spacing="true" margin="true">
+                <form id="form" dataContainer="documentTypeDc">
+                    <column width="250px">
+                        <textField id="nameField" property="name"/>
+                        <textField id="descriptionField" property="description"/>
+                        <textField id="stepsField" property="postprocessing"/>
+                        <upload id="demofileField" property="demofile" fileStoragePutMode="IMMEDIATE"/>
+                        <checkBox id="enabledField" property="enabled"/>
+                        <checkBox id="manualField" property="manual"/>
+                    </column>
+                </form>
+                <groupBox id="documentfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/DocumentType.documentfields">
+                    <table id="documentfieldsTable" dataContainer="documentfieldsDc" width="100%" height="AUTO"
+                           multiselect="true">
+                        <actions>
+                            <action id="create" type="create"/>
+                            <action id="edit" type="edit"/>
+                            <action id="remove" type="remove"/>
+                            <action id="excel" type="excel"/>
+                        </actions>
+                        <columns>
+                            <column id="name"/>
+                            <column id="fieldtype"/>
+                            <column id="required"/>
+                        </columns>
+                        <buttonsPanel>
+                            <button action="documentfieldsTable.create"/>
+                            <button action="documentfieldsTable.edit"/>
+                            <button action="documentfieldsTable.remove"/>
+                            <button action="documentfieldsTable.excel"/>
+                        </buttonsPanel>
+                        <rowsCount/>
+                    </table>
+                </groupBox>
+                <groupBox id="archivingeventsBox"
+                          caption="msg://dk.bpas.wfmarchive.entity/DocumentType.archivingevents">
+                    <table id="archivingeventsTable" dataContainer="archivingeventsDc" width="100%" height="AUTO">
+                        <actions>
+                            <action id="create" type="create"/>
+                            <action id="edit" type="edit"/>
+                            <action id="remove" type="remove"/>
+                        </actions>
+                        <columns>
+                            <column id="foldertype"/>
+                            <column id="keyfield"/>
+                            <column id="descfield"/>
+                            <column id="orgfield"/>
+                        </columns>
+                        <buttonsPanel>
+                            <button action="archivingeventsTable.create"/>
+                            <button action="archivingeventsTable.edit"/>
+                            <button action="archivingeventsTable.remove"/>
+                        </buttonsPanel>
+                        <rowsCount/>
+                    </table>
+                </groupBox>
+            </tab>
+            <tab id="deleteSettings" caption="DeleteSettings" spacing="true" margin="true">
+                <form id="deleteSettingsForm" dataContainer="documentTypeDc">
+                    <column width="250px">
+                        <checkBox id="deleteolddocsField" property="deleteolddocs"/>
+                        <textField id="deleteaftermonthsField" property="deleteaftermonths"/>
+                        <lookupField id="deletemethodField" property="deletemethod"/>
+                    </column>
+                </form>
+            </tab>
+        </tabSheet>
+
+
         <hbox id="editActions" spacing="true">
             <button action="windowCommitAndClose"/>
             <button action="windowCommit"/>
