@@ -61,7 +61,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
         Database thisDatabase = databaseService.getDatabase(tenant, databaseName);
 
-        if (thisDatabase.getIsS3enabled()) {
+        if (thisDatabase.getIsS3enabled() != null && thisDatabase.getIsS3enabled()) {
             log.info("Migrating tenant: " + tenant + ", database: " + databaseName + ", nDocs: " + nDocs + ", nParallelUploadsLimit: " + nParallelUploadsLimit + ", nPermitsPerSecond: " + nPermitsPerSecond);
             MigrateDocumentsToAmazonS3(tenant, databaseName, Integer.parseInt(nDocs), Integer.parseInt(nParallelUploadsLimit));
             log.info("Finished migrating tenant: " + tenant + ", database: " + databaseName);

@@ -124,6 +124,12 @@ public class ArchiveServiceBean implements ArchiveService {
         AddDocument(tenant, mongoDatabase, documentType, fileInputStream, fileName, null, contentType, metaData, startOnProcess)
     }
 
+
+    @Override
+    def AddDocument(String tenant, String archive, DocumentType documentType, InputStream fileInputStream, String fileName, def fileLength, String contentType, Document metaData, Boolean startOnProcess) {
+        AddDocument(tenant, mongoService.getMongoDatabase(archive) as MongoDatabase, documentType as DocumentType, fileInputStream, fileName, fileLength, contentType, metaData, startOnProcess)
+    }
+
     /*
         * This method will add a document to the archive
         * It will store the document in the database, and then start the process
@@ -153,7 +159,7 @@ public class ArchiveServiceBean implements ArchiveService {
             // If we have configured that this document in this database should be stored in S3, then do it
             // Otherwise store it in MongoDB
             // When doing document migration the fileLength will be null, so we need to temporary store the file in MongoDB
-            if (documentTypeInstance.database.isS3enabled && fileLength != null) {
+            if (documentTypeInstance.database.isS3enabled != null && documentTypeInstance.database.isS3enabled && fileLength != null) {
 
                 log.info("Uploading to S3")
                 // We then need to store an empty file in MongoDb and then upload the correct file to S3
