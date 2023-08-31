@@ -1,0 +1,2 @@
+alter table WFMARCHIVE_DOCUMENT_FIELDS add MANUAL tinyint ;
+alter table WFMARCHIVE_DOCUMENT_FIELDS add MANUALSORT integer ;

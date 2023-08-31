@@ -84,6 +84,8 @@ create table WFMARCHIVE_DOCUMENT_FIELDS (
     DESCRIPTION varchar(255),
     FIELDTYPE varchar(50) not null,
     REQUIRED tinyint,
+    MANUAL tinyint,
+    MANUALSORT integer,
     --
     primary key nonclustered (ID)
 )^

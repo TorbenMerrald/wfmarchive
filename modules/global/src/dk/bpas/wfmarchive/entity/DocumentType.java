@@ -11,7 +11,7 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
-@NamePattern("%s|name")
+@NamePattern("%s - %s|name,description")
 @Table(name = "WFMARCHIVE_DOCUMENT_TYPE", indexes = {
         @Index(name = "IDX_WFMARCHIVE_DOCUMENT_TYPE_UNQ", columnList = "TENANT_ID, DATABASE_ID, NAME", unique = true)
 })

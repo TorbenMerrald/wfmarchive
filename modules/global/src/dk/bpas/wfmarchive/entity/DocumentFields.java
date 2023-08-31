@@ -33,6 +33,28 @@ public class DocumentFields extends StandardTenantEntity {
     @Column(name = "REQUIRED")
     protected Boolean required;
 
+    @Column(name = "MANUAL")
+    private Boolean manual;
+
+    @Column(name = "MANUALSORT")
+    private Integer manualsort;
+
+    public Integer getManualsort() {
+        return manualsort;
+    }
+
+    public void setManualsort(Integer manualsort) {
+        this.manualsort = manualsort;
+    }
+
+    public Boolean getManual() {
+        return manual;
+    }
+
+    public void setManual(Boolean manual) {
+        this.manual = manual;
+    }
+
     public String getDescription() {
         return description;
     }
