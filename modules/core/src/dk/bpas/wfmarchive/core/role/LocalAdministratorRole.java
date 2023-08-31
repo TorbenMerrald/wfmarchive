@@ -1,5 +1,6 @@
 package dk.bpas.wfmarchive.core.role;
 
+import com.haulmont.cuba.core.entity.FileDescriptor;
 import com.haulmont.cuba.core.entity.SendingAttachment;
 import com.haulmont.cuba.security.app.role.AnnotatedRoleDefinition;
 import com.haulmont.cuba.security.app.role.annotation.Role;
@@ -18,6 +19,7 @@ public class LocalAdministratorRole extends AnnotatedRoleDefinition {
         return super.screenPermissions();
     }
 
+    @EntityAccess(entityClass = FileDescriptor.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = SendingAttachment.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = Organization.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = Foldertype.class, operations = EntityOp.READ)
@@ -41,6 +43,7 @@ public class LocalAdministratorRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = FileDescriptor.class, modify = "*")
     @EntityAttributeAccess(entityClass = SendingAttachment.class, modify = "*")
     @EntityAttributeAccess(entityClass = Organization.class, view = "*")
     @EntityAttributeAccess(entityClass = Foldertype.class, view = "*")
