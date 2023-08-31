@@ -2,8 +2,8 @@
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         caption="msg://fileuploadScreen.caption"
         messagesPack="dk.bpas.wfmarchive.web.screens">
-    <data>
 
+    <data>
         <collection id="documentTypeDc" class="dk.bpas.wfmarchive.entity.DocumentType">
             <view extends="_local">
                 <property name="documentfields" view="_minimal">
@@ -17,42 +17,37 @@
                 </query>
             </loader>
         </collection>
-
     </data>
-    <layout spacing="true"
-            width="100%">
 
-        <form id="uploadForm">
+    <dialogMode height="800" width="1000"/>
+    <layout expand="fields" spacing="true">
 
-            <column width="450px">
-
-                <lookupField id="documentTypeField"
-                             required="true" optionsContainer="documentTypeDc" width="60%"/>
-
-                <vbox id="documentTypeFields">
-                </vbox>
-
-            </column>
-        </form>
-        <buttonsPanel>
-
-            <upload id="uploadField"
-                    dropZone="dropFiles"
-                    fileStoragePutMode="MANUAL"
-                    showFileName="true"/>
+        <hbox id="docType" spacing="true">
+            <lookupField id="documentTypeField" caption="msg://documentType" required="true"
+                         optionsContainer="documentTypeDc"/>
+        </hbox>
 
 
-            <button caption="msg://button.caption"/>
-            <button caption="mainMsg://actions.Cancel"/>
-
-        </buttonsPanel>
-
-        <vbox id="dropFiles" stylename="dropzone-container" height="100px">
-            <label stylename="dropzone-description"
-                   value="Drop file here"
-                   align="MIDDLE_CENTER"/>
+        <vbox id="fields" spacing="true">
+            <groupBox id="uploadForm" caption="msg://documentfields">
+                <scrollBox scrollBars="vertical" contentMaxHeight="450px">
+                    <vbox id="documentTypeFieldsBox" spacing="true"/>
+                </scrollBox>
+            </groupBox>
         </vbox>
 
+
+        <vbox id="dropFiles" stylename="dropzone-container" spacing="true" height="100px" margin="true">
+            <upload id="uploadField" uploadButtonIcon="UPLOAD" permittedExtensions=".pdf, .eml" showClearButton="true"
+                    showFileName="true" enable="true" dropZone="dropFiles" align="MIDDLE_LEFT"
+                    fileStoragePutMode="MANUAL"/>
+        </vbox>
+
+
+        <buttonsPanel>
+            <button id="saveButton" caption="msg://button.caption" icon="SAVE" primary="true"/>
+            <button id="cancelButton" caption="mainMsg://actions.Cancel"/>
+        </buttonsPanel>
 
     </layout>
 </window>

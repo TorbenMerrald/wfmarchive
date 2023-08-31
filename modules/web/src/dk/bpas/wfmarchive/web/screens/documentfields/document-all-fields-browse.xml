@@ -46,6 +46,8 @@
                 <column id="fieldtype"/>
                 <column id="required"/>
                 <column id="description"/>
+                <column id="manual"/>
+                <column id="manualsort"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

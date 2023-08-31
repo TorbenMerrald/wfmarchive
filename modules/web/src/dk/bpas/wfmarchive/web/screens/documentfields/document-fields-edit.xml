@@ -26,6 +26,8 @@
                 <lookupField id="fieldtypeField" property="fieldtype"/>
                 <checkBox id="requiredField" property="required"/>
                 <textField id="descriptionField" property="description"/>
+                <checkBox id="manualField" property="manual"/>
+                <textField id="manualsortField" property="manualsort"/>
             </column>
         </form>
         <hbox id="editActions" spacing="true">

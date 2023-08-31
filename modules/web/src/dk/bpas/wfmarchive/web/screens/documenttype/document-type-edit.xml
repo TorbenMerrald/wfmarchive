@@ -40,6 +40,8 @@
                             <column id="name"/>
                             <column id="fieldtype"/>
                             <column id="required"/>
+                            <column id="manual"/>
+                            <column id="manualsort"/>
                         </columns>
                         <buttonsPanel>
                             <button action="documentfieldsTable.create"/>

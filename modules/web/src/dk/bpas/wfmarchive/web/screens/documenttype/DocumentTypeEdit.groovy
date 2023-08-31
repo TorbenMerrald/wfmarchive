@@ -6,12 +6,10 @@ import com.haulmont.cuba.gui.components.Table
 import com.haulmont.cuba.gui.model.InstanceContainer
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.ArchivingEvents
-import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DocumentType
-import dk.bpas.wfmarchive.entity.Mapping
 import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.web.screens.archivingevents.ArchivingEventsEdit
-import dk.bpas.wfmarchive.web.screens.mappingfields.MappingFieldsEdit
+import groovy.util.logging.Slf4j
 
 import javax.inject.Inject
 
@@ -19,7 +17,9 @@ import javax.inject.Inject
 @UiDescriptor("document-type-edit.xml")
 @EditedEntityContainer("documentTypeDc")
 @LoadDataBeforeShow
+@Slf4j
 class DocumentTypeEdit extends StandardEditor<DocumentType> {
+
 
     @Inject
     Table<ArchivingEvents> archivingeventsTable
@@ -44,6 +44,7 @@ class DocumentTypeEdit extends StandardEditor<DocumentType> {
         screen.show()
 
     }
+
     @Subscribe("archivingeventsTable.create")
     void onArchivingeventsTableCreate(Action.ActionPerformedEvent event) {
 
@@ -63,7 +64,6 @@ class DocumentTypeEdit extends StandardEditor<DocumentType> {
     void onInitEntity(InitEntityEvent<DocumentType> event) {
         event.getEntity().database = databaseService.getCurrentDatabase()
     }
-
 
 
 }
