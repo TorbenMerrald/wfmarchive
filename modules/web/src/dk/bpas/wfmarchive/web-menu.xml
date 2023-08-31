@@ -4,6 +4,8 @@
           insertAfter="cubasdbmt$Tenant.browse" openType="DIALOG" icon="COPY"/>
     <menu id="application-wfmarchive" insertBefore="bproc">
         <item screen="wfmarchive_Foldertypedisplay.browse" icon="font-icon:FOLDER_OPEN_O"/>
+        <item screen="wfmarchive_FileuploadScreen" caption="mainMsg://menu_config.wfmarchive_FileuploadScreen"
+              openType="NEW_TAB" icon="font-icon:UPLOAD"/>
     </menu>
     <menu id="configuration" insertBefore="administration">
         <item screen="wfmarchive_Database.browse" caption="mainMsg://menu_config.wfmarchive_Database.browse"
