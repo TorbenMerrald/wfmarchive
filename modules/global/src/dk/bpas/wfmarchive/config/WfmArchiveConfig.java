@@ -5,6 +5,11 @@ import com.haulmont.cuba.core.config.Property;
 import com.haulmont.cuba.core.config.Source;
 import com.haulmont.cuba.core.config.SourceType;
 import com.haulmont.cuba.core.config.defaults.DefaultBoolean;
+import com.haulmont.cuba.core.config.defaults.DefaultString;
+import com.haulmont.cuba.core.config.type.Factory;
+import com.haulmont.cuba.core.config.type.StringListTypeFactory;
+
+import java.util.List;
 
 @Source(type = SourceType.DATABASE)
 public interface WfmArchiveConfig extends Config {
@@ -17,5 +22,9 @@ public interface WfmArchiveConfig extends Config {
     @DefaultBoolean(false)
     boolean isUseArchiveRolesForAccess();
 
+    @Property("wfmarchive.manualupload.validextensions")
+    @DefaultString(".pdf|.eml")
+    @Factory(factory = StringListTypeFactory.class)
+    List<String> getPermittedExtensions();
 
 }
