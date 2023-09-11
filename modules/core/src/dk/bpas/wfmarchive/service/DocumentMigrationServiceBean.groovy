@@ -276,7 +276,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                 String contentType
 
                                 // Converting TIF to PDF, if this is configured - Default it IS
-                                if (row.FILETYPE.toString().trim().toUpperCase() == "TIF" && thisDatabase.iseriesIsConvertAllTifToPdf()) {
+                                if (row.FILETYPE.toString().trim().toUpperCase() == "TIF" && thisDatabase.iseriesIsConvertAllTifToPdf) {
 
                                     // Will then be TIF
                                     log.info("Converting TIF file to PDF for ID ${row.ID}")
