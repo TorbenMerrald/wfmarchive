@@ -4,6 +4,7 @@ import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.DataLoadContext
 import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.Screens
 import com.haulmont.cuba.gui.components.Action
@@ -67,6 +68,8 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
     TextField<String> currentKeyValue
     @Inject
     TextField<String> currentDescriptionValue
+    @Inject
+    Messages messages
 
     @Subscribe
     void onInit(InitEvent event) {
@@ -76,7 +79,9 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         folderKeysCollectionDc.setItems(new ArrayList<>())
 
         folderKeysTable.addColumn("key", folderKeysCollectionDc.getEntityMetaClass().getPropertyPath("key"))
+        folderKeysTable.getColumn("key").setCaption(messages.getMessage(getClass(), "column.key.caption"))
         folderKeysTable.addColumn("description", folderKeysCollectionDc.getEntityMetaClass().getPropertyPath("description"))
+        folderKeysTable.getColumn("description").setCaption(messages.getMessage(getClass(), "column.description.caption"))
 
         keyField.setValue("")
         descriptionField.setValue("")
