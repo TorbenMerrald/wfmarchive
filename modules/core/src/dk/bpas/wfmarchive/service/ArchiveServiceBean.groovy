@@ -41,11 +41,10 @@ import java.nio.charset.StandardCharsets
 import java.sql.Connection
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 
 import static com.mongodb.client.model.Filters.eq
 import static com.mongodb.client.model.Filters.exists
@@ -267,25 +266,32 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    static LocalDate getSortDate(Document metaData) {
+    LocalDate getSortDate(Document metaData) {
         LocalDate sortdate;
-        Instant instant;
         if (metaData.containsKey("sortdate")) {
             Object tmpdate = metaData.get("sortdate");
             if (tmpdate instanceof String) {
-                sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"));
+                log.info("Sortdate is a string");
+                try {
+                    sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"));
+                } catch (DateTimeParseException e) {
+                    log.warn("Failed to parse sortdate string: " + tmpdate + ". Using today's date.");
+                    sortdate = LocalDate.now();
+                }
+            } else if (tmpdate instanceof LocalDate) {
+                sortdate = (LocalDate) tmpdate;
+            } else if (tmpdate instanceof Date) {
+                sortdate = ((Date) tmpdate).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
             } else {
-                instant = metaData.getDate("sortdate").toInstant();
-                ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
-                sortdate = zonedDateTime.toLocalDate();
+                log.warn("Sortdate is of unhandled type: " + tmpdate.getClass() + ". Using today's date.");
+                sortdate = LocalDate.now();
             }
         } else {
+            log.info("No sortdate found in metadata - using today");
             sortdate = LocalDate.now();
         }
-
         return sortdate;
     }
-
 
     @Override
     def PollIntegrationTablesForDocuments(String tenant, String databaseName, String nRows) {
@@ -952,6 +958,14 @@ public class ArchiveServiceBean implements ArchiveService {
 
         }
 
+
+    }
+
+    @Override
+    def DeleteDocument(String databaseName, String documentid) {
+
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(databaseName) as MongoDatabase
+        DeleteDocument(mongoDatabase, new ObjectId(documentid))
 
     }
 
