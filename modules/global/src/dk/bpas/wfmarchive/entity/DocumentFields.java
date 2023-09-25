@@ -1,10 +1,14 @@
 package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
+import com.haulmont.chile.core.annotations.Composition;
 import com.haulmont.chile.core.annotations.NamePattern;
+import com.haulmont.cuba.core.entity.annotation.OnDelete;
+import com.haulmont.cuba.core.global.DeletePolicy;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 @NamePattern("%s|name")
 @Table(name = "WFMARCHIVE_DOCUMENT_FIELDS", indexes = {
@@ -38,6 +42,32 @@ public class DocumentFields extends StandardTenantEntity {
 
     @Column(name = "MANUALSORT")
     private Integer manualsort;
+
+    @Composition
+    @OnDelete(DeletePolicy.DENY)
+    @OneToMany(mappedBy = "documentfield")
+    private List<RestMappingFields> restmappingfields;
+
+    @Composition
+    @OnDelete(DeletePolicy.DENY)
+    @OneToMany(mappedBy = "documentfield")
+    private List<MappingFields> mappingfields;
+
+    public List<MappingFields> getMappingfields() {
+        return mappingfields;
+    }
+
+    public void setMappingfields(List<MappingFields> mappingfields) {
+        this.mappingfields = mappingfields;
+    }
+
+    public List<RestMappingFields> getRestmappingfields() {
+        return restmappingfields;
+    }
+
+    public void setRestmappingfields(List<RestMappingFields> restmappingfields) {
+        this.restmappingfields = restmappingfields;
+    }
 
     public Integer getManualsort() {
         return manualsort;
