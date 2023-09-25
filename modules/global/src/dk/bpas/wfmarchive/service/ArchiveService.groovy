@@ -31,7 +31,7 @@ public interface ArchiveService {
 
     def UpdateFieldsOnDocument(String tenant, String database, String documentId, ArrayList<Field> fields)
 
-    def DeleteDocument(def database, ObjectId objectId)
+    def DeleteDocument(MongoDatabase database, ObjectId objectId)
 
     def getMetadataFromXmlFile(String tenant, FolderPolling folderPolling, File xml)
 
