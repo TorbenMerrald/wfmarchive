@@ -181,7 +181,7 @@ public class MongoServiceBean implements MongoService {
         return mongoClient_ReadOnly
     }
 
-    def getTempFilePathFromMongo(String database, String id) {
+    def getTempFilePathFromArchive(String database, String id) {
         try {
             // Connect to the MongoDB database.
             MongoDatabase mongoDatabase = getMongoClientFrom().getDatabase(database)

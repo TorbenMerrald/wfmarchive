@@ -22,7 +22,7 @@ public interface MongoService {
 
     def getCurrentClientSession()
 
-    def getTempFilePathFromMongo(String database, String id)
+    def getTempFilePathFromArchive(String database, String id)
 
     def restructureFolders(String database, String topFolderName, String folderFieldName)
 

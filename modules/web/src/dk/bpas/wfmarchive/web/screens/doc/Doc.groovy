@@ -27,7 +27,7 @@ class Doc extends Screen {
     @Subscribe
     void onAfterShow(AfterShowEvent event) {
 
-        String tempFile = mongoService.getTempFilePathFromMongo(database, id)
+        String tempFile = mongoService.getTempFilePathFromArchive(database, id)
 
         File oFile = new File(tempFile)
 

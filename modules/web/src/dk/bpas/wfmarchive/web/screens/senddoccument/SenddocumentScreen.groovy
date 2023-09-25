@@ -66,7 +66,7 @@ class SenddocumentScreen extends Screen {
         } else {
 
             // Send the mail
-            String tempFile = mongoService.getTempFilePathFromMongo(database, documentId)
+            String tempFile = mongoService.getTempFilePathFromArchive(database, documentId)
             File oFile = new File(tempFile)
             EmailAttachment emailAttachment = new EmailAttachment(FileUtils.getBytes(oFile), oFile.name)
 

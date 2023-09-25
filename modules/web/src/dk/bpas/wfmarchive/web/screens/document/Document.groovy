@@ -27,21 +27,21 @@ class Document extends Screen {
     @Subscribe
     void onAfterShow(AfterShowEvent event) {
 
-            String tempFile = mongoService.getTempFilePathFromMongo(database, id)
+        String tempFile = mongoService.getTempFilePathFromArchive(database, id)
 
-            File oFile = new File(tempFile)
+        File oFile = new File(tempFile)
 
-            // Modificeret da der var en fejl i CUBA standard
-            StreamResource resource = new MyStreamResource();
+        // Modificeret da der var en fejl i CUBA standard
+        StreamResource resource = new MyStreamResource();
 
-            // Write to screen
-            resource.setStreamSupplier() {->
-                new FileInputStream(oFile)
-            }
+        // Write to screen
+        resource.setStreamSupplier() {->
+            new FileInputStream(oFile)
+        }
 
-            resource.setFileName(oFile.getName())
+        resource.setFileName(oFile.getName())
 
-            image.setSource(resource)
+        image.setSource(resource)
 
     }
 }
