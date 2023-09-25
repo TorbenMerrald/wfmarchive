@@ -29,7 +29,6 @@ import javax.inject.Inject;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -141,7 +140,7 @@ class DocumentsRestController {
         //  restCachedService.isTenantValid(tenant);
         //  restCachedService.isArchiveValid(tenant, archive);
 
-        String tempfileString = mongoService.getTempFilePathFromMongo(archive, documentid).toString();
+        String tempfileString = mongoService.getTempFilePathFromArchive(archive, documentid).toString();
         File tempfile = new File(tempfileString);
 
         Tika tika = new Tika();
@@ -158,7 +157,7 @@ class DocumentsRestController {
     @DeleteMapping(value = "/{tenant}/{archive}/{documentid}")
     @ResponseBody
     @ApiOperation("Delete a specific document - remember to set access_token in querystring")
-    public Map<String, Boolean> deletedocument(
+    public String deletedocument(
             @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
             @ApiParam(value = "Archive from where to retrieve the document", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
             @ApiParam(value = "Document ID of the document", name = "documentid", type = "String", required = true, example = "62a83a7a65cb030b2903e75d") @PathVariable("documentid") String documentid,
@@ -167,14 +166,8 @@ class DocumentsRestController {
         restCachedService.isTenantValid(tenant);
         restCachedService.isArchiveValid(tenant, archive);
 
-        String tempfileString = mongoService.getTempFilePathFromMongo(archive, documentid).toString();
-        File tempfile = new File(tempfileString);
+        return restMappingService.deletedocument(tenant, archive, documentid);
 
-        Tika tika = new Tika();
-        String contentType = tika.detect(tempfileString);
-
-        return null;
-        // return ["deleted": true];
 
     }
 

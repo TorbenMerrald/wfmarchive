@@ -477,7 +477,7 @@ class Documents extends Screen {
         try {
             if (keyValueEntity) {
 
-                String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+                String tempFile = mongoService.getTempFilePathFromArchive(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
 
                 File oFile = new File(tempFile)
 
@@ -592,7 +592,7 @@ class Documents extends Screen {
 
             if (keyValueEntity) {
 
-                String tempFile = mongoService.getTempFilePathFromMongo(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
+                String tempFile = mongoService.getTempFilePathFromArchive(databaseParam.getValue(), keyValueEntity.getValue("ID").toString())
 
                 File oFile = new File(tempFile)
 

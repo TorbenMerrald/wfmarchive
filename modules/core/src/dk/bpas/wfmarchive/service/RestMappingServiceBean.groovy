@@ -6,6 +6,7 @@ import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.UserSessionSource
 import dk.bpas.wfmarchive.entity.*
 import dk.bpas.wfmarchive.pojos.rest.AddDocumentResponse
+import dk.bpas.wfmarchive.pojos.rest.DeleteDocumentResponse
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.types.ObjectId
@@ -80,6 +81,26 @@ public class RestMappingServiceBean implements RestMappingService {
 
     }
 
+    @Override
+    public String deletedocument(String tenant, String archive, String documentid) {
+
+        try {
+            archiveService.DeleteDocument(archive, documentid)
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            DeleteDocumentResponse deleteDocumentResponse = new DeleteDocumentResponse();
+            deleteDocumentResponse.tenant = tenant;
+            deleteDocumentResponse.archive = archive;
+            deleteDocumentResponse.documentid = documentid;
+            deleteDocumentResponse.status = true;
+
+            return objectMapper.writeValueAsString(deleteDocumentResponse)
+
+        } catch (Exception ex) {
+            throw ex;
+        }
+
+    }
 /**
  * The JSON contained in metadata, with an array of fields and values, are mapped to internally defined document fields.
  * An error is returned, in case of error.
