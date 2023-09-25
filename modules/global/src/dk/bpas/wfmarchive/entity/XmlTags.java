@@ -1,10 +1,14 @@
 package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
+import com.haulmont.chile.core.annotations.Composition;
 import com.haulmont.chile.core.annotations.NamePattern;
+import com.haulmont.cuba.core.entity.annotation.OnDelete;
+import com.haulmont.cuba.core.global.DeletePolicy;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 @NamePattern("%s|tag")
 @Table(name = "WFMARCHIVE_XML_TAGS")
@@ -24,6 +28,19 @@ public class XmlTags extends StandardTenantEntity {
     @NotNull
     @Column(name = "TAG", nullable = false)
     protected String tag;
+
+    @Composition
+    @OnDelete(DeletePolicy.DENY)
+    @OneToMany(mappedBy = "xmltag")
+    private List<MappingFields> mappingfields;
+
+    public List<MappingFields> getMappingfields() {
+        return mappingfields;
+    }
+
+    public void setMappingfields(List<MappingFields> mappingfields) {
+        this.mappingfields = mappingfields;
+    }
 
     public String getTestvalue() {
         return testvalue;
