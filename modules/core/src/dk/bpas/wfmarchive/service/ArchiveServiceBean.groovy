@@ -198,6 +198,22 @@ public class ArchiveServiceBean implements ArchiveService {
                 log.info("Uploading to MongoDB")
                 GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData)
                 fileId = bucket.uploadFromStream(fileName, fileInputStream, options)
+
+                // Set sortdate on fs.chunks, to be able to use online archive in Atlas
+                if (metaData.containsKey("sortdate")) {
+                    MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
+                    def tmpdate = metaData.get("sortdate")
+                    log.debug("Sortdate: " + tmpdate.getClass().toString())
+                    if (tmpdate instanceof String) {
+                        LocalDate sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
+                        fsChunksCollection.updateMany(eq("files_id", fileId), set("sortdate", sortdate))
+
+                    } else {
+                        LocalDate sortdate = metaData.get("sortdate") as LocalDate
+                        fsChunksCollection.updateMany(eq("files_id", fileId), set("sortdate", sortdate))
+                    }
+                }
+
             }
 
 
@@ -207,21 +223,6 @@ public class ArchiveServiceBean implements ArchiveService {
 
             // Update fields on a level higher than metadata
             fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
-
-            // Set sortdate on fs.chunks, to be able to use online archive in Atlas
-            if (metaData.containsKey("sortdate")) {
-                MongoCollection fsChunksCollection = mongoDatabase.getCollection("fs.chunks")
-                def tmpdate = metaData.get("sortdate")
-                log.debug("Sortdate: " + tmpdate.getClass().toString())
-                if (tmpdate instanceof String) {
-                    LocalDate sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
-                    fsChunksCollection.updateMany(eq("files_id", fileId), set("sortdate", sortdate))
-
-                } else {
-                    LocalDate sortdate = metaData.get("sortdate") as LocalDate
-                    fsChunksCollection.updateMany(eq("files_id", fileId), set("sortdate", sortdate))
-                }
-            }
 
 
             // Now see if there are any archiving events to fire
@@ -955,11 +956,27 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
     @Override
-    def DeleteDocument(def database, ObjectId objectId) {
+    def DeleteDocument(MongoDatabase database, ObjectId objectId) {
 
-        GridFSBucket bucket = GridFSBuckets.create(database)
-        bucket.delete(objectId)
-        log.info("The document was deleted ${objectId.toString()}")
+        // Get the MongoDb document with the id objectId
+        MongoCollection fsFilesCollection = database.getCollection("fs.files")
+        Document doc = (Document) fsFilesCollection.find(eq("_id", objectId)).first()
+        // Get the metadata from the document
+        Document metaData = doc.get("metadata") as Document
+        // Test if the document is stored in S3 - else delete from MongoDb
+        if (metaData.containsKey("S3_enabled") && metaData.getString("S3_enabled") == "1") {
+            // The document is stored in S3
+            String s3_bucket = metaData.getString("S3_bucket")
+            String s3_key = metaData.getString("S3_key")
+            log.info("The document is stored in S3 - bucket: ${s3_bucket} key: ${s3_key}")
+            amazonS3Service.removeFile(s3_bucket, s3_key)
+            log.info("The document was deleted from S3")
+        } else {
+            log.info("The document is stored in MongoDb")
+            GridFSBucket bucket = GridFSBuckets.create(database)
+            bucket.delete(objectId)
+            log.info("The document was deleted ${objectId.toString()}")
+        }
 
     }
 
