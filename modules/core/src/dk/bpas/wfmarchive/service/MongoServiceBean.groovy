@@ -19,7 +19,7 @@ import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.model.IndexOptions
 import com.mongodb.client.model.Indexes
 import com.mongodb.client.model.Updates
-import dk.bpas.wfmarchive.config.MongoConfig
+import dk.bpas.wfmarchive.core.MongoDBClientBean
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
@@ -31,13 +31,12 @@ import org.apache.commons.io.FilenameUtils
 import org.apache.commons.io.IOUtils
 import org.bson.Document
 import org.bson.types.ObjectId
-
-// import com.mongodb.MongoClientURI
-
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
 import java.util.regex.Pattern
+
+// import com.mongodb.MongoClientURI
 
 import static com.mongodb.client.model.Filters.*
 import static com.mongodb.client.model.Updates.combine
@@ -48,14 +47,14 @@ import static com.mongodb.client.model.Updates.set
 public class MongoServiceBean implements MongoService {
 
     @Inject
-    private MongoConfig mongoConfig;
+//    private MongoConfig mongoConfig;
 
-    private static MongoClient mongoClient_From
-    private static MongoClient mongoClient_ReadOnly
-    private static MongoClient mongoClient_To
-    protected ClientSession clientSession
-    protected ClientSession clientSession_readonly
-    protected ClientSession clientSession_from
+    //   private static MongoClient mongoClient_From
+    //  private static MongoClient mongoClient_ReadOnly
+    //  private static MongoClient mongoClient_To
+    //  protected ClientSession clientSession
+    // protected ClientSession clientSession_readonly
+    //protected ClientSession clientSession_from
 
 
     private static def currentMongoUri
@@ -81,7 +80,8 @@ public class MongoServiceBean implements MongoService {
     Messages messages
     @Inject
     AmazonS3Service amazonS3Service
-
+    @Inject
+    MongoDBClientBean mongoDBClientBean
 
     @Override
     def getFieldsFromKey(String tenant, String database, String keyName) {
@@ -141,9 +141,9 @@ public class MongoServiceBean implements MongoService {
     }
 
 
-    MongoClient getMongoClient(MongoClient currentMongoClient) {
+    MongoClient getMongoClient() {
 
-        if (currentMongoClient == null || currentMongoUri != mongoConfig.getMongoUri() || currentMongoUri_To != mongoConfig.getMongoUri_To()) {
+        /*if (currentMongoClient == null || currentMongoUri != mongoConfig.getMongoUri() || currentMongoUri_To != mongoConfig.getMongoUri_To()) {
             log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
             // Remember the current Mongo URI, so that we can compare and see whether it has been changed
             currentMongoUri = mongoConfig.getMongoUri()
@@ -151,34 +151,34 @@ public class MongoServiceBean implements MongoService {
             currentMongoClient = MongoClients.create(mongoConfig.getMongoUri())
             clientSession = currentMongoClient.startSession()
             log.info("Finished setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
-        }
-        return currentMongoClient
+        }*/
+        return mongoDBClientBean.mongoClientReference.get()
     }
 
     MongoClient getMongoClientFrom() {
 
-        if (mongoClient_From == null || currentMongoUri != mongoConfig.getMongoUri()) {
-            log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
-            // Remember the current Mongo URI, so that we can compare and see whether it has been changed
-            currentMongoUri = mongoConfig.getMongoUri()
-            mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
-            clientSession_from = mongoClient_From.startSession()
-            log.info("Finished setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
-        }
-        return mongoClient_From
+        /* if (mongoClient_From == null || currentMongoUri != mongoConfig.getMongoUri()) {
+             log.info("Setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+             // Remember the current Mongo URI, so that we can compare and see whether it has been changed
+             currentMongoUri = mongoConfig.getMongoUri()
+             mongoClient_From = MongoClients.create(mongoConfig.getMongoUri())
+             clientSession_from = mongoClient_From.startSession()
+             log.info("Finished setting up a new mongodb connection to: ${mongoConfig.getMongoUri()}")
+         }*/
+        return mongoDBClientBean.mongoClientFromReference.get()
     }
 
     MongoClient getMongoClientReadOnlyFrom() {
 
-        if (mongoClient_ReadOnly == null || currentMongoUri_ReadOnly != mongoConfig.getMongoReadOnlyUri()) {
-            log.info("Setting up a new mongodb readonly connection to: ${mongoConfig.getMongoReadOnlyUri()}")
-            // Remember the current Mongo URI, so that we can compare and see whether it has been changed
-            currentMongoUri_ReadOnly = mongoConfig.getMongoReadOnlyUri()
-            mongoClient_ReadOnly = MongoClients.create(mongoConfig.getMongoReadOnlyUri())
-            clientSession_from = mongoClient_ReadOnly.startSession()
-            log.info("Finished setting up a new mongodb readonly connection to: ${mongoConfig.getMongoReadOnlyUri()}")
-        }
-        return mongoClient_ReadOnly
+        /*   if (mongoClient_ReadOnly == null || currentMongoUri_ReadOnly != mongoConfig.getMongoReadOnlyUri()) {
+               log.info("Setting up a new mongodb readonly connection to: ${mongoConfig.getMongoReadOnlyUri()}")
+               // Remember the current Mongo URI, so that we can compare and see whether it has been changed
+               currentMongoUri_ReadOnly = mongoConfig.getMongoReadOnlyUri()
+               mongoClient_ReadOnly = MongoClients.create(mongoConfig.getMongoReadOnlyUri())
+               clientSession_from = mongoClient_ReadOnly.startSession()
+               log.info("Finished setting up a new mongodb readonly connection to: ${mongoConfig.getMongoReadOnlyUri()}")
+           }*/
+        return mongoDBClientBean.mongoClientReadOnlyReference.get()
     }
 
     def getTempFilePathFromArchive(String database, String id) {
@@ -238,7 +238,7 @@ public class MongoServiceBean implements MongoService {
             return tempFile.absolutePath
         } catch (RuntimeException e) {
             // If any exceptions occur, log the error and throw a RuntimeException.
-            mongoClient_From = null
+            // mongoClient_From = null
             log.error("Error while retrieving file from archive", e)
             throw new RuntimeException(messages.formatMessage(messages.getMainMessagePack(), "errorRetrievingFileFromArchive", database, id), e)
         }
@@ -251,13 +251,13 @@ public class MongoServiceBean implements MongoService {
         }
 
         catch (RuntimeException e) {
-            mongoClient_From = null
+            // mongoClient_From = null
             throw new RuntimeException(e.getMessage())
         }
     }
 
     ClientSession getCurrentClientSession() {
-        return clientSession
+        return mongoDBClientBean.clientSessionReference.get()
     }
 
     def createIndex(String database, String deleteExisting) {
@@ -411,7 +411,7 @@ public class MongoServiceBean implements MongoService {
 
 
         } catch (RuntimeException e) {
-            mongoClient_From = null
+            // mongoClient_From = null
             throw new RuntimeException(e.getMessage())
         }
     }
@@ -485,7 +485,7 @@ public class MongoServiceBean implements MongoService {
 
 
         } catch (RuntimeException e) {
-            mongoClient_From = null
+            // mongoClient_From = null
             throw new RuntimeException(e.getMessage())
         }
 
@@ -506,7 +506,7 @@ public class MongoServiceBean implements MongoService {
             return doc
 
         } catch (RuntimeException e) {
-            mongoClient_From = null
+            // mongoClient_From = null
             throw new RuntimeException(e.getMessage())
         }
 
@@ -688,7 +688,7 @@ public class MongoServiceBean implements MongoService {
 
 
         } catch (RuntimeException e) {
-            mongoClient_From = null
+            // mongoClient_From = null
             throw new RuntimeException(e.getMessage())
         }
     }
@@ -736,7 +736,7 @@ public class MongoServiceBean implements MongoService {
             return "Updated on ${countDocuments.toString()} documents"
 
         } catch (RuntimeException e) {
-            mongoClient_From = null
+            // mongoClient_From = null
             throw new RuntimeException(e.getMessage())
         }
     }
