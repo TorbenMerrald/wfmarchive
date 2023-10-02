@@ -6,7 +6,7 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import dk.bpas.wfmarchive.config.MongoConfig;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.LoggerFactory;  // Import for SLF4J
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -33,31 +33,25 @@ public class MongoDBClientBean {
 
     @EventListener
     public void initMongoDbClient(AppContextStartedEvent event) {
-
-        log.info("Initializing MongoDb client");
+        log.info("Initializing MongoDb client");  // Using log
         refreshMongoDbClient();
-
     }
 
     public void refreshMongoDbClient() {
-
         try {
-
             initClient(mongoConfig.getMongoUri(), mongoClientReference, clientSessionReference, "primary");
             initClient(mongoConfig.getMongoUri(), mongoClientFromReference, clientSessionFromReference, "from");
             initClient(mongoConfig.getMongoReadOnlyUri(), mongoClientReadOnlyReference, clientSessionReadOnlyReference, "readonly");
-
-
         } catch (RuntimeException e) {
-            log.error("Error refreshing MongoDB clients", e);
+            log.error("Error refreshing MongoDB clients", e);  // Using log
         }
     }
 
     private void initClient(String uri, AtomicReference<MongoClient> clientRef, AtomicReference<ClientSession> sessionRef, String clientType) {
-        log.info("Refreshing MongoDb {} client with endpoint URL {}", clientType, uri);
+        log.info("Refreshing MongoDb {} client with endpoint URL {}", clientType, uri);  // Using log
         MongoClient client = MongoClients.create(uri);
         clientRef.set(client);
         sessionRef.set(client.startSession());
-        log.info("MongoDb {} client created successfully", clientType);
+        log.info("MongoDb {} client created successfully", clientType);  // Using log
     }
 }
