@@ -110,11 +110,23 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
     }
 
+    /**
+     * Deletes all documents marked for deletion in the MongoDB that are older than a certain number of days,
+     * and iterates over the documents in batches.
+     *
+     * @param nOlderThanDays The age of the documents to delete (in days) as a String.
+     *                       Documents equal to or older than this number will be deleted.
+     *                       If this parameter is "0", all documents marked for deletion will be deleted.
+     *
+     * @param nBatch The batch size for document deletion as a String.
+     *               The number of documents to be processed per batch.
+     *               Batching is used to avoid potential memory issues with large collections of documents.
+     *
+     * @return A string detailing the total number of documents deleted.
+     */
     @Override
-    def DeleteAllMarkedDocuments(String nOlderThanDays) {
+    def DeleteAllMarkedDocuments(String nOlderThanDays, String nBatch) {
 
-
-        // Loop over all tenants
         List<Tenant> tenantList = dataManager.load(Tenant.class)
                 .query('select e from cubasdbmt$Tenant e')
                 .list()
@@ -123,7 +135,6 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
         tenantList.each {Tenant tenant ->
 
-            // Loop over all databases in each tenant, and delete all documents marked for deletion
             List<Database> databaseList = dataManager.load(Database.class)
                     .query("select e from wfmarchive_Database e where e.tenantId=:tenant")
                     .parameter("tenant", tenant.tenantId)
@@ -131,7 +142,6 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     .list()
 
             def count = 0
-
 
             databaseList.each {Database database ->
 
@@ -147,18 +157,16 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                     def nCount = fsFilesCollection.countDocuments()
                     Integer nStart = 0
-                    Integer nBatch = 1000
+                    Integer parsedNBatch = nBatch.toInteger()
 
                     while (nStart <= nCount) {
 
-                        // Find all documents marked for deletion
-                        MongoCursor<Document> iterator = fsFilesCollection.find(eq(MongoServiceBean.DELETEDFIELD, true)).skip(nStart).limit(nBatch).iterator()
+                        MongoCursor<Document> iterator = fsFilesCollection.find(eq(MongoServiceBean.DELETEDFIELD, true)).skip(nStart).limit(parsedNBatch).iterator()
 
                         while (iterator.hasNext()) {
 
                             Document doc = iterator.next()
 
-                            // Get the deleted date field
                             LocalDateTime deletedDate = doc.getDate(MongoServiceBean.DELETEDDATE) as LocalDateTime
 
                             if (nOlderThanDays.toInteger() == 0) {
@@ -175,7 +183,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                         }
 
-                        nStart = nStart + nBatch
+                        nStart = nStart + parsedNBatch
 
                     }
 
