@@ -48,6 +48,7 @@
                 <entry key="wfmarchive_AmazonS3TestService" value="dk.bpas.wfmarchive.service.AmazonS3TestService"/>
                 <entry key="wfmarchive_AmazonS3MigrationService"
                        value="dk.bpas.wfmarchive.service.AmazonS3MigrationService"/>
+                <entry key="wfmarchive_ArchiveAgentService" value="dk.bpas.wfmarchive.service.ArchiveAgentService"/>
             </map>
         </property>
 

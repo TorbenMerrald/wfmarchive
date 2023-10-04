@@ -3,6 +3,7 @@
     <specific>
         <category id="document">
             <permission id="document.isStartDocumentOnWorkflow"/>
+            <permission id="document.isDeleteDocuments"/>
         </category>
     </specific>
 </permission-config>
