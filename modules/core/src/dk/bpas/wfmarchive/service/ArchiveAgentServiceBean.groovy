@@ -13,6 +13,7 @@ import com.mongodb.client.MongoDatabase
 import com.mongodb.client.model.Updates
 import com.mongodb.client.result.UpdateResult
 import dk.bpas.wfmarchive.entity.Database
+import dk.bpas.wfmarchive.entity.DeletionMethodEnum
 import dk.bpas.wfmarchive.entity.DocumentType
 import groovy.util.logging.Slf4j
 import org.bson.Document
@@ -242,9 +243,10 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                 // Retrieve a list of document types that are defined to use an auto deletion policy
                 List<DocumentType> documentTypeList = dataManager.load(DocumentType.class)
-                        .query("select e from wfmarchive_DocumentType e where e.tenantId=:tenant and e.database=:database and e.deleteolddocs=true")
+                        .query("select e from wfmarchive_DocumentType e where e.tenantId=:tenant and e.database=:database and e.deleteolddocs=true and e.deletemethod=:deletemethod")
                         .parameter("tenant", tenant.tenantId)
                         .parameter("database", database)
+                        .parameter("deletemethod", DeletionMethodEnum.DIRECTLY)
                         .view("documentType-view")
                         .list()
 
