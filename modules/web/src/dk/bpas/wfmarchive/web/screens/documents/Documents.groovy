@@ -126,6 +126,10 @@ class Documents extends Screen {
     @Named("documentsDataGrid.flowstatus")
     BaseAction documentsDataGridFlowstatus
 
+    @Named("documentsDataGrid.deletedocument")
+    BaseAction documentsDataGridDeletedocument
+
+
     @Inject
     LookupField fieldPicker
     @Inject
@@ -203,6 +207,11 @@ class Documents extends Screen {
         }
 */
 
+        if (security.isSpecificPermitted("document.isDeleteDocuments")) {
+            documentsDataGridDeletedocument.setVisible(true)
+        } else {
+            documentsDataGridDeletedocument.setVisible(false)
+        }
 
         // Feltet skal først vises hvis et søgefelt vælges
         searchParam.setVisible(false)
@@ -507,7 +516,8 @@ class Documents extends Screen {
 
             }
 
-        } catch (RuntimeException ex) {
+        } catch (Exception ex) {
+            ex.printStackTrace()
             notifications.create().withCaption("Information").withDescription(ex.getMessage()).withType(Notifications.NotificationType.HUMANIZED).show()
         }
 
@@ -583,6 +593,40 @@ class Documents extends Screen {
 
     }
 
+    @Subscribe("documentsDataGrid.deletedocument")
+    void onDocumentsDataGridDeletedocument(Action.ActionPerformedEvent event) {
+        // Hvilket dokument står vi på
+        KeyValueEntity keyValueEntity = (KeyValueEntity) documentsDataGrid.getSingleSelected()
+        if (keyValueEntity) {
+
+            // Display question if the document should be deleted
+            dialogs.createOptionDialog()
+                    .withCaption(messages.formatMessage(Documents.class, "deleteDocument"))
+                    .withMessage(messages.formatMessage(Documents.class, "deleteDocumentQuestion"))
+                    .withActions(
+                            new DialogAction(DialogAction.Type.YES)
+                                    .withHandler({e ->
+
+                                        // Delete the document
+                                        archiveService.MarkDeleteDocument(database, keyValueEntity.getValue("ID").toString())
+
+                                        // Display message that the document was deleted
+                                        notifications.create(Notifications.NotificationType.TRAY)
+                                                .withCaption(messages.formatMessage(Documents.class, "documentDeleted"))
+                                                .show()
+
+                                        // Reload the grid
+                                        documentsDl.load()
+
+                                    }),
+                            new DialogAction(DialogAction.Type.NO)
+                    )
+                    .show()
+
+            // documentsBean.deleteDocument(this, databaseParam.getValue(), keyValueEntity)
+        }
+    }
+
     @Subscribe("downloadFile")
     void onDownloadFileClick(Button.ClickEvent event) {
 
@@ -610,7 +654,7 @@ class Documents extends Screen {
 
             }
 
-        } catch (RuntimeException ex) {
+        } catch (FileStorageException ex) {
             notifications.create().withCaption("Information").withDescription(ex.getMessage()).withType(Notifications.NotificationType.HUMANIZED).show()
         }
 

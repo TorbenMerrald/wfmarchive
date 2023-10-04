@@ -47,6 +47,8 @@
                                     caption="msg://sendDocumentMenu.caption"/>
                             <action id="flowstatus" visible="true" enable="true"
                                     caption="msg://getWorkflowStatusMenu.caption"/>
+                            <action id="deletedocument" visible="true" enable="true"
+                                    caption="msg://deletedocument.caption"/>
                         </actions>
                         <columns>
                             <column sortable="false" id="icon" property="icon" width="35px"
