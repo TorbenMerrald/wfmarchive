@@ -31,6 +31,10 @@ public interface ArchiveService {
 
     def UpdateFieldsOnDocument(String tenant, String database, String documentId, ArrayList<Field> fields)
 
+    def MarkDeleteDocument(String database, String documentid)
+
+    def MarkDeleteDocument(MongoDatabase database, ObjectId objectId)
+
     def DeleteDocument(String database, String documentid)
 
     def DeleteDocument(MongoDatabase database, ObjectId objectId)

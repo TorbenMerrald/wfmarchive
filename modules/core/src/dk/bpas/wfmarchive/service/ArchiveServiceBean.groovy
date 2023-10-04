@@ -12,6 +12,7 @@ import com.haulmont.cuba.core.app.FileStorageAPI
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.UserSessionSource
+import com.haulmont.cuba.security.entity.User
 import com.mongodb.BasicDBObject
 import com.mongodb.client.ClientSession
 import com.mongodb.client.MongoCollection
@@ -42,6 +43,7 @@ import java.sql.Connection
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -962,6 +964,38 @@ public class ArchiveServiceBean implements ArchiveService {
     }
 
     @Override
+    def MarkDeleteDocument(String databaseName, String documentid) {
+
+        MongoDatabase mongoDatabase = mongoService.getMongoDatabase(databaseName) as MongoDatabase
+        MarkDeleteDocument(mongoDatabase, new ObjectId(documentid))
+
+    }
+
+    @Override
+    def MarkDeleteDocument(MongoDatabase database, ObjectId objectId) {
+        // Get the MongoDb document with the id objectId
+        MongoCollection fsFilesCollection = database.getCollection("fs.files")
+        if (fsFilesCollection) {
+            Document doc = (Document) fsFilesCollection.find(eq("_id", objectId)).first()
+            // Mark the document as deleted
+            if (doc) {
+                fsFilesCollection.updateOne(doc, set(MongoServiceBean.DELETEDFIELD, true))
+                fsFilesCollection.updateOne(doc, set(MongoServiceBean.DELETEDDATE, LocalDateTime.now()))
+                // Get the current user, so that we only retrieve databases which this user has access to
+                User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+                fsFilesCollection.updateOne(doc, set(MongoServiceBean.DELETEDBY, currentUser.login))
+                return true
+            } else {
+                return false
+            }
+
+        }
+
+
+    }
+
+
+    @Override
     def DeleteDocument(String databaseName, String documentid) {
 
         MongoDatabase mongoDatabase = mongoService.getMongoDatabase(databaseName) as MongoDatabase
@@ -985,11 +1019,17 @@ public class ArchiveServiceBean implements ArchiveService {
             log.info("The document is stored in S3 - bucket: ${s3_bucket} key: ${s3_key}")
             amazonS3Service.removeFile(s3_bucket, s3_key)
             log.info("The document was deleted from S3")
+            // Delete the document from MongoDb
+            def result = fsFilesCollection.deleteOne(eq("_id", objectId))
+            log.info("The document was deleted from MongoDb")
         } else {
             log.info("The document is stored in MongoDb")
             GridFSBucket bucket = GridFSBuckets.create(database)
             bucket.delete(objectId)
             log.info("The document was deleted ${objectId.toString()}")
+            // Delete the document from MongoDb
+            def result = fsFilesCollection.deleteOne(eq("_id", objectId))
+            log.info("The document was deleted from MongoDb")
         }
 
     }
