@@ -75,7 +75,7 @@
                     </table>
                 </groupBox>
             </tab>
-            <tab id="deleteSettings" caption="DeleteSettings" spacing="true" margin="true">
+            <tab id="deleteSettings" caption="msg://deleteSettings.caption" spacing="true" margin="true">
                 <form id="deleteSettingsForm" dataContainer="documentTypeDc">
                     <column width="250px">
                         <checkBox id="deleteolddocsField" property="deleteolddocs"/>
