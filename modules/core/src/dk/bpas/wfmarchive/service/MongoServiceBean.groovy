@@ -6,6 +6,7 @@ import com.haulmont.cuba.core.Query
 import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.Configuration
 import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.FileStorageException
 import com.haulmont.cuba.core.global.GlobalConfig
 import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.security.app.Authentication
@@ -46,15 +47,9 @@ import static com.mongodb.client.model.Updates.set
 @Slf4j
 public class MongoServiceBean implements MongoService {
 
-    @Inject
-//    private MongoConfig mongoConfig;
-
-    //   private static MongoClient mongoClient_From
-    //  private static MongoClient mongoClient_ReadOnly
-    //  private static MongoClient mongoClient_To
-    //  protected ClientSession clientSession
-    // protected ClientSession clientSession_readonly
-    //protected ClientSession clientSession_from
+    public static final String DELETEDFIELD = "metadata.deleted"
+    public static final String DELETEDBY = "metadata.deletedBy"
+    public static final String DELETEDDATE = "metadata.deletedDate"
 
 
     private static def currentMongoUri
@@ -236,11 +231,12 @@ public class MongoServiceBean implements MongoService {
 
             // Return the absolute path of the temporary file.
             return tempFile.absolutePath
-        } catch (RuntimeException e) {
+        } catch (FileStorageException e) {
             // If any exceptions occur, log the error and throw a RuntimeException.
             // mongoClient_From = null
-            log.error("Error while retrieving file from archive", e)
-            throw new RuntimeException(messages.formatMessage(messages.getMainMessagePack(), "errorRetrievingFileFromArchive", database, id), e)
+            log.error("Error while retrieving file from archive", e.getMessage())
+            // Throw exception
+            throw e
         }
     }
 
@@ -284,12 +280,14 @@ public class MongoServiceBean implements MongoService {
             deleteIndex(mongoDatabase, "fs.files", "maps", database)
             deleteIndex(mongoDatabase, "fs.files", "s3key", database)
             deleteIndex(mongoDatabase, "fs.chunks", "sortdate", database)
+            deleteIndex(mongoDatabase, "fs.chunks", "deleted", database)
         }
 
         // Create indexes
         createMapsIndex(mongoDatabase, database)
         createSortDateIndex(mongoDatabase, database)
         createS3Index(mongoDatabase, database)
+        createDeletedIndex(mongoDatabase, database)
     }
 
     def deleteIndex(MongoDatabase mongoDatabase, String collectionName, String indexName, String database) {
@@ -297,7 +295,7 @@ public class MongoServiceBean implements MongoService {
         try {
             mongoDatabase.getCollection(collectionName).dropIndex(indexName)
         } catch (MongoCommandException ex) {
-            log.info("Index $indexName does not exist for: $database")
+            log.warn("Index $indexName does not exist for: $database - ${ex.message}")
         }
     }
 
@@ -315,7 +313,7 @@ public class MongoServiceBean implements MongoService {
                     new IndexOptions().name("maps").background(true)
             )
         } catch (MongoCommandException ex) {
-            log.info("Index already exists for: $database")
+            log.warn("Index already exists for: $database - ${ex.message}")
         }
     }
 
@@ -326,7 +324,7 @@ public class MongoServiceBean implements MongoService {
                     new IndexOptions().name("sortdate").background(true)
             )
         } catch (MongoCommandException ex) {
-            log.info("Index already exists for: $database")
+            log.warn("Index already exists for: $database - ${ex.message}")
         }
     }
 
@@ -338,7 +336,19 @@ public class MongoServiceBean implements MongoService {
                     new IndexOptions().name("s3key").background(true)
             )
         } catch (MongoCommandException ex) {
-            log.info("Index already exists for: $database")
+            log.warn("Index already exists for: $database - ${ex.message}")
+        }
+    }
+
+    def createDeletedIndex(MongoDatabase mongoDatabase, String database) {
+        log.info("Creating deleted index for: $database")
+        try {
+            mongoDatabase.getCollection("fs.files").createIndex(
+                    Indexes.ascending(DELETEDFIELD),
+                    new IndexOptions().name("deleted").partialFilterExpression(new Document(DELETEDFIELD, new Document('$exists', true))).background(true)
+            )
+        } catch (MongoCommandException ex) {
+            log.warn("Index already exists for: $database - ${ex.message}")
         }
     }
 
@@ -388,6 +398,9 @@ public class MongoServiceBean implements MongoService {
             Document foldersRoot = new Document()
             Document folderKeysQuery = new Document()
 
+            // Only find documents that have not been deleted. Test deleted field for null or false
+            foldersRoot.append(DELETEDFIELD, new Document().append('$ne', true))
+
             if (mapsFilter) {
 
                 // Opbygning af søgekriteriet for folderne
@@ -427,6 +440,9 @@ public class MongoServiceBean implements MongoService {
 
             Document foldersRoot = new Document()
             Document folderKeysQuery = new Document()
+
+            // Only find documents that have not been deleted. Test deleted field for null or false
+            foldersRoot.append(DELETEDFIELD, new Document().append('$ne', true))
 
             // Hvis søgefilteret har en værdi, så tilføj til filteret
             searchFilter.each {entry ->
