@@ -7,9 +7,9 @@ import javax.annotation.Nullable;
 
 public enum DeletionMethodEnum implements EnumClass<String> {
 
-    DB2TABLE("DB2"),
+    DIRECTLY("DIRECTLY"),
     INTERNALTABLE("MSSQL"),
-    DIRECTLY("DIRECTLY");
+    DB2TABLE("DB2");
 
     private String id;
 
