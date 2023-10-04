@@ -72,7 +72,7 @@ public class LocalAdministratorRole extends AnnotatedRoleDefinition {
         return super.screenComponentPermissions();
     }
 
-    @SpecificAccess(permissions = {"cuba.gui.filter.customConditions", "cuba.gui.filter.edit"})
+    @SpecificAccess(permissions = {"cuba.gui.filter.customConditions", "cuba.gui.filter.edit", "document.isDeleteDocuments"})
     @Override
     public SpecificPermissionsContainer specificPermissions() {
         return super.specificPermissions();
