@@ -50,6 +50,7 @@ public class MongoServiceBean implements MongoService {
     public static final String DELETEDFIELD = "metadata.deleted"
     public static final String DELETEDBY = "metadata.deletedBy"
     public static final String DELETEDDATE = "metadata.deletedDate"
+    public static final String DOCUMENTTYPE = "metadata.documentType"
 
 
     private static def currentMongoUri
@@ -261,26 +262,13 @@ public class MongoServiceBean implements MongoService {
         // Obtain a reference to the database
         MongoDatabase mongoDatabase = getMongoDatabase(database)
 
-        // Define options for the two indexes to be created
-        IndexOptions indexMapsOptions = new IndexOptions()
-                .name("maps")
-                .background(true)
-
-        IndexOptions indexSortDateOptions = new IndexOptions()
-                .name("sortdate")
-                .background(true)
-
-
-        IndexOptions indexS3Options = new IndexOptions()
-                .name("s3key")
-                .background(true)
-
         // Delete existing indexes if specified
         if (deleteExisting.equalsIgnoreCase("true")) {
             deleteIndex(mongoDatabase, "fs.files", "maps", database)
             deleteIndex(mongoDatabase, "fs.files", "s3key", database)
             deleteIndex(mongoDatabase, "fs.chunks", "sortdate", database)
-            deleteIndex(mongoDatabase, "fs.chunks", "deleted", database)
+            deleteIndex(mongoDatabase, "fs.files", "deleted", database)
+            deleteIndex(mongoDatabase, "fs.files", "documenttype", database)
         }
 
         // Create indexes
@@ -288,6 +276,7 @@ public class MongoServiceBean implements MongoService {
         createSortDateIndex(mongoDatabase, database)
         createS3Index(mongoDatabase, database)
         createDeletedIndex(mongoDatabase, database)
+        createDocumentTypeIndex(mongoDatabase, database)
     }
 
     def deleteIndex(MongoDatabase mongoDatabase, String collectionName, String indexName, String database) {
@@ -300,7 +289,7 @@ public class MongoServiceBean implements MongoService {
     }
 
     def createMapsIndex(MongoDatabase mongoDatabase, String database) {
-        log.info("Creating index for: $database")
+        log.info("Creating maps index for: $database")
         try {
             mongoDatabase.getCollection("fs.files").createIndex(
                     Indexes.compoundIndex(
@@ -318,6 +307,7 @@ public class MongoServiceBean implements MongoService {
     }
 
     def createSortDateIndex(MongoDatabase mongoDatabase, String database) {
+        log.info("Creating sortdate fs.chunks index for: $database")
         try {
             mongoDatabase.getCollection("fs.chunks").createIndex(
                     Indexes.ascending("sortdate"),
@@ -329,11 +319,26 @@ public class MongoServiceBean implements MongoService {
     }
 
     def createS3Index(MongoDatabase mongoDatabase, String database) {
-        log.info("Creating index for: $database")
+        log.info("Creating s3 index for: $database")
         try {
             mongoDatabase.getCollection("fs.files").createIndex(
                     Indexes.ascending("metadata.S3_key"),
                     new IndexOptions().name("s3key").background(true)
+            )
+        } catch (MongoCommandException ex) {
+            log.warn("Index already exists for: $database - ${ex.message}")
+        }
+    }
+
+    def createDocumentTypeIndex(MongoDatabase mongoDatabase, String database) {
+        log.info("Creating documenttype index for: $database")
+        try {
+            mongoDatabase.getCollection("fs.files").createIndex(
+                    Indexes.compoundIndex(
+                            Indexes.ascending("metadata.documenttype"),
+                            Indexes.ascending("metadata.sortdate")
+                    ),
+                    new IndexOptions().name("documenttype").background(true)
             )
         } catch (MongoCommandException ex) {
             log.warn("Index already exists for: $database - ${ex.message}")
@@ -374,10 +379,12 @@ public class MongoServiceBean implements MongoService {
                 createIndex(database.name, deleteExisting)
             }
 
+            return "Index creation ok"
 
         } catch (Exception ex) {
 
             log.error(ex.message)
+            return ex.message
 
         } finally {
 
