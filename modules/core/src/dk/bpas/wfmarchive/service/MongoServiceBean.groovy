@@ -51,6 +51,7 @@ public class MongoServiceBean implements MongoService {
     public static final String DELETEDBY = "metadata.deletedBy"
     public static final String DELETEDDATE = "metadata.deletedDate"
     public static final String DOCUMENTTYPE = "metadata.documentType"
+    public static final String SORTDATE = "metadata.sortdate"
 
 
     private static def currentMongoUri

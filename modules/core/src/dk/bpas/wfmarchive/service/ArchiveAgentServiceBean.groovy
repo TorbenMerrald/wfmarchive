@@ -10,15 +10,20 @@ import com.mongodb.BasicDBObject
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
+import com.mongodb.client.model.Updates
+import com.mongodb.client.result.UpdateResult
 import dk.bpas.wfmarchive.entity.Database
+import dk.bpas.wfmarchive.entity.DocumentType
 import groovy.util.logging.Slf4j
 import org.bson.Document
+import org.bson.conversions.Bson
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.time.LocalDate
 import java.time.LocalDateTime
 
-import static com.mongodb.client.model.Filters.eq
+import static com.mongodb.client.model.Filters.*
 
 @Slf4j
 @Service(ArchiveAgentService.NAME)
@@ -196,6 +201,97 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         }
 
         return "Finished deleting ${countAll.toString()} documents"
+
+    }
+
+
+    /**
+     * This method manages the document deletion policies for various document types across the system.
+     * It is run periodically to identify and mark documents for deletion according to the predefined rules set for each document type.
+     *
+     * The process is as follows:
+     * For each tenant, it retrieves all databases and for each database, the document types with enabled 'deleteolddocs' flag are retrieved.
+     * For each document type, the 'deleteaftermonths' attribute is used to calculate the date before which documents should be marked for deletion.
+     * All documents of the pertinent type older than the calculated date are then marked for deletion.
+     *
+     * @return String A message indicating the completion of the operation along with the total number of documents marked for deletion across all tenants and databases.
+     */
+    @Override
+    def MarkDocumentsForDeletionFromDocumentType() {
+
+        List<Tenant> tenantList = dataManager.load(Tenant.class)
+                .query('select e from cubasdbmt$Tenant e')
+                .list()
+
+        def countAll = 0
+
+        tenantList.each {Tenant tenant ->
+
+            List<Database> databaseList = dataManager.load(Database.class)
+                    .query("select e from wfmarchive_Database e where e.tenantId=:tenant")
+                    .parameter("tenant", tenant.tenantId)
+                    .view("database-view")
+                    .list()
+
+
+            databaseList.each {Database database ->
+
+                def count = 0
+
+                MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name) as MongoDatabase
+
+                // Retrieve a list of document types that are defined to use an auto deletion policy
+                List<DocumentType> documentTypeList = dataManager.load(DocumentType.class)
+                        .query("select e from wfmarchive_DocumentType e where e.tenantId=:tenant and e.database=:database and e.deleteolddocs=true")
+                        .parameter("tenant", tenant.tenantId)
+                        .parameter("database", database)
+                        .view("documentType-view")
+                        .list()
+
+
+                /**
+                 * This section of code iterates over each `documentType` instance present within the `documentTypeList`.
+                 * For each `documentType`, a calculation is performed to determine the date before which documents of this type should be deleted.
+                 * This delete-before-date is calculated based on the current date (`LocalDate.now()`) and the number of months specified in the `documentType.deleteaftermonths` attribute.
+                 * The calculated date is the first day of the specified number of months prior to the current date.
+                 */
+                documentTypeList.each {DocumentType documentType ->
+
+                    def deleteBefore = LocalDate.now().minusMonths(documentType.deleteaftermonths.toInteger() + 1).withDayOfMonth(1)
+
+                    // Retrieve a list of documents of the current `documentType` that are older than the calculated delete-before-date
+                    log.info("Starting to mark documents of type ${documentType.name} for deletion in the database ${database.name} - Older than ${deleteBefore}")
+
+                    MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+                    // Retrieve a list of documents of the current `documentType` that are older than the calculated delete-before-date
+                    // and that have not already been marked for deletion
+                    Bson filter = and(eq(MongoServiceBean.DOCUMENTTYPE, documentType.name),
+                            lt(MongoServiceBean.SORTDATE, deleteBefore),
+                            ne(MongoServiceBean.DELETEDFIELD, true));
+
+                    // Mark the retrieved documents for deletion
+                    Bson updateOperation = Updates.combine(
+                            Updates.set(MongoServiceBean.DELETEDFIELD, true),
+                            Updates.set(MongoServiceBean.DELETEDDATE, LocalDateTime.now()),
+                            Updates.set(MongoServiceBean.DELETEDBY, "Agent")
+                    )
+
+                    UpdateResult result = fsFilesCollection.updateMany(filter, updateOperation);
+                    log.info("${result.getModifiedCount()} documents marked for deletion in the database ${database.name} with documenttype ${documentType.name}")
+                    count = count + result.getModifiedCount()
+
+
+                }
+
+                log.info("Finished marking ${count.toString()} documents for deletion in the database ${database.name}")
+                countAll = countAll + count
+
+            }
+
+        }
+
+        return "Finished marking deletion of ${countAll.toString()} documents"
 
     }
 }
