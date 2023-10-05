@@ -133,14 +133,14 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
      *                       Documents equal to or older than this number will be deleted.
      *                       If this parameter is "0", all documents marked for deletion will be deleted.
      *
-     * @param nBatch The batch size for document deletion as a String.
+     * @param nMaxDeletesPerDatabase The batch size for document deletion as a String.
      *               The number of documents to be processed per batch.
      *               Batching is used to avoid potential memory issues with large collections of documents.
      *
      * @return A string detailing the total number of documents deleted.
      */
     @Override
-    def DeleteAllMarkedDocuments(String nOlderThanDays, String nBatch) {
+    def DeleteAllMarkedDocuments(String nOlderThanDays, String nMaxDeletesPerDatabase) {
 
         List<Tenant> tenantList = dataManager.load(Tenant.class)
                 .query('select e from cubasdbmt$Tenant e')
@@ -170,62 +170,55 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                     MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-                    def nCount = fsFilesCollection.countDocuments()
-                    Integer nStart = 0
-                    Integer parsedNBatch = nBatch.toInteger()
+                    Integer parsedNBatch = nMaxDeletesPerDatabase.toInteger()
 
-                    while (nStart <= nCount) {
+                    MongoCursor<Document> iterator = fsFilesCollection.find(eq(MongoServiceBean.DELETEDFIELD, true)).limit(parsedNBatch).iterator()
 
-                        MongoCursor<Document> iterator = fsFilesCollection.find(eq(MongoServiceBean.DELETEDFIELD, true)).skip(nStart).limit(parsedNBatch).iterator()
+                    while (iterator.hasNext()) {
 
-                        while (iterator.hasNext()) {
+                        Document doc = iterator.next()
 
-                            Document doc = iterator.next()
+                        LocalDateTime deletedDate = doc.getDate(MongoServiceBean.DELETEDDATE) as LocalDateTime
 
-                            LocalDateTime deletedDate = doc.getDate(MongoServiceBean.DELETEDDATE) as LocalDateTime
-
-                            if (nOlderThanDays.toInteger() == 0) {
-                                archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
-                                count = count + 1
-                                countAll = countAll + 1
-                            } else if (deletedDate && deletedDate.isBefore(LocalDateTime.now().minusDays(nOlderThanDays.toInteger()))) {
-                                archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
-                                count = count + 1
-                                countAll = countAll + 1
-                            } else {
-                                log.info("Document ${doc.getObjectId("_id")} marked for deletion, is not older than ${nOlderThanDays} days")
-                            }
-
+                        if (nOlderThanDays.toInteger() == 0) {
+                            archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
+                            count = count + 1
+                            countAll = countAll + 1
+                        } else if (deletedDate && deletedDate.isBefore(LocalDateTime.now().minusDays(nOlderThanDays.toInteger()))) {
+                            archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
+                            count = count + 1
+                            countAll = countAll + 1
+                        } else {
+                            log.info("Document ${doc.getObjectId("_id")} marked for deletion, is not older than ${nOlderThanDays} days")
                         }
-
-                        nStart = nStart + parsedNBatch
 
                     }
 
-                }
 
-                log.info("Finished deleting ${count.toString()} documents in the database ${database.name}")
+                }
 
             }
 
+            log.info("Finished deleting ${count.toString()} documents in the database ${database.name}")
+
         }
 
-        return "Finished deleting ${countAll.toString()} documents"
+        return "Finished deleting  ${countAll.toString()} documents"
 
     }
 
 
-    /**
-     * This method manages the document deletion policies for various document types across the system.
-     * It is run periodically to identify and mark documents for deletion according to the predefined rules set for each document type.
-     *
-     * The process is as follows:
-     * For each tenant, it retrieves all databases and for each database, the document types with enabled 'deleteolddocs' flag are retrieved.
-     * For each document type, the 'deleteaftermonths' attribute is used to calculate the date before which documents should be marked for deletion.
-     * All documents of the pertinent type older than the calculated date are then marked for deletion.
-     *
-     * @return String A message indicating the completion of the operation along with the total number of documents marked for deletion across all tenants and databases.
-     */
+/**
+ * This method manages the document deletion policies for various document types across the system.
+ * It is run periodically to identify and mark documents for deletion according to the predefined rules set for each document type.
+ *
+ * The process is as follows:
+ * For each tenant, it retrieves all databases and for each database, the document types with enabled 'deleteolddocs' flag are retrieved.
+ * For each document type, the 'deleteaftermonths' attribute is used to calculate the date before which documents should be marked for deletion.
+ * All documents of the pertinent type older than the calculated date are then marked for deletion.
+ *
+ * @return String A message indicating the completion of the operation along with the total number of documents marked for deletion across all tenants and databases.
+ */
     @Override
     def MarkDocumentsForDeletionFromDocumentType() {
 
@@ -336,5 +329,4 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
 
     }
-
 }

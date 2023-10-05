@@ -5,7 +5,7 @@ public interface ArchiveAgentService {
 
     def RecalculateAllFolders(String tenant, String databaseName)
 
-    def DeleteAllMarkedDocuments(String nOlderThanDays, String nBatch)
+    def DeleteAllMarkedDocuments(String nOlderThanDays, String nMaxDeletesPerDatabase)
 
     def MarkDocumentsForDeletionFromDocumentType()
 }
