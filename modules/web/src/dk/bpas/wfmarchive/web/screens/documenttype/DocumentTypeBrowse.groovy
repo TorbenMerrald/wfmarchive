@@ -5,11 +5,8 @@ import com.haulmont.cuba.gui.Dialogs
 import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.ScreenBuilders
 import com.haulmont.cuba.gui.components.Action
-import com.haulmont.cuba.gui.components.ActionsAwareDialogFacet
 import com.haulmont.cuba.gui.components.Button
-import com.haulmont.cuba.gui.components.Frame
 import com.haulmont.cuba.gui.components.GroupTable
-import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.model.CollectionLoader
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.DocumentType
@@ -18,7 +15,6 @@ import dk.bpas.wfmarchive.service.DocumentTypeService
 import dk.bpas.wfmarchive.web.screens.documentfields.DocumentAllFieldsBrowse
 
 import javax.inject.Inject
-import javax.inject.Named
 
 @UiController("wfmarchive_DocumentType.browse")
 @UiDescriptor("document-type-browse.xml")
@@ -96,7 +92,7 @@ class DocumentTypeBrowse extends StandardLookup<DocumentType> {
                             .withCaption(messages.getMessage(getClass(), "createRestMappingCaption"))
                             .withMessage(messages.getMessage(getClass(), "createRestMappingSuccessFull"))
                             .show()
-                    
+
                 } else {
 
                     dialogs.createMessageDialog(Dialogs.MessageType.WARNING)

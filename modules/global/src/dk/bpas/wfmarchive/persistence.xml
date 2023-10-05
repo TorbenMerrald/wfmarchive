@@ -25,5 +25,6 @@
         <class>dk.bpas.wfmarchive.entity.RestFields</class>
         <class>dk.bpas.wfmarchive.entity.RestMapping</class>
         <class>dk.bpas.wfmarchive.entity.RestMappingFields</class>
+        <class>dk.bpas.wfmarchive.entity.DeletionLog</class>
     </persistence-unit>
 </persistence>

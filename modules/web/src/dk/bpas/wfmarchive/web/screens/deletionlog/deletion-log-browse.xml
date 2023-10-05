@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        caption="msg://deletionLogBrowse.caption"
+        focusComponent="deletionLogTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.deletionlog">
+    <data readOnly="true">
+        <collection id="deletionLogCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.DeletionLog">
+            <view extends="_local">
+                <property name="documentType" view="_minimal"/>
+                <property name="createTs"/>
+            </view>
+            <loader id="deletionLogCollectionDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_DeletionLog e where e.database=:database order by e.documentType asc, e.createTs desc]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="deletionLogTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="deletionLogTable"
+                dataLoader="deletionLogCollectionDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="deletionLogTable"
+                    width="100%"
+                    dataContainer="deletionLogCollectionDc">
+            <actions>
+                <action id="refresh" type="refresh"/>
+            </actions>
+            <columns>
+                <column id="tenantId"/>
+                <column id="documentType"/>
+                <column id="createTs"/>
+                <column id="month"/>
+                <column id="deleteBefore"/>
+                <column id="count"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="refreshBtn" action="deletionLogTable.refresh"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

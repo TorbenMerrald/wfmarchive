@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://deletionLogEdit.caption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.deletionlog">
+    <data>
+        <instance id="deletionLogDc"
+                  class="dk.bpas.wfmarchive.entity.DeletionLog">
+            <view extends="_local">
+                <property name="documentType" view="_minimal"/>
+                <property name="createTs"/>
+            </view>
+            <loader/>
+        </instance>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="deletionLogDc">
+            <column width="350px">
+                <textField id="tenantIdField" property="tenantId"/>
+                <pickerField id="documentTypeField" property="documentType">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+                <textField id="monthField" property="month"/>
+                <dateField id="deleteBeforeField" property="deleteBefore"/>
+                <textField id="countField" property="count"/>
+            </column>
+        </form>
+        <hbox id="editActions" spacing="true">
+            <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
+            <button id="closeBtn" action="windowClose"/>
+        </hbox>
+    </layout>
+</window>
