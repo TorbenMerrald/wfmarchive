@@ -125,19 +125,21 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
     }
 
+
     /**
-     * Deletes all documents marked for deletion in the MongoDB that are older than a certain number of days,
-     * and iterates over the documents in batches.
+     * This method is responsible for deleting all marked documents from the database.
+     * It cycles through all tenants and their databases, removing documents marked for deletion
+     * if they're older than a specified number of days and does not exceed a defined maximum per database.
      *
-     * @param nOlderThanDays The age of the documents to delete (in days) as a String.
-     *                       Documents equal to or older than this number will be deleted.
-     *                       If this parameter is "0", all documents marked for deletion will be deleted.
-     *
-     * @param nMaxDeletesPerDatabase The batch size for document deletion as a String.
-     *               The number of documents to be processed per batch.
-     *               Batching is used to avoid potential memory issues with large collections of documents.
-     *
-     * @return A string detailing the total number of documents deleted.
+     * @param nOlderThanDays A String representation of the number of days that the document should be older than.
+     *                             Must be convertible to an Integer.
+     *                              - If it's '0', the method deletes all flagged documents regardless of their date.
+     *                              - If a positive number is given, only documents that were flagged this many days ago or more are deleted.
+     * @param nMaxDeletesPerDatabase A String representation of the maximum number of documents to delete per database.
+     *                                Must be convertible to an Integer. Defines the upper limit of documents to delete per single database.
+     * @return A String message stating the total number of deleted documents across all databases.
+     * @throws ClassCastException  If the parameters nOlderThanDays or nMaxDeletesPerDatabase are not convertible to an Integer.
+     * @throws NullPointerException If an attempt is made to delete a document from a non-existent database.
      */
     @Override
     def DeleteAllMarkedDocuments(String nOlderThanDays, String nMaxDeletesPerDatabase) {
@@ -160,51 +162,58 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
             databaseList.each {Database database ->
 
-                log.info("Starting to actually delete documents marked for deletion for the database ${database.name}")
+                try {
 
-                MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name) as MongoDatabase
+                    log.info("Starting to actually delete documents marked for deletion for the database ${database.name}")
 
-                count = 0
+                    MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name) as MongoDatabase
 
-                if (mongoDatabase) {
+                    count = 0
 
-                    MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+                    if (mongoDatabase) {
 
-                    Integer parsedNBatch = nMaxDeletesPerDatabase.toInteger()
+                        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-                    MongoCursor<Document> iterator = fsFilesCollection.find(eq(MongoServiceBean.DELETEDFIELD, true)).limit(parsedNBatch).iterator()
+                        Integer parsedNBatch = nMaxDeletesPerDatabase.toInteger()
 
-                    while (iterator.hasNext()) {
+                        MongoCursor<Document> iterator = fsFilesCollection.find(eq(MongoServiceBean.DELETEDFIELD, true)).limit(parsedNBatch).iterator()
 
-                        Document doc = iterator.next()
+                        while (iterator.hasNext()) {
 
-                        LocalDateTime deletedDate = doc.getDate(MongoServiceBean.DELETEDDATE) as LocalDateTime
+                            Document doc = iterator.next()
 
-                        if (nOlderThanDays.toInteger() == 0) {
-                            archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
-                            count = count + 1
-                            countAll = countAll + 1
-                        } else if (deletedDate && deletedDate.isBefore(LocalDateTime.now().minusDays(nOlderThanDays.toInteger()))) {
-                            archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
-                            count = count + 1
-                            countAll = countAll + 1
-                        } else {
-                            log.info("Document ${doc.getObjectId("_id")} marked for deletion, is not older than ${nOlderThanDays} days")
+                            try {
+                                LocalDateTime deletedDate = doc.getDate(MongoServiceBean.DELETEDDATE) as LocalDateTime
+
+                                if (nOlderThanDays.toInteger() == 0) {
+                                    archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
+                                    count = count + 1
+                                    countAll = countAll + 1
+                                } else if (deletedDate && deletedDate.isBefore(LocalDateTime.now().minusDays(nOlderThanDays.toInteger()))) {
+                                    archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
+                                    count = count + 1
+                                    countAll = countAll + 1
+                                } else {
+                                    log.info("Document ${doc.getObjectId("_id")} marked for deletion, is not older than ${nOlderThanDays} days")
+                                }
+                            } catch (Exception e) {
+                                log.error("An error occurred while processing the document ${doc.getObjectId("_id")}", e)
+                            }
+
                         }
+
 
                     }
 
-
+                } catch (Exception e) {
+                    log.error("An error has occurred while deleting documents in the database ${database.name}", e)
                 }
 
-                log.info("Finished deleting ${count.toString()} documents in the database ${database.name}")
-
             }
-
+            
         }
 
         return "Finished deleting  ${countAll.toString()} documents"
-
     }
 
 
@@ -221,6 +230,8 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
  */
     @Override
     def MarkDocumentsForDeletionFromDocumentType() {
+
+        def message = ""
 
         Transaction tx = persistence.createTransaction()
 
@@ -317,16 +328,23 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
             }
 
-            return "Finished marking deletion of ${countAll.toString()} documents"
+            message = "Finished marking deletion of ${countAll.toString()} documents"
 
 
-        } finally {
+        } catch (Exception e) {
+            log.error("An error has occurred while marking documents for deletion", e)
+            message = "An error has occurred while marking documents for deletion: ${e.message}"
+        }
+
+        finally {
 
             tx.commit()
             tx.end()
 
         }
 
+
+        return message
 
     }
 }
