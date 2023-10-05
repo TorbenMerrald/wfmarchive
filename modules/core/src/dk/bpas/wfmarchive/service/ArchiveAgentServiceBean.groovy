@@ -275,7 +275,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                      */
                     documentTypeList.each {DocumentType documentType ->
 
-                        def deleteBefore = LocalDate.now().minusMonths(documentType.deleteaftermonths.toInteger() + 1).withDayOfMonth(1)
+                        LocalDate deleteBefore = archiveService.calculatedCutOffDate(documentType.deleteaftermonths.toLong())
 
                         // Retrieve a list of documents of the current `documentType` that are older than the calculated delete-before-date
                         log.info("Starting to mark documents of type ${documentType.name} for deletion in the database ${database.name} - Older than ${deleteBefore}")
@@ -336,4 +336,5 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
 
     }
+
 }

@@ -42,6 +42,8 @@
                 <column id="description"/>
                 <column id="postprocessing"/>
                 <column id="manual"/>
+                <column id="deleteolddocs"/>
+                <column id="deleteaftermonths"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

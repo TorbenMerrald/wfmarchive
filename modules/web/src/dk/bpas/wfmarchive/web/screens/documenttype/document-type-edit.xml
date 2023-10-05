@@ -80,6 +80,8 @@
                     <column width="250px">
                         <checkBox id="deleteolddocsField" property="deleteolddocs"/>
                         <textField id="deleteaftermonthsField" property="deleteaftermonths"/>
+                        <textField id="deleteafterdate" editable="false" datatype="localDate"
+                                   caption="msg://deleteafterdate.caption"/>
                         <lookupField id="deletemethodField" property="deletemethod"/>
                     </column>
                 </form>

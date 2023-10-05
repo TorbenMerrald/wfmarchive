@@ -8,6 +8,8 @@ import dk.bpas.wfmarchive.pojos.Field
 import org.bson.Document
 import org.bson.types.ObjectId
 
+import java.time.LocalDate
+
 public interface ArchiveService {
     String NAME = "wfmarchive_ArchiveService"
 
@@ -64,5 +66,7 @@ public interface ArchiveService {
     def StartDocumentOnPostProcess(String tenant, String database, DocumentType documentType, MongoCollection fsFilesCollection, ObjectId fileId, String preprocess, String workflow)
 
     def PollChangeWorkflowTable(String tenant, String database, String nRows)
+
+    LocalDate calculatedCutOffDate(Long deleteAfterMonths)
 
 }

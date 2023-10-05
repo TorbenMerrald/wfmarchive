@@ -2,16 +2,20 @@ package dk.bpas.wfmarchive.web.screens.documenttype
 
 import com.haulmont.cuba.gui.ScreenBuilders
 import com.haulmont.cuba.gui.components.Action
+import com.haulmont.cuba.gui.components.HasValue
 import com.haulmont.cuba.gui.components.Table
+import com.haulmont.cuba.gui.components.TextField
 import com.haulmont.cuba.gui.model.InstanceContainer
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.web.screens.archivingevents.ArchivingEventsEdit
 import groovy.util.logging.Slf4j
 
 import javax.inject.Inject
+import java.time.LocalDate
 
 @UiController("wfmarchive_DocumentType.edit")
 @UiDescriptor("document-type-edit.xml")
@@ -29,6 +33,12 @@ class DocumentTypeEdit extends StandardEditor<DocumentType> {
     InstanceContainer<DocumentType> documentTypeDc
     @Inject
     DatabaseService databaseService
+    @Inject
+    TextField<Integer> deleteaftermonthsField
+    @Inject
+    TextField<LocalDate> deleteafterdate
+    @Inject
+    ArchiveService archiveService
 
     @Subscribe("archivingeventsTable.edit")
     void onArchivingeventsTableEdit(Action.ActionPerformedEvent event) {
@@ -65,5 +75,22 @@ class DocumentTypeEdit extends StandardEditor<DocumentType> {
         event.getEntity().database = databaseService.getCurrentDatabase()
     }
 
+    @Subscribe("deleteaftermonthsField")
+    void onDeleteaftermonthsFieldValueChange(HasValue.ValueChangeEvent<Integer> event) {
+        if (event.getValue() != null) {
+            def deleteBefore = archiveService.calculatedCutOffDate(event.getValue())
+            deleteafterdate.setValue(deleteBefore)
+        }
+    }
+
+    @Subscribe
+    void onBeforeShow(BeforeShowEvent event) {
+
+        if (getEditedEntity().deleteaftermonths != null) {
+            def deleteBefore = archiveService.calculatedCutOffDate(getEditedEntity().deleteaftermonths.toLong())
+            deleteafterdate.setValue(deleteBefore)
+        }
+
+    }
 
 }

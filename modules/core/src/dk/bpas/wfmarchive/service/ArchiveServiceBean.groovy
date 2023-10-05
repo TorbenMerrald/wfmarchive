@@ -103,6 +103,11 @@ public class ArchiveServiceBean implements ArchiveService {
     @Inject
     AmazonS3Service amazonS3Service
 
+    LocalDate calculatedCutOffDate(Long deleteAfterMonths) {
+        def deleteBefore = LocalDate.now().minusMonths(deleteAfterMonths.toInteger() + 1).withDayOfMonth(1)
+        return deleteBefore
+    }
+
     @Override
     def AddDocument(String tenant, String archive, DocumentType docType, File file, String fileName, String contentType, Document metadata) {
         AddDocument(tenant, mongoService.getMongoDatabase(archive) as MongoDatabase, docType as DocumentType, new FileInputStream(file), fileName, file.size(), contentType, metadata, true)
