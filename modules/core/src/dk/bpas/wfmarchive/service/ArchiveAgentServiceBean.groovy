@@ -197,9 +197,9 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                 }
 
-            }
+                log.info("Finished deleting ${count.toString()} documents in the database ${database.name}")
 
-            log.info("Finished deleting ${count.toString()} documents in the database ${database.name}")
+            }
 
         }
 
