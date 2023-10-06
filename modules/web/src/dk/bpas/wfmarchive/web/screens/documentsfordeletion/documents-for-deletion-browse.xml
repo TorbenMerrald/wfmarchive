@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        caption="msg://documentsForDeletionBrowse.caption"
+        focusComponent="documentsForDeletionTable"
+        messagesPack="dk.bpas.wfmarchive.web.screens.documentsfordeletion">
+    <data readOnly="true">
+        <collection id="documentsForDeletionCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.DocumentsForDeletion">
+            <view extends="_local">
+                <property name="database" view="_minimal"/>
+            </view>
+            <loader id="documentsForDeletionCollectionDl">
+                <query>
+                    <![CDATA[select e from wfmarchive_DocumentsForDeletion e]]>
+                </query>
+            </loader>
+        </collection>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="documentsForDeletionTable"
+            spacing="true">
+        <filter id="filter"
+                applyTo="documentsForDeletionTable"
+                dataLoader="documentsForDeletionCollectionDl">
+            <properties include=".*"/>
+        </filter>
+        <groupTable id="documentsForDeletionTable"
+                    width="100%"
+                    dataContainer="documentsForDeletionCollectionDc">
+            <actions>
+                <action id="create" type="create"/>
+                <action id="edit" type="edit"/>
+                <action id="refresh" type="refresh"/>
+                <action id="excel" type="excel"/>
+            </actions>
+            <columns>
+                <column id="tenantId"/>
+                <column id="database"/>
+                <column id="documentId"/>
+                <column id="sortDate"/>
+                <column id="documentType"/>
+                <column id="metaData"/>
+                <column id="deletionType"/>
+            </columns>
+            <rowsCount/>
+            <buttonsPanel id="buttonsPanel"
+                          alwaysVisible="true">
+                <button id="createBtn" action="documentsForDeletionTable.create"/>
+                <button id="editBtn" action="documentsForDeletionTable.edit"/>
+                <button id="refreshBtn" action="documentsForDeletionTable.refresh"/>
+                <button id="excelBtn" action="documentsForDeletionTable.excel"/>
+            </buttonsPanel>
+        </groupTable>
+        <hbox id="lookupActions" spacing="true" visible="false">
+            <button action="lookupSelectAction"/>
+            <button action="lookupCancelAction"/>
+        </hbox>
+    </layout>
+</window>

@@ -8,4 +8,6 @@ public interface ArchiveAgentService {
     def DeleteAllMarkedDocuments(String nOlderThanDays, String nMaxDeletesPerDatabase)
 
     def MarkDocumentsForDeletionFromDocumentType()
+
+    def MarkDocumentsForDeletionUsingInternalTable()
 }

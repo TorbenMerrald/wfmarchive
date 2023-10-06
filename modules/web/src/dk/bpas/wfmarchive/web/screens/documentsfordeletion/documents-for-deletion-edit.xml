@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://documentsForDeletionEdit.caption"
+        focusComponent="form"
+        messagesPack="dk.bpas.wfmarchive.web.screens.documentsfordeletion">
+    <data>
+        <instance id="documentsForDeletionDc"
+                  class="dk.bpas.wfmarchive.entity.DocumentsForDeletion">
+            <view extends="_local">
+                <property name="database" view="_minimal"/>
+            </view>
+            <loader/>
+        </instance>
+    </data>
+    <dialogMode height="600"
+                width="800"/>
+    <layout expand="editActions" spacing="true">
+        <form id="form" dataContainer="documentsForDeletionDc">
+            <column width="350px">
+                <textField id="tenantIdField" property="tenantId"/>
+                <pickerField id="databaseField" property="database">
+                    <actions>
+                        <action id="lookup" type="picker_lookup"/>
+                        <action id="clear" type="picker_clear"/>
+                    </actions>
+                </pickerField>
+                <textField id="documentIdField" property="documentId"/>
+                <dateField id="sortDateField" property="sortDate"/>
+                <textField id="documentTypeField" property="documentType"/>
+                <textArea id="metaDataField" property="metaData" rows="5"/>
+                <lookupField id="deletionTypeField" property="deletionType"/>
+            </column>
+        </form>
+        <hbox id="editActions" spacing="true">
+            <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
+            <button id="closeBtn" action="windowClose"/>
+        </hbox>
+    </layout>
+</window>

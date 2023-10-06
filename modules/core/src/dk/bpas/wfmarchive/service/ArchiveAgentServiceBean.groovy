@@ -8,6 +8,7 @@ import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Metadata
 import com.mongodb.BasicDBObject
+import com.mongodb.client.FindIterable
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
@@ -16,15 +17,21 @@ import com.mongodb.client.result.UpdateResult
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.DeletionLog
 import dk.bpas.wfmarchive.entity.DeletionMethodEnum
+import dk.bpas.wfmarchive.entity.DeletionTypeEnum
 import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.entity.DocumentsForDeletion
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.conversions.Bson
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 import static com.mongodb.client.model.Filters.*
 
@@ -210,7 +217,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 }
 
             }
-            
+
         }
 
         return "Finished deleting  ${countAll.toString()} documents"
@@ -275,8 +282,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                      * This section of code iterates over each `documentType` instance present within the `documentTypeList`.
                      * For each `documentType`, a calculation is performed to determine the date before which documents of this type should be deleted.
                      * This delete-before-date is calculated based on the current date (`LocalDate.now()`) and the number of months specified in the `documentType.deleteaftermonths` attribute.
-                     * The calculated date is the first day of the specified number of months prior to the current date.
-                     */
+                     * The calculated date is the first day of the specified number of months prior to the current date.*/
                     documentTypeList.each {DocumentType documentType ->
 
                         LocalDate deleteBefore = archiveService.calculatedCutOffDate(documentType.deleteaftermonths.toLong())
@@ -293,11 +299,9 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                                 ne(MongoServiceBean.DELETEDFIELD, true));
 
                         // Mark the retrieved documents for deletion
-                        Bson updateOperation = Updates.combine(
-                                Updates.set(MongoServiceBean.DELETEDFIELD, true),
+                        Bson updateOperation = Updates.combine(Updates.set(MongoServiceBean.DELETEDFIELD, true),
                                 Updates.set(MongoServiceBean.DELETEDDATE, LocalDateTime.now()),
-                                Updates.set(MongoServiceBean.DELETEDBY, "Agent")
-                        )
+                                Updates.set(MongoServiceBean.DELETEDBY, "Agent"))
 
                         UpdateResult result = fsFilesCollection.updateMany(filter, updateOperation);
                         def markedDocuments = result.getModifiedCount()
@@ -346,5 +350,158 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
         return message
 
+    }
+
+
+    @Override
+    def MarkDocumentsForDeletionUsingInternalTable() {
+        def message = ""
+        Transaction tx = null
+
+        try {
+            tx = persistence.createTransaction()
+            em = persistence.getEntityManager()
+
+            // Delete all documents from the internal table
+            em.createQuery("delete from wfmarchive_DocumentsForDeletion e").executeUpdate()
+
+            List<Tenant> tenantList = fetchTenants()
+            def countAll = 0
+
+            tenantList.each {Tenant tenant ->
+
+                def databaseList = fetchDatabasesByTenant(tenant)
+
+                databaseList.each {Database database ->
+
+                    def count = 0
+
+                    MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name) as MongoDatabase
+                    def documentTypeList = fetchDocumentTypesWithDeletionMethod(tenant, database, DeletionMethodEnum.INTERNALTABLE as String)
+
+                    documentTypeList.each {DocumentType documentType ->
+
+                        log.info("Starting to extract documents of type ${documentType.name} for inspection in the database ${database.name}")
+
+                        LocalDate deleteBefore = archiveService.calculatedCutOffDate(documentType.deleteaftermonths.toLong())
+                        MongoCursor cursor = fetchMongoDocumentsBeforeCutOffDate(documentType, mongoDatabase, deleteBefore)
+
+                        try {
+
+                            cursor.each() {Document doc ->
+                                copyMongoDocumentToInternalTable(em, doc, tenant, database, documentType)
+                                count = count + 1
+                                countAll = countAll + 1
+                            }
+
+                            if (count > 0) {
+                                createDeletionLog(em, tenant, database, documentType, deleteBefore, count)
+                            }
+
+                        } finally {
+                            cursor.close()
+                        }
+
+                    }
+
+                    log.info("Finished extracting ${count.toString()} documents for inspection in the database ${database.name}")
+                    countAll = countAll + count
+                }
+            }
+
+            message = "Finished extracting ${countAll.toString()} documents for inspection"
+            tx.commit()
+
+        } catch (Exception e) {
+            // tx.rollback()
+            log.error("An error has occurred while extracting documents for inspection", e)
+            message = "An error has occurred while extracting documents for inspection: ${e.message}"
+        } finally {
+
+            tx.end()
+
+        }
+
+        return message
+    }
+
+    def createDeletionLog(EntityManager em, Tenant tenant, Database database, DocumentType documentType, deleteBefore, Long markedDocuments) {
+        DeletionLog deletionLog = metadata.create(DeletionLog.class)
+        deletionLog.tenantId = tenant.tenantId
+        deletionLog.database = database
+        deletionLog.documentType = documentType
+        // deletionLog.deletionMethod = DeletionMethodEnum.DIRECTLY
+        deletionLog.month = documentType.deleteaftermonths
+        deletionLog.deleteBefore = deleteBefore
+        deletionLog.count = (Integer) markedDocuments
+        em.persist(deletionLog)
+    }
+
+    def copyMongoDocumentToInternalTable(EntityManager em, Document doc, Tenant tenant, Database database, DocumentType documentType) {
+
+        LocalDate sortdate
+        Instant instant;
+
+        Document metaData = (Document) doc.get("metadata");
+        DocumentsForDeletion documentsForDeletion = metadata.create(DocumentsForDeletion.class)
+        documentsForDeletion.tenantId = tenant.tenantId
+        documentsForDeletion.database = database
+        documentsForDeletion.documentType = documentType.name
+        documentsForDeletion.documentId = doc.getObjectId("_id").toString()
+        documentsForDeletion.metaData = metaData.toJson()
+
+        Object tmpdate = doc.get("sortdate");
+        if (tmpdate instanceof String) {
+            sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"));
+        } else {
+            instant = metaData.getDate("sortdate").toInstant();
+            ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
+            sortdate = zonedDateTime.toLocalDate();
+        }
+
+        documentsForDeletion.sortDate = sortdate
+        documentsForDeletion.deletionType = DeletionTypeEnum.UNPROCESSED
+        em.persist(documentsForDeletion)
+    }
+
+    def fetchMongoDocumentsBeforeCutOffDate(DocumentType documentType, MongoDatabase mongoDatabase, LocalDate deleteBefore) {
+
+
+        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+
+        Bson filter = and(eq(MongoServiceBean.DOCUMENTTYPE, documentType.name),
+                lt(MongoServiceBean.SORTDATE, deleteBefore),
+                ne(MongoServiceBean.DELETEDFIELD, true));
+
+        FindIterable<Document> documents = fsFilesCollection.find(filter);
+        MongoCursor<Document> cursor = documents.iterator();
+        return cursor
+    }
+
+    def fetchTenants() {
+        List<Tenant> tenantList = dataManager.load(Tenant.class)
+                .query('select e from cubasdbmt$Tenant e')
+                .list()
+        return tenantList
+    }
+
+    def fetchDatabasesByTenant(Tenant tenant) {
+        List<Database> databaseList = dataManager.load(Database.class)
+                .query("select e from wfmarchive_Database e where e.tenantId=:tenant")
+                .parameter("tenant", tenant.tenantId)
+                .view("database-view")
+                .list()
+        return databaseList
+    }
+
+    def fetchDocumentTypesWithDeletionMethod(Tenant tenant, Database database, String deletionMethod) {
+        List<DocumentType> documentTypeList = dataManager.load(DocumentType.class)
+                .query("select e from wfmarchive_DocumentType e where e.tenantId=:tenant and e.database=:database and e.deleteolddocs=true and e.deletemethod=:deletemethod")
+                .parameter("tenant", tenant.tenantId)
+                .parameter("database", database)
+                .parameter("deletemethod", DeletionMethodEnum.INTERNALTABLE)
+                .view("documentType-view")
+                .list()
+        return documentTypeList
     }
 }
