@@ -1,10 +1,8 @@
 package dk.bpas.wfmarchive.web.screens.documenttype
 
+import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.gui.ScreenBuilders
-import com.haulmont.cuba.gui.components.Action
-import com.haulmont.cuba.gui.components.HasValue
-import com.haulmont.cuba.gui.components.Table
-import com.haulmont.cuba.gui.components.TextField
+import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.model.InstanceContainer
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.ArchivingEvents
@@ -24,7 +22,6 @@ import java.time.LocalDate
 @Slf4j
 class DocumentTypeEdit extends StandardEditor<DocumentType> {
 
-
     @Inject
     Table<ArchivingEvents> archivingeventsTable
     @Inject
@@ -39,6 +36,10 @@ class DocumentTypeEdit extends StandardEditor<DocumentType> {
     TextField<LocalDate> deleteafterdate
     @Inject
     ArchiveService archiveService
+    @Inject
+    ScreenValidation screenValidation
+    @Inject
+    Messages messages
 
     @Subscribe("archivingeventsTable.edit")
     void onArchivingeventsTableEdit(Action.ActionPerformedEvent event) {
@@ -92,5 +93,14 @@ class DocumentTypeEdit extends StandardEditor<DocumentType> {
         }
 
     }
+
+    @Override
+    protected void validateAdditionalRules(ValidationErrors errors) {
+        DocumentType entity = getEditedEntity();
+        if (entity.deleteolddocs && entity.deleteaftermonths < 24) {
+            errors.add(deleteaftermonthsField, messages.getMessage(getClass(), "deleteAfMonthsAboveLimit"));
+        }
+    }
+
 
 }

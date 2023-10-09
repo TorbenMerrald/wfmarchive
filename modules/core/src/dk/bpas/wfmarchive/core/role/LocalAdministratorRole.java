@@ -13,7 +13,7 @@ import dk.bpas.wfmarchive.entity.*;
 public class LocalAdministratorRole extends AnnotatedRoleDefinition {
     public final static String NAME = "LocalAdministrator";
 
-    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "administration", "sec$User.browse", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_FieldinfoScreen", "wfmarchive_DatabaseAccessRole.browse", "wfmarchive_Archive", "wfmarchive_Docs", "sec$Role.edit", "saveFilter"})
+    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "administration", "sec$User.browse", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_FieldinfoScreen", "wfmarchive_DatabaseAccessRole.browse", "wfmarchive_Archive", "wfmarchive_Docs", "sec$Role.edit", "saveFilter", "wfmarchive_DocumentsForDeletion.browse", "wfmarchive_DeletionLog.browse"})
     @Override
     public ScreenPermissionsContainer screenPermissions() {
         return super.screenPermissions();
