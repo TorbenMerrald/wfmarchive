@@ -56,6 +56,7 @@ public class DatabaseServiceBean implements DatabaseService {
 
 
     @Override
+    @Cacheable(value = "getDatabaseUUID")
     Database getDatabase(UUID database_id) {
 
         authentication.begin()
@@ -86,6 +87,7 @@ public class DatabaseServiceBean implements DatabaseService {
     }
 
     @Override
+    @Cacheable(value = "getDatabaseName")
     Database getDatabase(String tenantName, String databaseName) {
 
         authentication.begin()

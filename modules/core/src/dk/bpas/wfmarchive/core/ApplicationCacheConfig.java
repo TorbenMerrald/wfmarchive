@@ -28,7 +28,8 @@ public class ApplicationCacheConfig {
                 "config", "documenttypestring", "documenttypeobj", "archivinginstance",
                 "folderkeys", "restmappedfield", "documentfield", "restmapping",
                 "tenantvalid", "archivevalid", "ismapping", "isdocumenttype", "restdocumenttype",
-                "isDocumentTypeSecured", "isUserAccessToDocumentType", "getFolderTypeFromKey", "getFieldsFromKey", "getFolderKeys"
+                "isDocumentTypeSecured", "isUserAccessToDocumentType", "getFolderTypeFromKey",
+                "getFieldsFromKey", "getFolderKeys", "getDatabaseName", "getDatabaseUUID"
         );
 
         Caffeine<Object, Object> caffeineCacheBuilder =
