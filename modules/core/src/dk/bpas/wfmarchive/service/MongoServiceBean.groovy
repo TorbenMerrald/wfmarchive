@@ -79,6 +79,8 @@ public class MongoServiceBean implements MongoService {
     AmazonS3Service amazonS3Service
     @Inject
     MongoDBClientBean mongoDBClientBean
+    @Inject
+    DocumentTypeService documentTypeService
 
     @Override
     def getFieldsFromKey(String tenant, String database, String keyName) {
@@ -437,7 +439,7 @@ public class MongoServiceBean implements MongoService {
         }
     }
 
-    def getMongoDataPage(String database, LinkedHashMap mapsFilter, LinkedHashMap searchFilter, int start, int pageSize, SortOrderEnum sortOrderEnum) {
+    def getMongoDataPage(String tenant, String database, LinkedHashMap mapsFilter, LinkedHashMap searchFilter, int start, int pageSize, SortOrderEnum sortOrderEnum) {
         def mongoDocuments = []
 
         try {
@@ -498,10 +500,16 @@ public class MongoServiceBean implements MongoService {
             // Hent alle dokumenterne der er fundet
             while (iterator.hasNext()) {
 
-                // Klasse som temporært opbevarer feltværdierne
-                MongoTempDocument mongoDocument = new MongoTempDocument()
                 Document doc = iterator.next()
-                mongoDocuments.add(getMongoDocument(doc))
+                MongoTempDocument mongoDocument = getMongoDocument(doc)
+
+                if (documentTypeService.isDocumentTypeSecured(tenant, database, mongoDocument.documentType)) {
+                    if (documentTypeService.isUserAccessToDocumentType(tenant, database, mongoDocument.documentType)) {
+                        mongoDocuments.add(mongoDocument)
+                    }
+                } else {
+                    mongoDocuments.add(mongoDocument)
+                }
 
             }
 
@@ -554,98 +562,54 @@ public class MongoServiceBean implements MongoService {
     }
 
     private MongoTempDocument getMongoDocument(Document doc) {
-
         MongoTempDocument mongoDocument = new MongoTempDocument()
+        Document metadata = doc.get('metadata')
 
-        // We only care for fields in the metadata part
-        Document metadata = (Document) doc.get("metadata")
+        mongoDocument.id = doc.getObjectId('_id').toString()
+        mongoDocument.mimetype = doc.getString('contentType')
+        mongoDocument.filename = doc.getString('filename')
+        mongoDocument.documentType = metadata.getString('documentType')
+        mongoDocument.isComments = doc.get('comments') != null || metadata.get('wfcomment') != null
 
-        mongoDocument.id = doc.getObjectId("_id").toString()
-
-        mongoDocument.mimetype = doc.getString("contentType")
-        mongoDocument.filename = doc.getString("filename")
-
-
-        // if comments has a value or wfcomments has a value, then we have a comment
-        if (doc.get("comments") != null || metadata.get("wfcomment") != null) {
-            mongoDocument.isComments = true
-        } else {
-            mongoDocument.isComments = false
-        }
-
+        // Initialize [mongoFields] list
         mongoDocument.mongoFields = []
-
-
-        // log.debug(metadata.toJson())
 
         def keys = metadata.keySet()
         Iterator it = keys.iterator()
 
-        // Undersøg hvert felt
         it.each {field ->
-
-            // log.debug(field)
-
             def object = metadata.get(field)
             String fieldtype = object.getClass().getSimpleName()
 
-            // log field name and fieldtype
-            // log.info("Field name: " + field + " - Field type: " + fieldtype)
-
-            // Hvilken felttype
             switch (fieldtype) {
-                case "String":
-                    String value = (String) object
-                    // log.debug(value)
-                    Field f = new Field()
-                    f.value = value
-                    f.name = field
-                    f.type = fieldtype
-                    mongoDocument.mongoFields.add(f)
+                case 'String':
+                    addField(mongoDocument, (String) object, field, fieldtype)
                     break
-                case "Double":
-                    Double value = (Double) object
-                    // log.debug(value.toString())
-                    Field f = new Field()
-                    f.value = value
-                    f.name = field
-                    f.type = fieldtype
-                    mongoDocument.mongoFields.add(f)
+                case 'Double':
+                    addField(mongoDocument, (Double) object, field, fieldtype)
                     break
-                case "integer":
-                    Integer value = (Integer) object
-                    // log.debug(value.toString())
-                    Field f = new Field()
-                    f.value = value
-                    f.name = field
-                    f.type = fieldtype
-                    mongoDocument.mongoFields.add(f)
+                case 'integer':
+                    addField(mongoDocument, (Integer) object, field, fieldtype)
                     break
-                case "Date":
-                    Date value = (Date) object
-                    // log.debug(value.toString())
-                    Field f = new Field()
-                    f.value = value
-                    f.name = field
-                    f.type = fieldtype
-                    mongoDocument.mongoFields.add(f)
+                case 'Date':
+                    addField(mongoDocument, (Date) object, field, fieldtype)
                     break
-                case "Currency":
-                    BigDecimal value = (BigDecimal) object
-                    // log.debug(value.toString())
-                    Field f = new Field()
-                    f.value = value
-                    f.name = field
-                    f.type = fieldtype
-                    mongoDocument.mongoFields.add(f)
+                case 'Currency':
+                    addField(mongoDocument, (BigDecimal) object, field, fieldtype)
                     break
             }
-
         }
 
-
         return mongoDocument
+    }
 
+    private void addField(MongoTempDocument mongoDocument, Object object, String field, String fieldtype) {
+        Field f = new Field()
+        f.value = object
+        f.name = field
+        f.type = fieldtype
+
+        mongoDocument.mongoFields.add(f)
     }
 
     def restructureFolders(String database, String topFolderName, String folderFieldName) {

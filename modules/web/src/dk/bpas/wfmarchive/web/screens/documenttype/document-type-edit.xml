@@ -7,9 +7,10 @@
         <instance id="documentTypeDc"
                   class="dk.bpas.wfmarchive.entity.DocumentType"
                   view="documentType-view">
-            <loader/>
+            <loader id="documentTypeDl"/>
             <collection id="documentfieldsDc" property="documentfields"/>
             <collection id="archivingeventsDc" property="archivingevents"/>
+            <collection id="documenttypeaccessDc" property="documenttypeaccess"/>
         </instance>
     </data>
     <dialogMode height="600"
@@ -86,13 +87,36 @@
                     </column>
                 </form>
             </tab>
+            <tab id="documenttypeaccess" caption="msg://documenttypeaccess.caption" spacing="true" margin="true">
+                <form id="documenttypeaccessForm" dataContainer="documentTypeDc">
+                    <column width="250px">
+                        <checkBox id="securedField" property="secured"/>
+                    </column>
+                </form>
+                <table id="documenttypeaccessTable" dataContainer="documenttypeaccessDc" width="100%"
+                       height="200px">
+                    <actions>
+                        <action id="create" type="create"/>
+                        <action id="edit" type="edit"/>
+                        <action id="remove" type="remove"/>
+                    </actions>
+                    <columns>
+                        <column id="tenantId"/>
+                        <column id="role"/>
+                    </columns>
+                    <buttonsPanel>
+                        <button action="documenttypeaccessTable.create"/>
+                        <button action="documenttypeaccessTable.edit"/>
+                        <button action="documenttypeaccessTable.remove"/>
+                    </buttonsPanel>
+                </table>
+            </tab>
         </tabSheet>
-
-
         <hbox id="editActions" spacing="true">
             <button action="windowCommitAndClose"/>
             <button action="windowCommit"/>
             <button action="windowClose"/>
+            <button id="createRole" caption="msg://createRole.caption"/>
         </hbox>
     </layout>
 </window>

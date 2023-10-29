@@ -64,6 +64,30 @@ public class DocumentType extends StandardTenantEntity {
     @Column(name = "DELETEMETHOD")
     private String deletemethod;
 
+    @Column(name = "SECURED")
+    private Boolean secured;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "documenttype")
+    private List<DocumentTypeAccessRole> documenttypeaccess;
+
+    public List<DocumentTypeAccessRole> getDocumenttypeaccess() {
+        return documenttypeaccess;
+    }
+
+    public void setDocumenttypeaccess(List<DocumentTypeAccessRole> documenttypeaccess) {
+        this.documenttypeaccess = documenttypeaccess;
+    }
+
+    public Boolean getSecured() {
+        return secured;
+    }
+
+    public void setSecured(Boolean secured) {
+        this.secured = secured;
+    }
+
     public DeletionMethodEnum getDeletemethod() {
         return deletemethod == null ? null : DeletionMethodEnum.fromId(deletemethod);
     }

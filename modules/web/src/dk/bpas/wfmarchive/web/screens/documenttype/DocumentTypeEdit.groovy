@@ -3,12 +3,17 @@ package dk.bpas.wfmarchive.web.screens.documenttype
 import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.gui.ScreenBuilders
 import com.haulmont.cuba.gui.components.*
+import com.haulmont.cuba.gui.model.CollectionPropertyContainer
+import com.haulmont.cuba.gui.model.DataContext
 import com.haulmont.cuba.gui.model.InstanceContainer
+import com.haulmont.cuba.gui.model.InstanceLoader
 import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.entity.DocumentTypeAccessRole
 import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.DatabaseService
+import dk.bpas.wfmarchive.service.DocumentTypeService
 import dk.bpas.wfmarchive.web.screens.archivingevents.ArchivingEventsEdit
 import groovy.util.logging.Slf4j
 
@@ -21,6 +26,7 @@ import java.time.LocalDate
 @LoadDataBeforeShow
 @Slf4j
 class DocumentTypeEdit extends StandardEditor<DocumentType> {
+
 
     @Inject
     Table<ArchivingEvents> archivingeventsTable
@@ -40,6 +46,16 @@ class DocumentTypeEdit extends StandardEditor<DocumentType> {
     ScreenValidation screenValidation
     @Inject
     Messages messages
+    @Inject
+    DocumentTypeService documentTypeService
+    @Inject
+    CollectionPropertyContainer<DocumentTypeAccessRole> documenttypeaccessDc
+    @Inject
+    Table<DocumentTypeAccessRole> documenttypeaccessTable
+    @Inject
+    InstanceLoader<DocumentType> documentTypeDl
+    @Inject
+    DataContext dataContext
 
     @Subscribe("archivingeventsTable.edit")
     void onArchivingeventsTableEdit(Action.ActionPerformedEvent event) {
@@ -100,6 +116,17 @@ class DocumentTypeEdit extends StandardEditor<DocumentType> {
         if (entity.deleteolddocs && entity.deleteaftermonths < 24) {
             errors.add(deleteaftermonthsField, messages.getMessage(getClass(), "deleteAfMonthsAboveLimit"));
         }
+    }
+
+    @Subscribe("createRole")
+    void onCreateRoleClick(Button.ClickEvent event) {
+        documentTypeService.createDocumentTypeRole(getEditedEntity());
+
+        // Commit created changes to the database
+        dataContext.commit();
+
+        // Reload the data into the data container
+        documentTypeDl.load();
     }
 
 

@@ -212,6 +212,7 @@ create table WFMARCHIVE_DOCUMENT_TYPE (
     DELETEOLDDOCS tinyint,
     DELETEAFTERMONTHS integer,
     DELETEMETHOD varchar(50),
+    SECURED tinyint,
     --
     primary key nonclustered (ID)
 )^
@@ -436,6 +437,7 @@ create table WFMARCHIVE_DELETION_LOG (
     TENANT_ID varchar(255),
     --
     DATABASE_ID uniqueidentifier not null,
+    DELETION_METHOD varchar(50),
     DOCUMENT_TYPE_ID uniqueidentifier not null,
     MONTH_ integer,
     DELETE_BEFORE datetime2,
@@ -464,3 +466,21 @@ create table WFMARCHIVE_DOCUMENTS_FOR_DELETION (
     primary key nonclustered (ID)
 )^
 -- end WFMARCHIVE_DOCUMENTS_FOR_DELETION
+-- begin WFMARCHIVE_DOCUMENT_TYPE_ACCESS_ROLE
+create table WFMARCHIVE_DOCUMENT_TYPE_ACCESS_ROLE (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
+    --
+    DOCUMENTTYPE_ID uniqueidentifier not null,
+    ROLE_ID uniqueidentifier not null,
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_DOCUMENT_TYPE_ACCESS_ROLE

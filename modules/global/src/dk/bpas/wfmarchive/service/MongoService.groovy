@@ -12,7 +12,7 @@ public interface MongoService {
 
     def getMongoDataCount(String database, LinkedHashMap jsonFilter)
 
-    def getMongoDataPage(String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter, int page, int pageSize, SortOrderEnum sortOrderEnum)
+    def getMongoDataPage(String tenant, String database, LinkedHashMap jsonFilter, LinkedHashMap searchFilter, int page, int pageSize, SortOrderEnum sortOrderEnum)
     // def getMongoData(String database, LinkedHashMap filterMap)
     def getMongoDataOne(String database, String documentid)
 

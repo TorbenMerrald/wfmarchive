@@ -1,23 +1,27 @@
-package dk.bpas.wfmarchive.service;
+package dk.bpas.wfmarchive.service
 
+
+import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
+import com.haulmont.cuba.core.EntityManager
+import com.haulmont.cuba.core.Persistence
+import com.haulmont.cuba.core.Query
+import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.CommitContext
-import com.haulmont.cuba.core.global.DataManager;
+import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Metadata
-import dk.bpas.wfmarchive.entity.ArchivingEvents;
-import dk.bpas.wfmarchive.entity.Database
-import dk.bpas.wfmarchive.entity.DateFormatEnum
-import dk.bpas.wfmarchive.entity.DecimalFormatEnum
-import dk.bpas.wfmarchive.entity.DocumentFields;
-import dk.bpas.wfmarchive.entity.DocumentType
-import dk.bpas.wfmarchive.entity.Rest
-import dk.bpas.wfmarchive.entity.RestFields
-import dk.bpas.wfmarchive.entity.RestMapping
-import dk.bpas.wfmarchive.entity.RestMappingFields;
-import org.springframework.stereotype.Service;
+import com.haulmont.cuba.core.global.UserSessionSource
+import com.haulmont.cuba.security.app.Authentication
+import com.haulmont.cuba.security.entity.Role
+import com.haulmont.cuba.security.entity.User
+import dk.bpas.wfmarchive.entity.*
+import groovy.util.logging.Slf4j
+import org.springframework.cache.CacheManager
+import org.springframework.cache.annotation.Cacheable
+import org.springframework.stereotype.Service
 
-import javax.inject.Inject;
-import java.util.UUID;
+import javax.inject.Inject
 
+@Slf4j
 @Service(DocumentTypeService.NAME)
 public class DocumentTypeServiceBean implements DocumentTypeService {
 
@@ -26,6 +30,19 @@ public class DocumentTypeServiceBean implements DocumentTypeService {
     private Metadata metadata;
     @Inject
     DataManager dataManager
+    @Inject
+    Authentication authentication
+    @Inject
+    Persistence persistence
+    @Inject
+    UserSessionSource userSessionSource
+    @Inject
+    TenantProvider tenantProvider
+    @Inject
+    DatabaseService databaseService
+    @Inject
+    CacheManager cacheManager
+
 
     def CopyDocumentType(DocumentType documentType) {
 
@@ -194,5 +211,133 @@ public class DocumentTypeServiceBean implements DocumentTypeService {
         return listkeyfield
     }
 
+    @Cacheable(value = "isDocumentTypeSecured", key = "{#tenantId, #databaseName, #documentType}")
+    def isDocumentTypeSecured(String tenantId, String databaseName, String documentType) {
+
+        log.info("isDocumentTypeSecured: ${tenantId} ${databaseName} ${documentType}")
+        // log.info("The cache manager being used is: " + cacheManager.getClass().getName());
+
+        def documentTypeSecured = dataManager.load(DocumentType.class)
+                .query('select e.enabled from wfmarchive_DocumentType e where e.tenantId = :tenantId and e.database.name = :databaseName and e.name = :documentType and e.secured=true')
+                .parameter("tenantId", tenantId)
+                .parameter("databaseName", databaseName)
+                .parameter("documentType", documentType)
+                .list()
+
+        return documentTypeSecured.size() > 0
+
+    }
+
+    @Cacheable(value = "isUserAccessToDocumentType", keyGenerator = "loggedInUserKeyGenerator")
+    def isUserAccessToDocumentType(String tenantId, String databaseName, String documentType) {
+        // log.info("isDocumentTypeSecured: ${tenantId} ${databaseName} ${documentType}")
+        authentication.begin()
+
+        def tx = persistence.createTransaction()
+        try {
+            def em = persistence.getEntityManager()
+
+            // Get the current user, so that we only retrieve databases which this user has access to
+            User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
+            String currentUsername = currentUser.getLogin()
+            log.info("Current User: ${currentUsername}")
+
+            def currentUserHasSpecificRole = {roleName ->
+                currentUser.userRoles.any {
+                    it.roleName == roleName
+                }
+            }
+
+            def isGlobalUserAdmin = currentUserHasSpecificRole("system-full-access")
+            if (isGlobalUserAdmin)
+                log.info("The user: ${currentUsername} is member of the system-full-access role")
+
+            def isTenantUserAdmin = currentUserHasSpecificRole("TenantAdministrator")
+            if (isTenantUserAdmin)
+                log.info("The user: ${currentUsername} is member of the TenantAdministrator role")
+
+            log.info("TenantId for current user: ${tenantProvider.getCurrentUserTenantId()}")
+
+            if (isGlobalUserAdmin || isTenantUserAdmin) {
+                log.info("We are logged in using the admin user: ${currentUsername}, they have global access to documenttypes")
+                return true
+            }
+
+            log.info("This is an ordinary user: ${currentUsername}, only retrieve databases which the current user has access to")
+            def query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DocumentTypeAccessRole ar, wfmarchive_DocumentType d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.documenttype.id=d.id AND d.name=:currentDocumentType', DocumentType.class)
+            query.setParameter("currentUser", currentUser)
+            query.setParameter("currentDocumentType", documentType)
+            def resultList = query.getResultList()
+            return resultList.size() > 0
+        } catch (Exception ex) {
+            throw ex
+        } finally {
+            tx.end()
+            authentication.end()
+        }
+    }
+
+
+    @Override
+    def createDocumentTypeRole(DocumentType documentType) {
+
+        authentication.begin()
+
+        Transaction tx = persistence.createTransaction()
+
+        try {
+            // Forbindelse til CUBA
+            EntityManager em = persistence.getEntityManager()
+
+            def roleName = documentType.getTenantId().toLowerCase() + "_" + documentType.getDatabase().name.toUpperCase() + "_" + documentType.name.toUpperCase() + "_access"
+
+            Query query = em.createQuery('select e from sec$Role e where e.sysTenantId=:tenant and e.name=:name', Role.class)
+            query.setParameter("tenant", documentType.getTenantId())
+            query.setParameter("name", roleName)
+
+            def existRole = query.getFirstResult()
+            if (existRole) {
+                log.info("Role ${roleName} already exists")
+                createDocumentTypeAccess(em, documentType.tenantId, documentType, existRole, roleName)
+            } else {
+                log.info("Role ${roleName} does not exist - create it")
+                Role role = metadata.create(Role.class)
+                role.setSecurityScope("GENERIC_UI")
+                role.sysTenantId = documentType.getTenantId()
+                role.name = roleName
+                role.description = "Access to documenttype ${documentType.name} in tenant ${documentType.getTenantId()}, database ${documentType.getDatabase().name}"
+                createDocumentTypeAccess(em, documentType.tenantId, documentType, role, roleName)
+            }
+            tx.commit()
+        } catch (Exception ex) {
+            log.error("Error creating documenttype role", ex)
+            throw ex
+        } finally {
+            tx.end()
+            authentication.end()
+        }
+
+
+    }
+
+    private def createDocumentTypeAccess(EntityManager em, String tenant, DocumentType documentType, Role role, String roleName) {
+        Query accessQuery = em.createQuery('select e from wfmarchive_DocumentTypeAccessRole e where e.tenantId=:tenant and e.documenttype=:documenttype and e.role=:role', DocumentTypeAccessRole.class)
+        accessQuery.setParameter("tenant", tenant)
+        accessQuery.setParameter("documenttype", documentType)
+        accessQuery.setParameter("role", role)
+        em.persist(role)
+
+        def existAccessRole = accessQuery.getFirstResult()
+        if (existAccessRole) {
+            log.info("Access role ${roleName} already exists")
+        } else {
+            log.info("Access role ${roleName} does not exist - create it")
+            DocumentTypeAccessRole accessRole = metadata.create(DocumentTypeAccessRole.class)
+            accessRole.tenantId = tenant
+            accessRole.documenttype = documentType
+            accessRole.role = role
+            em.persist(accessRole)
+        }
+    }
 
 }

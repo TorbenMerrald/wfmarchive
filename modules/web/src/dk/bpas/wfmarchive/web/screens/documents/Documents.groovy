@@ -157,6 +157,8 @@ class Documents extends Screen {
     WorkflowStatusService workflowStatusService
     @Inject
     DocumentsActionsBean documentsBean
+    @Inject
+    DocumentTypeService documentTypeService
 
 
 /**
@@ -688,7 +690,7 @@ class Documents extends Screen {
             int pageSize = documentsDl.getMaxResults()
             //  int page = documentsDl.getFirstResult() / pageSize + 1;
 
-            def mongoDocuments = mongoService.getMongoDataPage(databaseParam.getValue(), filterObject, searchObject, documentsDl.getFirstResult(), pageSize, folderType.sort)
+            def mongoDocuments = mongoService.getMongoDataPage(tenantParam.getValue(), databaseParam.getValue(), filterObject, searchObject, documentsDl.getFirstResult(), pageSize, folderType.sort)
 
             // Find out which fields are double fields
             String configuredDoubleColumns = ""
