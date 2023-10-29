@@ -32,6 +32,7 @@ import org.apache.commons.io.FilenameUtils
 import org.apache.commons.io.IOUtils
 import org.bson.Document
 import org.bson.types.ObjectId
+import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
@@ -83,6 +84,7 @@ public class MongoServiceBean implements MongoService {
     DocumentTypeService documentTypeService
 
     @Override
+    @Cacheable(value = "getFieldsFromKey")
     def getFieldsFromKey(String tenant, String database, String keyName) {
 
         log.debug("Retrieving fields for key: ${tenant},${database},${keyName}")
@@ -114,6 +116,7 @@ public class MongoServiceBean implements MongoService {
     }
 
     @Override
+    @Cacheable(value = "getFolderTypeFromKey")
     Foldertype getFolderTypeFromKey(String tenant, String database, String keyName) {
 
         log.debug("Retrieving fields for key: ${keyName}")

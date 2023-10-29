@@ -19,7 +19,7 @@ public class ApplicationCacheConfig {
 
     @Bean
     public CacheManager cacheManager() {
-        
+
         final int initialCapacity = 500;
         final int maximumSize = 1000;
         final int expireAfterWriteMinutes = 5;
@@ -28,7 +28,7 @@ public class ApplicationCacheConfig {
                 "config", "documenttypestring", "documenttypeobj", "archivinginstance",
                 "folderkeys", "restmappedfield", "documentfield", "restmapping",
                 "tenantvalid", "archivevalid", "ismapping", "isdocumenttype", "restdocumenttype",
-                "isDocumentTypeSecured", "isUserAccessToDocumentType"
+                "isDocumentTypeSecured", "isUserAccessToDocumentType", "getFolderTypeFromKey", "getFieldsFromKey", "getFolderKeys"
         );
 
         Caffeine<Object, Object> caffeineCacheBuilder =

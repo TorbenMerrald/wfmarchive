@@ -9,6 +9,7 @@ import com.haulmont.cuba.security.app.Authentication
 import dk.bpas.wfmarchive.entity.Foldertype
 import groovy.sql.Sql
 import groovy.util.logging.Slf4j
+import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
@@ -27,6 +28,7 @@ public class FolderKeysServiceBean implements FolderKeysService {
     private Metadata metadata;
 
     @Override
+    @Cacheable(value = "getFolderKeys")
     public List<KeyValueEntity> getFolderKeys(String tenantId, Foldertype foldertype, int offset, int pageSize, String keyField, String descField) {
 
         authentication.begin();
