@@ -18,6 +18,9 @@ public class DeletionLog extends StandardTenantEntity {
     @JoinColumn(name = "DATABASE_ID")
     private Database database;
 
+    @Column(name = "DELETION_METHOD")
+    private String deletionMethod;
+
     @NotNull
     @OnDeleteInverse(DeletePolicy.CASCADE)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -32,6 +35,14 @@ public class DeletionLog extends StandardTenantEntity {
 
     @Column(name = "COUNT_")
     private Integer count;
+
+    public DeletionMethodEnum getDeletionMethod() {
+        return deletionMethod == null ? null : DeletionMethodEnum.fromId(deletionMethod);
+    }
+
+    public void setDeletionMethod(DeletionMethodEnum deletionMethod) {
+        this.deletionMethod = deletionMethod == null ? null : deletionMethod.getId();
+    }
 
     public Database getDatabase() {
         return database;

@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_DELETION_LOG add DELETION_METHOD varchar(50) ;
