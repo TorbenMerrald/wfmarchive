@@ -15,6 +15,14 @@ public class LoggedInUserKeyGenerator implements KeyGenerator {
     @Inject
     UserSessionSource userSessionSource;
 
+    /**
+     * Generates a unique identifier based on the target object, method, current user login, and parameters.
+     *
+     * @param target the object on which the method is being called
+     * @param method the method being called
+     * @param params the parameters passed to the method
+     * @return a unique identifier generated using the target object, method, current user login, and parameters
+     */
     @Override
     public Object generate(Object target, Method method, Object... params) {
 

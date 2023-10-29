@@ -5,5 +5,8 @@
             <permission id="document.isStartDocumentOnWorkflow"/>
             <permission id="document.isDeleteDocuments"/>
         </category>
+        <category id="folder">
+            <permission id="folder.isAllowFolderBrowse"/>
+        </category>
     </specific>
 </permission-config>
