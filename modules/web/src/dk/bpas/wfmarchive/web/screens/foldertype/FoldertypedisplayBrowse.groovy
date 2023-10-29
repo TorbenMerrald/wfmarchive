@@ -1,6 +1,7 @@
 package dk.bpas.wfmarchive.web.screens.foldertype
 
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
+import com.haulmont.cuba.core.global.Security
 import com.haulmont.cuba.gui.ScreenBuilders
 import com.haulmont.cuba.gui.Screens
 import com.haulmont.cuba.gui.components.Action
@@ -8,6 +9,7 @@ import com.haulmont.cuba.gui.components.GroupTable
 import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.model.CollectionLoader
 import com.haulmont.cuba.gui.screen.*
+import com.haulmont.cuba.security.global.UserSession
 import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.service.DatabaseService
@@ -42,14 +44,22 @@ class FoldertypedisplayBrowse extends StandardLookup<Foldertype> {
     WfmArchiveConfig wfmArchiveConfig
     @Inject
     TenantProvider tenantProvider
+    @Inject
+    UserSession userSession
+    @Inject
+    Security security
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
 
-        foldertypeCollectionDl.setParameter("database", databaseService.getCurrentDatabase())
-        foldertypeCollectionDl.load()
+        if (security.isSpecificPermitted("folder.isAllowFolderBrowse")) {
+            foldertypeCollectionDl.setParameter("database", databaseService.getCurrentDatabase())
+            foldertypeCollectionDl.load()
+            foldertypeTable.setItemClickAction(foldertypeTableKeysAction)
+        } else {
+            foldertypeTable.visible = false
+        }
 
-        foldertypeTable.setItemClickAction(foldertypeTableKeysAction)
     }
 
     @Subscribe("foldertypeTable.keysAction")

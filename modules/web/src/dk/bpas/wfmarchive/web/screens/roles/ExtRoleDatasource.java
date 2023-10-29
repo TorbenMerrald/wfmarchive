@@ -67,7 +67,7 @@ public class ExtRoleDatasource extends RolesDatasource {
             // Må ikke kun se en bruger med rollen: TenantAdministratordataManager
             for (Database database : databaseList) {
                 // if (database.getName().equals(databaseName)) {
-                if (role.getName().equals(tenantProvider.getCurrentUserTenantId().trim().toLowerCase() + "_" + database.getName().trim().toUpperCase() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder")) {
+                if (role.getName().equals(tenantProvider.getCurrentUserTenantId().trim().toLowerCase() + "_" + database.getName().trim().toUpperCase() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder") || role.getName().equals("HiddenFolder")) {
                     return true;
                 }
                 // }
@@ -86,7 +86,7 @@ public class ExtRoleDatasource extends RolesDatasource {
             // Må ikke kun se en bruger med rollen: TenantAdministratordataManager
             for (Database database : databaseList) {
                 // if (database.getName().equals(databaseName)) {
-                if (role.getName().equals(tenantProvider.getCurrentUserTenantId().trim().toLowerCase() + "_" + database.getName().trim().toUpperCase() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder")) {
+                if (role.getName().equals(tenantProvider.getCurrentUserTenantId().trim().toLowerCase() + "_" + database.getName().trim().toUpperCase() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder") || role.getName().equals("HiddenFolder")) {
                     return true;
                 }
                 // }

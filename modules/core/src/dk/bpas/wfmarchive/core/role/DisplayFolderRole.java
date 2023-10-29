@@ -1,10 +1,8 @@
 package dk.bpas.wfmarchive.core.role;
 
 import com.haulmont.cuba.security.app.role.AnnotatedRoleDefinition;
-import com.haulmont.cuba.security.app.role.annotation.EntityAccess;
-import com.haulmont.cuba.security.app.role.annotation.EntityAttributeAccess;
 import com.haulmont.cuba.security.app.role.annotation.Role;
-import com.haulmont.cuba.security.app.role.annotation.ScreenAccess;
+import com.haulmont.cuba.security.app.role.annotation.*;
 import com.haulmont.cuba.security.entity.*;
 import com.haulmont.cuba.security.role.*;
 import dk.bpas.wfmarchive.entity.*;
@@ -57,6 +55,7 @@ public class DisplayFolderRole extends AnnotatedRoleDefinition {
         return super.entityAttributePermissions();
     }
 
+    @SpecificAccess(permissions = "folder.isAllowFolderBrowse")
     @Override
     public SpecificPermissionsContainer specificPermissions() {
         return super.specificPermissions();
