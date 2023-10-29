@@ -10,8 +10,8 @@
         <!-- your Camel stuff goes here -->
     </camelContext>
 
-    <bean id="cacheManager" class="org.springframework.cache.caffeine.CaffeineCacheManager"/>
-
+    <!--   <bean id="cacheManager" class="org.springframework.cache.caffeine.CaffeineCacheManager"/>
+   -->
     <!-- Annotation-based beans -->
     <context:component-scan base-package="dk.bpas.wfmarchive"/>
 
