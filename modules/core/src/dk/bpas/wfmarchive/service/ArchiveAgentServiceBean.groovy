@@ -20,12 +20,14 @@ import dk.bpas.wfmarchive.entity.DeletionMethodEnum
 import dk.bpas.wfmarchive.entity.DeletionTypeEnum
 import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.entity.DocumentsForDeletion
+import groovy.sql.Sql
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.conversions.Bson
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
+import java.sql.Connection
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -38,6 +40,8 @@ import static com.mongodb.client.model.Filters.*
 @Slf4j
 @Service(ArchiveAgentService.NAME)
 public class ArchiveAgentServiceBean implements ArchiveAgentService {
+
+    public static final String DB2DELETETABLE = "WFMDOCPA"
 
     @Inject
     DataManager dataManager
@@ -53,6 +57,8 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     DatabaseService databaseService
 
     EntityManager em
+    @Inject
+    SqlDataService sqlDataService
 
 
     def RecalculateAllFolders(String tenant, String databaseName) {
@@ -352,9 +358,16 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
     }
 
-
+/**
+ * This method is used to extract metadata and populate it into an internal table in the database.
+ * It follows several steps such as cleanup, fetching necessary details, iterating through tenants,
+ * databases, document types, and the documents themselves.
+ *
+ * @return A message confirming completion of the extraction process or an error message in case of a failure.
+ * @throws Exception if any error occurs while extracting and storing the documents.
+ */
     @Override
-    def MarkDocumentsForDeletionUsingInternalTable() {
+    def ExtractMetadataToInternalTable() {
         def message = ""
         Transaction tx = null
 
@@ -395,7 +408,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                             }
 
                             if (count > 0) {
-                                createDeletionLog(em, tenant, database, documentType, deleteBefore, count)
+                                createDeletionLog(em, tenant.tenantId, database, documentType, DeletionMethodEnum.INTERNALTABLE, deleteBefore, count)
                             }
 
                         } finally {
@@ -425,19 +438,286 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         return message
     }
 
-    def createDeletionLog(EntityManager em, Tenant tenant, Database database, DocumentType documentType, deleteBefore, Long markedDocuments) {
+    /**
+     * This method deletes documents using the internal table.
+     *
+     * It first obtains a list of tenants and for each tenant, it fetches the databases linked to the tenant.
+     * Then for each database, it fishes out the documents that are marked for deletion (deletionType = DELETE).
+     *
+     * The documents obtained are sorted by tenantId, database and documentType.
+     *
+     * When the document type changes, it logs the count and starts a new one.
+     * It also fetches the document type and creates a deletion log.
+     *
+     * Thereafter, it deletes each document and counts the number of documents deleted.
+     * This is done by calling the archiveService.DeleteDocument() method.
+     * After deleting, the document's deletionType is updated to ISDELETED (doc.deletionType = DeletionTypeEnum.ISDELETED).
+     *
+     * After the execution of the transaction, it returns a String showing the number of documents deleted using the internal table.
+     *
+     * Exception handling is put in place to handle any exceptions that may occur during the process
+     * with an error message: "An error has occurred while deleting documents".
+     *
+     * @return A string detailing the number of documents deleted.
+     *
+     * @throws Exception if any error occurs during the deletion process.
+     */
+
+    @Override
+    def MarkDocumentsUsingInternalTable() {
+
+        int countAll = 0
+
+        Transaction tx = null
+        try {
+            tx = persistence.createTransaction()
+            em = persistence.getEntityManager()
+
+            // Fetching all tenantIds
+            List<Tenant> tenants = fetchTenants()
+
+            tenants.each {Tenant tenant ->
+                // Fetching databases for current tenant
+                List<Database> databases = fetchDatabasesByTenant(tenant)
+
+                databases.each {Database database ->
+                    // For each tenantId and database get the documents. The documents are sorted by tenantId, database and documentType
+                    List<DocumentsForDeletion> documents = dataManager.load(DocumentsForDeletion.class)
+                            .query("select e from wfmarchive_DocumentsForDeletion e where e.deletionType=:deletionType and e.tenantId=:tenantId and e.database=:database order by e.tenantId, e.database, e.documentType")
+                            .parameter("deletionType", DeletionTypeEnum.DELETE)
+                            .parameter("tenantId", tenant.tenantId)
+                            .parameter("database", database)
+                            .list()
+
+                    // Delete each document and count
+                    String currentType = ''
+                    int typeCount = 0
+                    documents.each {DocumentsForDeletion doc ->
+
+                        // If the document type changes, log out the count and start a new one
+                        if (doc.documentType != currentType) {
+                            if (currentType != '') {
+
+                                // Fetch the document type
+                                DocumentType docType = fetchDocumentType(tenant.tenantId, database, currentType)
+                                createDeletionLog(em, doc.tenantId, doc.database, docType, DeletionMethodEnum.INTERNALTABLE, null, typeCount)
+                            }
+
+                            currentType = doc.documentType
+                            typeCount = 0
+                        }
+
+                        archiveService.DeleteDocument(doc.database.name, doc.documentId)
+                        doc.deletionType = DeletionTypeEnum.ISDELETED
+                        em.merge(doc)
+
+                        typeCount++
+                        countAll++
+                    }
+
+                }
+            }
+
+            tx.commit()
+        } catch (Exception e) {
+            log.error("An error has occurred while deleting documents", e)
+        } finally {
+            if (tx != null) tx.end()
+        }
+
+        return "Documents deleted using internal table: ${countAll.toString()}"
+    }
+
+/**
+ * Extracts metadata to DB2 table.
+ *
+ * <p>This method extracts metadata from a specified tenant's database and stores it in a DB2 table.
+ * This process involves a transactional operation, which includes deletion of all documents from the internal table,
+ * extraction of documents of specific types for inspection from the database and eventual logging of their deletion.
+ * This operation is executed per each database of every tenant linked with the system.</p>
+ *
+ * @param tenantId The ID of the tenant whose database is to be accessed. Non-null.
+ * @param databaseName The name of the database to extract metadata from. Non-null.
+ *
+ * @return A string message indicating the outcome of the extraction process. This includes the total count
+ *         of documents extracted for inspection, or an indication of an error that occurred during the extraction process.
+ * @throws RuntimeException if the DB2 library has not been specified for the tenant's database.
+ */
+    @Override
+    def ExtractMetadataToDB2Table(String tenantId, String databaseName) {
+        def message = ""
+
+        Transaction tx = null
+        Connection conn = null
+
+        try {
+
+            tx = persistence.createTransaction()
+            em = persistence.getEntityManager()
+
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            Database thisDatabase = databaseService.getDatabase(tenantId, databaseName)
+
+            if (!thisDatabase.getIseriesLibrary()) {
+                throw new RuntimeException("The DB2 library has not been specified for tenant ${tenantId}, database ${databaseName}")
+            }
+
+            // Delete all documents from the external DB2 table
+            def result = sql.execute('DELETE FROM ' + thisDatabase.getIseriesLibrary().trim() + '.' + DB2DELETETABLE)
+
+            def count = 0
+
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(thisDatabase.name) as MongoDatabase
+            def documentTypeList = fetchDocumentTypesWithDeletionMethod(tenantId, thisDatabase, DeletionMethodEnum.DB2TABLE.getId())
+
+            documentTypeList.each {DocumentType documentType ->
+
+                log.info("Starting to extract documents of type ${documentType.name} for inspection in the database ${databaseName}")
+
+                LocalDate deleteBefore = archiveService.calculatedCutOffDate(documentType.deleteaftermonths.toLong())
+                log.info("Extract documents before ${deleteBefore}")
+                MongoCursor cursor = fetchMongoDocumentsBeforeCutOffDate(documentType, mongoDatabase, deleteBefore)
+
+                try {
+
+                    cursor.each() {Document doc ->
+                        copyMongoDocumentToDB2Table(sql, doc, tenantId, thisDatabase, documentType)
+                        count = count + 1
+                    }
+
+                    if (count > 0) {
+                        createDeletionLog(em, tenantId, thisDatabase, documentType, DeletionMethodEnum.DB2TABLE, deleteBefore, count)
+                    }
+
+                } finally {
+                    cursor.close()
+                }
+
+            }
+
+            tx.commit()
+            log.info("Finished extracting ${count.toString()} documents for inspection in the database ${databaseName}")
+
+        } catch (Exception e) {
+            log.error("An error has occurred while extracting documents for inspection", e)
+            message = "An error has occurred while extracting documents for inspection: ${e.message}"
+        } finally {
+            tx.end()
+            conn.close()
+        }
+
+        return message
+    }
+
+
+    @Override
+    def MarkDocumentsUsingDB2Table(String tenantId, String databaseName) {
+
+        int countAll = 0
+
+        Transaction tx = null
+        Connection conn = null
+
+        try {
+            tx = persistence.createTransaction()
+            em = persistence.getEntityManager()
+
+            conn = sqlDataService.getConnection()
+            Sql sql = new Sql(conn)
+
+            Database thisDatabase = databaseService.getDatabase(tenantId, databaseName)
+
+            if (!thisDatabase.getIseriesLibrary()) {
+                throw new RuntimeException("The DB2 library has not been specified for tenant ${tenantId}, database ${databaseName}")
+            }
+
+            String currentType = ''
+            int typeCount = 0
+
+            def sqlSelect = "SELECT * FROM ${thisDatabase.getIseriesLibrary()}.${DB2DELETETABLE} WHERE STATUS=${DeletionTypeEnum.DELETE.getId()} ORDER BY TENID,ARCHIVE,DOCTYP"
+            // log.info(sqlSelect)
+
+            sql.eachRow(sqlSelect.toString(), {row ->
+
+                // If the document type changes, log out the count and start a new one
+                def doctyp = row.getString("DOCTYP")
+                if (doctyp != currentType) {
+                    if (currentType != '') {
+                        // Fetch the document type
+                        DocumentType docType = fetchDocumentType(tenantId, thisDatabase, currentType)
+                        createDeletionLog(em, tenantId, thisDatabase, docType, DeletionMethodEnum.DB2TABLE, null, typeCount)
+                        tx.commit()
+                    }
+                    currentType = doctyp
+                    typeCount = 0
+                }
+
+                def docid = row.getString("DOCID")
+                archiveService.MarkDeleteDocument(thisDatabase.name, docid)
+                def executeUpdate = "UPDATE ${thisDatabase.getIseriesLibrary()}.${DB2DELETETABLE} SET STATUS=${DeletionTypeEnum.ISDELETED.getId()} WHERE DOCID='${docid}'"
+                // log.info(executeUpdate)
+                sql.executeUpdate(executeUpdate.toString())
+                typeCount++
+                countAll++
+            })
+
+            tx.commit()
+        } catch (Exception e) {
+            log.error("An error has occurred while deleting documents", e)
+        } finally {
+            if (tx != null) tx.end()
+        }
+
+        return "Documents deleted using DB2 table: ${countAll.toString()}"
+    }
+
+    /**
+     * This method is used to create a deletion log entry for a document using the specified parameters.
+     *
+     * @param em The EntityManager used for database interactions.
+     * @param tenant An instance of Tenant, providing details about the tenant.
+     * @param database An instance of Database, providing details about the database.
+     * @param documentType An instance of DocumentType, specifying the type of the document.
+     * @param deleteBefore A threshold date, indicating documents older than this date should be deleted.
+     * @param markedDocuments The number of documents marked for deletion.
+     * @return No return value (the method is over type 'def', which in Groovy is typically void).
+     *
+     * @see DeletionLog* @see Tenant* @see Database* @see DocumentType
+     */
+    private def createDeletionLog(EntityManager em, String tenantId, Database database, DocumentType documentType, DeletionMethodEnum deletionMethod, LocalDate deleteBefore, Long markedDocuments) {
         DeletionLog deletionLog = metadata.create(DeletionLog.class)
-        deletionLog.tenantId = tenant.tenantId
+        deletionLog.tenantId = tenantId
         deletionLog.database = database
         deletionLog.documentType = documentType
-        // deletionLog.deletionMethod = DeletionMethodEnum.DIRECTLY
+        deletionLog.deletionMethod = deletionMethod
         deletionLog.month = documentType.deleteaftermonths
         deletionLog.deleteBefore = deleteBefore
         deletionLog.count = (Integer) markedDocuments
         em.persist(deletionLog)
     }
 
-    def copyMongoDocumentToInternalTable(EntityManager em, Document doc, Tenant tenant, Database database, DocumentType documentType) {
+    /**
+     * This method copies a MongoDB document into an internal table for further processing.
+     *
+     * @param em EntityManager to aid in persisting the deta to the database.
+     * @param doc Document to be copied from MongoDB.
+     * @param tenant The Tenant object related to this operation.
+     * @param database The Database object where the table is present.
+     * @param documentType The type of the MongoDB Document.
+     *
+     * It extracts metadata from the document and sets properties for an instance of
+     * the DocumentsForDeletion class. If the "sortdate" in the doc is a string,
+     * it converts it to a LocalDate object using the specified pattern. If it is not a string,
+     * it is assumed to be a metadata date which is converted to a LocalDate object.
+     * The method then sets the DeletionTypeEnum to UNPROCESSED, and saves the
+     * DocumentsForDeletion object in the database.
+     *
+     * Note: The method does not return any result, the result of this operation
+     * is the persisted DocumentsForDeletion object in the database.
+     */
+    private def copyMongoDocumentToInternalTable(EntityManager em, Document doc, Tenant tenant, Database database, DocumentType documentType) {
 
         LocalDate sortdate
         Instant instant;
@@ -464,7 +744,69 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         em.persist(documentsForDeletion)
     }
 
-    def fetchMongoDocumentsBeforeCutOffDate(DocumentType documentType, MongoDatabase mongoDatabase, LocalDate deleteBefore) {
+    /**
+     * Copies given MongoDB document to a DB2 table.
+     *
+     * @param sql The SQL object to execute the insert operation.
+     * @param doc The Document object to be copied.
+     * @param tenant The Tenant object contains information related to the tenant.
+     * @param database The Database object contains information related to the database.
+     * @param documentType The DocumentType object contains information related to the type of the document.
+     *
+     * This method assumes that the doc parameter has "metadata" and "sortdate" fields.
+     * Also assert that the date in the "sortdate" field can be in a string format or an instance of a meta Date class.
+     * In the case of a string it should be in "yyyyMMdd" format.
+     * The dateFormat of "sortdate" is used in two ways -
+     * 1.If it is a String, it is parsed as a LocalDate using DateTimeFormatter.ofPattern("yyyyMMdd").
+     * 2.If it is an Instant, it is converted into a ZonedDateTime and then converted to a LocalDate.
+     *
+     * The method then sets these values in a params map and inserts them into a DB2 database using the sql.executeInsert method.
+     *
+     * Note: The database name is retrieved from the given Tenant object and is added to each document being copied.
+     */
+    private def copyMongoDocumentToDB2Table(Sql sql, Document doc, String tenantId, Database database, DocumentType documentType) {
+
+        LocalDate sortdate
+        Instant instant
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+
+        Document metaData = (Document) doc.get("metadata")
+
+        Object tmpdate = doc.get("sortdate")
+        if (tmpdate instanceof String) {
+            sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
+        } else {
+            instant = metaData.getDate("sortdate").toInstant()
+            ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault())
+            sortdate = zonedDateTime.toLocalDate()
+        }
+
+        def params = [tenantId    : tenantId.take(20),
+                      database    : database.name.take(20),
+                      documentType: documentType.name.take(50),
+                      documentId  : doc.getObjectId("_id").toString().take(24),
+                      metaData    : metaData.toJson().take(1000),
+                      sortDate    : formatter.format(sortdate).take(8),
+                      deletionType: DeletionTypeEnum.UNPROCESSED.getId().toInteger()]
+
+        sql.executeInsert('INSERT INTO ' + database.getIseriesLibrary().trim() + '.' + DB2DELETETABLE + ' (TENID,ARCHIVE,DOCTYP,DOCID,JSON,SORDAT,STATUS) VALUES(?,?,?,?,?,?,?)', params.values().toArray())
+
+    }
+
+
+    /**
+     * This method fetches documents of a particular type from a MongoDB collection
+     * that were created before a specified cut-off date,
+     * and that have not been marked as deleted.
+     *
+     * @param documentType the type of the documents to fetch
+     * @param mongoDatabase the MongoDB database from which to fetch the documents
+     * @param deleteBefore the cut-off date; documents created after this date are not fetched
+     *
+     * @return a cursor to iterate over the fetched documents
+     *
+     */
+    private def fetchMongoDocumentsBeforeCutOffDate(DocumentType documentType, MongoDatabase mongoDatabase, LocalDate deleteBefore) {
 
 
         MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
@@ -478,14 +820,34 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         return cursor
     }
 
-    def fetchTenants() {
+    /**
+     * This method fetches the list of all tenants from the database.
+     * The method loads the Tenant.class from the data manager, and queries for all Tenant entities.
+     *
+     * @return List<Tenant> - Returns a list of Tenant objects that represents all the tenants found in the database.
+     */
+    private def fetchTenants() {
         List<Tenant> tenantList = dataManager.load(Tenant.class)
                 .query('select e from cubasdbmt$Tenant e')
                 .list()
         return tenantList
     }
 
-    def fetchDatabasesByTenant(Tenant tenant) {
+    /**
+     * Fetches and returns a list of databases associated with a specific tenant.
+     *
+     * @param tenant The Tenant object for which databases need to be fetched.
+     * @return A list of Database objects associated with the tenant. Returns an empty list if no database is found.
+     *
+     * @throws IllegalStateException if the tenant is not found in the current context.
+     *
+     * The method executes a JPQL query that selects all databases from the 'wfmarchive_Database' entity
+     * where the 'tenantId' field matches the 'tenantId' of the provided tenant. It uses the 'database-view'
+     * view to limit the number of fields that are fetched from the database.
+     *
+     * @see Database* @see Tenant
+     */
+    private def fetchDatabasesByTenant(Tenant tenant) {
         List<Database> databaseList = dataManager.load(Database.class)
                 .query("select e from wfmarchive_Database e where e.tenantId=:tenant")
                 .parameter("tenant", tenant.tenantId)
@@ -494,14 +856,68 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         return databaseList
     }
 
-    def fetchDocumentTypesWithDeletionMethod(Tenant tenant, Database database, String deletionMethod) {
+/**
+ * Fetches the list of Document Types with a specific deletion method.
+ * This method retrieves all Document Types that have their 'deleteolddocs'
+ * property set to true and their 'deletemethod' property matching the provided deletion method.
+ *
+ * @param tenant The tenant entity from which document types are to be fetched.
+ * @param database The database entity where the document types are stored.
+ * @param deletionMethod The specific deletion method criteria for the document types to be fetched.
+ * @return List<DocumentType> Returns a list of Document Types that match the provided tenant, database, and deletion method.
+ */
+    private def fetchDocumentTypesWithDeletionMethod(Tenant tenant, Database database, String deletionMethod) {
         List<DocumentType> documentTypeList = dataManager.load(DocumentType.class)
                 .query("select e from wfmarchive_DocumentType e where e.tenantId=:tenant and e.database=:database and e.deleteolddocs=true and e.deletemethod=:deletemethod")
                 .parameter("tenant", tenant.tenantId)
                 .parameter("database", database)
-                .parameter("deletemethod", DeletionMethodEnum.INTERNALTABLE)
+                .parameter("deletemethod", deletionMethod)
                 .view("documentType-view")
                 .list()
         return documentTypeList
+    }
+
+    /**
+     * Fetches list of document types with specified deletion method.
+     *
+     * @param tenantId The tenant identifier.
+     * @param database The database instance.
+     * @param deletionMethod The document deletion method.
+     *
+     * @return List of document types.
+     *
+     * This method uses a query to extract all document types for a given tenant, database, and deletion method.
+     * The document types must also match the deletion value of true. It then returns the list of these document types.
+     */
+    private def fetchDocumentTypesWithDeletionMethod(String tenantId, Database database, String deletionMethod) {
+        List<DocumentType> documentTypeList = dataManager.load(DocumentType.class)
+                .query("select e from wfmarchive_DocumentType e where e.tenantId=:tenant and e.database=:database and e.deleteolddocs=true and e.deletemethod=:deletemethod")
+                .parameter("tenant", tenantId)
+                .parameter("database", database)
+                .parameter("deletemethod", deletionMethod)
+                .view("documentType-view")
+                .list()
+        return documentTypeList
+    }
+
+    /**
+     * Fetches a DocumentType object by its tenantId, database, and name.
+     *
+     * @param tenantId the identifier of the tenant
+     * @param database the database in which the DocumentType is stored
+     * @param documentType the name of the DocumentType
+     *
+     * @return the fetched DocumentType object
+     * @throws IllegalStateException if there is no matching DocumentType found
+     */
+    private def fetchDocumentType(String tenantId, Database database, String documentType) {
+        DocumentType docType = dataManager.load(DocumentType.class)
+                .query("select e from wfmarchive_DocumentType e where e.tenantId=:tenant and e.database=:database and e.name=:documentType")
+                .parameter("tenant", tenantId)
+                .parameter("database", database)
+                .parameter("documentType", documentType)
+                .view("documentType-view")
+                .one()
+        return docType
     }
 }

@@ -9,5 +9,11 @@ public interface ArchiveAgentService {
 
     def MarkDocumentsForDeletionFromDocumentType()
 
-    def MarkDocumentsForDeletionUsingInternalTable()
+    def ExtractMetadataToInternalTable()
+
+    def MarkDocumentsUsingInternalTable()
+
+    def ExtractMetadataToDB2Table(String tenantId, String databaseName)
+
+    def MarkDocumentsUsingDB2Table(String tenantId, String databaseName)
 }
