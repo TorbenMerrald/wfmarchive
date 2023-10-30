@@ -10,12 +10,36 @@ import com.haulmont.cuba.security.entity.Role;
 import com.haulmont.cuba.security.global.UserSession;
 import dk.bpas.wfmarchive.entity.Database;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * ExtRoleDatasource is a class that extends the RolesDatasource class. It provides methods
+ * for applying filters to a collection of Role entities based on certain conditions.
+ * <p>
+ * The class has the following dependencies:
+ * - UserSettingService: used to retrieve user settings
+ * - UserSessionSource: used to retrieve the current user session
+ * - TenantProvider: used to retrieve information about the current tenant
+ * - DataManager: used to access the data layer
+ * <p>
+ * The class has the following fields:
+ * - normalUser: a boolean flag indicating if the user is a normal user
+ * - tenantAdminUser: a boolean flag indicating if the user is a tenant administrator
+ * - superAdminUser: a boolean flag indicating if the user is a super administrator
+ * <p>
+ * The class overrides the applyFilter method from the RolesDatasource class to apply additional
+ * filtering logic. It provides a helper method isConditionApplied to check if a given Role entity
+ * satisfies the filtering conditions.
+ * <p>
+ * The class also provides helper methods buildRolePrefix and isRoleValid to determine if a Role entity
+ * is valid based on the provided rolePrefix and roleNames.
+ * <p>
+ * Example usage:
+ * ExtRoleDatasource extRoleDatasource = new ExtRoleDatasource();
+ * Map<String, Object> params = new HashMap<>();
+ * List<Role> filteredRoles = extRoleDatasource.applyFilter(entities, params);
+ */
 public class ExtRoleDatasource extends RolesDatasource {
 
 
@@ -34,14 +58,17 @@ public class ExtRoleDatasource extends RolesDatasource {
     private boolean superAdminUser;
 
     @Override
+    // Filtre brugen af roller baseret på forskellige brugerstatusser (almindelig bruger, tenant administrant og super administrant)
     protected List<Role> applyFilter(Collection<Role> entities, Map<String, Object> params) {
-
         UserSession userSession = userSessionSource.getUserSession();
+        // Check om den nuværende bruger er en almindelig bruger
         normalUser = !Objects.equals(tenantProvider.getCurrentUserTenantId(), TenantProvider.NO_TENANT) && !userSession.getRoles().contains("TenantAdministrator");
+        // Check om den nuværende bruger er en tenant administrant
         tenantAdminUser = !Objects.equals(tenantProvider.getCurrentUserTenantId(), TenantProvider.NO_TENANT) && userSession.getRoles().contains("TenantAdministrator");
+        // Check om den nuværende bruger er en super administrant
         superAdminUser = Objects.equals(tenantProvider.getCurrentUserTenantId(), TenantProvider.NO_TENANT);
 
-
+        // Filtre rollekollektionen baseret på de valide brugerroller
         Collection<Role> filtered = entities.stream()
                 .filter(this::isConditionApplied)
                 .collect(Collectors.toList());
@@ -49,57 +76,49 @@ public class ExtRoleDatasource extends RolesDatasource {
         return super.applyFilter(filtered, params);
     }
 
+    // Checker om en given rolle er gældende for den nuværende bruger
     protected boolean isConditionApplied(Role role) {
         return returnValid(role);
     }
 
+    private String buildRolePrefix(String rolePrefix, String databaseName) {
+        // Opbygger et rollepræfiks baseret på det givne rollepræfiks og databasenavnet
+        return rolePrefix + "_" + databaseName.trim().toUpperCase();
+    }
+
+    private boolean isRoleValid(Role role, String rolePrefix, List<String> roleNames) {
+        // Checker, om en given rolle er gældende baseret på roleNames samling og roleadgang til en database.
+        for (String roleName : roleNames) {
+            if (role.getName().equals(roleName) || role.getName().equals("LocalAdministrator")
+                    || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder")
+                    || role.getName().equals("HiddenFolder"))
+                return true;
+        }
+        String databaseName = userSettingService.loadSetting("database_name");
+        List<Database> databaseList = dataManager.load(Database.class).list();
+
+        for (Database database : databaseList) {
+            if (role.getName().startsWith(buildRolePrefix(rolePrefix, database.getName())) &&
+                    role.getName().endsWith("_access") ||
+                    role.getName().equals(rolePrefix + "_TOTAL_access")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     protected boolean returnValid(Role role) {
+        // Returnerer om den givne rolle er gældende for den nuværende bruger
+        String currentTenantId = tenantProvider.getCurrentUserTenantId();
 
-
-        if (normalUser) {
-
-            String databaseName = userSettingService.loadSetting("database_name");
-
-            // All databases in the tenant
-            List<Database> databaseList = dataManager.load(Database.class).list();
-
-            // Skal kun kunne se rollerne: default_XXX_access, default_TOTAL_access, LocalAdministrator
-            // Må ikke kun se en bruger med rollen: TenantAdministratordataManager
-            for (Database database : databaseList) {
-                // if (database.getName().equals(databaseName)) {
-                if (role.getName().equals(tenantProvider.getCurrentUserTenantId().trim().toLowerCase() + "_" + database.getName().trim().toUpperCase() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder") || role.getName().equals("HiddenFolder")) {
-                    return true;
-                }
-                // }
-            }
-            return false;
-
-        } else if (tenantAdminUser) {
-            // Skal kun kunne se rollerne: system-minimal, bproc-process-admin, default_XXX_access, default_TOTAL_access, LocalAdministrator, TenantAdministrator
-            // Må gerne kunne se alle brugerne i denne tenant
-            String databaseName = userSettingService.loadSetting("database_name");
-
-            // All databases in the tenant
-            List<Database> databaseList = dataManager.load(Database.class).list();
-
-            // Skal kun kunne se rollerne: default_XXX_access, default_TOTAL_access, LocalAdministrator
-            // Må ikke kun se en bruger med rollen: TenantAdministratordataManager
-            for (Database database : databaseList) {
-                // if (database.getName().equals(databaseName)) {
-                if (role.getName().equals(tenantProvider.getCurrentUserTenantId().trim().toLowerCase() + "_" + database.getName().trim().toUpperCase() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder") || role.getName().equals("HiddenFolder")) {
-                    return true;
-                }
-                // }
-            }
-            return false;
-
+        if (normalUser || tenantAdminUser) {
+            return isRoleValid(role, currentTenantId.trim().toLowerCase(), new ArrayList<>());
         } else if (superAdminUser) {
-            // Skal kunne se alle rollerne
-            // Må gerne kunne se alle brugerne i alle tenants
+            // En super administrant skulle kunne se alle roller.
+            // De burde også være i stand til at se alle brugere i alle lejemål.
             return true;
         } else {
             return true;
         }
     }
-
 }

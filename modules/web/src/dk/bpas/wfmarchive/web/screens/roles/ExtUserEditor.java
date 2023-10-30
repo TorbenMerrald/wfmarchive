@@ -9,13 +9,11 @@ import com.haulmont.cuba.gui.screen.Subscribe;
 import com.haulmont.cuba.security.app.UserSettingService;
 import com.haulmont.cuba.security.entity.Role;
 import com.haulmont.cuba.security.entity.UserRole;
-import com.haulmont.cuba.security.global.UserSession;
 import dk.bpas.wfmarchive.entity.Database;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class ExtUserEditor extends UserEditor {
 
@@ -30,6 +28,11 @@ public class ExtUserEditor extends UserEditor {
 
     @Inject
     private DataManager dataManager;
+
+    private boolean normalUser;
+    private boolean tenantAdminUser;
+
+    private boolean superAdminUser;
 
     @Subscribe
     public void onAfterShow(AfterShowEvent event) {
@@ -51,38 +54,44 @@ public class ExtUserEditor extends UserEditor {
         return returnValid(role);
     }
 
-    public boolean returnValid(Role role) {
+    private String buildRolePrefix(String rolePrefix, String databaseName) {
+        // Opbygger et rollepræfiks baseret på det givne rollepræfiks og databasenavnet
+        return rolePrefix + "_" + databaseName.trim().toUpperCase();
+    }
 
-        UserSession userSession = userSessionSource.getUserSession();
-        boolean normalUser = !Objects.equals(tenantProvider.getCurrentUserTenantId(), TenantProvider.NO_TENANT) && !userSession.getRoles().contains("TenantAdministrator");
-        boolean tenantAdminUser = !Objects.equals(tenantProvider.getCurrentUserTenantId(), TenantProvider.NO_TENANT) && userSession.getRoles().contains("TenantAdministrator");
-        boolean superAdminUser = Objects.equals(tenantProvider.getCurrentUserTenantId(), TenantProvider.NO_TENANT);
+    private boolean isRoleValid(Role role, String rolePrefix, List<String> roleNames) {
+        // Checker, om en given rolle er gældende baseret på roleNames samling og roleadgang til en database.
+        for (String roleName : roleNames) {
+            if (role.getName().equals(roleName) || role.getName().equals("LocalAdministrator")
+                    || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder")
+                    || role.getName().equals("HiddenFolder"))
+                return true;
+        }
+        String databaseName = userSettingService.loadSetting("database_name");
+        List<Database> databaseList = dataManager.load(Database.class).list();
 
-        if (normalUser) {
-            String databaseName = userSettingService.loadSetting("database_name");
-            // All databases in the tenant
-            List<Database> databaseList = dataManager.load(Database.class).list();
-            // Skal kun kunne se rollerne: default_XXX_access, default_TOTAL_access, LocalAdministrator
-            // Må ikke kun se en bruger med rollen: TenantAdministratordataManager
-            for (Database database : databaseList) {
-                //  if (database.getName().equals(databaseName)) {
-                if (role.getName().equals(tenantProvider.getCurrentUserTenantId().trim().toLowerCase() + "_" + database.getName().trim().toUpperCase() + "_access") || role.getName().equals(tenantProvider.getCurrentUserTenantId() + "_TOTAL_access") || role.getName().equals("LocalAdministrator") || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder") || role.getName().equals("HiddenFolder")) {
-                    return true;
-                }
-                //  }
+        for (Database database : databaseList) {
+            if (role.getName().startsWith(buildRolePrefix(rolePrefix, database.getName())) &&
+                    role.getName().endsWith("_access") ||
+                    role.getName().equals(rolePrefix + "_TOTAL_access")) {
+                return true;
             }
-            return false;
+        }
+        return false;
+    }
 
-        } else if (tenantAdminUser) {
-            // Skal kun kunne se rollerne: system-minimal, bproc-process-admin, default_XXX_access, default_TOTAL_access, LocalAdministrator, TenantAdministrator
-            // Må gerne kunne se alle brugerne i denne tenant
-            return true;
+    protected boolean returnValid(Role role) {
+        // Returnerer om den givne rolle er gældende for den nuværende bruger
+        String currentTenantId = tenantProvider.getCurrentUserTenantId();
+
+        if (normalUser || tenantAdminUser) {
+            return isRoleValid(role, currentTenantId.trim().toLowerCase(), new ArrayList<>());
         } else if (superAdminUser) {
-            // Skal kunne se alle rollerne
-            // Må gerne kunne se alle brugerne i alle tenants
+            // En super administrant skulle kunne se alle roller.
+            // De burde også være i stand til at se alle brugere i alle lejemål.
             return true;
         } else {
-            return false;
+            return true;
         }
     }
 }
