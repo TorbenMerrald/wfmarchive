@@ -41,6 +41,7 @@
                 <column id="name"/>
                 <column id="description"/>
                 <column id="postprocessing"/>
+                <column id="secured"/>
                 <column id="manual"/>
                 <column id="deleteolddocs"/>
                 <column id="deleteaftermonths"/>

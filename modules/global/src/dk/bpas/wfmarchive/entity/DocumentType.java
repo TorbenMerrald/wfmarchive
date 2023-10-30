@@ -52,6 +52,9 @@ public class DocumentType extends StandardTenantEntity {
     @Column(name = "ENABLED")
     protected Boolean enabled;
 
+    @Column(name = "SECURED")
+    private Boolean secured;
+
     @Column(name = "MANUAL")
     private Boolean manual;
 
@@ -63,9 +66,6 @@ public class DocumentType extends StandardTenantEntity {
 
     @Column(name = "DELETEMETHOD")
     private String deletemethod;
-
-    @Column(name = "SECURED")
-    private Boolean secured;
 
     @Composition
     @OnDelete(DeletePolicy.CASCADE)
