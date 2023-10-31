@@ -70,6 +70,7 @@
                 <entry key="wfmarchive_AmazonS3TestService" value="dk.bpas.wfmarchive.service.AmazonS3TestService"/>
                 <entry key="wfmarchive_AmazonS3MigrationService"
                        value="dk.bpas.wfmarchive.service.AmazonS3MigrationService"/>
+                <entry key="wfmarchive_CleanUpAgentService" value="dk.bpas.wfmarchive.service.CleanUpAgentService"/>
             </map>
         </property>
     </bean>
