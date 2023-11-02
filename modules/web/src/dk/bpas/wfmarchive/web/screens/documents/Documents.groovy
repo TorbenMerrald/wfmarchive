@@ -21,6 +21,7 @@ import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.settings.Settings
 import com.haulmont.cuba.web.gui.components.renderers.WebDateRenderer
 import com.haulmont.cuba.web.gui.components.renderers.WebNumberRenderer
+import com.vaadin.server.Page
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
 import dk.bpas.wfmarchive.entity.FieldType
@@ -55,6 +56,7 @@ class Documents extends Screen {
     String database
     String view
     String caption
+    String title
 
     @Inject
     BrowserFrame image
@@ -177,8 +179,7 @@ class Documents extends Screen {
     }
 
     /**
-     * Saves screen settings.
-     */
+     * Saves screen settings.*/
     @Override
     protected void saveSettings() {
         super.saveSettings()
@@ -196,10 +197,10 @@ class Documents extends Screen {
         if (database) {
             databaseParam.setValue(database)
             if (view) keyParam.setValue(view)
-            if (caption) this.window.setCaption(caption)
-            // fillGridWithData("", "")
-            // documentsDl.load()
+            //  this.window.setCaption(title)
         }
+
+
 /*
 
         if (security.isSpecificPermitted("document.isStartDocumentOnWorkflow")) {
@@ -328,6 +329,15 @@ class Documents extends Screen {
                     database = event.getParams().get("archive")
                 }
                 def view = event.getParams().get("view")
+                def maps_name = event.getParams().get("maps_name")
+                def maps_key = event.getParams().get("maps_key")
+                this.caption = event.getParams().get("caption")
+
+                if (this.caption) {
+                    this.title = "${caption} ${maps_name}/${maps_key}"
+                } else {
+                    this.title = "${maps_name}/${maps_key}"
+                }
 
                 log.info("Tenant ${tenant}, Database/Archive: ${database}, View: ${view}")
 
@@ -376,11 +386,12 @@ class Documents extends Screen {
 
         try {
 
+            if (database) {
+                this.window.setCaption(title)
+            } else {
+                Page.getCurrent().setTitle(title)
+            }
 
-            //   String tenantId = tenantProvider.currentUserTenantId
-            //   if (tenantId.equalsIgnoreCase('no_tenant')) {
-            //       tenantId = tenant
-            //   }
 
             if (!databaseService.isDatabaseValid(tenantParam.getValue(), databaseParam.getValue())) {
                 throw new RuntimeException(messages.formatMessage(getClass(), "databaseNotValid", tenantParam.getValue(), databaseParam.getValue()))
@@ -498,8 +509,7 @@ class Documents extends Screen {
                     StreamResource resource = new MyStreamResource();
 
                     // Write to screen
-                    resource.setStreamSupplier() {->
-                        new FileInputStream(oFile)
+                    resource.setStreamSupplier() {-> new FileInputStream(oFile)
                     }
 
                     resource.setFileName(oFile.getName())
@@ -560,8 +570,7 @@ class Documents extends Screen {
 
                     .withScreenClass(CommentsScreen.class)
                     .withLaunchMode(OpenMode.DIALOG)
-                    .withAfterCloseListener {e ->
-                        documentsDl.load()
+                    .withAfterCloseListener {e -> documentsDl.load()
                     }
                     .build()
 
@@ -605,24 +614,22 @@ class Documents extends Screen {
             dialogs.createOptionDialog()
                     .withCaption(messages.formatMessage(Documents.class, "deleteDocument"))
                     .withMessage(messages.formatMessage(Documents.class, "deleteDocumentQuestion"))
-                    .withActions(
-                            new DialogAction(DialogAction.Type.YES)
-                                    .withHandler({e ->
+                    .withActions(new DialogAction(DialogAction.Type.YES)
+                            .withHandler({e ->
 
-                                        // Delete the document
-                                        archiveService.MarkDeleteDocument(database, keyValueEntity.getValue("ID").toString())
+                                // Delete the document
+                                archiveService.MarkDeleteDocument(database, keyValueEntity.getValue("ID").toString())
 
-                                        // Display message that the document was deleted
-                                        notifications.create(Notifications.NotificationType.TRAY)
-                                                .withCaption(messages.formatMessage(Documents.class, "documentDeleted"))
-                                                .show()
+                                // Display message that the document was deleted
+                                notifications.create(Notifications.NotificationType.TRAY)
+                                        .withCaption(messages.formatMessage(Documents.class, "documentDeleted"))
+                                        .show()
 
-                                        // Reload the grid
-                                        documentsDl.load()
+                                // Reload the grid
+                                documentsDl.load()
 
-                                    }),
-                            new DialogAction(DialogAction.Type.NO)
-                    )
+                            }),
+                            new DialogAction(DialogAction.Type.NO))
                     .show()
 
             // documentsBean.deleteDocument(this, databaseParam.getValue(), keyValueEntity)
@@ -646,8 +653,7 @@ class Documents extends Screen {
                 StreamResource resource = new MyStreamResource();
 
                 // Write to screen
-                resource.setStreamSupplier() {->
-                    new FileInputStream(oFile)
+                resource.setStreamSupplier() {-> new FileInputStream(oFile)
                 }
 
                 resource.setFileName(oFile.getName())

@@ -99,6 +99,7 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         folderKeysCollectionDl.load()
         log.debug("*** LOADED FOLDERKEYS ***")
 
+        // Page.getCurrent().setTitle(selectedFoldertype.name)
         this.window.setCaption(selectedFoldertype.name)
 
     }
@@ -132,6 +133,7 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         String key = folderKeys.getValue("key").toString()
         screen.filterObject = ['maps.name': name, 'maps.org': organization, 'maps.key': key]
         screen.caption = folderKeys.getValue("description").toString()
+        screen.title = "${name}/${key}"
 
         screens.show(screen)
 
