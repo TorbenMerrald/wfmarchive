@@ -29,7 +29,6 @@ buildscript {
     }
 }
 
-
 def modulePrefix = 'app'
 
 def globalModule = project(":${modulePrefix}-global")
@@ -387,8 +386,8 @@ if (!hasProperty('install4jHomeDir')) {
 }
 
 install4j {
-    installDir = file("/install4j/install4j9.0.7")
-    license = "L-W9-BPA_SOLUTIONS_A_S#50051370010001-yh2nedzgapq38#3596"
+    installDir = file("/install4j/install4j" + System.getenv("INSTALL4J_VERSION"))
+    license = System.getenv("INSTALL4J_LICENSE") // "L-W9-BPA_SOLUTIONS_A_S#50051370010001-yh2nedzgapq38#3596"
 }
 // Creating the final installation version
 task buildInstall4JMedia(dependsOn: [buildUberJar], type: com.install4j.gradle.Install4jTask) {

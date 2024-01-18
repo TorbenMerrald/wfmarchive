@@ -101,7 +101,7 @@ pipelines:
           name: Create install4j file
           deployment: windows
           trigger: manual
-          image: torbenmerrald/install4j
+          image: torbenmerrald/install4j:$INSTALL4J_VERSION
           caches:
             - gradle
             - docker
@@ -115,7 +115,7 @@ pipelines:
       - step:
           name: Upload of EXE to download area
           script:
-            - pipe: atlassian/bitbucket-upload-file:0.3.2
+            - pipe: atlassian/bitbucket-upload-file:0.7.0
               variables:
                 BITBUCKET_USERNAME: $BITBUCKET_USERNAME
                 BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
