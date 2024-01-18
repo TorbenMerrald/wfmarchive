@@ -157,7 +157,7 @@ configure(globalModule) {
         server('com.sun.mail:javax.mail:1.6.2')
         compile('software.amazon.awssdk:s3:2.20.126')
         compile('software.amazon.awssdk:url-connection-client:2.20.126')
-        compile('com.google.guava:guava:32.1.2-jre')
+        // compile('com.google.guava:guava:32.1.2-jre')
 
     }
 
