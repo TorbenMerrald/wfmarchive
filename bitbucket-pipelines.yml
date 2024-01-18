@@ -66,20 +66,8 @@ pipelines:
                 - build/**
                 - deploy/**
 
-      #      - step:
-      #          name: test add document
-      #          image: gradle:5.6.4-jdk11
-      #          caches:
-      #            - gradle
-      #          script:
-      #            - gradle test
-      #          services:
-      #            - mssql
-      #            - mongo
-      #          artifacts: # defining the artifacts to be passed to each future step.
-      #            - build/**
-      #            - deploy/**
-
+  custom:
+    deploy-to-docker-hub:
       - step:
           name: Deploy this to docker hub with new version
           deployment: docker
@@ -90,18 +78,18 @@ pipelines:
             - echo $VERSION
             - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
             - docker build -t ${IMAGE}:${VERSION} .
-            - docker tag ${IMAGE}:${VERSION} ${IMAGE}:${VERSION}
             - docker image push ${IMAGE}:${VERSION}
           services:
             - docker
           caches:
-            - docker # adds docker layer caching
+            - docker
 
+    create-install4j-file:
       - step:
           name: Create install4j file
           deployment: windows
           trigger: manual
-          image: torbenmerrald/install4j:$INSTALL4J_VERSION
+          image: torbenmerrald/install4j
           caches:
             - gradle
             - docker
@@ -109,7 +97,7 @@ pipelines:
             - gradle buildInstall4JMedia
           services:
             - docker
-          artifacts: # defining the artifacts to be passed to each future step.
+          artifacts:
             - deploy/install4j/**
 
       - step:
