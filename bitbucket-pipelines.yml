@@ -26,12 +26,13 @@ pipelines:
     develop:
 
       - step:
-          name: Build tomcat war
+          name: Build tomcat war and uberjar
           image: gradle:5.6.4-jdk11
           caches:
             - gradle
           script:
             - gradle buildWar
+            - gradle buildUberJar
           services:
             - mssql
           artifacts: # defining the artifacts to be passed to each future step.
@@ -94,6 +95,9 @@ pipelines:
             - docker image push ${IMAGE}:${VERSION}
           services:
             - docker
+          artifacts: # defining the artifacts to be passed to each future step.
+            - build/**
+            - deploy/**
           caches:
             - docker # adds docker layer caching
 
@@ -111,6 +115,8 @@ pipelines:
             - docker
           artifacts: # defining the artifacts to be passed to each future step.
             - deploy/install4j/**
+            - build/**
+            - deploy/**
 
       - step:
           name: Upload of EXE to download area
