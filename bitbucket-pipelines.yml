@@ -88,7 +88,8 @@ pipelines:
           name: Create install4j file
           deployment: windows
           trigger: manual
-          image: torbenmerrald/install4j
+          image:
+            torbenmerrald/install4j:9.0.7
           caches:
             - gradle
             - docker
