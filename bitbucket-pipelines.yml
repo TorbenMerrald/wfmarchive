@@ -26,7 +26,7 @@ pipelines:
     develop:
 
       - step:
-          name: Build tomcat war and uberjar
+          name: Build tomcat war
           image: gradle:5.6.4-jdk11
           caches:
             - gradle
@@ -66,65 +66,59 @@ pipelines:
                 - build/**
                 - deploy/**
 
-deploy-to-docker-hub:
-  - step:
-      name: Deploy this to docker hub with new version
-      deployment: docker
-      trigger: manual
-      script:
-        - IMAGE="torbenmerrald/wfmarchive"
-        - VERSION="${BITBUCKET_BUILD_NUMBER}"
-        - echo $VERSION
-        - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
-        - docker build -t ${IMAGE}:${VERSION} .
-        - docker tag ${IMAGE}:${VERSION} ${IMAGE}:${VERSION}
-        - docker image push ${IMAGE}:${VERSION}
-      services:
-        - docker
-      artifacts: # defining the artifacts to be passed to each future step.
-        - build/**
-        - deploy/**
-      caches:
-        - docker # adds docker layer caching
+      #      - step:
+      #          name: test add document
+      #          image: gradle:5.6.4-jdk11
+      #          caches:
+      #            - gradle
+      #          script:
+      #            - gradle test
+      #          services:
+      #            - mssql
+      #            - mongo
+      #          artifacts: # defining the artifacts to be passed to each future step.
+      #            - build/**
+      #            - deploy/**
 
-create-install4j-file:
-  - step:
-      name: Build uberjar
-      image: gradle:5.6.4-jdk11
-      caches:
-        - gradle
-      script:
-        - gradle buildUberJar
-      services:
-        - mssql
-      artifacts: # defining the artifacts to be passed to each future step.
-        - build/**
-        - deploy/**
+      - step:
+          name: Deploy this to docker hub with new version
+          deployment: docker
+          trigger: manual
+          script:
+            - IMAGE="torbenmerrald/wfmarchive"
+            - VERSION="${BITBUCKET_BUILD_NUMBER}"
+            - echo $VERSION
+            - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
+            - docker build -t ${IMAGE}:${VERSION} .
+            - docker tag ${IMAGE}:${VERSION} ${IMAGE}:${VERSION}
+            - docker image push ${IMAGE}:${VERSION}
+          services:
+            - docker
+          caches:
+            - docker # adds docker layer caching
 
-  - step:
-      name: Create install4j file
-      deployment: windows
-      trigger: manual
-      image: torbenmerrald/install4j
-      caches:
-        - gradle
-        - docker
-      script:
-        - gradle buildInstall4JMedia
-      services:
-        - docker
-      artifacts: # defining the artifacts to be passed to each future step.
-        - deploy/install4j/**
-        - build/**
-        - deploy/**
+      - step:
+          name: Create install4j file
+          deployment: windows
+          trigger: manual
+          image: torbenmerrald/install4j
+          caches:
+            - gradle
+            - docker
+          script:
+            - gradle buildInstall4JMedia
+          services:
+            - docker
+          artifacts: # defining the artifacts to be passed to each future step.
+            - deploy/install4j/**
 
-  - step:
-      name: Upload of EXE to download area
-      script:
-        - pipe: atlassian/bitbucket-upload-file:0.3.2
-          variables:
-            BITBUCKET_USERNAME: $BITBUCKET_USERNAME
-            BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
-            FILENAME: 'deploy/install4j/*.exe'
+      - step:
+          name: Upload of EXE to download area
+          script:
+            - pipe: atlassian/bitbucket-upload-file:0.3.2
+              variables:
+                BITBUCKET_USERNAME: $BITBUCKET_USERNAME
+                BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
+                FILENAME: 'deploy/install4j/*.exe'
 
 

@@ -387,7 +387,7 @@ if (!hasProperty('install4jHomeDir')) {
 }
 
 install4j {
-    installDir = file("/install4j/install4j9.0.5")
+    installDir = file("/install4j/install4j9.0.7")
     license = "L-W9-BPA_SOLUTIONS_A_S#50051370010001-yh2nedzgapq38#3596"
 }
 // Creating the final installation version
