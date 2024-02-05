@@ -243,16 +243,18 @@ public class RestMappingServiceBean implements RestMappingService {
      * Verify that the provided JSON with metadata fields is valid. Return a detailed error message back in case of errors.
      * @param metadata JSON string with an array of fields and values.
      */
+
+    private static ObjectMapper mapper = new ObjectMapper();
+
     private static void isMetaDataValidJson(String metadata) {
-
-        ObjectMapper mapper = new ObjectMapper();
-
         try {
             mapper.readTree(metadata);
+        } catch (IOException e) {
+            log.error("The specified metadata is not valid JSON: " + metadata, e)
+            throw new CustomRestAPIException("The specified metadata is not valid JSON. Error: ${e.getMessage()}", "Invalid JSON", HttpStatus.BAD_REQUEST);
         } catch (RuntimeException e) {
-            log.error("The specified metadata is not valid JSON: <${metadata}>")
-            throw new CustomRestAPIException("The specified metadata <${metadata}> is not valid JSON. Error: ${e.getMessage()}", "Invalid JSON", HttpStatus.BAD_REQUEST);
+            log.error("The specified metadata is not valid JSON: " + metadata, e)
+            throw e;
         }
-
     }
 }
