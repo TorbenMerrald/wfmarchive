@@ -250,7 +250,7 @@ public class RestMappingServiceBean implements RestMappingService {
         try {
             mapper.readTree(metadata);
         } catch (RuntimeException e) {
-            throw e;
+            throw new CustomRestAPIException("The specified metadata <${metadata}> is not valid JSON. Error: ${e.getMessage()}", "Invalid JSON", HttpStatus.BAD_REQUEST);
         }
 
     }
