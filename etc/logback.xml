@@ -8,7 +8,7 @@
         <file>${logDir}/app.log</file>
 
         <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
-            <level>INFO</level>
+            <level>DEBUG</level>
         </filter>
 
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
@@ -54,7 +54,7 @@
 
     <logger name="com.haulmont.cuba.portal" level="INFO"/>
 
-    <logger name="com.haulmont.restapi.sys" level="INFO"/>
+    <logger name="com.haulmont.restapi.sys" level="DEBUG"/>
 
     <logger name="com.haulmont.cuba.core.app.LockManager" level="INFO"/>
 
@@ -69,7 +69,7 @@
 
     <logger name="eclipselink.sql" level="INFO"/>
 
-    <logger name="org.springframework" level="WARN"/>
+    <logger name="org.springframework" level="DEBUG"/>
 
     <logger name="com.vaadin" level="WARN"/>
 
