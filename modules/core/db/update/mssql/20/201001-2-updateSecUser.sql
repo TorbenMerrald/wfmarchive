@@ -1,1 +1,9 @@
-alter table SEC_USER add DTYPE varchar(31) ;
+IF NOT EXISTS (SELECT *
+               FROM INFORMATION_SCHEMA.COLUMNS
+               WHERE TABLE_NAME = 'SEC_USER'
+                 AND COLUMN_NAME = 'DTYPE')
+    BEGIN
+        ALTER TABLE SEC_USER
+            ADD DTYPE VARCHAR(31);
+    END
+
