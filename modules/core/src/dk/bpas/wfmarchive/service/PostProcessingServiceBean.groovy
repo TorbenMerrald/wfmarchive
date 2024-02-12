@@ -117,8 +117,8 @@ public class PostProcessingServiceBean implements PostProcessingService {
         }
     }
 
-    @Override
-    def SendProcessedDocumentToA4(String TENANT, String ARKIV, String KONCRN_NUM, String FIRMA_NUM, String BARCODE, String FLOWNAME, String DOCTYPE, String ORIGIN, String UNIQUEID_NUM, String AGREEMENTID, String GUID) {
+    
+    def SendProcessedDocumentToA4(String ARKIV, String KONCRN_NUM, String FIRMA_NUM, String BARCODE, String FLOWNAME, String DOCTYPE, String ORIGIN, String UNIQUEID_NUM, String AGREEMENTID) {
 
         def returnValues = [:]
 
@@ -132,11 +132,11 @@ public class PostProcessingServiceBean implements PostProcessingService {
             if (!AGREEMENTID) AGREEMENTID = ""
             if (!GUID) GUID = ""
 
-            if (!ObjectUtils.allNotNull([TENANT, ARKIV, KONCRN_NUM, FIRMA_NUM, BARCODE, UNIQUEID_NUM, GUID])) {
+            if (!ObjectUtils.allNotNull([ARKIV, KONCRN_NUM, FIRMA_NUM, BARCODE, UNIQUEID_NUM])) {
                 throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
             }
 
-            String procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA98RA ('${TENANT}', '${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM}, '${AGREEMENTID}', '${GUID}')"
+            String procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA98RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM}, '${AGREEMENTID}')"
 
             log.info(procedure)
 
