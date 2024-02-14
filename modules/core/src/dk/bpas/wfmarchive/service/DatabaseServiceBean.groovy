@@ -197,12 +197,6 @@ public class DatabaseServiceBean implements DatabaseService {
 
         log.info("Checking if database is valid for <${currentUser.login}> using: ${tenant}/${database}")
 
-        // Trying to cache the result to improve performance
-        //def cacheKey = [currentUser: currentUser, tenant: tenant, database: database]
-        //if (cacheManager.getCache("isdatabasevalid").get(cacheKey) != null) {
-        //    return cacheManager.getCache("isdatabasevalid").get(cacheKey).get();
-        //}
-
         authentication.begin()
 
         Transaction tx = persistence.createTransaction()
@@ -240,16 +234,20 @@ public class DatabaseServiceBean implements DatabaseService {
                 query = em.createQuery('SELECT d FROM wfmarchive_Database d where d.name=:database', Database.class)
                 query.setParameter("database", database)
             } else {
-                log.info("Only retrieve databases which the current ordinary user has access to")
-                query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.name=:database', Database.class)
-                query.setParameter("database", database)
-                query.setParameter("currentUser", currentUser)
+
+                if (wfmArchiveConfig.useArchiveRolesForAccess) {
+                    log.info("Only retrieve databases which the current ordinary user has access to")
+                    query = em.createQuery('SELECT DISTINCT d FROM sec$UserRole ur, sec$Role r, wfmarchive_DatabaseAccessRole ar, wfmarchive_Database d WHERE  ur.user=:currentUser and ur.role.id=r.id AND r.id=ar.role.id AND ar.database.id=d.id order by d.name', Database.class)
+                    query.setParameter("currentUser", currentUser)
+                } else {
+                    log.info("Retrieve all databases in the tenant, as archiveroles has been configured not to be used")
+                    query = em.createQuery('SELECT d FROM wfmarchive_Database d order by d.name', Database.class)
+                }
+
             }
 
             def resultList = query.getResultList()
-
-            // Cache the result
-            // cacheManager.getCache("isdatabasevalid").put(cacheKey, resultList.size())
+            log.info("Returning ${resultList.size().toString()} databases")
 
             return resultList.size() > 0
 
