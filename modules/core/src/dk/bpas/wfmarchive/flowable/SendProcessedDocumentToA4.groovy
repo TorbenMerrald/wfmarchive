@@ -11,7 +11,6 @@ import org.flowable.engine.delegate.JavaDelegate
 @Slf4j
 public class SendProcessedDocumentToA4 implements JavaDelegate {
 
-    private Expression TENANT
     private Expression ARKIV
     private Expression KONCRN_NUM
     private Expression FIRMA_NUM
@@ -21,7 +20,6 @@ public class SendProcessedDocumentToA4 implements JavaDelegate {
     private Expression ORIGIN
     private Expression UNIQUEID_NUM
     private Expression AGREEMENTID
-    private Expression GUID
 
     @Override
     void execute(DelegateExecution execution) {
@@ -32,11 +30,9 @@ public class SendProcessedDocumentToA4 implements JavaDelegate {
 
         def returnValues = [:]
         returnValues = postProcessingService.SendProcessedDocumentToA4(
-                (String) TENANT.getValue(execution),
                 (String) ARKIV.getValue(execution), (String) KONCRN_NUM.getValue(execution), (String) FIRMA_NUM.getValue(execution),
                 (String) BARCODE.getValue(execution), (String) FLOWNAME.getValue(execution), (String) DOCTYPE.getValue(execution),
-                (String) ORIGIN.getValue(execution), (String) UNIQUEID_NUM.getValue(execution), (String) AGREEMENTID.getValue(execution), (String) GUID.getValue(execution)
-        )
+                (String) ORIGIN.getValue(execution), (String) UNIQUEID_NUM.getValue(execution), (String) AGREEMENTID.getValue(execution))
 
         GenericTools.ProcessReturnValues(returnValues, execution)
 
