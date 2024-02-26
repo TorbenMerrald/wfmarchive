@@ -126,17 +126,26 @@ public class PostProcessingServiceBean implements PostProcessingService {
 
         try {
 
+            if (!TENANT) TENANT = ""
             if (!FLOWNAME) FLOWNAME = ""
             if (!DOCTYPE) DOCTYPE = ""
             if (!ORIGIN) ORIGIN = ""
             if (!AGREEMENTID) AGREEMENTID = ""
             if (!GUID) GUID = ""
 
-            if (!ObjectUtils.allNotNull([TENANT, ARKIV, KONCRN_NUM, FIRMA_NUM, BARCODE, UNIQUEID_NUM, GUID])) {
+            if (!ObjectUtils.allNotNull([ARKIV, KONCRN_NUM, FIRMA_NUM, BARCODE, UNIQUEID_NUM])) {
                 throw new RuntimeException("One of the parameters is null - You seem to have forgotten to map a parameter")
             }
 
-            String procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA98RA ('${TENANT}', '${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM}, '${AGREEMENTID}', '${GUID}')"
+            String procedure
+            if (TENANT.equalsIgnoreCase("") && GUID.equalsIgnoreCase("")) {
+                // Old version used by jem&fix - without tenant and guid
+                log.info("Old version of stored procedure is being called - without tenant and guid")
+                procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA98RA ('${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM}, '${AGREEMENTID}')"
+            } else {
+                // New version used by xl-byg - contains tenant and guid
+                procedure = "call ${iSeriesConfig.storedProceduresLibrary.trim()}.SPEA98RA ('${TENANT}', '${ARKIV}', ${KONCRN_NUM}, ${FIRMA_NUM}, '${BARCODE}', '${FLOWNAME}', '${DOCTYPE}', '${ORIGIN}', ${UNIQUEID_NUM}, '${AGREEMENTID}', '${GUID}')"
+            }
 
             log.info(procedure)
 
