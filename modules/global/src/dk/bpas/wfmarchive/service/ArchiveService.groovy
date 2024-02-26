@@ -19,6 +19,8 @@ public interface ArchiveService {
 
     def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData, Boolean startOnProcess)
 
+    def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metadata)
+
     def AddDocument(String tenant, String archive, DocumentType documentType, InputStream fileInputStream, String fileName, def fileLength, String contentType, Document metaData, Boolean startOnProcess)
 
     def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, def fileLength, String contentType, Document metaData, Boolean startOnProcess)

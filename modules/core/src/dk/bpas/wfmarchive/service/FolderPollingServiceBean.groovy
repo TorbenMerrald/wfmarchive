@@ -136,6 +136,7 @@ public class FolderPollingServiceBean implements FolderPollingService {
                             FileInputStream stream = new FileInputStream(pdfFile)
                             archiveService.AddDocument(tenant, mongoDatabase, folderPolling.mapping.documenttype, stream, attachmentFile, contentType, metaData)
 
+
                             log.debug("Cleaning up in files")
 
                             FileUtils.copyFileToDirectory(xmlFile, Paths.get(xmlFile.getParent(), '.camel').toFile())

@@ -119,6 +119,12 @@ public class ArchiveServiceBean implements ArchiveService {
         AddDocument(tenant, database, documentType, fileInputStream, fileName, contentType, new Document(), true)
     }
 
+    @Override
+    def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metadata) {
+        AddDocument(tenant, database, documentType, fileInputStream, fileName, null, contentType, metadata, true)
+    }
+
+
     /*
         * This method will add a document to the archive
         * It will store the document in the database, and then start the process
