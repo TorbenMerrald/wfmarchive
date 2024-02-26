@@ -47,6 +47,9 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
     @Cacheable(cacheNames = "organizationinstance")
     Organization getOrganization(String tenant, String database, String orga) {
+
+        log.info("Looking up organization for ${tenant}, ${database}, ${orga}")
+
         List<Organization> organizationList = dataManager.load(Organization.class)
                 .query("select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database.name = :database and e.name = :orga")
                 .parameter("tenant", tenant)
@@ -56,8 +59,11 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
                 .list()
 
         if (organizationList) {
+
+            log.info("Returning first organization")
             return organizationList.first()
         } else {
+            log.info("No organization !!")
             return null
         }
 
