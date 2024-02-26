@@ -45,6 +45,24 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
         return dataManager.reload(documentType, "documentType-view")
     }
 
+    @Cacheable(cacheNames = "organizationinstance")
+    Organization getOrganization(String tenant, String database, String orga) {
+        List<Organization> organizationList = dataManager.load(Organization.class)
+                .query("select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database.name = :database and e.name = :orga")
+                .parameter("tenant", tenant)
+                .parameter("database", database)
+                .parameter("orga", orga)
+                .view("organization-view")
+                .list()
+
+        if (organizationList) {
+            return organizationList.first()
+        } else {
+            return null
+        }
+
+    }
+
     @Cacheable(cacheNames = "archivinginstance")
     ArchivingEvents getCachedArchivingInstance(String tenant, String database, ArchivingEvents archivingEvents) {
         ArchivingEvents archivingEventsInstance = dataManager.reload(archivingEvents, "archivingEvents-view")

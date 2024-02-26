@@ -528,7 +528,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
                 folderKeysInstance.foldertype = archivingEvents.foldertype
                 folderKeysInstance.tenantId = archivingEvents.tenantId
-                folderKeysInstance.organization = organization
+                folderKeysInstance.organization = archiveCacheService.getOrganization(tenant, database, org)
                 folderKeysInstance.key = key
                 folderKeysInstance.description = description
                 dataManager.commit(folderKeysInstance)

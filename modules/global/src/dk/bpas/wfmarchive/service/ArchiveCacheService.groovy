@@ -1,7 +1,8 @@
 package dk.bpas.wfmarchive.service
 
 import dk.bpas.wfmarchive.entity.ArchivingEvents
-import dk.bpas.wfmarchive.entity.DocumentType;
+import dk.bpas.wfmarchive.entity.DocumentType
+import dk.bpas.wfmarchive.entity.Organization;
 
 public interface ArchiveCacheService {
     String NAME = "wfmarchive_ArchiveCacheService";
@@ -17,4 +18,6 @@ public interface ArchiveCacheService {
     def getCachedFolderKeysPerformance(String tenant, String database, String org, ArchivingEvents archivingEvents, String key)
 
     DocumentType getReloadedDocumentType(String tenant, String database, DocumentType documentType)
+
+    Organization getOrganization(String tenant, String database, String orga)
 }
