@@ -118,6 +118,11 @@ public class PostProcessingServiceBean implements PostProcessingService {
     }
 
     @Override
+    def SendProcessedDocumentToA4(String ARKIV, String KONCRN_NUM, String FIRMA_NUM, String BARCODE, String FLOWNAME, String DOCTYPE, String ORIGIN, String UNIQUEID_NUM, String AGREEMENTID) {
+        SendProcessedDocumentToA4("", ARKIV, KONCRN_NUM, FIRMA_NUM, BARCODE, FLOWNAME, DOCTYPE, ORIGIN, UNIQUEID_NUM, AGREEMENTID, "")
+    }
+
+    @Override
     def SendProcessedDocumentToA4(String TENANT, String ARKIV, String KONCRN_NUM, String FIRMA_NUM, String BARCODE, String FLOWNAME, String DOCTYPE, String ORIGIN, String UNIQUEID_NUM, String AGREEMENTID, String GUID) {
 
         def returnValues = [:]
