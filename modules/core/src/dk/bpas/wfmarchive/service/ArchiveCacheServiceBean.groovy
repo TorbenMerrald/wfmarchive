@@ -51,7 +51,7 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
         log.info("Looking up organization for ${tenant}, ${database}, ${orga}")
 
         List<Organization> organizationList = dataManager.load(Organization.class)
-                .query("select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database.name=:database and e.externalName = :orga")
+                .query("select e from wfmarchive_Organization e where e.tenantId = :tenant and e.database.name=:database and e.externalkey = :orga")
                 .parameter("tenant", tenant)
                 .parameter("database", database)
                 .parameter("orga", orga.trim())
