@@ -24,6 +24,7 @@ import com.haulmont.cuba.web.gui.components.renderers.WebNumberRenderer
 import com.vaadin.server.Page
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.MongoConfig
+import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.FolderTypeFields
 import dk.bpas.wfmarchive.entity.Foldertype
@@ -161,6 +162,8 @@ class Documents extends Screen {
     DocumentsActionsBean documentsBean
     @Inject
     DocumentTypeService documentTypeService
+    @Inject
+    WfmArchiveConfig wfmArchiveConfig
 
 
 /**
@@ -319,11 +322,13 @@ class Documents extends Screen {
 
             } else {
 
-                log.debug('******')
-                log.debug(event.dump())
 
-                tenant = event.getParams().get("tenant")
-
+                if (wfmArchiveConfig.isSetTenantToDefaultInFolderDisplay()) {
+                    tenant = "default"
+                } else {
+                    tenant = event.getParams().get("tenant")
+                }
+                
                 def database = event.getParams().get("database")
                 if (!database) {
                     database = event.getParams().get("archive")

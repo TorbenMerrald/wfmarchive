@@ -27,4 +27,8 @@ public interface WfmArchiveConfig extends Config {
     @Factory(factory = StringListTypeFactory.class)
     List<String> getPermittedExtensions();
 
+    @Property("wfmarchive.isSetTenantToDefaultInFolderDisplay")
+    @DefaultBoolean(false)
+    boolean isSetTenantToDefaultInFolderDisplay();
+
 }
