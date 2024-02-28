@@ -168,8 +168,8 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
     }
 
-
-    private def ExecOnSpecifiedTables(String tenant, String databaseName, String nRows, String isDemo, String table, String tableBlob, String fromSortDate, String toSortDate) {
+    @Override
+    def ExecOnSpecifiedTables(String tenant, String databaseName, String nRows, String isDemo, String table, String tableBlob, String fromSortDate, String toSortDate) {
 
         Connection conn = null
 

@@ -306,8 +306,23 @@ public class ArchiveServiceBean implements ArchiveService {
         return sortdate;
     }
 
+    /**
+     * This method is Deprecated.
+     *
+     * @param databaseName Name of the database from which to retrieve documents.
+     * @param nRows The number of rows to retrieve from the database.
+     * @throws RuntimeException if the specified database is not found.
+     *
+     * @deprecated
+     * This method was used to migrate documents from specific tables in the provided database.
+     * Database was identified using its name and tenant which is hard coded as 'default'. It was retrieving a specified amount of rows (nRows)
+     * from the database and was performing document migration using the documentMigrationService's method 'ExecOnSpecifiedTables'.
+     * However, this method is now deprecated and you should use the updated method in documentMigrationService. Refactor your code to avoid using this method.
+     */
     @Override
-    def PollIntegrationTablesForDocuments(String tenant, String databaseName, String nRows) {
+    def PollIntegrationTablesForDocuments(String databaseName, String nRows) {
+
+        String tenant = "default"
 
         Database thisDatabase = databaseService.getDatabase(tenant, databaseName)
 
@@ -315,8 +330,7 @@ public class ArchiveServiceBean implements ArchiveService {
             throw new RuntimeException("The database was not found when looking up: tenant ${tenant}, database: ${databaseName}")
         }
 
-        // TODO Formentlig skal thisDatabase.iseriesDocumentIntegrationtable ændres
-        documentMigrationService.ExecOnSpecifiedTables(tenant, databaseName, nRows, "false", thisDatabase.iseriesDocumentIntegrationtable, thisDatabase.iseriesDocumentIntegrationblobtable)
+        documentMigrationService.ExecOnSpecifiedTables(tenant, databaseName, nRows, "false", iSeriesConfig.documentIntegrationTable, iSeriesConfig.documentIntegrationBlobTable, null, null)
 
     }
 

@@ -25,7 +25,7 @@ public interface ArchiveService {
 
     def AddDocument(String tenant, MongoDatabase database, DocumentType documentType, InputStream fileInputStream, String fileName, def fileLength, String contentType, Document metaData, Boolean startOnProcess)
 
-    def PollIntegrationTablesForDocuments(String tenant, String database, String nRows)
+    def PollIntegrationTablesForDocuments(String database, String nRows)
 
     def UpdateFolder(String tenant, String database, String fileId)
 
