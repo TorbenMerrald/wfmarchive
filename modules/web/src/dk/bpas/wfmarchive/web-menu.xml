@@ -12,7 +12,6 @@
               icon="DATABASE"/>
         <item screen="wfmarchive_Organization.browse" icon="BUILDING_O"/>
         <item screen="wfmarchive_DocumentType.browse" icon="FILE_TEXT_O"/>
-
         <item screen="wfmarchive_Foldertype.browse" icon="FILES_O"/>
         <separator/>
         <item screen="wfmarchive_Xml.browse" icon="FILE_CODE_O"/>
@@ -27,10 +26,11 @@
         <item screen="wfmarchive_Workflows.browse" caption="mainMsg://menu_config.wfmarchive_Workflows.browse"
               icon="REFRESH_ACTION"/>
     </menu>
-    <separator insertAfter="performanceStatistics"/>
+    <item screen="wfmarchive_DocumentsForDeletion.browse"
+          caption="mainMsg://menu_config.wfmarchive_DocumentsForDeletion.browse" insertAfter="performanceStatistics"/>
     <item screen="wfmarchive_DeletionLog.browse" caption="mainMsg://menu_config.wfmarchive_DeletionLog.browse"
           insertAfter="performanceStatistics"/>
-    <item screen="wfmarchive_DocumentsForDeletion.browse"
-          caption="mainMsg://menu_config.wfmarchive_DocumentsForDeletion.browse" insertAfter="performanceStatistics"
-    />
+    <item screen="bproc_JobData.browse" insertAfter="performanceStatistics"
+          caption="mainMsg://menu_config.bproc_JobData.browse"/>
+    <separator insertAfter="performanceStatistics"/>
 </menu-config>
