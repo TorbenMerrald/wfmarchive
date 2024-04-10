@@ -42,7 +42,6 @@ import java.nio.charset.StandardCharsets
 import java.sql.Connection
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -1095,10 +1094,17 @@ public class ArchiveServiceBean implements ArchiveService {
                     metaData.put(object.key, object.value)
                     break
                 case "java.lang.Integer":
+
                     if (object.value >= 19000000 && object.value <= 21990000) {
-                        // It is then actually a date
-                        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd")
-                        metaData.put(object.key, sdf.parse(object.value.toString()))
+
+                        DateTimeFormatter fDate = DateTimeFormatter.ofPattern("yyyyMMdd")
+                        try {
+                            LocalDate theDate = LocalDate.parse(Integer.toString(object.value), fDate)
+                            metaData.put(object.key, theDate)
+                        } catch (RuntimeException ignored) {
+                            throw new RuntimeException("The date field <${object.key}>, does not have a date value formatted as yyyyMMdd, the value is: <${object.value}>")
+                        }
+
                     } else {
                         metaData.put(object.key, object.value)
                     }
