@@ -137,8 +137,9 @@ public class FolderPollingServiceBean implements FolderPollingService {
 
                             // Archive the document directly in MongoDb
                             FileInputStream stream = new FileInputStream(pdfFile)
+                            log.debug("Before archiving of document")
                             archiveService.AddDocument(tenant, mongoDatabase, folderPolling.mapping.documenttype, stream, attachmentFile, contentType, metaData)
-
+                            log.debug("After archiving of document")
 
                             log.debug("Cleaning up in files")
 

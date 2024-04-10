@@ -42,6 +42,7 @@ import java.nio.charset.StandardCharsets
 import java.sql.Connection
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
+import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -1096,8 +1097,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 case "java.lang.Integer":
                     if (object.value >= 19000000 && object.value <= 21990000) {
                         // It is then actually a date
-                        // SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd")
-                        metaData.put(object.key, LocalDate.parse(object.value.toString(), "yyyyMMdd"))
+                        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd")
+                        metaData.put(object.key, sdf.parse(object.value.toString()))
                     } else {
                         metaData.put(object.key, object.value)
                     }
@@ -1169,23 +1170,22 @@ public class ArchiveServiceBean implements ArchiveService {
                             throw new RuntimeException("The required field ${documentField.name} does not have any value")
                         }
 
+                        log.debug(documentField.name + " - " + xmlValue.toString())
+
                         switch (documentField.fieldtype) {
                             case FieldType.TEXT:
-                                log.debug("Text value:" + xmlValue.toString())
                                 metaData.put(documentField.name, xmlValue)
                                 break
                             case FieldType.DOUBLE:
-                                log.debug("Double value:" + xmlValue.toString())
                                 metaData.put(documentField.name, decimalFormat.parse(xmlValue).toDouble())
+                                log.debug("Double value is passed")
                                 break
                             case FieldType.DATE:
                                 // Prepare to handle date formats yyyyMMdd and yyyy-MM-dd
-                                log.debug("Date value:" + xmlValue.toString())
                                 metaData.put(documentField.name, LocalDate.parse(xmlValue, fDate))
                                 log.debug("Date value is passed")
                                 break
                             default:
-                                log.debug("Default type:" + xmlValue.toString())
                                 metaData.put(documentField.name, xmlValue)
                                 break
                         }
