@@ -1171,9 +1171,11 @@ public class ArchiveServiceBean implements ArchiveService {
 
                         switch (documentField.fieldtype) {
                             case FieldType.TEXT:
+                                log.debug("Text value:" + xmlValue.toString())
                                 metaData.put(documentField.name, xmlValue)
                                 break
                             case FieldType.DOUBLE:
+                                log.debug("Double value:" + xmlValue.toString())
                                 metaData.put(documentField.name, decimalFormat.parse(xmlValue).toDouble())
                                 break
                             case FieldType.DATE:
@@ -1183,6 +1185,7 @@ public class ArchiveServiceBean implements ArchiveService {
                                 log.debug("Date value is passed")
                                 break
                             default:
+                                log.debug("Default type:" + xmlValue.toString())
                                 metaData.put(documentField.name, xmlValue)
                                 break
                         }
