@@ -167,10 +167,18 @@ public class ArchiveServiceBean implements ArchiveService {
             MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
             log.info("add doc 1")
-            DocumentType documentTypeInstance = archiveCacheService.getReloadedDocumentType(tenant, mongoDatabase.getName(), documentType)
+            // DocumentType documentTypeInstance = archiveCacheService.getReloadedDocumentType(tenant, mongoDatabase.getName(), documentType)
+            DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
+            
+            if (documentTypeInstance) {
+                log.info(documentTypeInstance.toString())
+            } else {
+                log.error("Documenttype is null !!! - so expect an error to occur")
+            }
 
             log.info("add doc 2")
             metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
+            log.info("add doc 2a")
             metaData.put("documentType", documentTypeInstance.name)
             metaData.put("documentTypeDesc", documentTypeInstance.description)
             log.info("add doc 3")
