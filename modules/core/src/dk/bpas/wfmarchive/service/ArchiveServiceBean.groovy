@@ -330,7 +330,8 @@ public class ArchiveServiceBean implements ArchiveService {
             throw new RuntimeException("The database was not found when looking up: tenant ${tenant}, database: ${databaseName}")
         }
 
-        documentMigrationService.ExecOnSpecifiedTables(tenant, databaseName, nRows, "false", iSeriesConfig.documentIntegrationTable, iSeriesConfig.documentIntegrationBlobTable, null, null)
+        // We only use this at jem&fix !! Some documenttypes need to start on a process
+        documentMigrationService.ExecOnSpecifiedTables(tenant, databaseName, nRows, "false", iSeriesConfig.documentIntegrationTable, iSeriesConfig.documentIntegrationBlobTable, null, null, true)
 
     }
 

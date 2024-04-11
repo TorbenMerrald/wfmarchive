@@ -123,7 +123,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             def docMigrationBlobTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationBlobTable
 
             log.info("Migrating tenant: ${tenant}, database: ${databaseName}, nRows: ${nRows}, isDemo: ${isDemo}, docMigrationTable: ${docMigrationTable}, docMigrationBlobTable: ${docMigrationBlobTable}")
-            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable, null, null)
+            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable, null, null, false)
 
             log.info("Migrating temp Mongo documents to S3")
             amazonS3MigrationService.Exec(tenant, databaseName, nRows.toString(), 10.toString(), 100.toString())
@@ -162,7 +162,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
             def docMigrationTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationTable
             def docMigrationBlobTable = thisDatabase.iseriesLibrary + "." + iSeriesConfig.documentMigrationBlobTable
 
-            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable, fromSortDate, toSortDate)
+            ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, docMigrationTable, docMigrationBlobTable, fromSortDate, toSortDate, false)
         }
 
 
@@ -170,6 +170,13 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
     @Override
     def ExecOnSpecifiedTables(String tenant, String databaseName, String nRows, String isDemo, String table, String tableBlob, String fromSortDate, String toSortDate) {
+
+        ExecOnSpecifiedTables(tenant, databaseName, nRows, isDemo, table, tableBlob, fromSortDate, toSortDate, false)
+
+    }
+
+    @Override
+    def ExecOnSpecifiedTables(String tenant, String databaseName, String nRows, String isDemo, String table, String tableBlob, String fromSortDate, String toSortDate, Boolean startOnProcess) {
 
         Connection conn = null
 
@@ -312,7 +319,7 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                                 }
 
                                 archiveService.AddDocument(tenant, mongoDatabase, documentTypeInstance, is, filename,
-                                        contentType, archiveService.getMetadataFromJson(row.WFMVALUES), false)
+                                        contentType, archiveService.getMetadataFromJson(row.WFMVALUES), startOnProcess)
 
                                 // Remember to close the inputstream
                                 is.close()
