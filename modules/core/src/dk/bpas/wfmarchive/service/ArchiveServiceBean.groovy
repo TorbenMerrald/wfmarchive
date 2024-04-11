@@ -133,6 +133,15 @@ public class ArchiveServiceBean implements ArchiveService {
 
     @Override
     def AddDocument(String tenant, MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData, Boolean startOnProcess) {
+
+        log.info "Tenant: $tenant"
+        log.info "MongoDatabase: $mongoDatabase"
+        log.info "DocumentType: $documentType"
+        log.info "FileName: $fileName"
+        log.info "ContentType: $contentType"
+        log.info "MetaData: $metaData"
+        log.info "StartOnProcess: $startOnProcess"
+
         AddDocument(tenant, mongoDatabase, documentType, fileInputStream, fileName, null, contentType, metaData, startOnProcess)
     }
 
