@@ -169,15 +169,24 @@ public class ArchiveServiceBean implements ArchiveService {
             log.info("add doc 1")
             // DocumentType documentTypeInstance = archiveCacheService.getReloadedDocumentType(tenant, mongoDatabase.getName(), documentType)
             DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
-            
+
             if (documentTypeInstance) {
                 log.info(documentTypeInstance.toString())
             } else {
                 log.error("Documenttype is null !!! - so expect an error to occur")
             }
 
-            log.info("add doc 2")
-            metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
+            try {
+                def domain = documentTypeInstance.database.name
+                log.info("Domain: ${domain}")
+                def nextNumber = uniqueNumbersAPI.getNextNumber(domain)
+                log.info("Next number: ${nextNumber?.toString()}")
+                metaData.put("uniqueId", nextNumber)
+            } catch (Exception e) {
+                log.error("An error occurred while retrieving the next unique number: ${e.message}")
+                throw e
+            }
+
             log.info("add doc 2a")
             metaData.put("documentType", documentTypeInstance.name)
             metaData.put("documentTypeDesc", documentTypeInstance.description)
