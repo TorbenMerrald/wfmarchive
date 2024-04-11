@@ -403,7 +403,11 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
 
 
                 } catch (RuntimeException ex) {
-                    log.warn(ex.getMessage())
+
+                    // For a detailed stack trace, you can loop
+                    for (StackTraceElement ste : ex.getStackTrace()) {
+                        log.warn(ste.toString())
+                    }
 
                     // Now update the status, so that we know that the there has been an error when converting this document
                     String errorMessage = ex.getMessage()?.take(256)
