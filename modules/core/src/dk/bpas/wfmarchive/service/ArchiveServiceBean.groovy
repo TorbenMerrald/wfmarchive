@@ -166,11 +166,14 @@ public class ArchiveServiceBean implements ArchiveService {
 
             MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
+            log.info("add doc 1")
             DocumentType documentTypeInstance = archiveCacheService.getReloadedDocumentType(tenant, mongoDatabase.getName(), documentType)
 
+            log.info("add doc 2")
             metaData.put("uniqueId", uniqueNumbersAPI.getNextNumber(documentTypeInstance.database.name))
             metaData.put("documentType", documentTypeInstance.name)
             metaData.put("documentTypeDesc", documentTypeInstance.description)
+            log.info("add doc 3")
 
             GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
 
@@ -255,6 +258,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
                 try {
 
+                    log.info("Preparing postprocess")
+
                     Map<String, Object> processVariables = new HashMap<>()
                     processVariables.put("tenant", tenant)
                     processVariables.put("database", documentTypeInstance.database.name)
@@ -273,6 +278,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 }
 
 
+            } else {
+                log.info("No postprocessing on this document")
             }
 
             return fileId
