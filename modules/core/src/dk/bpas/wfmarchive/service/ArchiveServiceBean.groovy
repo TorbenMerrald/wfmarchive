@@ -134,13 +134,13 @@ public class ArchiveServiceBean implements ArchiveService {
     @Override
     def AddDocument(String tenant, MongoDatabase mongoDatabase, DocumentType documentType, InputStream fileInputStream, String fileName, String contentType, Document metaData, Boolean startOnProcess) {
 
-        log.info "Tenant: $tenant"
-        log.info "MongoDatabase: $mongoDatabase"
-        log.info "DocumentType: $documentType"
-        log.info "FileName: $fileName"
-        log.info "ContentType: $contentType"
-        log.info "MetaData: $metaData"
-        log.info "StartOnProcess: $startOnProcess"
+        log.debug "Tenant: $tenant"
+        log.debug "MongoDatabase: $mongoDatabase"
+        log.debug "DocumentType: $documentType"
+        log.debug "FileName: $fileName"
+        log.debug "ContentType: $contentType"
+        log.debug "MetaData: $metaData"
+        log.debug "StartOnProcess: $startOnProcess"
 
         AddDocument(tenant, mongoDatabase, documentType, fileInputStream, fileName, null, contentType, metaData, startOnProcess)
     }
@@ -166,7 +166,6 @@ public class ArchiveServiceBean implements ArchiveService {
 
             MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-            log.info("add doc 1")
             // DocumentType documentTypeInstance = archiveCacheService.getReloadedDocumentType(tenant, mongoDatabase.getName(), documentType)
             DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
 
@@ -177,7 +176,7 @@ public class ArchiveServiceBean implements ArchiveService {
             }
 
             try {
-                def domain = documentTypeInstance.database.name
+                def domain = mongoDatabase.getName()
                 log.info("Domain: ${domain}")
                 def nextNumber = uniqueNumbersAPI.getNextNumber(domain)
                 log.info("Next number: ${nextNumber?.toString()}")
@@ -187,10 +186,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 throw e
             }
 
-            log.info("add doc 2a")
             metaData.put("documentType", documentTypeInstance.name)
             metaData.put("documentTypeDesc", documentTypeInstance.description)
-            log.info("add doc 3")
 
             GridFSBucket bucket = GridFSBuckets.create(mongoDatabase)
 
@@ -317,7 +314,7 @@ public class ArchiveServiceBean implements ArchiveService {
         if (metaData.containsKey("sortdate")) {
             Object tmpdate = metaData.get("sortdate");
             if (tmpdate instanceof String) {
-                log.info("Sortdate is a string");
+                log.debug("Sortdate is a string");
                 try {
                     sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"));
                 } catch (DateTimeParseException e) {
