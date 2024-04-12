@@ -166,17 +166,18 @@ public class ArchiveServiceBean implements ArchiveService {
 
             MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-            // DocumentType documentTypeInstance = archiveCacheService.getReloadedDocumentType(tenant, mongoDatabase.getName(), documentType)
             DocumentType documentTypeInstance = dataManager.reload(documentType, "documentType-view")
+            Database database = databaseService.getDatabase(tenant, mongoDatabase.name)
 
-            if (documentTypeInstance) {
-                log.info(documentTypeInstance.toString())
+            if (database) {
+                log.info(database.toString())
+
             } else {
-                log.error("Documenttype is null !!! - so expect an error to occur")
+                log.error("Database is null !!! - so expect an error to occur")
             }
 
             try {
-                def domain = mongoDatabase.getName()
+                def domain = database.name
                 log.info("Domain: ${domain}")
                 def nextNumber = uniqueNumbersAPI.getNextNumber(domain)
                 log.info("Next number: ${nextNumber?.toString()}")
@@ -197,7 +198,7 @@ public class ArchiveServiceBean implements ArchiveService {
             // If we have configured that this document in this database should be stored in S3, then do it
             // Otherwise store it in MongoDB
             // When doing document migration the fileLength will be null, so we need to temporary store the file in MongoDB
-            if (documentTypeInstance.database.isS3enabled != null && documentTypeInstance.database.isS3enabled && fileLength != null) {
+            if (database.isS3enabled != null && database.isS3enabled && fileLength != null) {
 
                 log.info("Uploading to S3")
                 // We then need to store an empty file in MongoDb and then upload the correct file to S3
@@ -276,7 +277,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     Map<String, Object> processVariables = new HashMap<>()
                     processVariables.put("tenant", tenant)
-                    processVariables.put("database", documentTypeInstance.database.name)
+                    processVariables.put("database", database.name)
                     processVariables.put("documentid", fileId.toString())
                     metaData.each {field ->
                         processVariables.put(field.key, field.value)
