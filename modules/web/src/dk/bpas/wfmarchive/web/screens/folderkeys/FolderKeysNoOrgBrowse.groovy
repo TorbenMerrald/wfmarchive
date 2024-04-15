@@ -7,16 +7,16 @@ import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.core.global.ValueLoadContext
 import com.haulmont.cuba.gui.Screens
-import com.haulmont.cuba.gui.components.Action
-import com.haulmont.cuba.gui.components.DataGrid
-import com.haulmont.cuba.gui.components.TextField
-import com.haulmont.cuba.gui.components.TextInputField
+import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.components.actions.BaseAction
+import com.haulmont.cuba.gui.model.CollectionLoader
 import com.haulmont.cuba.gui.model.DataComponents
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
 import com.haulmont.cuba.gui.screen.*
+import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.entity.Organization
 import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.service.FolderKeysService
 import dk.bpas.wfmarchive.web.screens.documents.Documents
@@ -27,9 +27,7 @@ import javax.inject.Named
 
 @UiController("wfmarchive_FolderKeysNoOrg.browse")
 @UiDescriptor("folder-keys-user-noorg-browse.xml")
-@LookupComponent("folderKeysTable")
 class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
-
 
     @Inject
     Screens screens
@@ -65,18 +63,35 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
     @Inject
     TextField<String> descriptionField
     @Inject
+    LookupField currentOrgValue
+    @Inject
     TextField<String> currentKeyValue
     @Inject
     TextField<String> currentDescriptionValue
     @Inject
     Messages messages
+    @Inject
+    WfmArchiveConfig wfmArchiveConfig
+    @Inject
+    CollectionLoader<Organization> orgaCollectionDl
+
 
     @Subscribe
     void onInit(InitEvent event) {
 
         folderKeysCollectionDc.addProperty("key", String.class)
         folderKeysCollectionDc.addProperty("description", String.class)
+
+        if (wfmArchiveConfig.isDisplayOrganization()) {
+            folderKeysCollectionDc.addProperty("organization", String.class)
+        }
+
         folderKeysCollectionDc.setItems(new ArrayList<>())
+
+        if (wfmArchiveConfig.isDisplayOrganization()) {
+            folderKeysTable.addColumn("organization", folderKeysCollectionDc.getEntityMetaClass().getPropertyPath("organization"))
+            folderKeysTable.getColumn("organization").setCaption(messages.getMessage(getClass(), "column.organization.caption"))
+        }
 
         folderKeysTable.addColumn("key", folderKeysCollectionDc.getEntityMetaClass().getPropertyPath("key"))
         folderKeysTable.getColumn("key").setCaption(messages.getMessage(getClass(), "column.key.caption"))
@@ -89,6 +104,10 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
 
     @Subscribe
     void onBeforeShow(BeforeShowEvent event) {
+
+
+        orgaCollectionDl.setParameter("database", databaseService.getCurrentDatabase())
+        orgaCollectionDl.load()
 
         folderKeysTable.setItemClickAction(folderKeysTableSelectKey)
 
@@ -103,6 +122,14 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         this.window.setCaption(selectedFoldertype.name)
 
     }
+
+    @Subscribe("orgField")
+    void onOrgFieldValueChange(HasValue.ValueChangeEvent<Organization> event) {
+        currentOrgValue.setValue(event.getValue())
+        folderKeysCollectionDl.setFirstResult(0)
+        folderKeysCollectionDl.load()
+    }
+
 
     @Subscribe("keyField")
     void onKeyFieldTextChange(TextInputField.TextChangeEvent event) {

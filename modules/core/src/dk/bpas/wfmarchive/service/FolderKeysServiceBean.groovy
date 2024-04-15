@@ -4,9 +4,11 @@ import com.haulmont.cuba.core.EntityManager
 import com.haulmont.cuba.core.Persistence
 import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.entity.KeyValueEntity
+import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Metadata
 import com.haulmont.cuba.security.app.Authentication
 import dk.bpas.wfmarchive.entity.Foldertype
+import dk.bpas.wfmarchive.entity.Organization
 import groovy.sql.Sql
 import groovy.util.logging.Slf4j
 import org.springframework.cache.annotation.Cacheable
@@ -26,6 +28,8 @@ public class FolderKeysServiceBean implements FolderKeysService {
 
     @Inject
     private Metadata metadata;
+    @Inject
+    DataManager dataManager
 
     @Override
     @Cacheable(value = "getFolderKeys")
@@ -56,15 +60,15 @@ public class FolderKeysServiceBean implements FolderKeysService {
 
             if (!keyField?.isEmpty() && descField?.isEmpty()) {
 
-                selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.KEY_ LIKE '%${keyField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY"
+                selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.KEY_ LIKE '%${keyField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY"
 
             } else if (keyField?.isEmpty() && !descField?.isEmpty()) {
 
-                selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}'  AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.DESCRIPTION LIKE '%${descField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
+                selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}'  AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' AND K.DESCRIPTION LIKE '%${descField}%' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
 
             } else {
 
-                selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
+                selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID FROM WFMARCHIVE_FOLDER_KEYS K WHERE K.TENANT_ID = '${tenantId}' AND K.FOLDERTYPE_ID = '${foldertype.getId().toString()}' ORDER BY K.TENANT_ID, K.FOLDERTYPE_ID, K.KEY_ OFFSET ${offset} ROWS FETCH NEXT ${pageSize} ROWS ONLY";
 
             }
 
@@ -83,6 +87,13 @@ public class FolderKeysServiceBean implements FolderKeysService {
                     keyValueEntity.setValue("description", row.DESCRIPTION)
                 }
 
+                if (row.getString("ORGANIZATION_ID")) {
+                    if (row.ORGANIZATION_ID) {
+                        def orga = getOrganizationName(tenantId, foldertype.database.name, UUID.fromString(row.ORGANIZATION_ID))
+                        keyValueEntity.setValue("organization", orga.name);
+                    }
+                }
+
                 keyValueEntityList.add(keyValueEntity);
             }
 
@@ -96,6 +107,22 @@ public class FolderKeysServiceBean implements FolderKeysService {
         }
 
     }
+
+    @Override
+    @Cacheable(cacheNames = "organization")
+    public Organization getOrganizationName(String tenant, String database, UUID id) {
+
+        Organization organization = dataManager.load(Organization.class)
+                .query('select e from wfmarchive_Organization e where e.id = :id and e.tenantId = :tenant and e.database.name = :database')
+                .parameter("tenant", tenant)
+                .parameter("database", database)
+                .parameter("id", id)
+                .view("organization-view")
+                .one()
+
+        return organization
+    }
+
 
     @Override
     public Long getFolderKeysCount(String tenantId, Foldertype foldertype, String keyField, String descField) {

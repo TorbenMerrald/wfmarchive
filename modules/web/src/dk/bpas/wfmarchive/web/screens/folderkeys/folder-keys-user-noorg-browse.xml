@@ -9,6 +9,15 @@
             <loader id="folderKeysCollectionDl" maxResults="25"/>
             <properties/>
         </keyValueCollection>
+        <collection id="orgaCollectionDc"
+                    class="dk.bpas.wfmarchive.entity.Organization"
+                    view="organization-view">
+            <loader id="orgaCollectionDl" cacheable="true">
+                <query>
+                    <![CDATA[select e from wfmarchive_Organization e where e.database=:database order by e.name]]>
+                </query>
+            </loader>
+        </collection>
     </data>
     <dialogMode height="600"
                 width="800"/>
@@ -16,6 +25,9 @@
             spacing="true">
         <groupBox id="FilterBox" spacing="true" caption="Filter">
             <hbox spacing="true">
+                <lookupField id="orgField" optionsContainer="orgaCollectionDc" caption="msg://orgField.caption"
+                             visible="false"/>
+                <lookupField id="currentOrgValue" visible="false"/>
                 <textField id="keyField" caption="msg://keyField.caption"/>
                 <textField id="currentKeyValue" visible="false"/>
                 <textField id="descriptionField" caption="msg://descriptionField.caption"/>

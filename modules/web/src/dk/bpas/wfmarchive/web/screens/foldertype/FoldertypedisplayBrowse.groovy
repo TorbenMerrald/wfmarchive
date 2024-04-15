@@ -14,7 +14,6 @@ import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.Foldertype
 import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.web.screens.folderkeys.FolderKeysNoOrgBrowse
-import dk.bpas.wfmarchive.web.screens.folderkeys.FolderKeysUserBrowse
 import org.slf4j.Logger
 
 import javax.inject.Inject
@@ -65,16 +64,11 @@ class FoldertypedisplayBrowse extends StandardLookup<Foldertype> {
     @Subscribe("foldertypeTable.keysAction")
     void onFoldertypeTableKeysAction(Action.ActionPerformedEvent event) {
 
-        if (wfmArchiveConfig.displayOrganization) {
-            FolderKeysUserBrowse folderKeysUserBrowse = screens.create(FolderKeysUserBrowse.class)
-            folderKeysUserBrowse.selectedFoldertype = foldertypeTable.getSingleSelected()
-            screens.show(folderKeysUserBrowse)
-        } else {
-            FolderKeysNoOrgBrowse folderKeysNoOrgUserBrowse = screens.create(FolderKeysNoOrgBrowse.class)
-            folderKeysNoOrgUserBrowse.selectedFoldertype = foldertypeTable.getSingleSelected()
-            folderKeysNoOrgUserBrowse.tenantId = tenantProvider.getCurrentUserTenantId()
-            screens.show(folderKeysNoOrgUserBrowse)
-        }
+        FolderKeysNoOrgBrowse folderKeysNoOrgUserBrowse = screens.create(FolderKeysNoOrgBrowse.class)
+        folderKeysNoOrgUserBrowse.selectedFoldertype = foldertypeTable.getSingleSelected()
+        folderKeysNoOrgUserBrowse.tenantId = tenantProvider.getCurrentUserTenantId()
+        screens.show(folderKeysNoOrgUserBrowse)
+
 
     }
 
