@@ -41,7 +41,7 @@ import static com.mongodb.client.model.Filters.*
 @Service(ArchiveAgentService.NAME)
 public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
-    public static final String DB2DELETETABLE = "WFMDOCPA"
+    public static final String DB2DELETETABLE = "WFMDELPA"
 
     @Inject
     DataManager dataManager
