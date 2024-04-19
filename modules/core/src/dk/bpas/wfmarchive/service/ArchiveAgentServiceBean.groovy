@@ -599,11 +599,13 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     }
 
                     if (++count % 1000 == 0) { // Execute batch every 1000 inserts
+                        log.info("Batch insert of 1000 documents")
                         stmt.executeBatch() // Execute batch
                         conn.commit() // Commit transaction
                     }
 
                 } finally {
+                    log.info("Batch insert of the final documents")
                     stmt.executeBatch() // Execute any remaining inserts in the batch
                     conn.commit() // Commit transaction
                     conn.setAutoCommit(true) // Turn auto-commit back on
