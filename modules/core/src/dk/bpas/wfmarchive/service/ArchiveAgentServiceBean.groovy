@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service
 
 import javax.inject.Inject
 import java.sql.Connection
+import java.sql.PreparedStatement
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -580,10 +581,16 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 log.info("Extract documents before ${deleteBefore}")
                 MongoCursor cursor = fetchMongoDocumentsBeforeCutOffDate(documentType, mongoDatabase, deleteBefore)
 
+                String insertQuery = 'INSERT INTO ' + thisDatabase.getIseriesLibrary().trim() + '.' + DB2DELETETABLE + ' (TENID,ARCHIVE,DOCTYP,DOCID,JSON,SORDAT,STATUS) VALUES(?,?,?,?,?,?,?)'
+
+                conn.setAutoCommit(false) // Turn off auto-commit for batch execution
+
+                PreparedStatement stmt = conn.prepareStatement(insertQuery.toString())
+
                 try {
 
                     cursor.each() {Document doc ->
-                        copyMongoDocumentToDB2Table(sql, doc, tenantId, thisDatabase, documentType)
+                        copyMongoDocumentToDB2Table(stmt, doc, tenantId, thisDatabase, documentType)
                         count = count + 1
                     }
 
@@ -591,7 +598,15 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                         createDeletionLog(em, tenantId, thisDatabase, documentType, DeletionMethodEnum.DB2TABLE, deleteBefore, count)
                     }
 
+                    if (++count % 1000 == 0) { // Execute batch every 1000 inserts
+                        stmt.executeBatch() // Execute batch
+                        conn.commit() // Commit transaction
+                    }
+
                 } finally {
+                    stmt.executeBatch() // Execute any remaining inserts in the batch
+                    conn.commit() // Commit transaction
+                    conn.setAutoCommit(true) // Turn auto-commit back on
                     cursor.close()
                 }
 
@@ -747,7 +762,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     /**
      * Copies given MongoDB document to a DB2 table.
      *
-     * @param sql The SQL object to execute the insert operation.
+     * @param statement The SQL object to execute the insert operation.
      * @param doc The Document object to be copied.
      * @param tenant The Tenant object contains information related to the tenant.
      * @param database The Database object contains information related to the database.
@@ -764,7 +779,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
      *
      * Note: The database name is retrieved from the given Tenant object and is added to each document being copied.
      */
-    private def copyMongoDocumentToDB2Table(Sql sql, Document doc, String tenantId, Database database, DocumentType documentType) {
+    private static def copyMongoDocumentToDB2Table(PreparedStatement statement, Document doc, String tenantId, Database database, DocumentType documentType) {
 
         LocalDate sortdate
         Instant instant
@@ -781,15 +796,15 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             sortdate = zonedDateTime.toLocalDate()
         }
 
-        def params = [tenantId    : tenantId.take(20),
-                      database    : database.name.take(20),
-                      documentType: documentType.name.take(50),
-                      documentId  : doc.getObjectId("_id").toString().take(24),
-                      metaData    : metaData.toJson().take(1000),
-                      sortDate    : formatter.format(sortdate).take(8),
-                      deletionType: DeletionTypeEnum.UNPROCESSED.getId().toInteger()]
+        statement.setString(1, tenantId.take(20))
+        statement.setString(2, database.name.take(20))
+        statement.setString(3, documentType.name.take(50))
+        statement.setString(4, doc.getObjectId("_id").toString().take(24))
+        statement.setString(5, metaData.toJson().take(1000))
+        statement.setString(6, formatter.format(sortdate).take(8))
+        statement.setInt(7, DeletionTypeEnum.UNPROCESSED.getId().toInteger())
 
-        sql.executeInsert('INSERT INTO ' + database.getIseriesLibrary().trim() + '.' + DB2DELETETABLE + ' (TENID,ARCHIVE,DOCTYP,DOCID,JSON,SORDAT,STATUS) VALUES(?,?,?,?,?,?,?)', params.values().toArray())
+        statement.addBatch()
 
     }
 
