@@ -33,8 +33,19 @@ public class DeletionLog extends StandardTenantEntity {
     @Column(name = "DELETE_BEFORE")
     private LocalDate deleteBefore;
 
+    @Column(name = "ACTION_")
+    private String action;
+
     @Column(name = "COUNT_")
     private Integer count;
+
+    public String getAction() {
+        return action;
+    }
+
+    public void setAction(String action) {
+        this.action = action;
+    }
 
     public DeletionMethodEnum getDeletionMethod() {
         return deletionMethod == null ? null : DeletionMethodEnum.fromId(deletionMethod);

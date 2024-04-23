@@ -1,4 +1,4 @@
-package dk.bpas.wfmarchive.web.screens
+package dk.bpas.wfmarchive.web.screens.copydatabase
 
 import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.global.Messages
@@ -6,12 +6,10 @@ import com.haulmont.cuba.gui.Dialogs
 import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.Screens
 import com.haulmont.cuba.gui.components.Button
-import com.haulmont.cuba.gui.components.Frame
 import com.haulmont.cuba.gui.components.HasValue
 import com.haulmont.cuba.gui.components.Label
 import com.haulmont.cuba.gui.components.LookupField
 import com.haulmont.cuba.gui.components.TextField
-import com.haulmont.cuba.gui.model.CollectionContainer
 import com.haulmont.cuba.gui.model.CollectionLoader
 import com.haulmont.cuba.gui.screen.Screen
 import com.haulmont.cuba.gui.screen.ScreenValidation
@@ -22,8 +20,6 @@ import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.service.CopyDatabaseService
 
 import javax.inject.Inject
-import java.awt.TrayIcon
-
 
 @UiController("wfmarchive_CopydatabaseScreen")
 @UiDescriptor("copydatabase-screen.xml")

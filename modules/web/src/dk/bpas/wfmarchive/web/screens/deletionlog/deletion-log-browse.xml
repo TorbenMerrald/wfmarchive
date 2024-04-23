@@ -13,7 +13,7 @@
             </view>
             <loader id="deletionLogCollectionDl">
                 <query>
-                    <![CDATA[select e from wfmarchive_DeletionLog e where e.database=:database order by e.documentType asc, e.createTs desc]]>
+                    <![CDATA[select e from wfmarchive_DeletionLog e where e.database=:database order by e.createTs desc, e.documentType asc]]>
                 </query>
             </loader>
         </collection>
@@ -27,11 +27,14 @@
                 dataLoader="deletionLogCollectionDl">
             <properties include=".*"/>
         </filter>
+        <htmlBox id="helpText"/>
         <groupTable id="deletionLogTable"
                     width="100%"
                     dataContainer="deletionLogCollectionDc">
             <actions>
                 <action id="refresh" type="refresh"/>
+                <action id="docttodb2" caption="msg://docttodb2.caption"/>
+                <action id="markfordeletion" caption="msg://markfordeletion"/>
             </actions>
             <columns>
                 <column id="tenantId"/>
@@ -41,11 +44,16 @@
                 <column id="deleteBefore"/>
                 <column id="count"/>
                 <column id="deletionMethod"/>
+                <column id="action"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"
                           alwaysVisible="true">
                 <button id="refreshBtn" action="deletionLogTable.refresh"/>
+                <button id="deletionLogTableDocttodb2Btn" action="deletionLogTable.docttodb2"
+                        icon="font-icon:EXTERNAL_LINK"/>
+                <button id="deletionLogTableMarkfordeletionBtn" action="deletionLogTable.markfordeletion"
+                        icon="font-icon:REMOVE"/>
             </buttonsPanel>
         </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">

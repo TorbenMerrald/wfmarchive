@@ -2,7 +2,7 @@
 <window xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
         xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         caption="msg://copydatabaseScreen.caption"
-        messagesPack="dk.bpas.wfmarchive.web.screens">
+        messagesPack="dk.bpas.wfmarchive.web.screens.copydatabase">
     <data>
         <collection id="tenantDc" class="com.haulmont.addon.sdbmt.entity.Tenant">
             <view extends="_local"/>

@@ -440,7 +440,8 @@ create table WFMARCHIVE_DELETION_LOG (
     DELETION_METHOD varchar(50),
     DOCUMENT_TYPE_ID uniqueidentifier not null,
     MONTH_ integer,
-    DELETE_BEFORE datetime2,
+    DELETE_BEFORE datetime,
+    ACTION_ varchar(255),
     COUNT_ integer,
     --
     primary key nonclustered (ID)

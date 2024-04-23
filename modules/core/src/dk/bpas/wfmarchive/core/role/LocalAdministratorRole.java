@@ -13,12 +13,14 @@ import dk.bpas.wfmarchive.entity.*;
 public class LocalAdministratorRole extends AnnotatedRoleDefinition {
     public final static String NAME = "LocalAdministrator";
 
-    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "administration", "sec$User.browse", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_FieldinfoScreen", "wfmarchive_DatabaseAccessRole.browse", "wfmarchive_Archive", "wfmarchive_Docs", "sec$Role.edit", "saveFilter", "wfmarchive_DocumentsForDeletion.browse", "wfmarchive_DeletionLog.browse", "wfmarchive_CommentsScreen", "bproc_JobData.browse"})
+    @ScreenAccess(screenIds = {"application-wfmarchive", "wfmarchive_Foldertypedisplay.browse", "administration", "sec$User.browse", "sec$Role.lookup", "sec$User.changePassword", "sec$User.copySettings", "sec$User.edit", "sec$User.lookup", "sec$User.newPasswords", "sec$User.resetPasswords", "help", "settings", "aboutWindow", "wfmarchive_Documents", "wfmarchive_FolderKeysNoOrg.browse", "wfmarchive_FolderKeysUser.browse", "wfmarchive_FieldinfoScreen", "wfmarchive_DatabaseAccessRole.browse", "wfmarchive_Archive", "wfmarchive_Docs", "sec$Role.edit", "saveFilter", "wfmarchive_DocumentsForDeletion.browse", "wfmarchive_DeletionLog.browse", "wfmarchive_CommentsScreen", "bproc_JobData.browse", "wfmarchive_DeletionLog.edit", "wfmarchive_DocumentsForDeletion.edit", "wfmarchive_Docstodb2", "wfmarchive_Markmongofromdb2"})
     @Override
     public ScreenPermissionsContainer screenPermissions() {
         return super.screenPermissions();
     }
 
+    @EntityAccess(entityClass = DocumentsForDeletion.class, operations = EntityOp.READ)
+    @EntityAccess(entityClass = DeletionLog.class, operations = EntityOp.READ)
     @EntityAccess(entityClass = FileDescriptor.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = SendingAttachment.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = Organization.class, operations = EntityOp.READ)
@@ -43,6 +45,8 @@ public class LocalAdministratorRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = DocumentsForDeletion.class, view = "*")
+    @EntityAttributeAccess(entityClass = DeletionLog.class, view = "*")
     @EntityAttributeAccess(entityClass = FileDescriptor.class, modify = "*")
     @EntityAttributeAccess(entityClass = SendingAttachment.class, modify = "*")
     @EntityAttributeAccess(entityClass = Organization.class, view = "*")

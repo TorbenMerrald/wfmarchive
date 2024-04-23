@@ -29,6 +29,7 @@
                 <dateField id="deleteBeforeField" property="deleteBefore"/>
                 <textField id="countField" property="count"/>
                 <lookupField id="deletionMethodField" property="deletionMethod"/>
+                <textField id="actionField" property="action"/>
             </column>
         </form>
         <hbox id="editActions" spacing="true">

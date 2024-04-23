@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns:c="http://schemas.haulmont.com/cuba/screen/jpql_condition.xsd"
+        xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://markfordeletion"
+        messagesPack="dk.bpas.wfmarchive.web.screens.deletionlog">
+    <data>
+
+    </data>
+
+    <dialogMode forceDialog="true"/>
+    <layout>
+        <groupBox spacing="true" outerMargin="true" responsive="true">
+            <htmlBox id="helpText"/>
+        </groupBox>
+        <buttonsPanel margin="true">
+            <button id="markdocuments" caption="msg://markdocuments.caption" stylename="primary"/>
+            <button id="cancel" caption="msg://cancel.caption"/>
+        </buttonsPanel>
+    </layout>
+</window>

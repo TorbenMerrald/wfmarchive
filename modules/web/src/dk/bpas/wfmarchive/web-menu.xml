@@ -6,6 +6,7 @@
         <item screen="wfmarchive_Foldertypedisplay.browse" icon="font-icon:FOLDER_OPEN_O"/>
         <item screen="wfmarchive_FileuploadScreen" caption="mainMsg://menu_config.wfmarchive_FileuploadScreen"
               openType="NEW_TAB" icon="font-icon:UPLOAD"/>
+        <item screen="wfmarchive_Markmongofromdb2" caption="mainMsg://menu_config.wfmarchive_Markmongofromdb2"/>
     </menu>
     <menu id="configuration" insertBefore="administration">
         <item screen="wfmarchive_Database.browse" caption="mainMsg://menu_config.wfmarchive_Database.browse"
@@ -26,11 +27,11 @@
         <item screen="wfmarchive_Workflows.browse" caption="mainMsg://menu_config.wfmarchive_Workflows.browse"
               icon="REFRESH_ACTION"/>
     </menu>
-    <item screen="wfmarchive_DocumentsForDeletion.browse"
-          caption="mainMsg://menu_config.wfmarchive_DocumentsForDeletion.browse" insertAfter="performanceStatistics"/>
+    <separator insertAfter="performanceStatistics"/>
+    <item screen="bproc_JobData.browse" caption="mainMsg://menu_config.bproc_JobData.browse"
+          insertAfter="performanceStatistics"/>
     <item screen="wfmarchive_DeletionLog.browse" caption="mainMsg://menu_config.wfmarchive_DeletionLog.browse"
           insertAfter="performanceStatistics"/>
-    <item screen="bproc_JobData.browse" insertAfter="performanceStatistics"
-          caption="mainMsg://menu_config.bproc_JobData.browse"/>
-    <separator insertAfter="performanceStatistics"/>
+    <item screen="wfmarchive_DocumentsForDeletion.browse"
+          caption="mainMsg://menu_config.wfmarchive_DocumentsForDeletion.browse" insertAfter="performanceStatistics"/>
 </menu-config>

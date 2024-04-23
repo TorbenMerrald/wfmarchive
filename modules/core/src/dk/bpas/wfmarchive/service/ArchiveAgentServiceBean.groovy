@@ -409,7 +409,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                             }
 
                             if (count > 0) {
-                                createDeletionLog(em, tenant.tenantId, database, documentType, DeletionMethodEnum.INTERNALTABLE, deleteBefore, count)
+                                createDeletionLog(em, tenant.tenantId, database, "Extract to Internal", documentType, DeletionMethodEnum.INTERNALTABLE, deleteBefore, count)
                             }
 
                         } finally {
@@ -501,7 +501,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                                 // Fetch the document type
                                 DocumentType docType = fetchDocumentType(tenant.tenantId, database, currentType)
-                                createDeletionLog(em, doc.tenantId, doc.database, docType, DeletionMethodEnum.INTERNALTABLE, null, typeCount)
+                                createDeletionLog(em, doc.tenantId, doc.database, "Mark docs in Mongo", docType, DeletionMethodEnum.INTERNALTABLE, null, typeCount)
                             }
 
                             currentType = doc.documentType
@@ -595,7 +595,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     }
 
                     if (count > 0) {
-                        createDeletionLog(em, tenantId, thisDatabase, documentType, DeletionMethodEnum.DB2TABLE, deleteBefore, count)
+                        createDeletionLog(em, tenantId, thisDatabase, "Mark docs in MongoDb", documentType, DeletionMethodEnum.DB2TABLE, deleteBefore, count)
                     }
 
                     if (++count % 1000 == 0) { // Execute batch every 1000 inserts
@@ -615,6 +615,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             }
 
             tx.commit()
+            message = "Finished extracting ${count.toString()} documents for inspection in the database ${databaseName}"
             log.info("Finished extracting ${count.toString()} documents for inspection in the database ${databaseName}")
 
         } catch (Exception e) {
@@ -664,7 +665,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     if (currentType != '') {
                         // Fetch the document type
                         DocumentType docType = fetchDocumentType(tenantId, thisDatabase, currentType)
-                        createDeletionLog(em, tenantId, thisDatabase, docType, DeletionMethodEnum.DB2TABLE, null, typeCount)
+                        createDeletionLog(em, tenantId, thisDatabase, "Mark docs in MongoDb", docType, DeletionMethodEnum.DB2TABLE, null, typeCount)
                         tx.commit()
                     }
                     currentType = doctyp
@@ -687,7 +688,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             if (tx != null) tx.end()
         }
 
-        return "Documents deleted using DB2 table: ${countAll.toString()}"
+        return "Documents marks for deletion using DB2 table: ${countAll.toString()}"
     }
 
     /**
@@ -703,7 +704,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
      *
      * @see DeletionLog* @see Tenant* @see Database* @see DocumentType
      */
-    private def createDeletionLog(EntityManager em, String tenantId, Database database, DocumentType documentType, DeletionMethodEnum deletionMethod, LocalDate deleteBefore, Long markedDocuments) {
+    private def createDeletionLog(EntityManager em, String tenantId, Database database, String action, DocumentType documentType, DeletionMethodEnum deletionMethod, LocalDate deleteBefore, Long markedDocuments) {
         DeletionLog deletionLog = metadata.create(DeletionLog.class)
         deletionLog.tenantId = tenantId
         deletionLog.database = database
