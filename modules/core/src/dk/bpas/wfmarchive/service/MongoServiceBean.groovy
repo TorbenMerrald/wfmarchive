@@ -208,8 +208,7 @@ public class MongoServiceBean implements MongoService {
             if (s3_enabled == "1") {
                 // Get the input stream from S3 and write it to the file output stream.
                 amazonS3Service.openStream(metadata.getString("S3_bucket"), metadata.getString("S3_key")).withCloseable {is ->
-                    new FileOutputStream(tempFile).withCloseable {fos ->
-                        IOUtils.copy(is, fos)
+                    new FileOutputStream(tempFile).withCloseable {fos -> IOUtils.copy(is, fos)
                     }
                 }
             } else {
@@ -227,8 +226,7 @@ public class MongoServiceBean implements MongoService {
                         gridFSBucket = GridFSBuckets.create(mongoDatabase)
 
                         // Download the file from the online archive.
-                        new FileOutputStream(tempFile).withCloseable {fos2 ->
-                            gridFSBucket.downloadToStream(new ObjectId(id), fos2)
+                        new FileOutputStream(tempFile).withCloseable {fos2 -> gridFSBucket.downloadToStream(new ObjectId(id), fos2)
                         }
 
                         log.info("File retrieved from online archive: database: ${database} - id: ${id}")
@@ -299,16 +297,12 @@ public class MongoServiceBean implements MongoService {
     def createMapsIndex(MongoDatabase mongoDatabase, String database) {
         log.info("Creating maps index for: $database")
         try {
-            mongoDatabase.getCollection("fs.files").createIndex(
-                    Indexes.compoundIndex(
-                            Indexes.ascending("maps.name"),
-                            Indexes.ascending("maps.org"),
-                            Indexes.ascending("maps.key"),
-                            Indexes.descending("metadata.sortdate"),
-                            Indexes.descending("uploadDate")
-                    ),
-                    new IndexOptions().name("maps").background(true)
-            )
+            mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("maps.name"),
+                    Indexes.ascending("maps.org"),
+                    Indexes.ascending("maps.key"),
+                    Indexes.descending("metadata.sortdate"),
+                    Indexes.descending("uploadDate")),
+                    new IndexOptions().name("maps").background(true))
         } catch (MongoCommandException ex) {
             log.warn("Index already exists for: $database - ${ex.message}")
         }
@@ -317,10 +311,8 @@ public class MongoServiceBean implements MongoService {
     def createSortDateIndex(MongoDatabase mongoDatabase, String database) {
         log.info("Creating sortdate fs.chunks index for: $database")
         try {
-            mongoDatabase.getCollection("fs.chunks").createIndex(
-                    Indexes.ascending("sortdate"),
-                    new IndexOptions().name("sortdate").background(true)
-            )
+            mongoDatabase.getCollection("fs.chunks").createIndex(Indexes.ascending("sortdate"),
+                    new IndexOptions().name("sortdate").background(true))
         } catch (MongoCommandException ex) {
             log.warn("Index already exists for: $database - ${ex.message}")
         }
@@ -329,10 +321,8 @@ public class MongoServiceBean implements MongoService {
     def createS3Index(MongoDatabase mongoDatabase, String database) {
         log.info("Creating s3 index for: $database")
         try {
-            mongoDatabase.getCollection("fs.files").createIndex(
-                    Indexes.ascending("metadata.S3_key"),
-                    new IndexOptions().name("s3key").background(true)
-            )
+            mongoDatabase.getCollection("fs.files").createIndex(Indexes.ascending("metadata.S3_key"),
+                    new IndexOptions().name("s3key").background(true))
         } catch (MongoCommandException ex) {
             log.warn("Index already exists for: $database - ${ex.message}")
         }
@@ -341,13 +331,9 @@ public class MongoServiceBean implements MongoService {
     def createDocumentTypeIndex(MongoDatabase mongoDatabase, String database) {
         log.info("Creating documenttype index for: $database")
         try {
-            mongoDatabase.getCollection("fs.files").createIndex(
-                    Indexes.compoundIndex(
-                            Indexes.ascending("metadata.documenttype"),
-                            Indexes.ascending("metadata.sortdate")
-                    ),
-                    new IndexOptions().name("documenttype").background(true)
-            )
+            mongoDatabase.getCollection("fs.files").createIndex(Indexes.compoundIndex(Indexes.ascending("metadata.documenttype"),
+                    Indexes.ascending("metadata.sortdate")),
+                    new IndexOptions().name("documenttype").background(true))
         } catch (MongoCommandException ex) {
             log.warn("Index already exists for: $database - ${ex.message}")
         }
@@ -356,10 +342,8 @@ public class MongoServiceBean implements MongoService {
     def createDeletedIndex(MongoDatabase mongoDatabase, String database) {
         log.info("Creating deleted index for: $database")
         try {
-            mongoDatabase.getCollection("fs.files").createIndex(
-                    Indexes.ascending(DELETEDFIELD),
-                    new IndexOptions().name("deleted").partialFilterExpression(new Document(DELETEDFIELD, new Document('$exists', true))).background(true)
-            )
+            mongoDatabase.getCollection("fs.files").createIndex(Indexes.ascending(DELETEDFIELD),
+                    new IndexOptions().name("deleted").partialFilterExpression(new Document(DELETEDFIELD, new Document('$exists', true))).background(true))
         } catch (MongoCommandException ex) {
             log.warn("Index already exists for: $database - ${ex.message}")
         }
@@ -368,10 +352,8 @@ public class MongoServiceBean implements MongoService {
     def createMapsExistIndex(MongoDatabase mongoDatabase, String database) {
         log.info("Creating maps exist index for: $database")
         try {
-            mongoDatabase.getCollection("fs.files").createIndex(
-                    Indexes.ascending(FOLDERSFIELD),
-                    new IndexOptions().name("mapsexist").partialFilterExpression(new Document(FOLDERSFIELD, new Document('$exists', true))).background(true)
-            )
+            mongoDatabase.getCollection("fs.files").createIndex(Indexes.ascending(FOLDERSFIELD),
+                    new IndexOptions().name("mapsexist").background(true))
         } catch (MongoCommandException ex) {
             log.warn("Index already exists for: $database - ${ex.message}")
         }
@@ -395,8 +377,7 @@ public class MongoServiceBean implements MongoService {
 
             Query query = em.createQuery('select e from wfmarchive_Database e', Database.class)
 
-            query.getResultList().each {database ->
-                createIndex(database.name, deleteExisting)
+            query.getResultList().each {database -> createIndex(database.name, deleteExisting)
             }
 
             return "Index creation ok"
@@ -750,8 +731,7 @@ public class MongoServiceBean implements MongoService {
 
         def FromDatabase = FromDatabaseList.tokenize(',[]')
 
-        FromDatabase.each {String fromDataBase ->
-            copyDocuments(fromDataBase, ToDatabase, nDocuments)
+        FromDatabase.each {String fromDataBase -> copyDocuments(fromDataBase, ToDatabase, nDocuments)
         }
 
     }
