@@ -917,7 +917,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             Database thisDatabase = databaseService.getDatabase(tenant, database)
             // Find the last document among valid documentTypes with this id
-            Document doc = (Document) fsFilesCollection.find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode), Filters.in('metadata.documentType', thisDatabase.getIseriesDocumentWorkflowValidtypes().split("|")))).sort(new BasicDBObject("dateCreated", 1)).first()
+            Document doc = (Document) fsFilesCollection.find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode), Filters.in('metadata.documentType', thisDatabase.getIseriesDocumentWorkflowValidtypes().tokenize("|")))).sort(new BasicDBObject("dateCreated", 1)).first()
 
             if (doc) {
 
@@ -927,7 +927,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             } else {
 
-                throw new RuntimeException("No document was found")
+                throw new RuntimeException("No document was found, so a postprocess was not started")
             }
 
         } catch (RuntimeException ex) {
