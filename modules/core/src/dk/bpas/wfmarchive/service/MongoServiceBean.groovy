@@ -370,7 +370,7 @@ public class MongoServiceBean implements MongoService {
         try {
             mongoDatabase.getCollection("fs.files").createIndex(
                     Indexes.ascending(FOLDERSFIELD),
-                    new IndexOptions().name("mapsexist").partialFilterExpression(new Document(FOLDERSFIELD, new Document('$exists', false))).background(true)
+                    new IndexOptions().name("mapsexist").partialFilterExpression(new Document(FOLDERSFIELD, new Document('$exists', true))).background(true)
             )
         } catch (MongoCommandException ex) {
             log.warn("Index already exists for: $database - ${ex.message}")
