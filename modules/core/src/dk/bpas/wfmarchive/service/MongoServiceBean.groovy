@@ -275,6 +275,7 @@ public class MongoServiceBean implements MongoService {
             deleteIndex(mongoDatabase, "fs.chunks", "sortdate", database)
             deleteIndex(mongoDatabase, "fs.files", "deleted", database)
             deleteIndex(mongoDatabase, "fs.files", "documenttype", database)
+            deleteIndex(mongoDatabase, "fs.files", "mapsexist", database)
         }
 
         // Create indexes
@@ -283,6 +284,7 @@ public class MongoServiceBean implements MongoService {
         createS3Index(mongoDatabase, database)
         createDeletedIndex(mongoDatabase, database)
         createDocumentTypeIndex(mongoDatabase, database)
+        createMapsExistIndex(mongoDatabase, database)
     }
 
     def deleteIndex(MongoDatabase mongoDatabase, String collectionName, String indexName, String database) {
@@ -357,6 +359,18 @@ public class MongoServiceBean implements MongoService {
             mongoDatabase.getCollection("fs.files").createIndex(
                     Indexes.ascending(DELETEDFIELD),
                     new IndexOptions().name("deleted").partialFilterExpression(new Document(DELETEDFIELD, new Document('$exists', true))).background(true)
+            )
+        } catch (MongoCommandException ex) {
+            log.warn("Index already exists for: $database - ${ex.message}")
+        }
+    }
+
+    def createMapsExistIndex(MongoDatabase mongoDatabase, String database) {
+        log.info("Creating maps exist index for: $database")
+        try {
+            mongoDatabase.getCollection("fs.files").createIndex(
+                    Indexes.ascending(FOLDERSFIELD),
+                    new IndexOptions().name("mapsexist").partialFilterExpression(new Document(FOLDERSFIELD, new Document('$exists', false))).background(true)
             )
         } catch (MongoCommandException ex) {
             log.warn("Index already exists for: $database - ${ex.message}")
