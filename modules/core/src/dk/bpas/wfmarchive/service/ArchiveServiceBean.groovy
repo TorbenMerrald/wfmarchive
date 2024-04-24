@@ -1312,7 +1312,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
                     // Polling over every defined
                     Database databaseInstance = dataManager.load(Database.class)
-                            .query('select e from wfmarchive_Database e where e.tenantid = :tenant and e.name = :database')
+                            .query('select e from wfmarchive_Database e where e.tenantId = :tenant and e.name = :database')
                             .parameter("tenant", tenant)
                             .parameter("database", database)
                             .view("database-view")
