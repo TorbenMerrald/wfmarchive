@@ -917,7 +917,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             Database thisDatabase = databaseService.getDatabase(tenant, database)
             // Find the last document among valid documentTypes with this id
-            Document doc = (Document) fsFilesCollection.find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode), Filters.in('metadata.documentType', thisDatabase.iseriesDocumentWorkflowValidtypes().split("|")))).sort(new BasicDBObject("dateCreated", 1)).first()
+            Document doc = (Document) fsFilesCollection.find(combine(eq("metadata.archive", metadata_archive), eq("metadata.barcode", metadata_barcode), Filters.in('metadata.documentType', thisDatabase.getIseriesDocumentWorkflowValidtypes().split("|")))).sort(new BasicDBObject("dateCreated", 1)).first()
 
             if (doc) {
 
@@ -999,7 +999,7 @@ public class ArchiveServiceBean implements ArchiveService {
                         processVariables.put(field.key, field.value)
                     }
 
-                    log.info("Trying to start document on postprocess: ${documentTypeInstance.postprocessing} - tenant ${tenant}")
+                    log.info("Trying to start document on postprocess: ${documentType.postprocessing} - tenant ${tenant}")
                     processRuntimeService.startProcessInstanceByKeyAndTenantId(postprocess, fileId.toString(), processVariables, tenant)
 
                 } catch (RuntimeException ex) {
