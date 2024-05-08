@@ -2,10 +2,7 @@ package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.cuba.security.entity.User;
 
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
+import javax.persistence.*;
 import java.util.List;
 
 @Entity(name = "wfmarchive_ExtUser")
@@ -17,6 +14,17 @@ public class ExtUser extends User {
             inverseJoinColumns = @JoinColumn(name = "DATABASE_ID"))
     @ManyToMany
     private List<Database> databases;
+
+    @Column(name = "KEYCLOAK_ID")
+    private String keycloakId;
+
+    public String getKeycloakId() {
+        return keycloakId;
+    }
+
+    public void setKeycloakId(String keycloakId) {
+        this.keycloakId = keycloakId;
+    }
 
     public List<Database> getDatabases() {
         return databases;
