@@ -31,4 +31,8 @@ public interface WfmArchiveConfig extends Config {
     @DefaultBoolean(false)
     boolean isSetTenantToDefaultInFolderDisplay();
 
+    @Property("wfmarchive.isUseKeyCloakToLogin")
+    @DefaultBoolean(false)
+    boolean isUseKeyCloakToLogin();
+
 }
