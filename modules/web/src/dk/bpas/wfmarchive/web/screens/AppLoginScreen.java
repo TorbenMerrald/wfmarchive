@@ -36,6 +36,7 @@ import java.util.Locale;
 public class AppLoginScreen extends LoginScreen {
 
     public static final String KEYCLOAK_REMEMBER_ME_EXP_COOKIE = "keycloak.rememberMe.exp";
+    public static final String APPCODE = "ARC";
 
     private static final Logger log = LoggerFactory.getLogger(AppLoginScreen.class);
 
@@ -73,7 +74,7 @@ public class AppLoginScreen extends LoginScreen {
     public void onSubmit(Action.ActionPerformedEvent event) {
         login();
         if (connection.isAuthenticated()) {
-            //   close(WINDOW_CLOSE_ACTION);
+            close(WINDOW_CLOSE_ACTION);
         }
     }
 
@@ -144,7 +145,7 @@ public class AppLoginScreen extends LoginScreen {
                     KeycloakService.KeycloakAccessData userData = keycloakService.getAccessData(keycloakToken);
                     KeycloakService.KeycloakRefreshData refreshData = keycloakService.getRefreshData(keycloakToken);
 
-                    if (userData.getApplications().contains("ARC")) {
+                    if (userData.getApplications().contains(APPCODE)) {
 
                         log.info("The user: '{}' has access to the archive", userData.getSub());
 
@@ -163,8 +164,8 @@ public class AppLoginScreen extends LoginScreen {
                         log.warn("The user: '{}' does NOT have access to the archive", userData.getSub());
 
                         notifications.create()
-                                .withCaption("NO Access to the archive")
-                                .withDescription("Your combination of <b>userid</b> \n and password was not correct")
+                                .withCaption(messages.formatMessage(AppLoginScreen.class, "UserHasNoAccessToArchiveCaption"))
+                                .withDescription(messages.formatMessage(AppLoginScreen.class, "UserHasNoAccessToArchiveDescription", userData.getSub()))
                                 .withContentMode(ContentMode.HTML)
                                 .withHtmlSanitizer(true)
                                 .withType(Notifications.NotificationType.HUMANIZED)
@@ -174,10 +175,11 @@ public class AppLoginScreen extends LoginScreen {
 
                 } catch (Exception e) {
 
-                    log.error("Unable to login using Keycloak - {}", e.getMessage());
+                    String errorMsg = e.getMessage();
+                    log.error("Unable to login using Keycloak - {}", errorMsg);
                     notifications.create()
-                            .withCaption("Unable to login using Keycloak")
-                            .withDescription(e.getMessage())
+                            .withCaption(messages.formatMessage(AppLoginScreen.class, "UserWasUnableToLoginUsingKeycloak"))
+                            .withDescription(messages.formatMessage(AppLoginScreen.class, "UserWasUnableToLoginUsingKeycloakError") + e.getMessage())
                             .withContentMode(ContentMode.HTML)
                             .withHtmlSanitizer(true)
                             .withType(Notifications.NotificationType.HUMANIZED)

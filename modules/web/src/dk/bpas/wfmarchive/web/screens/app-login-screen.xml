@@ -72,7 +72,6 @@
                         </groupBox>
                         <groupBox id="keycloakLogin" collapsable="true" caption="msg://keycloak.caption" width="375px">
                             <button id="keycloakBtn"
-                                    action="submit"
                                     align="MIDDLE_CENTER"
                                     stylename="c-login-button" caption="msg://loginKeycloakButton.caption"/>
                         </groupBox>

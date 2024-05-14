@@ -106,8 +106,9 @@ public interface KeycloakService {
         private Long exp;
         private RealmAccess realm_access;
         private String applications;
+        private String preferred_username;
 
-        public KeycloakAccessData(String sub, String email, String name, Long exp, RealmAccess realm_access, String tenant_Id, String applications) {
+        public KeycloakAccessData(String sub, String email, String name, Long exp, RealmAccess realm_access, String tenant_Id, String applications, String preferred_username) {
             this.sub = sub;
             this.email = email;
             this.name = name;
@@ -115,6 +116,7 @@ public interface KeycloakService {
             this.tenant_id = tenant_Id;
             this.realm_access = realm_access;
             this.applications = applications;
+            this.preferred_username = preferred_username;
         }
 
         public RealmAccess getRealmAccess() {
@@ -161,6 +163,10 @@ public interface KeycloakService {
 
         public String getApplications() {
             return applications;
+        }
+
+        public String getPreferred_username() {
+            return preferred_username;
         }
     }
 }

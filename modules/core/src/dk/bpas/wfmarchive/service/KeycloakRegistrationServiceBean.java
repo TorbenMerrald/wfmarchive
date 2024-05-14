@@ -58,9 +58,10 @@ public class KeycloakRegistrationServiceBean implements KeycloakRegistrationServ
             String email = userData.getEmail();
 
             ExtUser user = dataManager.create(ExtUser.class);
-            user.setLogin(keycloakId);
+            user.setLogin(userData.getPreferred_username());
             user.setName(userData.getName());
             user.setGroup(getTenantGroup(userData.getTenantId()));
+            user.setSysTenantId(userData.getTenantId().toLowerCase());
             user.setActive(true);
             user.setEmail(email);
             user.setKeycloakId(keycloakId);
