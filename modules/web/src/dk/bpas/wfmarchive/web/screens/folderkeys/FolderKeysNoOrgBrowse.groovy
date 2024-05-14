@@ -156,7 +156,13 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         screen.database = selectedFoldertype.database.name
         screen.view = selectedFoldertype.name
         String name = selectedFoldertype.name
-        String organization = "null"
+        String organization
+        if (wfmArchiveConfig.isDisplayOrganization()) {
+            organization = folderKeys.getValue("organization").toString()
+        } else {
+            organization = "null"
+        }
+
         String key = folderKeys.getValue("key").toString()
         screen.filterObject = ['maps.name': name, 'maps.org': organization, 'maps.key': key]
         screen.caption = folderKeys.getValue("description").toString()
