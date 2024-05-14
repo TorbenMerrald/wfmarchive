@@ -158,7 +158,8 @@ class FolderKeysNoOrgBrowse extends StandardLookup<KeyValueEntity> {
         String name = selectedFoldertype.name
         String organization
         if (wfmArchiveConfig.isDisplayOrganization()) {
-            organization = folderKeys.getValue("organization").toString()
+            // We need the external key for our MongoDb query
+            organization = folderKeys.getValue("externalkey").toString()
         } else {
             organization = "null"
         }

@@ -91,6 +91,7 @@ public class FolderKeysServiceBean implements FolderKeysService {
                     if (row.ORGANIZATION_ID) {
                         def orga = getOrganizationName(tenantId, foldertype.database.name, UUID.fromString(row.ORGANIZATION_ID))
                         keyValueEntity.setValue("organization", orga.name);
+                        keyValueEntity.setValue("externalkey", orga.externalkey);
                     }
                 }
 
