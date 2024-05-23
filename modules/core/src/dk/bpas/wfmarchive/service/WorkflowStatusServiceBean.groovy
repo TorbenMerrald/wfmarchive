@@ -37,7 +37,7 @@ public class WorkflowStatusServiceBean implements WorkflowStatusService {
         log.info("hostname: ${conn.url}")
         log.info("port: ${conn.port}")
         log.info("user: ${conn.user}")
-        log.info("password: ${conn.password}")
+        log.debug("password: ${conn.password}")
         log.info("domain: ${conn.domain}")
 
         // Fyr denne af - hermed valideres parametre

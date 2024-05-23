@@ -227,6 +227,25 @@ public class AmazonS3ServiceBean implements AmazonS3Service {
     }
 
     @Override
+    public String copyObject(String sourceBucketName, String sourceKey, String destinationBucketName, String destinationKey) throws FileStorageException {
+
+        S3Client s3Client = amazonS3ClientBean.s3ClientReference.get();
+
+        CopyObjectRequest copyReq = CopyObjectRequest.builder()
+                .sourceBucket(sourceBucketName)
+                .sourceKey(sourceKey)
+                .destinationBucket(destinationBucketName)
+                .destinationKey(destinationKey)
+                .build();
+
+        CopyObjectResponse copyRes = s3Client.copyObject(copyReq);
+
+        return copyRes.copyObjectResult().toString();
+
+    }
+
+
+    @Override
     public void refreshS3Client() {
         amazonS3ClientBean.refreshS3Client();
     }

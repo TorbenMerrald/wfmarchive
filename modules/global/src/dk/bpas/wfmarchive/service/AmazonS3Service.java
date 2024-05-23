@@ -62,5 +62,7 @@ public interface AmazonS3Service {
      */
     boolean fileExists(String bucketName, String key) throws FileStorageException;
 
+    public String copyObject(String sourceBucketName, String sourceKey, String destinationBucketName, String destinationKey) throws FileStorageException;
+
     void refreshS3Client();
 }
