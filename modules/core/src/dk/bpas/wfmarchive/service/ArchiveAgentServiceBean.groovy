@@ -104,10 +104,14 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 def nStart = 0
                 def nBatch = 1000
 
+                LocalDateTime twoDaysAgo = LocalDateTime.now().minusDays(2)
+                Date twoDaysAgoDate = Date.from(twoDaysAgo.atZone(ZoneId.systemDefault()).toInstant())
+
+
                 while (nStart <= nCount) {
 
                     //       MongoCursor<Document> iterator = fsFilesCollection.find(gte("updateFolderTimeStamp", today)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
-                    MongoCursor<Document> iterator = fsFilesCollection.find().sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                    MongoCursor<Document> iterator = fsFilesCollection.find(lt("foldersLastCalculated", twoDaysAgoDate)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
 
                     while (iterator.hasNext()) {
 
