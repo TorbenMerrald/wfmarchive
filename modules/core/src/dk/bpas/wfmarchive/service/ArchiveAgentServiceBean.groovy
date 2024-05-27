@@ -82,9 +82,9 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             Transaction tx = persistence.createTransaction()
             EntityManager em = persistence.getEntityManager()
 
-            Query query = em.createQuery("delete from wfmarchive_FolderKeys e where e.tenantId=:tenant and e.database = :db")
-            query.setParameter("db", database)
-            query.executeUpdate()
+            // Query query = em.createQuery("delete from wfmarchive_FolderKeys e where e.tenantId=:tenant and e.database = :db")
+            // query.setParameter("db", database)
+            // query.executeUpdate()
 
             tx.commit()
 
