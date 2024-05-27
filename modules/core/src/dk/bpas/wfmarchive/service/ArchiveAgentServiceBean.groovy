@@ -100,7 +100,6 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 //     def documentsWithOldFolderStructure = today.minus(2, ChronoUnit.DAYS)
                 //     fsFilesCollection.updateMany(lt("updateFolderTimeStamp", documentsWithOldFolderStructure), set("updateFolderTimeStamp", today))
 
-                def nCount = fsFilesCollection.count()
                 def nStart = 0
                 def nBatch = 1000
 
@@ -108,35 +107,27 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 Date twoDaysAgoDate = Date.from(twoDaysAgo.atZone(ZoneId.systemDefault()).toInstant())
 
 
-                while (nStart <= nCount) {
+                //       MongoCursor<Document> iterator = fsFilesCollection.find(gte("updateFolderTimeStamp", today)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                MongoCursor<Document> iterator = fsFilesCollection.find(lt("foldersLastCalculated", twoDaysAgoDate)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
 
-                    //       MongoCursor<Document> iterator = fsFilesCollection.find(gte("updateFolderTimeStamp", today)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
-                    MongoCursor<Document> iterator = fsFilesCollection.find(lt("foldersLastCalculated", twoDaysAgoDate)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                while (iterator.hasNext()) {
 
-                    while (iterator.hasNext()) {
+                    Document doc = iterator.next()
+                    Document metaData = (Document) doc.get("metadata")
+                    log.info(metaData.getString("documentType"))
 
-                        Document doc = iterator.next()
-                        Document metaData = (Document) doc.get("metadata")
-                        log.info(metaData.getString("documentType"))
+                    archiveService.UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
+                    log.info("Folders updated")
 
-                        archiveService.UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
-                        log.info("Folders updated")
-
-                        count = count + 1
-                        countAll = countAll + 1
-
-                    }
-
-                    nStart = nStart + nBatch
-
-                    log.info("Processed ${countAll} documents")
+                    count = count + 1
+                    countAll = countAll + 1
 
                 }
 
+
+                log.info("Processed ${countAll} documents")
+
             }
-
-            log.info("Finished recalculating folders for ${count.toString()} documents in the database ${database.name}")
-
         }
 
         return "Finished recalculating ${countAll.toString()} documents"
