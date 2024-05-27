@@ -271,6 +271,10 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                     GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData);
                     ObjectId newFileId = gridFSBucket.uploadFromStream(fileName, s3InputStream, options);
 
+                    // rename keys
+                    metaData.put("old_S3_key", metaData.get("S3_key"));
+                    metaData.put("old_S3_bucket", metaData.get("S3_bucket"));
+                    metaData.put("old_S3_enabled", metaData.get("S3_enabled"));
                     metaData.remove("S3_key");
                     metaData.remove("S3_bucket");
                     metaData.remove("S3_enabled");
@@ -342,7 +346,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                             Document doc = iterator.next();
                             count.incrementAndGet();
                             countAll.incrementAndGet();
-                            futures.add(CompletableFuture.runAsync(() -> copyS3Document(securityContext, tenant, databaseName, doc), executorService));
+                            futures.add(CompletableFuture.runAsync(() -> copyS3Document(securityContext, tenant, databaseName, doc, fsFilesCollection), executorService));
                         }
                     }
                 } else {
@@ -364,7 +368,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
         }
     }
 
-    private void copyS3Document(final SecurityContext securityContext, String tenant, String databaseName, Document doc) {
+    private void copyS3Document(final SecurityContext securityContext, String tenant, String databaseName, Document doc, MongoCollection<Document> fsFilesCollection) {
         try {
             AppContext.setSecurityContext(securityContext);
             final Document metaData = doc.get("metadata", Document.class);
@@ -375,8 +379,18 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                 final String s3_key = metaData.getString("S3_key");
                 final String new_s3_key = tenant + "/" + databaseName + "/" + getStorageDir(getSortDate(metaData)) + "/" + fileId + "_" + sanitizeForS3(fileName);
                 log.info("Copying file from S3 with key: " + s3_key + " to new key: " + new_s3_key);
+
+                // Perform the copy operation
                 String copyResult = amazonS3Service.copyObject(s3_bucket, s3_key, s3_bucket, new_s3_key);
                 log.info(copyResult);
+
+                // Update the metadata in MongoDB
+                metaData.put("S3_key", new_s3_key);
+                metaData.put("S3_bucket", s3_bucket);
+                metaData.put("S3_enabled", "1");
+
+                fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.set("metadata", metaData));
+                log.info("Updated metadata for file: " + fileName + " with new S3 key: " + new_s3_key);
             }
         } catch (Exception e) {
             log.severe("Error in CompletableFuture: " + e.getMessage());
