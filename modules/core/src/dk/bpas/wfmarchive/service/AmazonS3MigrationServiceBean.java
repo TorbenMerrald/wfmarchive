@@ -8,7 +8,6 @@ import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.gridfs.GridFSBucket;
 import com.mongodb.client.gridfs.GridFSBuckets;
-import com.mongodb.client.gridfs.model.GridFSUploadOptions;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import dk.bpas.wfmarchive.config.AmazonS3Config;
@@ -195,7 +194,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
         if (thisDatabase.getIsS3enabled() != null && thisDatabase.getIsS3enabled()) {
             log.info("Migrating tenant: " + tenant + ", database: " + databaseName + ", nDocs: " + nDocs + ", nParallelUploadsLimit: " + nParallelUploadsLimit + ", nPermitsPerSecond: " + nPermitsPerSecond);
-            MigrateDocumentsFromS3ToMongoDB(tenant, databaseName, bucketPrefix, Integer.parseInt(nDocs), Integer.parseInt(nParallelUploadsLimit));
+            //   MigrateDocumentsFromS3ToMongoDB(tenant, databaseName, bucketPrefix, Integer.parseInt(nDocs), Integer.parseInt(nParallelUploadsLimit));
             log.info("Finished migrating tenant: " + tenant + ", database: " + databaseName);
             return "Migration finished.";
 
@@ -204,7 +203,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
         }
     }
 
-    private void MigrateDocumentsFromS3ToMongoDB(final String tenant, final String databaseName, final String bucketPrefix, final int nDocs, final int nParallelUploadsLimit) throws Exception {
+  /*  private void MigrateDocumentsFromS3ToMongoDB(final String tenant, final String databaseName, final String bucketPrefix, final int nDocs, final int nParallelUploadsLimit) throws Exception {
         SecurityContext securityContext = AppContext.getSecurityContext();
         ExecutorService executorService = Executors.newFixedThreadPool(nParallelUploadsLimit);
 
@@ -261,17 +260,27 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
             AppContext.setSecurityContext(securityContext);
             final Document metaData = doc.get("metadata", Document.class);
             if (metaData != null) {
-                final ObjectId fileId = doc.getObjectId("_id");
+                final ObjectId originalFileId = doc.getObjectId("_id");
                 final String fileName = doc.getString("filename");
                 final String s3_bucket = amazonS3Config.getS3Bucketname();
                 final String s3_key = metaData.getString("S3_key");
                 log.info("Migrating file from S3 with key: " + s3_key);
 
                 try (InputStream s3InputStream = amazonS3Service.openStream(s3_bucket, s3_key)) {
+                    // Upload new file content
                     GridFSUploadOptions options = new GridFSUploadOptions().metadata(metaData);
-                    ObjectId newFileId = gridFSBucket.uploadFromStream(fileName, s3InputStream, options);
 
-                    // rename keys
+                    // Manually insert the file chunks and file document to preserve the original _id
+                    ObjectId newFileId = originalFileId; // Reuse the original fileId
+                    uploadFileToGridFS(gridFSBucket, newFileId, fileName, s3InputStream, options);
+
+                    // Preserve the original uploadDate and other necessary fields
+                    Date uploadDate = doc.getDate("uploadDate");
+                    long length = doc.getLong("length");
+                    int chunkSize = doc.getInteger("chunkSize");
+                    String md5 = doc.getString("md5");
+
+                    // Update metadata to reflect changes and remove S3-related fields
                     metaData.put("old_S3_key", metaData.get("S3_key"));
                     metaData.put("old_S3_bucket", metaData.get("S3_bucket"));
                     metaData.put("old_S3_enabled", metaData.get("S3_enabled"));
@@ -279,7 +288,16 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                     metaData.remove("S3_bucket");
                     metaData.remove("S3_enabled");
 
-                    fsFilesCollection.updateOne(Filters.eq("_id", fileId), Updates.combine(Updates.set("metadata", metaData)));
+                    // Update the existing document in MongoDB
+                    fsFilesCollection.updateOne(Filters.eq("_id", originalFileId), Updates.combine(
+                            Updates.set("metadata", metaData),
+                            Updates.set("filename", fileName),
+                            Updates.set("uploadDate", uploadDate), // Preserve original uploadDate
+                            Updates.set("length", length),
+                            Updates.set("chunkSize", chunkSize),
+                            Updates.set("md5", md5)
+                    ));
+
                     log.info("Migrated file: " + fileName + " from S3 bucket: " + s3_bucket + " with key: " + s3_key);
                 } catch (Exception e) {
                     log.severe("Error during migration: " + e.getMessage());
@@ -290,8 +308,32 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
             log.severe("Error in CompletableFuture: " + e.getMessage());
             throw new RuntimeException(e.getMessage()); // Propagate exception as RuntimeException since CompletableFuture does not allow checked exceptions
         }
-
     }
+
+    private void uploadFileToGridFS(GridFSBucket gridFSBucket, ObjectId fileId, String fileName, InputStream s3InputStream, GridFSUploadOptions options) throws IOException {
+        // Create the GridFS file document manually
+        Document fileDocument = new Document("_id", fileId)
+                .append("filename", fileName)
+                .append("uploadDate", new Date())
+                .append("length", s3InputStream.available())
+                .append("chunkSize", options.getChunkSizeBytes())
+                .append("md5", ""); // You can calculate the md5 hash if necessary
+
+        // Insert the file document into the fs.files collection
+        gridFSBucket.getFilesCollection().insertOne(fileDocument);
+
+        // Insert the file chunks manually
+        byte[] buffer = new byte[options.getChunkSizeBytes()];
+        int bytesRead;
+        int chunkIndex = 0;
+        while ((bytesRead = s3InputStream.read(buffer)) != -1) {
+            Document chunk = new Document("files_id", fileId)
+                    .append("n", chunkIndex)
+                    .append("data", new Binary(buffer, 0, bytesRead));
+            gridFSBucket.getChunksCollection().insertOne(chunk);
+            chunkIndex++;
+        }
+    }*/
 
 
     @Override
