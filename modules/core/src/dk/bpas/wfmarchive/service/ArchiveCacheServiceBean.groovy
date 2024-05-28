@@ -182,7 +182,7 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
                 throw new RuntimeException("Organization ${org} was not found - Please verify that an organization has been created")
             }
 
-            log.info("select folderkeys med org")
+            log.debug("select folderkeys med org")
 
             folderKeys = dataManager.load(FolderKeys.class)
                     .query("select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and  e.foldertype = :foldertype and e.organization = :organization and e.key = :key")
@@ -195,7 +195,7 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
         } else {
 
-            log.info("select folderkeys uden org - ${tenant}, ${archivingEvents.foldertype.name}, ${key}")
+            log.debug("select folderkeys uden org - ${tenant}, ${archivingEvents.foldertype.name}, ${key}")
 
             long startTime = System.currentTimeMillis()
 
@@ -209,7 +209,7 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
             long endtime = System.currentTimeMillis()
             long timeelapsed = endtime - startTime
 
-            log.info("finished select folderkeys uden org - returned rows: ${folderKeys.size().toString()} - elapsed ${timeelapsed.toString()}")
+            log.debug("finished select folderkeys uden org - returned rows: ${folderKeys.size().toString()} - elapsed ${timeelapsed.toString()}")
 
         }
 

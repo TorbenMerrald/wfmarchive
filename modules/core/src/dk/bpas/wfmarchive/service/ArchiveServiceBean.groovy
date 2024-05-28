@@ -564,7 +564,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
             if (folderKeys) {
 
-                // log.info("Folderkeys findes allerede")
+                log.debug("Folderkeys findes allerede")
 
                 FolderKeys folderK = folderKeys.get(0);
                 String originalDescription = folderK.getDescription();
@@ -585,7 +585,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 folderKeysInstance.description = description
                 dataManager.commit(folderKeysInstance)
 
-                // log.info("FolderKeys was created")
+                log.debug("FolderKeys was created")
 
             }
 
@@ -652,10 +652,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
                         Document doc = iterator.next()
                         Document metaData = (Document) doc.get("metadata")
-                        log.info(metaData.getString("documentType"))
 
                         UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
-                        log.info("Folders updated")
 
                         count = count + 1
                         countAll = countAll + 1
