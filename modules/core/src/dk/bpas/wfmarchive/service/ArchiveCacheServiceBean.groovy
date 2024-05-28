@@ -199,7 +199,7 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
             long startTime = System.currentTimeMillis()
 
-            Query query = em.createNativeQuery("select * from WFMARCHIVE_FOLDER_KEYS e where e.TENANT_ID = ?1 and e.ORGANIZATION_ID = ?2 and e.FOLDERTYPE_ID = ?3 and e.KEY_ = ?4", FolderKeys.class)
+            Query query = em.createNativeQuery("select * from WFMARCHIVE_FOLDER_KEYS e where e.TENANT_ID = ?1 and  (e.ORGANIZATION_ID is null or e.ORGANIZATION_ID = ?2) and e.FOLDERTYPE_ID = ?3 and e.KEY_ = ?4", FolderKeys.class)
             query.setParameter(1, tenant)
             query.setParameter(2, null)
             query.setParameter(3, archivingEvents.foldertype.id.toString())
