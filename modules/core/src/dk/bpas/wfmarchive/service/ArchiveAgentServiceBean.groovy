@@ -114,10 +114,10 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                     Document doc = iterator.next()
                     Document metaData = (Document) doc.get("metadata")
-                    log.info(metaData.getString("documentType"))
+                    log.debug(metaData.getString("documentType"))
 
                     archiveService.UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
-                    log.info("Folders updated")
+                    log.debug("Folders updated")
 
                     count = count + 1
                     countAll = countAll + 1
