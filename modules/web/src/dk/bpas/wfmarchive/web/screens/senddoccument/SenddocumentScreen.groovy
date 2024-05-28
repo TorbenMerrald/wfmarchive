@@ -1,10 +1,8 @@
 package dk.bpas.wfmarchive.web.screens.senddoccument
 
+
 import com.haulmont.cuba.core.app.EmailService
-import com.haulmont.cuba.core.global.EmailAttachment
-import com.haulmont.cuba.core.global.EmailInfo
-import com.haulmont.cuba.core.global.EmailInfoBuilder
-import com.haulmont.cuba.core.global.Messages
+import com.haulmont.cuba.core.global.*
 import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.screen.*
@@ -21,6 +19,9 @@ class SenddocumentScreen extends Screen {
     def database
     def documentId
 
+
+    @Inject
+    TextField<String> fromField
     @Inject
     TextField<String> toField
     @Inject
@@ -49,9 +50,18 @@ class SenddocumentScreen extends Screen {
     Messages messages
     @Inject
     Button cancel
+    @Inject
+    UserSessionSource userSessionSource
 
     @Subscribe
     void onInit(InitEvent event) {
+        def email = userSessionSource.getUserSession().getUser().getEmail()
+        if (email.trim() != "") {
+            fromField.setValue(email)
+        } else {
+            fromField.setValue("")
+        }
+
         toField.setValue("")
         subjectField.setValue("")
         bodyField.setValue("")
@@ -77,18 +87,38 @@ class SenddocumentScreen extends Screen {
                 body = ""
             }
 
-            EmailInfo emailInfo = EmailInfoBuilder.create()
-                    .setAddresses(toField.getValue()?.toString())
-                    .setFrom(null)
-                    .addAttachment(emailAttachment)
-                    .setCc(ccField.getValue()?.toString())
-                    .setBcc(bccField.getValue()?.toString())
-                    .setCaption(subjectField.getValue()?.toString())
-                    .setBody(bodyField.getValue()?.toString())
-                    .setSendInOneMessage(true)
-                    .build()
+            if (fromField.getValue().trim() != "") {
 
-            emailService.sendEmailAsync(emailInfo)
+                EmailInfo emailInfo = EmailInfoBuilder.create()
+                        .setAddresses(toField.getValue()?.toString())
+                        .setFrom(null)
+                        .addAttachment(emailAttachment)
+                        .setCc(ccField.getValue()?.toString())
+                        .setBcc(bccField.getValue()?.toString())
+                        .setCaption(subjectField.getValue()?.toString())
+                        .setBody(bodyField.getValue()?.toString())
+                        .setSendInOneMessage(true)
+                        .addHeader(new EmailHeader("Reply-To", fromField.getValue().trim()))
+                        .build()
+
+                emailService.sendEmailAsync(emailInfo)
+
+            } else {
+                EmailInfo emailInfo = EmailInfoBuilder.create()
+                        .setAddresses(toField.getValue()?.toString())
+                        .setFrom(null)
+                        .addAttachment(emailAttachment)
+                        .setCc(ccField.getValue()?.toString())
+                        .setBcc(bccField.getValue()?.toString())
+                        .setCaption(subjectField.getValue()?.toString())
+                        .setBody(bodyField.getValue()?.toString())
+                        .setSendInOneMessage(true)
+                        .build()
+
+                emailService.sendEmailAsync(emailInfo)
+
+            }
+
 
             notifications.create()
                     .withCaption(messages.formatMessage(getClass(), "sendDocumentEmailWasSend"))
