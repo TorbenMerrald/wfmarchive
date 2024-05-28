@@ -56,7 +56,7 @@ class SenddocumentScreen extends Screen {
     @Subscribe
     void onInit(InitEvent event) {
         def email = userSessionSource.getUserSession().getUser().getEmail()
-        if (email.trim() != "") {
+        if (email && email.trim() != "") {
             fromField.setValue(email)
         } else {
             fromField.setValue("")
