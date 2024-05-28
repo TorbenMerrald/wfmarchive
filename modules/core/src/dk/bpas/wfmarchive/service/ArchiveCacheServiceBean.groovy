@@ -197,12 +197,12 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
             long startTime = System.currentTimeMillis()
 
-            Query query = em.createNativeQuery("select e from wfmarchive_FolderKeys e where e.tenantId = #tenant and e.organization = #organization and e.foldertype = #foldertype and e.key = #key", FolderKeys.class)
-            query.setParameter("tenant", tenant)
-            query.setParameter("organization", null)
-            query.setParameter("foldertype", archivingEvents.foldertype.id.toString())
-            query.setParameter("key", key)
-            folderKeys = (List<FolderKeys>) query.getResultList()
+            Query query = em.createNativeQuery("select e from wfmarchive_FolderKeys e where e.tenantId = ?1 and e.organization = ?2 and e.foldertype = ?3 and e.key = ?4", FolderKeys.class)
+            query.setParameter(1, tenant)
+            query.setParameter(2, null)
+            query.setParameter(3, archivingEvents.foldertype.id.toString())
+            query.setParameter(4, key)
+            folderKeys = query.getResultList()
 
             long endtime = System.currentTimeMillis()
             long timeelapsed = endtime - startTime
