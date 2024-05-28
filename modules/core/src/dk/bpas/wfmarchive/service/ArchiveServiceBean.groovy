@@ -586,6 +586,8 @@ public class ArchiveServiceBean implements ArchiveService {
             folderKeysInstance.description = description
             dataManager.commit(folderKeysInstance)
 
+            log.info("FolderKeys was created")
+
             // }
 
         }
