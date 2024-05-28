@@ -62,7 +62,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     SqlDataService sqlDataService
 
 
-    def RecalculateAllFolders(String tenant, String databaseName) {
+    def RecalculateAllFolders(String tenant, String databaseName, String nDaysSince, String nDocuments) {
 
         List<Database> databaseList = dataManager.load(Database.class)
                 .query("select e from wfmarchive_Database e where e.tenantId=:tenant and e.name=:db")
@@ -101,14 +101,14 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 //     fsFilesCollection.updateMany(lt("updateFolderTimeStamp", documentsWithOldFolderStructure), set("updateFolderTimeStamp", today))
 
                 def nStart = 0
-                def nBatch = 1000
+                def nBatch = nDocuments.toInteger()
 
-                LocalDateTime twoDaysAgo = LocalDateTime.now().minusDays(2)
-                Date twoDaysAgoDate = Date.from(twoDaysAgo.atZone(ZoneId.systemDefault()).toInstant())
+                LocalDateTime twoDaysAgo = LocalDateTime.now().minusDays(nDaysSince.toInteger())
+                Date nDaysAgoDate = Date.from(twoDaysAgo.atZone(ZoneId.systemDefault()).toInstant())
 
 
                 //       MongoCursor<Document> iterator = fsFilesCollection.find(gte("updateFolderTimeStamp", today)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
-                MongoCursor<Document> iterator = fsFilesCollection.find(lt("foldersLastCalculated", twoDaysAgoDate)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                MongoCursor<Document> iterator = fsFilesCollection.find(lt("foldersLastCalculated", nDaysAgoDate)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
 
                 while (iterator.hasNext()) {
 
