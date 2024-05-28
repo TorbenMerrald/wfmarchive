@@ -562,9 +562,9 @@ public class ArchiveServiceBean implements ArchiveService {
 
             //   def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeys(tenant, database, org, archivingEvents, key)
             // TODO Denne rutine returnerer intet
-            def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysFake(tenant, database, org, archivingEvents, key)
+            // def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysFake(tenant, database, org, archivingEvents, key)
 
-            if (folderKeys) {
+            /*if (folderKeys) {
 
                 log.info("Folderkeys findes allerede - hvilket den ikke burde")
 
@@ -577,16 +577,16 @@ public class ArchiveServiceBean implements ArchiveService {
                 }
 
             } else {
+*/
+            FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
+            folderKeysInstance.foldertype = archivingEvents.foldertype
+            folderKeysInstance.tenantId = archivingEvents.tenantId
+            folderKeysInstance.organization = archiveCacheService.getOrganization(tenant, database, org)
+            folderKeysInstance.key = key
+            folderKeysInstance.description = description
+            dataManager.commit(folderKeysInstance)
 
-                FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
-                folderKeysInstance.foldertype = archivingEvents.foldertype
-                folderKeysInstance.tenantId = archivingEvents.tenantId
-                folderKeysInstance.organization = archiveCacheService.getOrganization(tenant, database, org)
-                folderKeysInstance.key = key
-                folderKeysInstance.description = description
-                dataManager.commit(folderKeysInstance)
-
-            }
+            // }
 
         }
         catch (RuntimeException ex) {
