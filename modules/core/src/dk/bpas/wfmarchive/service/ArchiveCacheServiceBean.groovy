@@ -3,7 +3,6 @@ package dk.bpas.wfmarchive.service
 import com.haulmont.cuba.core.EntityManager
 import com.haulmont.cuba.core.Persistence
 import com.haulmont.cuba.core.Query
-import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.DataManager
 import dk.bpas.wfmarchive.entity.ArchivingEvents
 import dk.bpas.wfmarchive.entity.DocumentType
@@ -156,7 +155,7 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
     def getCachedFolderKeysPerformance(String tenant, String database, String org, ArchivingEvents archivingEvents, String key) {
 
-        Transaction tx = persistence.createTransaction()
+        // Transaction tx = persistence.createTransaction()
         EntityManager em = persistence.getEntityManager()
 
         Organization organization
@@ -211,7 +210,7 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
 
         }
 
-        tx.commit()
+        // tx.commit()
 
         return [folderKeys, organization]
     }

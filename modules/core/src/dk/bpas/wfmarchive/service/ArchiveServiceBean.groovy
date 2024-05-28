@@ -560,35 +560,34 @@ public class ArchiveServiceBean implements ArchiveService {
             log.info("Tenant fra archivingEvents: ${archivingEvents.tenantId}")
             log.info("Tenant fra foldertype: ${archivingEvents.foldertype.tenantId}")
 
-            //   def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeys(tenant, database, org, archivingEvents, key)
-            // TODO Denne rutine returnerer intet
-            // def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysFake(tenant, database, org, archivingEvents, key)
+            def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysPerformance(tenant, database, org, archivingEvents, key)
 
-            /*if (folderKeys) {
+            if (folderKeys) {
 
-                log.info("Folderkeys findes allerede - hvilket den ikke burde")
+                log.info("Folderkeys findes allerede")
 
-                FolderKeys folderK = folderKeys[0]
+                FolderKeys folderK = folderKeys.get(0);
+                String originalDescription = folderK.getDescription();
 
-                if (description) {
-                    // If the description is not empty, then update it
-                    folderK.description = description
-                    dataManager.commit(folderK)
+                if (description != null && !description.isEmpty() && !description.equals(originalDescription)) {
+                    // If the description is not null, not empty and different from the original, then update it
+                    folderK.setDescription(description);
+                    dataManager.commit(folderK);
                 }
 
             } else {
-*/
-            FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
-            folderKeysInstance.foldertype = archivingEvents.foldertype
-            folderKeysInstance.tenantId = archivingEvents.tenantId
-            folderKeysInstance.organization = archiveCacheService.getOrganization(tenant, database, org)
-            folderKeysInstance.key = key
-            folderKeysInstance.description = description
-            dataManager.commit(folderKeysInstance)
 
-            log.info("FolderKeys was created")
+                FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
+                folderKeysInstance.foldertype = archivingEvents.foldertype
+                folderKeysInstance.tenantId = archivingEvents.tenantId
+                folderKeysInstance.organization = archiveCacheService.getOrganization(tenant, database, org)
+                folderKeysInstance.key = key
+                folderKeysInstance.description = description
+                dataManager.commit(folderKeysInstance)
 
-            // }
+                log.info("FolderKeys was created")
+
+            }
 
         }
         catch (RuntimeException ex) {
