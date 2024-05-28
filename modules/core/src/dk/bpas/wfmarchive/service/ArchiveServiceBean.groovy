@@ -556,11 +556,17 @@ public class ArchiveServiceBean implements ArchiveService {
 
         try {
 
+            log.info("Tenant: ${tenant}")
+            log.info("Tenant fra archivingEvents: ${archivingEvents.tenantId}")
+            log.info("Tenant fra foldertype: ${archivingEvents.foldertype.tenantId}")
+
             //   def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeys(tenant, database, org, archivingEvents, key)
             // TODO Denne rutine returnerer intet
             def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysFake(tenant, database, org, archivingEvents, key)
 
             if (folderKeys) {
+
+                log.info("Folderkeys findes allerede - hvilket den ikke burde")
 
                 FolderKeys folderK = folderKeys[0]
 
@@ -569,6 +575,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     folderK.description = description
                     dataManager.commit(folderK)
                 }
+
             } else {
 
                 FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
@@ -583,7 +590,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
         }
         catch (RuntimeException ex) {
-            // log.warn(ex.getMessage())
+
+            log.warn(ex.getMessage())
             // TODO Undertrykker fejl pga unique key, som bør opstå når vi bare bevidstløst forsøger at oprette records i tabellen
             //throw ex
         }
