@@ -556,15 +556,15 @@ public class ArchiveServiceBean implements ArchiveService {
 
         try {
 
-            log.info("Tenant: ${tenant}")
-            log.info("Tenant fra archivingEvents: ${archivingEvents.tenantId}")
-            log.info("Tenant fra foldertype: ${archivingEvents.foldertype.tenantId}")
+            // log.info("Tenant: ${tenant}")
+            // log.info("Tenant fra archivingEvents: ${archivingEvents.tenantId}")
+            // log.info("Tenant fra foldertype: ${archivingEvents.foldertype.tenantId}")
 
             def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysPerformance(tenant, database, org, archivingEvents, key)
 
             if (folderKeys) {
 
-                log.info("Folderkeys findes allerede")
+                // log.info("Folderkeys findes allerede")
 
                 FolderKeys folderK = folderKeys.get(0);
                 String originalDescription = folderK.getDescription();
@@ -585,7 +585,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 folderKeysInstance.description = description
                 dataManager.commit(folderKeysInstance)
 
-                log.info("FolderKeys was created")
+                // log.info("FolderKeys was created")
 
             }
 

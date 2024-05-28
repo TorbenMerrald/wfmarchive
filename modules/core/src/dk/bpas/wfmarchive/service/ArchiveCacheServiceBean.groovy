@@ -154,7 +154,8 @@ public class ArchiveCacheServiceBean implements ArchiveCacheService {
         return [folderKeys, organization]
     }
 
-    @Cacheable(cacheNames = "folderkeys")
+
+    // Undlad at bruge cache på denne metode
     def getCachedFolderKeysPerformance(String tenant, String database, String org, ArchivingEvents archivingEvents, String key) {
 
         Transaction tx = persistence.createTransaction()
