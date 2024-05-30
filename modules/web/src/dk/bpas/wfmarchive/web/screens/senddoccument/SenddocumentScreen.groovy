@@ -135,6 +135,7 @@ class SenddocumentScreen extends Screen {
                         .setBcc(bccField.getValue()?.toString())
                         .setCaption(subjectField.getValue()?.toString())
                         .setBody(bodyField.getValue()?.toString())
+                        .addHeader(new EmailHeader("Reply-To", ""))
                         .setSendInOneMessage(true)
                         .build()
 
