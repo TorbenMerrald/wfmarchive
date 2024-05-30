@@ -111,6 +111,28 @@ public class Database extends StandardTenantEntity {
     @Column(name = "IS_S3ENABLED")
     private Boolean isS3enabled;
 
+    @Column(name = "IS_USE_SHARED_EMAIL")
+    private Boolean isUseSharedEmail;
+
+    @Column(name = "SHARED_EMAIL_ADDRESS")
+    private String sharedEmailAddress;
+
+    public String getSharedEmailAddress() {
+        return sharedEmailAddress;
+    }
+
+    public void setSharedEmailAddress(String sharedEmailAddress) {
+        this.sharedEmailAddress = sharedEmailAddress;
+    }
+
+    public Boolean getIsUseSharedEmail() {
+        return isUseSharedEmail;
+    }
+
+    public void setIsUseSharedEmail(Boolean isUseSharedEmail) {
+        this.isUseSharedEmail = isUseSharedEmail;
+    }
+
     public Boolean getIsS3enabled() {
         return isS3enabled;
     }

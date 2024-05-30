@@ -1,0 +1,2 @@
+alter table WFMARCHIVE_DATABASE add SHARED_EMAIL_ADDRESS varchar(255) ;
+alter table WFMARCHIVE_DATABASE add IS_USE_SHARED_EMAIL tinyint ;

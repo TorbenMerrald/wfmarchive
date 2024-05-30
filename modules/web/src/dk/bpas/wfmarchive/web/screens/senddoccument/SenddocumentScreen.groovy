@@ -7,6 +7,7 @@ import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.screen.*
 import com.mchange.io.FileUtils
+import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.service.MongoService
 
 import javax.inject.Inject
@@ -51,15 +52,18 @@ class SenddocumentScreen extends Screen {
     Button cancel
     @Inject
     UserSessionSource userSessionSource
+    @Inject
+    DatabaseService databaseService
 
     @Subscribe
     void onInit(InitEvent event) {
-        // Try to get the ReplyTo attribute from the users session
-        def replyTo = userSessionSource.userSession.getAttribute("ReplyTo").toString()
+        def currentDatabase = databaseService.getCurrentDatabase()
+        def isUseSharedEmail = currentDatabase.isUseSharedEmail
+        def sharedEmail = currentDatabase.sharedEmailAddress
 
-        if (replyTo && replyTo.trim() != "") {
-            // Use the ReplyTo from the session if it is there and not an empty string
-            replyToField.setValue(replyTo)
+        if (isUseSharedEmail && sharedEmail && sharedEmail.trim() != "") {
+            // If a shared email is configured and should be used, set it to the replyToField
+            replyToField.setValue(sharedEmail)
         } else {
             // If there is no ReplyTo in the session or it is an empty string, use the user's email
             def email = userSessionSource.getUserSession().getUser().getEmail()
@@ -69,11 +73,9 @@ class SenddocumentScreen extends Screen {
                 replyToField.setValue("")
             }
         }
-
         toField.setValue("")
         subjectField.setValue("")
         bodyField.setValue("")
-        
     }
 
     @Subscribe

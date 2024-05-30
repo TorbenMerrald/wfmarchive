@@ -52,6 +52,14 @@
                     </column>
                 </form>
             </tab>
+            <tab id="email" caption="msg://email.caption" spacing="true" margin="true">
+                <form id="emailForm" dataContainer="databaseDc">
+                    <column width="350px">
+                        <checkBox id="isUseSharedEmail" property="isUseSharedEmail"/>
+                        <textField id="sharedEmailAddress" property="sharedEmailAddress"/>
+                    </column>
+                </form>
+            </tab>
         </tabSheet>
         <groupBox id="databaseaccessBox" caption="msg://dk.bpas.wfmarchive.entity/Database.databaseaccess">
             <table id="databaseaccessTable" dataContainer="databaseaccessDc" width="100%" height="">

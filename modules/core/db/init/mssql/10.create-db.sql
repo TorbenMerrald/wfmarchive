@@ -43,6 +43,8 @@ create table WFMARCHIVE_DATABASE (
     IS_RUN_INTEGRATION_AGENTS tinyint,
     IS_RUN_FOLDER_AGENTS tinyint,
     IS_S3ENABLED tinyint,
+    IS_USE_SHARED_EMAIL tinyint,
+    SHARED_EMAIL_ADDRESS varchar(255),
     --
     primary key nonclustered (ID)
 )^
