@@ -92,6 +92,7 @@ class SenddocumentScreen extends Screen {
             screenValidation.showValidationErrors(this, errors);
         } else {
 
+
             // Send the mail
             String tempFile = mongoService.getTempFilePathFromArchive(database, documentId)
             File oFile = new File(tempFile)
@@ -106,6 +107,8 @@ class SenddocumentScreen extends Screen {
 
             if (replyToField && replyToField.getValue() != "") {
 
+                notifications.create().withCaption(replyToField.getValue())
+
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
                         .setFrom(null)
@@ -118,10 +121,13 @@ class SenddocumentScreen extends Screen {
                         .addHeader(new EmailHeader("Reply-To", replyToField.getValue()))
                         .build()
 
+
                 emailService.sendEmailAsync(emailInfo)
 
             } else {
 
+                notifications.create().withCaption("Uden Reply-To")
+                
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
                         .setFrom(null)
