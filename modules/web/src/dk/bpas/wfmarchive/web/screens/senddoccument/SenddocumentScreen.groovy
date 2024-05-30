@@ -92,13 +92,13 @@ class SenddocumentScreen extends Screen {
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
-                        .setFrom(fromField.getValue()?.toString())
                         .addAttachment(emailAttachment)
                         .setCc(ccField.getValue()?.toString())
                         .setBcc(bccField.getValue()?.toString())
                         .setCaption(subjectField.getValue()?.toString())
                         .setBody(bodyField.getValue()?.toString())
                         .setSendInOneMessage(true)
+                        .addHeader(new EmailHeader("Reply-To", fromField.getValue().trim()))
                         .build()
 
                 emailService.sendEmailAsync(emailInfo)
@@ -119,7 +119,7 @@ class SenddocumentScreen extends Screen {
                 emailService.sendEmailAsync(emailInfo)
 
             }
-            
+
             notifications.create()
                     .withCaption(messages.formatMessage(getClass(), "sendDocumentEmailWasSend"))
                     .show();
