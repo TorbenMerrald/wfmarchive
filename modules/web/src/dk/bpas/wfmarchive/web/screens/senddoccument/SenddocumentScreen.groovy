@@ -104,7 +104,7 @@ class SenddocumentScreen extends Screen {
                 body = ""
             }
 
-            if (replyToField.getValue().trim() != "") {
+            if (replyToField && replyToField.getValue() != "") {
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
@@ -114,7 +114,7 @@ class SenddocumentScreen extends Screen {
                         .setCaption(subjectField.getValue()?.toString())
                         .setBody(bodyField.getValue()?.toString())
                         .setSendInOneMessage(true)
-                        .addHeader(new EmailHeader("Reply-To", replyToField.getValue().trim()))
+                        .addHeader(new EmailHeader("Reply-To", replyToField.getValue()))
                         .build()
 
                 emailService.sendEmailAsync(emailInfo)
