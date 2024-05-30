@@ -5,7 +5,7 @@
     <layout>
         <form id="sendMailForm">
             <column width="250px">
-                <textField id="fromField" caption="msg://fromField.caption" required="true">
+                <textField id="fromField" caption="msg://fromField.caption" required="false">
                     <validators>
                         <regexp regexp="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}"
                                 message="msg://toField.regexp"/>

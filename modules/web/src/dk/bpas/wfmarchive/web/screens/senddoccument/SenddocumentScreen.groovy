@@ -55,6 +55,7 @@ class SenddocumentScreen extends Screen {
 
     @Subscribe
     void onInit(InitEvent event) {
+
         def email = userSessionSource.getUserSession().getUser().getEmail()
         if (email && email.trim() != "") {
             fromField.setValue(email)
@@ -91,19 +92,19 @@ class SenddocumentScreen extends Screen {
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
-                        .setFrom(null)
+                        .setFrom(fromField.getValue()?.toString())
                         .addAttachment(emailAttachment)
                         .setCc(ccField.getValue()?.toString())
                         .setBcc(bccField.getValue()?.toString())
                         .setCaption(subjectField.getValue()?.toString())
                         .setBody(bodyField.getValue()?.toString())
                         .setSendInOneMessage(true)
-                        .addHeader(new EmailHeader("Reply-To", fromField.getValue().trim()))
                         .build()
 
                 emailService.sendEmailAsync(emailInfo)
 
             } else {
+
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
                         .setFrom(null)
@@ -118,8 +119,7 @@ class SenddocumentScreen extends Screen {
                 emailService.sendEmailAsync(emailInfo)
 
             }
-
-
+            
             notifications.create()
                     .withCaption(messages.formatMessage(getClass(), "sendDocumentEmailWasSend"))
                     .show();
