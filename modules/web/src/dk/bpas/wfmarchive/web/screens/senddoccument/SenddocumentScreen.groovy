@@ -107,7 +107,7 @@ class SenddocumentScreen extends Screen {
 
             if (replyToField && replyToField.getValue() != "") {
 
-                notifications.create().withCaption(replyToField.getValue())
+                //  notifications.create().withCaption(replyToField.getValue())
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
@@ -126,11 +126,10 @@ class SenddocumentScreen extends Screen {
 
             } else {
 
-                notifications.create().withCaption("Uden Reply-To")
-                
+                // notifications.create().withCaption("Uden Reply-To")
+
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
-                        .setFrom(null)
                         .addAttachment(emailAttachment)
                         .setCc(ccField.getValue()?.toString())
                         .setBcc(bccField.getValue()?.toString())
