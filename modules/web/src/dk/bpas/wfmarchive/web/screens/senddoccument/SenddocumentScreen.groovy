@@ -108,6 +108,7 @@ class SenddocumentScreen extends Screen {
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
+                        .setFrom(null)
                         .addAttachment(emailAttachment)
                         .setCc(ccField.getValue()?.toString())
                         .setBcc(bccField.getValue()?.toString())
