@@ -83,12 +83,6 @@ class SenddocumentScreen extends Screen {
         toField.focus()
     }
 
-    @Subscribe("replyToField")
-    void onReplyToFieldValueChange(HasValue.ValueChangeEvent<String> event) {
-        // Remember the last Reply To email address that the user want's to use
-        userSessionSource.userSession.setAttribute("ReplyTo", event.getValue())
-    }
-
 
     @Subscribe("sendMail")
     void onSendMailClick(Button.ClickEvent closeEvent) {
