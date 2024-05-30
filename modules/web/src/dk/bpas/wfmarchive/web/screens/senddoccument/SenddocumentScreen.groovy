@@ -15,13 +15,12 @@ import javax.inject.Inject
 @UiDescriptor("senddocument-screen.xml")
 class SenddocumentScreen extends Screen {
 
-
     def database
     def documentId
 
 
     @Inject
-    TextField<String> fromField
+    TextField<String> replyToField
     @Inject
     TextField<String> toField
     @Inject
@@ -55,18 +54,39 @@ class SenddocumentScreen extends Screen {
 
     @Subscribe
     void onInit(InitEvent event) {
+        // Try to get the ReplyTo attribute from the users session
+        def replyTo = userSessionSource.userSession.getAttribute("ReplyTo").toString()
 
-        def email = userSessionSource.getUserSession().getUser().getEmail()
-        if (email && email.trim() != "") {
-            fromField.setValue(email)
+        if (replyTo && replyTo.trim() != "") {
+            // Use the ReplyTo from the session if it is there and not an empty string
+            replyToField.setValue(replyTo)
         } else {
-            fromField.setValue("")
+            // If there is no ReplyTo in the session or it is an empty string, use the user's email
+            def email = userSessionSource.getUserSession().getUser().getEmail()
+            if (email && email.trim() != "") {
+                replyToField.setValue(email)
+            } else {
+                replyToField.setValue("")
+            }
         }
 
         toField.setValue("")
         subjectField.setValue("")
         bodyField.setValue("")
+        
     }
+
+    @Subscribe
+    void onAfterShow(AfterShowEvent event) {
+        toField.focus()
+    }
+
+    @Subscribe("replyToField")
+    void onReplyToFieldValueChange(HasValue.ValueChangeEvent<String> event) {
+        // Remember the last Reply To email address that the user want's to use
+        userSessionSource.userSession.setAttribute("ReplyTo", event.getValue())
+    }
+
 
     @Subscribe("sendMail")
     void onSendMailClick(Button.ClickEvent closeEvent) {
@@ -88,7 +108,7 @@ class SenddocumentScreen extends Screen {
                 body = ""
             }
 
-            if (fromField.getValue().trim() != "") {
+            if (replyToField.getValue().trim() != "") {
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
@@ -98,7 +118,7 @@ class SenddocumentScreen extends Screen {
                         .setCaption(subjectField.getValue()?.toString())
                         .setBody(bodyField.getValue()?.toString())
                         .setSendInOneMessage(true)
-                        .addHeader(new EmailHeader("Reply-To", fromField.getValue().trim()))
+                        .addHeader(new EmailHeader("Reply-To", replyToField.getValue().trim()))
                         .build()
 
                 emailService.sendEmailAsync(emailInfo)
