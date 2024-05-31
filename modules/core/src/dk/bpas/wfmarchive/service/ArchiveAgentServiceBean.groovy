@@ -3,23 +3,16 @@ package dk.bpas.wfmarchive.service
 import com.haulmont.addon.sdbmt.entity.Tenant
 import com.haulmont.cuba.core.EntityManager
 import com.haulmont.cuba.core.Persistence
-import com.haulmont.cuba.core.Query
 import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Metadata
-import com.mongodb.BasicDBObject
 import com.mongodb.client.FindIterable
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoCursor
 import com.mongodb.client.MongoDatabase
 import com.mongodb.client.model.Updates
 import com.mongodb.client.result.UpdateResult
-import dk.bpas.wfmarchive.entity.Database
-import dk.bpas.wfmarchive.entity.DeletionLog
-import dk.bpas.wfmarchive.entity.DeletionMethodEnum
-import dk.bpas.wfmarchive.entity.DeletionTypeEnum
-import dk.bpas.wfmarchive.entity.DocumentType
-import dk.bpas.wfmarchive.entity.DocumentsForDeletion
+import dk.bpas.wfmarchive.entity.*
 import groovy.sql.Sql
 import groovy.util.logging.Slf4j
 import org.bson.Document
@@ -29,13 +22,10 @@ import org.springframework.stereotype.Service
 import javax.inject.Inject
 import java.sql.Connection
 import java.sql.PreparedStatement
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import java.time.*
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 import static com.mongodb.client.model.Filters.*
 
@@ -96,48 +86,82 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     }
 
     def RecalculateAllFolders(String tenant, String databaseName, String fromDateYYYYMMDD, String toDateYYYYMMDD) {
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+            LocalDate fromDate = LocalDate.parse(fromDateYYYYMMDD, formatter)
+            Date fromDateAsDate = Date.from(fromDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
-        LocalDate fromDate = LocalDate.parse(fromDateYYYYMMDD, formatter)
-        Date fromDateAsDate = Date.from(fromDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+            LocalDate toDate = LocalDate.parse(toDateYYYYMMDD, formatter)
+            Date toDateAsDate = Date.from(toDate.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant())
 
-        LocalDate toDate = LocalDate.parse(toDateYYYYMMDD, formatter)
-        Date toDateAsDate = Date.from(toDate.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant())
+            List<Database> databaseList = dataManager.load(Database.class)
+                    .query("select e from wfmarchive_Database e where e.tenantId=:tenant and e.name=:db")
+                    .parameter("tenant", tenant)
+                    .parameter("db", databaseName)
+                    .view("database-view")
+                    .list()
+            def countAll = 0
 
-        List<Database> databaseList = dataManager.load(Database.class)
-                .query("select e from wfmarchive_Database e where e.tenantId=:tenant and e.name=:db")
-                .parameter("tenant", tenant)
-                .parameter("db", databaseName)
-                .view("database-view")
-                .list()
-        def count = 0
-        def countAll = 0
+            databaseList.each {Database database ->
+                log.info("Starting to recalculate all folders for the database ${database.name}")
+                Transaction tx = persistence.createTransaction()
+                EntityManager em = persistence.getEntityManager()
+                try {
+                    tx.commit()
+                    MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name) as MongoDatabase
+                    if (mongoDatabase) {
+                        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+                        MongoCursor<Document> iterator = fsFilesCollection.find(and(gte("uploadDate", fromDateAsDate), lte("uploadDate", toDateAsDate))).iterator()
 
-        databaseList.each {Database database ->
-            log.info("Starting to recalculate all folders for the database ${database.name}")
-            Transaction tx = persistence.createTransaction()
-            EntityManager em = persistence.getEntityManager()
-            tx.commit()
-            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name) as MongoDatabase
-            count = 0
-            if (mongoDatabase) {
-                MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+                        def executorService = Executors.newFixedThreadPool(10) // Adjust pool size as needed
+                        def count = 0
 
-                MongoCursor<Document> iterator = fsFilesCollection.find(and(gte("uploadDate", fromDateAsDate), lte("uploadDate", toDateAsDate))).iterator()
-                while (iterator.hasNext()) {
-                    Document doc = iterator.next()
-                    Document metaData = (Document) doc.get("metadata")
-                    log.debug(metaData.getString("documentType"))
-                    archiveService.UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
-                    log.debug("Folders updated")
-                    count = count + 1
-                    countAll = countAll + 1
+                        while (iterator.hasNext()) {
+                            Document doc = iterator.next()
+                            Document metaData = (Document) doc.get("metadata")
+                            def documentType = metaData.getString("documentType")
+                            def documentId = doc.getObjectId("_id")
+
+                            executorService.submit {
+                                try {
+                                    log.debug(documentType)
+                                    archiveService.UpdateFolder(tenant, databaseName, documentType, fsFilesCollection, documentId)
+                                    log.debug("Folders updated")
+                                } catch (Exception e) {
+                                    log.error("Error updating folder for document ${documentId}: ${e.message}", e)
+                                }
+                            }
+
+                            count = count + 1
+                            countAll = countAll + 1
+
+                            // Log progress every 100 documents
+                            if (count % 100 == 0) {
+                                log.info("Submitted ${count} documents for updating for ${database.name} so far")
+                            }
+                        }
+
+                        executorService.shutdown()
+                        while (!executorService.awaitTermination(15, TimeUnit.SECONDS)) {
+                            log.info("Waiting for all tasks to complete...")
+                        }
+
+                        log.info("Processed ${count} documents in ${tenant}, ${databaseName}")
+                    }
+                } catch (Exception e) {
+                    log.error("Error processing database ${database.name}: ${e.message}", e)
+                } finally {
+                    tx.end()
                 }
-
-                log.info("Processed ${countAll} documents in ${tenant}, ${databaseName}")
             }
+
+            log.info("Finished recalculating ${countAll} documents in total for tenant ${tenant}")
+
+            return "Finished recalculating ${countAll.toString()} documents"
+        } catch (Exception e) {
+            log.error("Error in RecalculateAllFolders: ${e.message}", e)
+            return "An error occurred during recalculation"
         }
-        return "Finished recalculating ${countAll.toString()} documents"
     }
 
 
