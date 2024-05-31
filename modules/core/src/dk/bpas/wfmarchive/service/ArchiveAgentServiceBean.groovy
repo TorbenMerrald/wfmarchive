@@ -122,10 +122,8 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             count = 0
             if (mongoDatabase) {
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
-                def nStart = 0
-                def nBatch = nDocuments.toInteger()
 
-                MongoCursor<Document> iterator = fsFilesCollection.find(and(gte("uploadDate", fromDateAsDate), lte("uploadDate", toDateAsDate))).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
+                MongoCursor<Document> iterator = fsFilesCollection.find(and(gte("uploadDate", fromDateAsDate), lte("uploadDate", toDateAsDate))).iterator()
                 while (iterator.hasNext()) {
                     Document doc = iterator.next()
                     Document metaData = (Document) doc.get("metadata")
