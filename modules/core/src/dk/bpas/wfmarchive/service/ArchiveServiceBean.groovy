@@ -580,7 +580,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
                 folderKeysInstance.foldertype = archivingEvents.foldertype
                 folderKeysInstance.tenantId = archivingEvents.tenantId
-                folderKeysInstance.organization = null // archiveCacheService.getOrganization(tenant, database, org)
+                folderKeysInstance.organization = null
+                // TODO: SKAL fikses før jem&fix kan få denne version - archiveCacheService.getOrganization(tenant, database, org)
                 folderKeysInstance.key = key
                 folderKeysInstance.description = description
                 dataManager.commit(folderKeysInstance)

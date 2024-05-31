@@ -32,6 +32,7 @@ import java.sql.PreparedStatement
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -62,7 +63,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     SqlDataService sqlDataService
 
 
-    def RecalculateAllFolders(String nDaysSince, String nDocuments) {
+    def RecalculateAllFolders(String fromDateYYYYMMDD, String toDateYYYYMMDD) {
 
         int countAll = 0
 
@@ -79,13 +80,14 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 List<Database> databases = fetchDatabasesByTenant(tenant)
 
                 databases.each {Database database ->
-                    RecalculateAllFolders(tenant.tenantId, database.name, nDaysSince, nDocuments)
+                    RecalculateAllFolders(tenant.tenantId, database.name, fromDateYYYYMMDD, toDateYYYYMMDD)
                 }
             }
 
             tx.commit()
         } catch (Exception e) {
-            log.error("An error has occurred while recalculating folders", e)
+            log.error("An error has occurred while recalculating folders", e.getMessage())
+            throw e
         } finally {
             if (tx != null) tx.end()
         }
@@ -93,7 +95,14 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         return "Finished recalculating folders"
     }
 
-    def RecalculateAllFolders(String tenant, String databaseName, String nDaysSince, String nDocuments) {
+    def RecalculateAllFolders(String tenant, String databaseName, String fromDateYYYYMMDD, String toDateYYYYMMDD) {
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+        LocalDate fromDate = LocalDate.parse(fromDateYYYYMMDD, formatter)
+        Date fromDateAsDate = Date.from(fromDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+
+        LocalDate toDate = LocalDate.parse(toDateYYYYMMDD, formatter)
+        Date toDateAsDate = Date.from(toDate.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant())
 
         List<Database> databaseList = dataManager.load(Database.class)
                 .query("select e from wfmarchive_Database e where e.tenantId=:tenant and e.name=:db")
@@ -101,68 +110,36 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 .parameter("db", databaseName)
                 .view("database-view")
                 .list()
-
         def count = 0
         def countAll = 0
 
-
         databaseList.each {Database database ->
-
             log.info("Starting to recalculate all folders for the database ${database.name}")
-
             Transaction tx = persistence.createTransaction()
             EntityManager em = persistence.getEntityManager()
-
-            // Query query = em.createQuery("delete from wfmarchive_FolderKeys e where e.tenantId=:tenant and e.database = :db")
-            // query.setParameter("db", database)
-            // query.executeUpdate()
-
             tx.commit()
-
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name) as MongoDatabase
-
             count = 0
-
             if (mongoDatabase) {
-
                 MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
-
-                //     def today = LocalDateTime.now()
-                //     def documentsWithOldFolderStructure = today.minus(2, ChronoUnit.DAYS)
-                //     fsFilesCollection.updateMany(lt("updateFolderTimeStamp", documentsWithOldFolderStructure), set("updateFolderTimeStamp", today))
-
                 def nStart = 0
                 def nBatch = nDocuments.toInteger()
 
-                LocalDateTime twoDaysAgo = LocalDateTime.now().minusDays(nDaysSince.toInteger())
-                Date nDaysAgoDate = Date.from(twoDaysAgo.atZone(ZoneId.systemDefault()).toInstant())
-
-
-                //       MongoCursor<Document> iterator = fsFilesCollection.find(gte("updateFolderTimeStamp", today)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
-                MongoCursor<Document> iterator = fsFilesCollection.find(lt("foldersLastCalculated", nDaysAgoDate)).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
-
+                MongoCursor<Document> iterator = fsFilesCollection.find(and(gte("uploadDate", fromDateAsDate), lte("uploadDate", toDateAsDate))).sort(new BasicDBObject("uploadDate", -1)).skip(nStart).limit(nBatch).iterator()
                 while (iterator.hasNext()) {
-
                     Document doc = iterator.next()
                     Document metaData = (Document) doc.get("metadata")
                     log.debug(metaData.getString("documentType"))
-
                     archiveService.UpdateFolder(tenant, databaseName, metaData.getString("documentType"), fsFilesCollection, doc.getObjectId("_id"))
                     log.debug("Folders updated")
-
                     count = count + 1
                     countAll = countAll + 1
-
                 }
 
-
                 log.info("Processed ${countAll} documents in ${tenant}, ${databaseName}")
-
             }
         }
-
         return "Finished recalculating ${countAll.toString()} documents"
-
     }
 
 
