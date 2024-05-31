@@ -22,91 +22,90 @@ definitions:
 image: atlassian/default-image:3
 
 pipelines:
-  branches:
-    develop:
+  default:
 
-      - step:
-          name: Build tomcat war
-          image: gradle:5.6.4-jdk11
-          caches:
-            - gradle
-          script:
-            - gradle buildWar
-          services:
-            - mssql
-          artifacts: # defining the artifacts to be passed to each future step.
-            - build/**
-            - deploy/**
+    - step:
+        name: Build tomcat war
+        image: gradle:5.6.4-jdk11
+        caches:
+          - gradle
+        script:
+          - gradle buildWar
+        services:
+          - mssql
+        artifacts: # defining the artifacts to be passed to each future step.
+          - build/**
+          - deploy/**
 
-      - parallel:
+    - parallel:
 
-          - step:
-              name: updateDb on test database
-              image: gradle:5.6.4-jdk11
-              caches:
-                - gradle
-              script:
-                - gradle updateBitbucketDatabase
-              services:
-                - mssql
-              artifacts: # defining the artifacts to be passed to each future step.
-                - build/**
-                - deploy/**
+        - step:
+            name: updateDb on test database
+            image: gradle:5.6.4-jdk11
+            caches:
+              - gradle
+            script:
+              - gradle updateBitbucketDatabase
+            services:
+              - mssql
+            artifacts: # defining the artifacts to be passed to each future step.
+              - build/**
+              - deploy/**
 
-          - step:
-              name: createDb on empty test database
-              image: gradle:5.6.4-jdk11
-              caches:
-                - gradle
-              script:
-                - gradle createBitbucketDatabase
-              services:
-                - mssql
-              artifacts: # defining the artifacts to be passed to each future step.
-                - build/**
-                - deploy/**
-
-
-      - step:
-          name: Deploy this to docker hub with new version
-          deployment: docker
-          trigger: manual
-          script:
-            - IMAGE="torbenmerrald/wfmarchive"
-            - VERSION="${BITBUCKET_BUILD_NUMBER}"
-            - echo $VERSION
-            - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
-            - docker build -t ${IMAGE}:${VERSION} .
-            - docker image push ${IMAGE}:${VERSION}
-          services:
-            - docker
-          caches:
-            - docker
+        - step:
+            name: createDb on empty test database
+            image: gradle:5.6.4-jdk11
+            caches:
+              - gradle
+            script:
+              - gradle createBitbucketDatabase
+            services:
+              - mssql
+            artifacts: # defining the artifacts to be passed to each future step.
+              - build/**
+              - deploy/**
 
 
-      - step:
-          name: Create install4j file
-          deployment: windows
-          trigger: manual
-          image:
-            torbenmerrald/install4j:9.0.7
-          caches:
-            - gradle
-            - docker
-          script:
-            - gradle buildInstall4JMedia
-          services:
-            - docker
-          artifacts:
-            - deploy/install4j/**
+    - step:
+        name: Deploy this to docker hub with new version
+        deployment: docker
+        trigger: manual
+        script:
+          - IMAGE="torbenmerrald/wfmarchive"
+          - VERSION="${BITBUCKET_BUILD_NUMBER}"
+          - echo $VERSION
+          - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD
+          - docker build -t ${IMAGE}:${VERSION} .
+          - docker image push ${IMAGE}:${VERSION}
+        services:
+          - docker
+        caches:
+          - docker
 
-      - step:
-          name: Upload of EXE to download area
-          script:
-            - pipe: atlassian/bitbucket-upload-file:0.7.0
-              variables:
-                BITBUCKET_USERNAME: $BITBUCKET_USERNAME
-                BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
-                FILENAME: 'deploy/install4j/*.exe'
+
+    - step:
+        name: Create install4j file
+        deployment: windows
+        trigger: manual
+        image:
+          torbenmerrald/install4j:9.0.7
+        caches:
+          - gradle
+          - docker
+        script:
+          - gradle buildInstall4JMedia
+        services:
+          - docker
+        artifacts:
+          - deploy/install4j/**
+
+    - step:
+        name: Upload of EXE to download area
+        script:
+          - pipe: atlassian/bitbucket-upload-file:0.7.0
+            variables:
+              BITBUCKET_USERNAME: $BITBUCKET_USERNAME
+              BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
+              FILENAME: 'deploy/install4j/*.exe'
 
 
