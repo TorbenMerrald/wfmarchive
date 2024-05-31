@@ -6,6 +6,8 @@ import com.haulmont.cuba.core.Persistence
 import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Metadata
+import com.haulmont.cuba.core.sys.AppContext
+import com.haulmont.cuba.core.sys.SecurityContext
 import com.mongodb.client.FindIterable
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoCursor
@@ -24,8 +26,8 @@ import java.sql.Connection
 import java.sql.PreparedStatement
 import java.time.*
 import java.time.format.DateTimeFormatter
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.*
+import java.util.concurrent.atomic.AtomicInteger
 
 import static com.mongodb.client.model.Filters.*
 
@@ -85,6 +87,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         return "Finished recalculating folders"
     }
 
+
     def RecalculateAllFolders(String tenant, String databaseName, String fromDateYYYYMMDD, String toDateYYYYMMDD) {
         try {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
@@ -100,9 +103,15 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     .parameter("db", databaseName)
                     .view("database-view")
                     .list()
-            def countAll = 0
 
-            databaseList.each {Database database ->
+            def countAll = new AtomicInteger()
+
+            SecurityContext securityContext = AppContext.getSecurityContext();
+
+            ExecutorService executorService = Executors.newFixedThreadPool(10)
+            List<CompletableFuture<Void>> futures = []
+
+            databaseList.forEach {Database database ->
                 log.info("Starting to recalculate all folders for the database ${database.name}")
                 Transaction tx = persistence.createTransaction()
                 EntityManager em = persistence.getEntityManager()
@@ -113,40 +122,41 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                         MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
                         MongoCursor<Document> iterator = fsFilesCollection.find(and(gte("uploadDate", fromDateAsDate), lte("uploadDate", toDateAsDate))).iterator()
 
-                        def executorService = Executors.newFixedThreadPool(10) // Adjust pool size as needed
-                        def count = 0
-
+                        def count = new AtomicInteger()
                         while (iterator.hasNext()) {
                             Document doc = iterator.next()
-                            Document metaData = (Document) doc.get("metadata")
+                            Document metaData = doc.get("metadata") as Document
                             def documentType = metaData.getString("documentType")
                             def documentId = doc.getObjectId("_id")
 
-                            executorService.submit {
+                            futures.add(CompletableFuture.runAsync({->
                                 try {
+                                    AppContext.setSecurityContext(securityContext);
                                     log.debug(documentType)
                                     archiveService.UpdateFolder(tenant, databaseName, documentType, fsFilesCollection, documentId)
                                     log.debug("Folders updated")
                                 } catch (Exception e) {
                                     log.error("Error updating folder for document ${documentId}: ${e.message}", e)
                                 }
-                            }
+                            }, executorService).exceptionally({ex ->
+                                if (ex instanceof CompletionException && ex.getCause() != null) {
+                                    log.error("Error in CompletableFuture: " + ex.getCause().getMessage())
+                                } else {
+                                    log.error("Error in CompletableFuture: " + ex.getMessage())
+                                }
+                                return null
+                            }))
 
-                            count = count + 1
-                            countAll = countAll + 1
+                            count.incrementAndGet()
+                            countAll.incrementAndGet()
 
                             // Log progress every 100 documents
-                            if (count % 100 == 0) {
-                                log.info("Submitted ${count} documents for updating for ${database.name} so far")
+                            if (count.get() % 100 == 0) {
+                                log.info("Submitted ${count.get()} documents for updating for ${database.name} so far")
                             }
                         }
 
-                        executorService.shutdown()
-                        while (!executorService.awaitTermination(15, TimeUnit.SECONDS)) {
-                            log.info("Waiting for all tasks to complete...")
-                        }
-
-                        log.info("Processed ${count} documents in ${tenant}, ${databaseName}")
+                        log.info("Processed ${count.get()} documents in ${tenant}, ${databaseName}")
                     }
                 } catch (Exception e) {
                     log.error("Error processing database ${database.name}: ${e.message}", e)
@@ -155,9 +165,25 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 }
             }
 
-            log.info("Finished recalculating ${countAll} documents in total for tenant ${tenant}")
+            // Wait for all futures to complete
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]) as CompletableFuture<?>).join()
 
-            return "Finished recalculating ${countAll.toString()} documents"
+            // Shut down the executor service
+            executorService.shutdown()
+            try {
+                if (!executorService.awaitTermination(5, TimeUnit.MINUTES)) {
+                    executorService.shutdownNow()
+                    if (!executorService.awaitTermination(60, TimeUnit.SECONDS))
+                        log.error("Executor service did not terminate")
+                }
+            } catch (InterruptedException ie) {
+                executorService.shutdownNow()
+                Thread.currentThread().interrupt()
+            }
+
+            log.info("Finished recalculating ${countAll.get()} documents in total for tenant ${tenant}")
+
+            return "Finished recalculating ${countAll.get()} documents"
         } catch (Exception e) {
             log.error("Error in RecalculateAllFolders: ${e.message}", e)
             return "An error occurred during recalculation"
