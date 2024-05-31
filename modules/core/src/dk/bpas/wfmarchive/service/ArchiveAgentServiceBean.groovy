@@ -86,8 +86,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
         return "Finished recalculating folders"
     }
-
-
+    
     def RecalculateAllFolders(String tenant, String databaseName, String fromDateYYYYMMDD, String toDateYYYYMMDD) {
         try {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
@@ -103,15 +102,14 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     .parameter("db", databaseName)
                     .view("database-view")
                     .list()
-
             def countAll = new AtomicInteger()
 
             SecurityContext securityContext = AppContext.getSecurityContext();
 
             ExecutorService executorService = Executors.newFixedThreadPool(10)
-            List<CompletableFuture<Void>> futures = []
+            List<Future<Void>> futures = []
 
-            databaseList.forEach {Database database ->
+            databaseList.each {Database database ->
                 log.info("Starting to recalculate all folders for the database ${database.name}")
                 Transaction tx = persistence.createTransaction()
                 EntityManager em = persistence.getEntityManager()
@@ -129,24 +127,20 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                             def documentType = metaData.getString("documentType")
                             def documentId = doc.getObjectId("_id")
 
-                            futures.add(CompletableFuture.runAsync({->
+                            Future<Void> future = executorService.submit({
                                 try {
                                     AppContext.setSecurityContext(securityContext);
-                                    log.debug(documentType)
+                                    log.debug("Processing document with ID: ${documentId} and type: ${documentType}")
                                     archiveService.UpdateFolder(tenant, databaseName, documentType, fsFilesCollection, documentId)
-                                    log.debug("Folders updated")
+                                    log.debug("Folders updated for document with ID: ${documentId}")
+                                    return null
                                 } catch (Exception e) {
                                     log.error("Error updating folder for document ${documentId}: ${e.message}", e)
+                                    throw e
                                 }
-                            }, executorService).exceptionally({ex ->
-                                if (ex instanceof CompletionException && ex.getCause() != null) {
-                                    log.error("Error in CompletableFuture: " + ex.getCause().getMessage())
-                                } else {
-                                    log.error("Error in CompletableFuture: " + ex.getMessage())
-                                }
-                                return null
-                            }))
+                            } as Callable<Void>)
 
+                            futures.add(future)
                             count.incrementAndGet()
                             countAll.incrementAndGet()
 
@@ -166,15 +160,22 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             }
 
             // Wait for all futures to complete
-            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]) as CompletableFuture<?>).join()
+            for (Future<Void> future : futures) {
+                try {
+                    future.get()
+                } catch (Exception e) {
+                    log.error("Error waiting for task completion: ${e.message}", e)
+                }
+            }
 
             // Shut down the executor service
             executorService.shutdown()
             try {
-                if (!executorService.awaitTermination(5, TimeUnit.MINUTES)) {
+                if (!executorService.awaitTermination(5, TimeUnit.SECONDS)) {
+                    log.error("Executor service did not terminate in 5 minutes. Forcing shutdown...")
                     executorService.shutdownNow()
-                    if (!executorService.awaitTermination(60, TimeUnit.SECONDS))
-                        log.error("Executor service did not terminate")
+                    if (!executorService.awaitTermination(5, TimeUnit.SECONDS))
+                        log.error("Executor service did not terminate after forced shutdown")
                 }
             } catch (InterruptedException ie) {
                 executorService.shutdownNow()
