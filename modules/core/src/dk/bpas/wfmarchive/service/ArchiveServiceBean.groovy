@@ -574,7 +574,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
                 folderKeysInstance.foldertype = archivingEvents.foldertype
                 folderKeysInstance.tenantId = archivingEvents.tenantId
-                folderKeysInstance.organization = archiveCacheService.getOrganization(tenant, database, org)
+                folderKeysInstance.organization = null
                 folderKeysInstance.key = key
                 folderKeysInstance.description = description
                 dataManager.commit(folderKeysInstance)
@@ -583,7 +583,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         }
         catch (RuntimeException ex) {
-            // log.warn(ex.getMessage())
+            log.warn(ex.getMessage())
             // TODO Undertrykker fejl pga unique key, som bør opstå når vi bare bevidstløst forsøger at oprette records i tabellen
             //throw ex
         }
