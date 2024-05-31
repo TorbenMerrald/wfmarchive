@@ -62,6 +62,37 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     SqlDataService sqlDataService
 
 
+    def RecalculateAllFolders(String nDaysSince, String nDocuments) {
+
+        int countAll = 0
+
+        Transaction tx = null
+        try {
+            tx = persistence.createTransaction()
+            em = persistence.getEntityManager()
+
+            // Fetching all tenantIds
+            List<Tenant> tenants = fetchTenants()
+
+            tenants.each {Tenant tenant ->
+                // Fetching databases for current tenant
+                List<Database> databases = fetchDatabasesByTenant(tenant)
+
+                databases.each {Database database ->
+                    RecalculateAllFolders(tenant.tenantId, database.name, nDaysSince, nDocuments)
+                }
+            }
+
+            tx.commit()
+        } catch (Exception e) {
+            log.error("An error has occurred while recalculating folders", e)
+        } finally {
+            if (tx != null) tx.end()
+        }
+
+        return "Finished recalculating folders"
+    }
+
     def RecalculateAllFolders(String tenant, String databaseName, String nDaysSince, String nDocuments) {
 
         List<Database> databaseList = dataManager.load(Database.class)
@@ -125,7 +156,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 }
 
 
-                log.info("Processed ${countAll} documents")
+                log.info("Processed ${countAll} documents in ${tenant}, ${databaseName}")
 
             }
         }
