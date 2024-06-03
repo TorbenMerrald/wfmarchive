@@ -107,6 +107,7 @@ class SenddocumentScreen extends Screen {
                 body = ""
             }
 
+            log.info(replyToField.getValue())
 
             if (replyToField.getValue() != "" && replyToField.getValue() != "null") {
 
