@@ -9,9 +9,11 @@ import com.haulmont.cuba.gui.screen.*
 import com.mchange.io.FileUtils
 import dk.bpas.wfmarchive.service.DatabaseService
 import dk.bpas.wfmarchive.service.MongoService
+import groovy.util.logging.Slf4j
 
 import javax.inject.Inject
 
+@Slf4j
 @UiController("wfmarchive_SenddocumentScreen")
 @UiDescriptor("senddocument-screen.xml")
 class SenddocumentScreen extends Screen {
@@ -108,6 +110,7 @@ class SenddocumentScreen extends Screen {
             if (replyToField && replyToField.getValue() != "") {
 
                 //  notifications.create().withCaption(replyToField.getValue())
+                log.info("Forsøger at sætte reply-to, fordi der VAR et indhold")
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
@@ -127,6 +130,8 @@ class SenddocumentScreen extends Screen {
             } else {
 
                 // notifications.create().withCaption("Uden Reply-To")
+
+                log.info("Ingen reply-to. Bare send mailen som hidtil")
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
