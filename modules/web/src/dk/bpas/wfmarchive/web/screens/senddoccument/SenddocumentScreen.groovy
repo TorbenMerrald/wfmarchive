@@ -107,6 +107,8 @@ class SenddocumentScreen extends Screen {
                 body = ""
             }
 
+            log.info(replyToField.dump())
+            
             if (replyToField && replyToField.getValue() != "") {
 
                 //  notifications.create().withCaption(replyToField.getValue())
