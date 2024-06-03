@@ -108,7 +108,7 @@ class SenddocumentScreen extends Screen {
             }
 
 
-            if (replyToField.getValue() != "") {
+            if (replyToField.getValue() != "" && replyToField.getValue() != "null") {
 
                 //  notifications.create().withCaption(replyToField.getValue())
                 log.info("Forsøger at sætte reply-to, fordi der VAR et indhold")
