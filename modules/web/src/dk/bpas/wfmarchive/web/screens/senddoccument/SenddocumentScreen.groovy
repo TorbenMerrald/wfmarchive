@@ -130,12 +130,12 @@ class SenddocumentScreen extends Screen {
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
+                        .setFrom(null)
                         .addAttachment(emailAttachment)
                         .setCc(ccField.getValue()?.toString())
                         .setBcc(bccField.getValue()?.toString())
                         .setCaption(subjectField.getValue()?.toString())
                         .setBody(bodyField.getValue()?.toString())
-                        .addHeader(new EmailHeader("Reply-To", ""))
                         .setSendInOneMessage(true)
                         .build()
 
