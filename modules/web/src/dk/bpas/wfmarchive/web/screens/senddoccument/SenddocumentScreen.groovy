@@ -109,8 +109,6 @@ class SenddocumentScreen extends Screen {
 
             if (replyToField.getValue() != null && replyToField.getValue() != "" && replyToField.getValue() != "null") {
 
-                //  notifications.create().withCaption(replyToField.getValue())
-                log.info("Forsøger at sætte reply-to, fordi der VAR et indhold")
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
@@ -129,9 +127,6 @@ class SenddocumentScreen extends Screen {
 
             } else {
 
-                // notifications.create().withCaption("Uden Reply-To")
-
-                log.info("Ingen reply-to. Bare send mailen som hidtil")
 
                 EmailInfo emailInfo = EmailInfoBuilder.create()
                         .setAddresses(toField.getValue()?.toString())
