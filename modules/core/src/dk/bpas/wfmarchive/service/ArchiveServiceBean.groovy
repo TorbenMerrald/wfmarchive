@@ -560,7 +560,11 @@ public class ArchiveServiceBean implements ArchiveService {
             // log.info("Tenant fra archivingEvents: ${archivingEvents.tenantId}")
             // log.info("Tenant fra foldertype: ${archivingEvents.foldertype.tenantId}")
 
-            def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysPerformance(tenant, database, org, archivingEvents, key)
+            // def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysPerformance(tenant, database, org, archivingEvents, key)
+
+
+            // Vi laver altid en SQL insert
+            def folderKeys = null
 
             if (folderKeys) {
 
@@ -593,7 +597,8 @@ public class ArchiveServiceBean implements ArchiveService {
         }
         catch (RuntimeException ex) {
 
-            log.warn(ex.getMessage())
+            // Undertrykker SQL Insert fejl, da det er for belastende for systemet at lave en SELECT
+            // log.warn(ex.getMessage())
             // TODO Undertrykker fejl pga unique key, som bør opstå når vi bare bevidstløst forsøger at oprette records i tabellen
             //throw ex
         }
