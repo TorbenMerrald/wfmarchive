@@ -12,6 +12,7 @@ import com.haulmont.cuba.core.app.FileStorageAPI
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.UserSessionSource
+import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.entity.User
 import com.mongodb.BasicDBObject
 import com.mongodb.client.ClientSession
@@ -102,6 +103,8 @@ public class ArchiveServiceBean implements ArchiveService {
     AmazonS3Config amazonS3Config
     @Inject
     AmazonS3Service amazonS3Service
+    @Inject
+    Authentication authentication
 
     LocalDate calculatedCutOffDate(Long deleteAfterMonths) {
         def deleteBefore = LocalDate.now().minusMonths(deleteAfterMonths.toInteger() + 1).withDayOfMonth(1)
@@ -450,6 +453,46 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
+    private def UpdateFolderKeys(String tenant, String database, ArchivingEvents archivingEvents, String org, String key, String description) {
+
+        authentication.begin()
+        Transaction tx = persistence.createTransaction()
+
+        log.debug("Update of folderkeys started")
+
+        try {
+            EntityManager em = persistence.getEntityManager()
+            def connection = em.getConnection()
+            def sql = Sql.newInstance(connection)
+
+            String selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID FROM WFMARCHIVE_FOLDER_KEYS WHERE FOLDERTYPE_ID = '${archivingEvents.foldertype.getId().toString()}' AND ORGANIZATION_ID = '${org}' AND KEY_ = '${key}'"
+            def result = sql.firstRow(selectSql)
+
+            // TODO jem&fix skal have en anden indstilling
+            org = null
+
+            if (result) {
+                log.debug("Folderkeys already exist")
+                String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE FOLDERTYPE_ID = ? AND ORGANIZATION_ID = ? AND KEY_ = ?"
+                sql.executeUpdate(updateSql, [description, archivingEvents.foldertype.getId().toString(), org, key])
+            } else {
+                String insertSql = "INSERT INTO WFMARCHIVE_FOLDER_KEYS (TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID) VALUES (?, ?, ?, ?, ?)"
+                sql.executeInsert(insertSql, [tenant, archivingEvents.foldertype.getId().toString(), key, description, org])
+                log.debug("FolderKeys was created")
+            }
+
+            tx.commit()
+        } catch (RuntimeException ex) {
+            log.warn("Error updating folder keys in SQL: ${ex.getMessage()}")
+        } finally {
+            tx.end()
+            authentication.end()
+            log.debug("Update of folderkeys ended")
+        }
+
+
+    }
+
     @Override
     def UpdateFieldsOnDocument(String tenant, String database, String documentId, ArrayList<Field> fieldsToUpdate) {
 
@@ -549,60 +592,6 @@ public class ArchiveServiceBean implements ArchiveService {
         } catch (RuntimeException ex) {
             throw new RuntimeException(ex.getMessage())
         }
-
-    }
-
-    private def UpdateFolderKeys(String tenant, String database, ArchivingEvents archivingEvents, String org, String key, String description) {
-
-        try {
-
-            // log.info("Tenant: ${tenant}")
-            // log.info("Tenant fra archivingEvents: ${archivingEvents.tenantId}")
-            // log.info("Tenant fra foldertype: ${archivingEvents.foldertype.tenantId}")
-
-            // def (List<FolderKeys> folderKeys, Organization organization) = archiveCacheService.getCachedFolderKeysPerformance(tenant, database, org, archivingEvents, key)
-
-
-            // Vi laver altid en SQL insert
-            def folderKeys = null
-
-            if (folderKeys) {
-
-                log.debug("Folderkeys findes allerede")
-
-                FolderKeys folderK = folderKeys.get(0);
-                String originalDescription = folderK.getDescription();
-
-                if (description != null && !description.isEmpty() && !description.equals(originalDescription)) {
-                    // If the description is not null, not empty and different from the original, then update it
-                    folderK.setDescription(description);
-                    dataManager.commit(folderK);
-                }
-
-            } else {
-
-                FolderKeys folderKeysInstance = dataManager.create(FolderKeys.class)
-                folderKeysInstance.foldertype = archivingEvents.foldertype
-                folderKeysInstance.tenantId = archivingEvents.tenantId
-                folderKeysInstance.organization = null
-                // TODO: SKAL fikses før jem&fix kan få denne version - archiveCacheService.getOrganization(tenant, database, org)
-                folderKeysInstance.key = key
-                folderKeysInstance.description = description
-                dataManager.commit(folderKeysInstance)
-
-                log.debug("FolderKeys was created")
-
-            }
-
-        }
-        catch (RuntimeException ex) {
-
-            // Undertrykker SQL Insert fejl, da det er for belastende for systemet at lave en SELECT
-            // log.warn(ex.getMessage())
-            // TODO Undertrykker fejl pga unique key, som bør opstå når vi bare bevidstløst forsøger at oprette records i tabellen
-            //throw ex
-        }
-
 
     }
 
