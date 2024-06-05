@@ -460,23 +460,40 @@ public class ArchiveServiceBean implements ArchiveService {
 
         log.debug("Update of folderkeys started")
 
+        org = null
+        
         try {
             EntityManager em = persistence.getEntityManager()
             def connection = em.getConnection()
             def sql = Sql.newInstance(connection)
 
-            log.debug(archivingEvents.dump())
-            String selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID FROM WFMARCHIVE_FOLDER_KEYS WHERE TENANT_ID = '${tenant}' AND FOLDERTYPE_ID = '${archivingEvents.foldertype.getId().toString()}' AND ORGANIZATION_ID = '${org}' AND KEY_ = '${key}'"
-            log.debug(selectSql)
-            def result = sql.firstRow(selectSql)
+            String selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID FROM WFMARCHIVE_FOLDER_KEYS WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND KEY_ = ?"
+            if (org == null) {
+                selectSql += " AND ORGANIZATION_ID IS NULL"
+            } else {
+                selectSql += " AND ORGANIZATION_ID = ?"
+            }
 
-            // TODO jem&fix skal have en anden indstilling
-            org = null
+            def params = [tenant, archivingEvents.foldertype.getId().toString(), key]
+            if (org != null) {
+                params.add(org)
+            }
+
+            def result = sql.firstRow(selectSql, params)
 
             if (result) {
                 log.debug("Folderkeys already exist")
-                String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE FOLDERTYPE_ID = ? AND ORGANIZATION_ID = ? AND KEY_ = ?"
-                sql.executeUpdate(updateSql, [description, archivingEvents.foldertype.getId().toString(), org, key])
+                String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND KEY_ = ?"
+                if (org == null) {
+                    updateSql += " AND ORGANIZATION_ID IS NULL"
+                } else {
+                    updateSql += " AND ORGANIZATION_ID = ?"
+                }
+                params = [description, tenant, archivingEvents.foldertype.getId().toString(), key]
+                if (org != null) {
+                    params.add(org)
+                }
+                sql.executeUpdate(updateSql, params)
             } else {
                 String insertSql = "INSERT INTO WFMARCHIVE_FOLDER_KEYS (TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID) VALUES (?, ?, ?, ?, ?)"
                 sql.executeInsert(insertSql, [tenant, archivingEvents.foldertype.getId().toString(), key, description, org])
