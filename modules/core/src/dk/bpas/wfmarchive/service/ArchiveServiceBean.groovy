@@ -465,7 +465,9 @@ public class ArchiveServiceBean implements ArchiveService {
             def connection = em.getConnection()
             def sql = Sql.newInstance(connection)
 
-            String selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID FROM WFMARCHIVE_FOLDER_KEYS WHERE FOLDERTYPE_ID = '${archivingEvents.foldertype.getId().toString()}' AND ORGANIZATION_ID = '${org}' AND KEY_ = '${key}'"
+            log.debug(archivingEvents.dump())
+            String selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID FROM WFMARCHIVE_FOLDER_KEYS WHERE TENANT_ID = '${tenant}' AND FOLDERTYPE_ID = '${archivingEvents.foldertype.getId().toString()}' AND ORGANIZATION_ID = '${org}' AND KEY_ = '${key}'"
+            log.debug(selectSql)
             def result = sql.firstRow(selectSql)
 
             // TODO jem&fix skal have en anden indstilling
