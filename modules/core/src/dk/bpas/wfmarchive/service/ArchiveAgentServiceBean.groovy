@@ -133,9 +133,9 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                             Future<Void> future = executorService.submit({
                                 try {
                                     AppContext.setSecurityContext(securityContext)
-                                    log.info("Processing document with ID: ${documentId} and type: ${documentType}")
+                                    log.debug("Processing document with ID: ${documentId} and type: ${documentType}")
                                     archiveService.UpdateFolder(tenant, databaseName, documentType, fsFilesCollection, documentId)
-                                    log.info("Folders updated for document with ID: ${documentId}")
+                                    log.debug("Folders updated for document with ID: ${documentId}")
                                     return null
                                 } catch (Exception e) {
                                     log.error("Error updating folder for document ${documentId}: ${e.message}", e)

@@ -11,6 +11,7 @@ import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.app.FileStorageAPI
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.Metadata
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.security.app.Authentication
 import com.haulmont.cuba.security.entity.User
@@ -105,6 +106,8 @@ public class ArchiveServiceBean implements ArchiveService {
     AmazonS3Service amazonS3Service
     @Inject
     Authentication authentication
+    @Inject
+    Metadata metadata
 
     LocalDate calculatedCutOffDate(Long deleteAfterMonths) {
         def deleteBefore = LocalDate.now().minusMonths(deleteAfterMonths.toInteger() + 1).withDayOfMonth(1)
@@ -461,7 +464,7 @@ public class ArchiveServiceBean implements ArchiveService {
         log.debug("Update of folderkeys started")
 
         org = null
-        
+
         try {
             EntityManager em = persistence.getEntityManager()
             def connection = em.getConnection()
@@ -482,22 +485,32 @@ public class ArchiveServiceBean implements ArchiveService {
             def result = sql.firstRow(selectSql, params)
 
             if (result) {
-                log.debug("Folderkeys already exist")
-                String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND KEY_ = ?"
-                if (org == null) {
-                    updateSql += " AND ORGANIZATION_ID IS NULL"
-                } else {
-                    updateSql += " AND ORGANIZATION_ID = ?"
+
+                // First check if the description has changed
+                def currentDescription = result['DESCRIPTION']
+                if (description != currentDescription) {
+                    String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND KEY_ = ?"
+                    if (org == null) {
+                        updateSql += " AND ORGANIZATION_ID IS NULL"
+                    } else {
+                        updateSql += " AND ORGANIZATION_ID = ?"
+                    }
+                    params = [description, tenant, archivingEvents.foldertype.getId().toString(), key]
+                    if (org != null) {
+                        params.add(org)
+                    }
+                    sql.executeUpdate(updateSql, params)
                 }
-                params = [description, tenant, archivingEvents.foldertype.getId().toString(), key]
-                if (org != null) {
-                    params.add(org)
-                }
-                sql.executeUpdate(updateSql, params)
             } else {
-                String insertSql = "INSERT INTO WFMARCHIVE_FOLDER_KEYS (TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID) VALUES (?, ?, ?, ?, ?)"
-                sql.executeInsert(insertSql, [tenant, archivingEvents.foldertype.getId().toString(), key, description, org])
-                log.debug("FolderKeys was created")
+                FolderKeys folderKeysInstance = metadata.create(FolderKeys.class)
+                folderKeysInstance.setTenantId(tenant)
+                folderKeysInstance.setFoldertype(archivingEvents.foldertype)
+                folderKeysInstance.setOrganization(null)
+                // TODO: Fix before jem&fix version - archiveCacheService.getOrganization(tenant, database, org)
+                folderKeysInstance.setKey(key)
+                folderKeysInstance.setDescription(description)
+                dataManager.commit(folderKeysInstance)
+
             }
 
             tx.commit()
