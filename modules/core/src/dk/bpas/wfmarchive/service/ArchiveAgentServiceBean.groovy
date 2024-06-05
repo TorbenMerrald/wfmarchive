@@ -86,7 +86,8 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
         return "Finished recalculating folders"
     }
-    
+
+
     def RecalculateAllFolders(String tenant, String databaseName, String fromDateYYYYMMDD, String toDateYYYYMMDD) {
         try {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
@@ -104,9 +105,10 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     .list()
             def countAll = new AtomicInteger()
 
-            SecurityContext securityContext = AppContext.getSecurityContext();
+            SecurityContext securityContext = AppContext.getSecurityContext()
 
             ExecutorService executorService = Executors.newFixedThreadPool(10)
+            Semaphore semaphore = new Semaphore(10) // Limit to 10 concurrent tasks
             List<Future<Void>> futures = []
 
             databaseList.each {Database database ->
@@ -127,16 +129,19 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                             def documentType = metaData.getString("documentType")
                             def documentId = doc.getObjectId("_id")
 
+                            semaphore.acquire() // Acquire a permit before submitting the task
                             Future<Void> future = executorService.submit({
                                 try {
-                                    AppContext.setSecurityContext(securityContext);
-                                    log.debug("Processing document with ID: ${documentId} and type: ${documentType}")
+                                    AppContext.setSecurityContext(securityContext)
+                                    log.info("Processing document with ID: ${documentId} and type: ${documentType}")
                                     archiveService.UpdateFolder(tenant, databaseName, documentType, fsFilesCollection, documentId)
-                                    log.debug("Folders updated for document with ID: ${documentId}")
+                                    log.info("Folders updated for document with ID: ${documentId}")
                                     return null
                                 } catch (Exception e) {
                                     log.error("Error updating folder for document ${documentId}: ${e.message}", e)
                                     throw e
+                                } finally {
+                                    semaphore.release() // Release the permit after task completion
                                 }
                             } as Callable<Void>)
 
@@ -171,10 +176,10 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             // Shut down the executor service
             executorService.shutdown()
             try {
-                if (!executorService.awaitTermination(5, TimeUnit.SECONDS)) {
+                if (!executorService.awaitTermination(5, TimeUnit.MINUTES)) {
                     log.error("Executor service did not terminate in 5 minutes. Forcing shutdown...")
                     executorService.shutdownNow()
-                    if (!executorService.awaitTermination(5, TimeUnit.SECONDS))
+                    if (!executorService.awaitTermination(5, TimeUnit.MINUTES))
                         log.error("Executor service did not terminate after forced shutdown")
                 }
             } catch (InterruptedException ie) {
