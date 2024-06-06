@@ -111,6 +111,143 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     .list()
 
             def countAll = new AtomicInteger()
+            SecurityContext securityContext = AppContext.getSecurityContext()
+
+            // Create an ExecutorService with an appropriate thread pool size
+            int threadPoolSize = 10 // Adjust based on system capacity
+            ExecutorService executorService = Executors.newFixedThreadPool(threadPoolSize)
+            List<Future<Void>> futures = []
+
+            databaseList.each {Database database ->
+                log.info("Starting to recalculate all folders for the database ${database.name}")
+                Transaction tx = persistence.createTransaction()
+                try {
+                    MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name) as MongoDatabase
+                    if (mongoDatabase) {
+                        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
+                        int skip = 0
+                        boolean moreDocuments = true
+
+                        while (moreDocuments && countAll.get() < documentLimit) {
+                            int remainingLimit = documentLimit - countAll.get()
+                            MongoCursor<Document> iterator = fsFilesCollection.find(
+                                    and(
+                                            gte("uploadDate", fromDateAsDate),
+                                            lte("uploadDate", toDateAsDate),
+                                            or(
+                                                    eq("foldersLastCalculated", null),
+                                                    lt("foldersLastCalculated", thresholdDateAsDate)
+                                            )
+                                    )
+                            ).skip(skip).limit(Math.min(remainingLimit, 1000)).iterator()
+                            // Process in smaller batches of up to 1000
+
+                            def count = new AtomicInteger()
+                            moreDocuments = false
+
+                            while (iterator.hasNext()) {
+                                moreDocuments = true
+                                Document doc = iterator.next()
+                                Document metaData = doc.get("metadata") as Document
+                                def documentType = metaData.getString("documentType")
+                                def documentId = doc.getObjectId("_id")
+
+                                Future<Void> future = executorService.submit({
+                                    try {
+                                        AppContext.setSecurityContext(securityContext)
+                                        log.debug("Processing document with ID: ${documentId} and type: ${documentType}")
+                                        archiveService.UpdateFolder(tenant, databaseName, documentType, fsFilesCollection, documentId)
+                                        log.debug("Folders updated for document with ID: ${documentId}")
+                                        return null
+                                    } catch (Exception e) {
+                                        log.error("Error updating folder for document ${documentId}: ${e.message}", e)
+                                        throw e
+                                    }
+                                } as Callable<Void>)
+
+                                futures.add(future)
+                                count.incrementAndGet()
+                                countAll.incrementAndGet()
+
+                                // Log progress every 100 documents
+                                if (count.get() % 100 == 0) {
+                                    log.info("Processed ${count.get()} documents for ${database.name} so far")
+                                }
+
+                                // Stop if the overall document limit is reached
+                                if (countAll.get() >= documentLimit) {
+                                    moreDocuments = false
+                                    break
+                                }
+                            }
+
+                            skip += Math.min(remainingLimit, 1000)
+                        }
+
+                    }
+                    tx.commit()
+                } catch (Exception e) {
+                    log.error("Error processing database ${database.name}: ${e.message}", e)
+                } finally {
+                    tx.end()
+                }
+            }
+
+            // Wait for all futures to complete
+            for (Future<Void> future : futures) {
+                try {
+                    future.get()
+                } catch (Exception e) {
+                    log.error("Error waiting for task completion: ${e.message}", e)
+                }
+            }
+
+            // Shut down the executor service
+            executorService.shutdown()
+            try {
+                if (!executorService.awaitTermination(5, TimeUnit.MINUTES)) {
+                    log.error("Executor service did not terminate in 5 minutes. Forcing shutdown...")
+                    executorService.shutdownNow()
+                    if (!executorService.awaitTermination(5, TimeUnit.MINUTES))
+                        log.error("Executor service did not terminate after forced shutdown")
+                }
+            } catch (InterruptedException ie) {
+                executorService.shutdownNow()
+                Thread.currentThread().interrupt()
+            }
+
+            log.info("Finished recalculating ${countAll.get()} documents in total for tenant ${tenant}")
+
+            return "Finished recalculating ${countAll.get()} documents"
+        } catch (Exception e) {
+            log.error("Error in RecalculateAllFolders: ${e.message}", e)
+            return "An error occurred during recalculation"
+        }
+    }
+
+    def RecalculateAllFoldersSlow(String tenant, String databaseName, String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr) {
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
+            LocalDate fromDate = LocalDate.parse(fromDateYYYYMMDD, formatter)
+            Date fromDateAsDate = Date.from(fromDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+
+            LocalDate toDate = LocalDate.parse(toDateYYYYMMDD, formatter)
+            Date toDateAsDate = Date.from(toDate.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant())
+
+            int daysThreshold = Integer.parseInt(daysThresholdStr)
+            int documentLimit = Integer.parseInt(documentLimitStr)
+
+            LocalDate thresholdDate = LocalDate.now().minusDays(daysThreshold)
+            Date thresholdDateAsDate = Date.from(thresholdDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+
+            List<Database> databaseList = dataManager.load(Database.class)
+                    .query("select e from wfmarchive_Database e where e.tenantId=:tenant and e.name=:db")
+                    .parameter("tenant", tenant)
+                    .parameter("db", databaseName)
+                    .view("database-view")
+                    .list()
+
+            def countAll = new AtomicInteger()
 
             SecurityContext securityContext = AppContext.getSecurityContext()
 
