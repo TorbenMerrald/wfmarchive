@@ -489,6 +489,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 // First check if the description has changed
                 def currentDescription = result['DESCRIPTION']
                 if (description != currentDescription) {
+                    log.info("Updating description as it has changed from: '${currentDescription}' to '${description}'")
                     String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND KEY_ = ?"
                     if (org == null) {
                         updateSql += " AND ORGANIZATION_ID IS NULL"
@@ -502,6 +503,9 @@ public class ArchiveServiceBean implements ArchiveService {
                     sql.executeUpdate(updateSql, params)
                 }
             } else {
+
+                log.info("Creating new key")
+
                 FolderKeys folderKeysInstance = metadata.create(FolderKeys.class)
                 folderKeysInstance.setTenantId(tenant)
                 folderKeysInstance.setFoldertype(archivingEvents.foldertype)
