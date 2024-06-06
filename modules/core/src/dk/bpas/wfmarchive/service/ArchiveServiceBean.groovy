@@ -495,6 +495,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     } else {
                         updateSql += " AND ORGANIZATION_ID = ?"
                     }
+                    def params
                     params = [description, tenant, archivingEvents.foldertype.getId().toString(), key]
                     if (org != null) {
                         params.add(org)
