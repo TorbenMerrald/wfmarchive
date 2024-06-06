@@ -470,22 +470,16 @@ public class ArchiveServiceBean implements ArchiveService {
             def connection = em.getConnection()
             def sql = Sql.newInstance(connection)
 
-            String selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, DESCRIPTION, ORGANIZATION_ID FROM WFMARCHIVE_FOLDER_KEYS WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND KEY_ = ?"
+            String selectSql = "SELECT TENANT_ID, FOLDERTYPE_ID, KEY_, ORGANIZATION_ID, DESCRIPTION, FROM WFMARCHIVE_FOLDER_KEYS WHERE TENANT_ID = '${tenant}' AND FOLDERTYPE_ID = '${archivingEvents.foldertype.getId().toString()}'"
             if (org == null) {
-                selectSql += " AND ORGANIZATION_ID IS NULL"
+                selectSql += " AND ORGANIZATION_ID IS NULL AND KEY_ = '${key}'"
             } else {
-                selectSql += " AND ORGANIZATION_ID = ?"
+                selectSql += " AND ORGANIZATION_ID = '${org}' AND KEY_ = '${key}'"
             }
 
-            def params = [tenant, archivingEvents.foldertype.getId().toString(), key]
-            if (org != null) {
-                params.add(org)
-            }
+            log.info(selectSql)
 
-            log.info("Now firing native SQL SELECT")
-
-            def result = sql.firstRow(selectSql, params)
-
+            def result = sql.firstRow(selectSql)
 
             if (result) {
 
