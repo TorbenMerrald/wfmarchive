@@ -134,7 +134,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                         def count = new AtomicInteger()
 
-                        log.info("Found ${count.get()} documents to recalculate - now starting to process each")
+                        log.info("Found ${count.toString()} documents to recalculate - now starting to process each")
 
                         while (iterator.hasNext()) {
                             Document doc = iterator.next()

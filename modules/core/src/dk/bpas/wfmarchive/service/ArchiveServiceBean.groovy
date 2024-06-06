@@ -482,9 +482,14 @@ public class ArchiveServiceBean implements ArchiveService {
                 params.add(org)
             }
 
+            log.info("Now firing native SQL SELECT")
+
             def result = sql.firstRow(selectSql, params)
 
+
             if (result) {
+
+                log.info("Found existing key")
 
                 // First check if the description has changed
                 def currentDescription = result['DESCRIPTION']
@@ -523,7 +528,7 @@ public class ArchiveServiceBean implements ArchiveService {
         } finally {
             tx.end()
             authentication.end()
-            log.debug("Update of folderkeys ended")
+            log.info("Update of folderkeys ended")
         }
 
 
