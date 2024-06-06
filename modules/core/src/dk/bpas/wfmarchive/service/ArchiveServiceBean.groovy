@@ -461,7 +461,7 @@ public class ArchiveServiceBean implements ArchiveService {
         authentication.begin()
         Transaction tx = persistence.createTransaction()
 
-        log.info("Update of folderkeys started")
+        log.debug("Update of folderkeys started")
 
         org = null
 
@@ -477,17 +477,17 @@ public class ArchiveServiceBean implements ArchiveService {
                 selectSql += " AND ORGANIZATION_ID = '${org}' AND KEY_ = '${key}'"
             }
 
-            log.info(selectSql)
+            log.debug(selectSql)
 
             def result = sql.firstRow(selectSql)
 
             if (result) {
 
-                log.info("Found existing key")
+                log.debug("Found existing key")
 
                 // First check if the description has changed
                 def currentDescription = result['DESCRIPTION']
-                if (description != currentDescription) {
+                if ((description) && description != currentDescription) {
                     log.info("Updating description as it has changed from: '${currentDescription}' to '${description}'")
                     String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND KEY_ = ?"
                     if (org == null) {
@@ -504,7 +504,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 }
             } else {
 
-                log.info("Creating new key")
+                log.debug("Creating new key")
 
                 FolderKeys folderKeysInstance = metadata.create(FolderKeys.class)
                 folderKeysInstance.setTenantId(tenant)
