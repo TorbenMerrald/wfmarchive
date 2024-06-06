@@ -133,6 +133,9 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                         ).limit(documentLimit).iterator()
 
                         def count = new AtomicInteger()
+
+                        log.info("Found ${count.get()} documents to recalculate - now starting to process each")
+
                         while (iterator.hasNext()) {
                             Document doc = iterator.next()
                             Document metaData = doc.get("metadata") as Document
@@ -140,10 +143,10 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                             def documentId = doc.getObjectId("_id")
 
                             try {
-                                AppContext.setSecurityContext(securityContext)
-                                log.debug("Processing document with ID: ${documentId} and type: ${documentType}")
+                                // AppContext.setSecurityContext(securityContext)
+                                log.info("Processing document with ID: ${documentId} and type: ${documentType}")
                                 archiveService.UpdateFolder(tenant, databaseName, documentType, fsFilesCollection, documentId)
-                                log.debug("Folders updated for document with ID: ${documentId}")
+                                log.info("Folders updated for document with ID: ${documentId}")
                             } catch (Exception e) {
                                 log.error("Error updating folder for document ${documentId}: ${e.message}", e)
                             }

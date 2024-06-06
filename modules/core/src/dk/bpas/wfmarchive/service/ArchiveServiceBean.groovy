@@ -461,7 +461,7 @@ public class ArchiveServiceBean implements ArchiveService {
         authentication.begin()
         Transaction tx = persistence.createTransaction()
 
-        log.debug("Update of folderkeys started")
+        log.info("Update of folderkeys started")
 
         org = null
 
