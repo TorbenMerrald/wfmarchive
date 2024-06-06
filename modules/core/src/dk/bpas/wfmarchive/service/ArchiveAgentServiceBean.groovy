@@ -55,7 +55,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     SqlDataService sqlDataService
 
 
-    def RecalculateAllFolders(String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr) {
+    def RecalculateAllFolders(String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr, String threadPpolSizeStr) {
 
         int countAll = 0
 
@@ -72,7 +72,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 List<Database> databases = fetchDatabasesByTenant(tenant)
 
                 databases.each {Database database ->
-                    RecalculateAllFolders(tenant.tenantId, database.name, fromDateYYYYMMDD, toDateYYYYMMDD, daysThresholdStr, documentLimitStr)
+                    RecalculateAllFolders(tenant.tenantId, database.name, fromDateYYYYMMDD, toDateYYYYMMDD, daysThresholdStr, documentLimitStr, threadPoolSizeStr)
                 }
             }
 
@@ -88,7 +88,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     }
 
 
-    def RecalculateAllFolders(String tenant, String databaseName, String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr) {
+    def RecalculateAllFolders(String tenant, String databaseName, String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr, String sThreadPoolSize) {
         try {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd")
             LocalDate fromDate = LocalDate.parse(fromDateYYYYMMDD, formatter)
@@ -114,7 +114,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             SecurityContext securityContext = AppContext.getSecurityContext()
 
             // Create an ExecutorService with an appropriate thread pool size
-            int threadPoolSize = 10 // Adjust based on system capacity
+            int threadPoolSize = sThreadPoolSize.toInteger() // Adjust based on system capacity
             ExecutorService executorService = Executors.newFixedThreadPool(threadPoolSize)
             List<Future<Void>> futures = []
 
@@ -139,7 +139,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                                                     lt("foldersLastCalculated", thresholdDateAsDate)
                                             )
                                     )
-                            ).skip(skip).limit(Math.min(remainingLimit, 1000)).iterator()
+                            ).skip(skip).limit(Math.min(remainingLimit, 500)).iterator()
                             // Process in smaller batches of up to 1000
 
                             def count = new AtomicInteger()
