@@ -3,7 +3,7 @@ package dk.bpas.wfmarchive.service;
 public interface ArchiveAgentService {
     String NAME = "wfmarchive_ArchiveAgentService";
 
-    def RecalculateAllFolders(String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr, String threadPpolSizeStr)
+    def RecalculateAllFolders(String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr, String threadPoolSizeStr)
 
     def RecalculateAllFolders(String tenant, String databaseName, String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr, String threadPoolSizeStr)
 

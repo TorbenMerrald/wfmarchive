@@ -55,7 +55,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     SqlDataService sqlDataService
 
 
-    def RecalculateAllFolders(String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr, String threadPpolSizeStr) {
+    def RecalculateAllFolders(String fromDateYYYYMMDD, String toDateYYYYMMDD, String daysThresholdStr, String documentLimitStr, String threadPoolSizeStr) {
 
         int countAll = 0
 
