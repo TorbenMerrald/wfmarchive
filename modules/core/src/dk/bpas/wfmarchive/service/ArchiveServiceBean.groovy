@@ -497,10 +497,7 @@ public class ArchiveServiceBean implements ArchiveService {
                     }
 
                     def params
-                    params = [description, tenant, archivingEvents.foldertype.getId().toString(), key]
-                    if (org != null) {
-                        params.add(org)
-                    }
+                    params = [description, tenant, archivingEvents.foldertype.getId().toString()]
                     sql.executeUpdate(updateSql, params)
                 }
             } else {
