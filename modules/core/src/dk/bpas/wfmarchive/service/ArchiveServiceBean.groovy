@@ -463,7 +463,7 @@ public class ArchiveServiceBean implements ArchiveService {
 
         log.debug("Update of folderkeys started")
 
-        org = null
+        Organization organization = archiveCacheService.getOrganization(tenant, database, org)
 
         try {
             EntityManager em = persistence.getEntityManager()
@@ -474,7 +474,7 @@ public class ArchiveServiceBean implements ArchiveService {
             if (org == null) {
                 selectSql += " AND ORGANIZATION_ID IS NULL AND KEY_ = '${key}'"
             } else {
-                selectSql += " AND ORGANIZATION_ID = '${org}' AND KEY_ = '${key}'"
+                selectSql += " AND ORGANIZATION_ID = '${organization.getId().toString()}' AND KEY_ = '${key}'"
             }
 
             log.debug(selectSql)
@@ -490,10 +490,10 @@ public class ArchiveServiceBean implements ArchiveService {
                 if ((description) && description != currentDescription) {
                     log.info("Updating description as it has changed from: '${currentDescription}' to '${description}'")
                     String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ?"
-                    if (org == null) {
+                    if (organization == null) {
                         updateSql += " AND ORGANIZATION_ID IS NULL AND KEY_ = '${key}'"
                     } else {
-                        updateSql += " AND ORGANIZATION_ID = '${org}' AND KEY_ = '${key}'"
+                        updateSql += " AND ORGANIZATION_ID = '${organization.getId().toString()}' AND KEY_ = '${key}'"
                     }
 
                     def params
@@ -507,8 +507,8 @@ public class ArchiveServiceBean implements ArchiveService {
                 FolderKeys folderKeysInstance = metadata.create(FolderKeys.class)
                 folderKeysInstance.setTenantId(tenant)
                 folderKeysInstance.setFoldertype(archivingEvents.foldertype)
-                folderKeysInstance.setOrganization(null)
-                // TODO: Fix before jem&fix version - archiveCacheService.getOrganization(tenant, database, org)
+                // folderKeysInstance.setOrganization(null)
+                folderKeysInstance.setOrganization(archiveCacheService.getOrganization(tenant, database, org))
                 folderKeysInstance.setKey(key)
                 folderKeysInstance.setDescription(description)
                 dataManager.commit(folderKeysInstance)
