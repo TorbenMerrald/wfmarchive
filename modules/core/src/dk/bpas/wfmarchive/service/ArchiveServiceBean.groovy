@@ -489,16 +489,16 @@ public class ArchiveServiceBean implements ArchiveService {
                 def currentDescription = result['DESCRIPTION']
                 if ((description) && description != currentDescription) {
                     log.info("Updating description as it has changed from: '${currentDescription}' to '${description}'")
-                    String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ?"
+                    String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = '${description}' WHERE TENANT_ID = '${tenant}' AND FOLDERTYPE_ID = '${archivingEvents.foldertype.getId().toString()}'"
                     if (organization == null) {
                         updateSql += " AND ORGANIZATION_ID IS NULL AND KEY_ = '${key}'"
                     } else {
                         updateSql += " AND ORGANIZATION_ID = '${organization.getId().toString()}' AND KEY_ = '${key}'"
                     }
 
-                    def params
-                    params = [description, tenant, archivingEvents.foldertype.getId().toString()]
-                    sql.executeUpdate(updateSql, params)
+                    log.info(updateSql)
+                    sql.executeUpdate(updateSql)
+                    log.info("After update")
                 }
             } else {
 
