@@ -919,12 +919,25 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         Instant instant;
 
         Document metaData = (Document) doc.get("metadata");
+
+        // Custom JSON writer settings to format dates
+        JsonWriterSettings jsonWriterSettings = JsonWriterSettings.builder()
+                .dateTimeConverter(new Converter<Long>() {
+                    @Override
+                    void convert(Long value, StrictJsonWriter writer) {
+                        // Convert the epoch millis to the required date format
+                        LocalDate localDate = Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault()).toLocalDate()
+                        writer.writeString(localDate.format(DateTimeFormatter.ofPattern("yyyyMMdd")))
+                    }
+                })
+                .build()
+        
         DocumentsForDeletion documentsForDeletion = metadata.create(DocumentsForDeletion.class)
         documentsForDeletion.tenantId = tenant.tenantId
         documentsForDeletion.database = database
         documentsForDeletion.documentType = documentType.name
         documentsForDeletion.documentId = doc.getObjectId("_id").toString()
-        documentsForDeletion.metaData = metaData.toJson()
+        documentsForDeletion.metaData = metaData.toJson(jsonWriterSettings)
 
         Object tmpdate = doc.get("sortdate");
         if (tmpdate instanceof String) {
@@ -988,7 +1001,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     }
                 })
                 .build()
-        
+
         statement.setString(1, tenantId.take(20))
         statement.setString(2, database.name.take(20))
         statement.setString(3, documentType.name.take(50))
