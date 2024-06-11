@@ -94,7 +94,7 @@ public class ExtRoleDatasource extends RolesDatasource {
                     || role.getName().equals("HiddenFolder"))
                 return true;
         }
-        String databaseName = userSettingService.loadSetting("database_name");
+        // giv mulighed for at vise alle databaser i den tenant vi arbejder i
         List<Database> databaseList = dataManager.load(Database.class).list();
 
         for (Database database : databaseList) {
@@ -110,9 +110,13 @@ public class ExtRoleDatasource extends RolesDatasource {
     protected boolean returnValid(Role role) {
         // Returnerer om den givne rolle er gældende for den nuværende bruger
         String currentTenantId = tenantProvider.getCurrentUserTenantId();
-
         if (normalUser || tenantAdminUser) {
-            return isRoleValid(role, currentTenantId.trim().toLowerCase(), new ArrayList<>());
+            ArrayList<String> roleList = new ArrayList<>();
+            roleList.add("LocalAdministrator"); // adding LocalAdministrator to ArrayList
+            roleList.add("system-minimal");
+            roleList.add("DisplayFolder");
+            roleList.add("HiddenFolder");
+            return isRoleValid(role, currentTenantId.trim().toLowerCase(), roleList);
         } else if (superAdminUser) {
             // En super administrant skulle kunne se alle roller.
             // De burde også være i stand til at se alle brugere i alle lejemål.
