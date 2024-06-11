@@ -19,6 +19,9 @@ import groovy.sql.Sql
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.conversions.Bson
+import org.bson.json.Converter
+import org.bson.json.JsonWriterSettings
+import org.bson.json.StrictJsonWriter
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
@@ -974,11 +977,23 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             sortdate = zonedDateTime.toLocalDate()
         }
 
+        // Custom JSON writer settings to format dates
+        JsonWriterSettings jsonWriterSettings = JsonWriterSettings.builder()
+                .dateTimeConverter(new Converter<Long>() {
+                    @Override
+                    void convert(Long value, StrictJsonWriter writer) {
+                        // Convert the epoch millis to the required date format
+                        LocalDate localDate = Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault()).toLocalDate()
+                        writer.writeString(localDate.format(DateTimeFormatter.ofPattern("yyyyMMdd")))
+                    }
+                })
+                .build()
+        
         statement.setString(1, tenantId.take(20))
         statement.setString(2, database.name.take(20))
         statement.setString(3, documentType.name.take(50))
         statement.setString(4, doc.getObjectId("_id").toString().take(24))
-        statement.setString(5, metaData.toJson().take(1000))
+        statement.setString(5, metaData.toJson(jsonWriterSettings).take(1000))
         statement.setString(6, formatter.format(sortdate).take(8))
         statement.setInt(7, DeletionTypeEnum.UNPROCESSED.getId().toInteger())
 
