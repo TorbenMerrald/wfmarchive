@@ -725,12 +725,10 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
     @Override
     def ExtractMetadataToDB2Table(String tenantId, String databaseName) {
         def message = ""
-
         Transaction tx = null
         Connection conn = null
 
         try {
-
             tx = persistence.createTransaction()
             em = persistence.getEntityManager()
 
@@ -744,7 +742,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             }
 
             // Delete all documents from the external DB2 table
-            def result = sql.execute('DELETE FROM ' + thisDatabase.getIseriesLibrary().trim() + '.' + DB2DELETETABLE)
+            sql.execute('DELETE FROM ' + thisDatabase.getIseriesLibrary().trim() + '.' + DB2DELETETABLE)
 
             def count = 0
 
@@ -752,12 +750,11 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             def documentTypeList = fetchDocumentTypesWithDeletionMethod(tenantId, thisDatabase, DeletionMethodEnum.DB2TABLE.getId())
 
             documentTypeList.each {DocumentType documentType ->
-
                 log.info("Starting to extract documents of type ${documentType.name} for inspection in the database ${databaseName}")
 
                 LocalDate deleteBefore = archiveService.calculatedCutOffDate(documentType.deleteaftermonths.toLong())
                 log.info("Extract documents before ${deleteBefore}")
-                MongoCursor cursor = fetchMongoDocumentsBeforeCutOffDate(documentType, mongoDatabase, deleteBefore)
+                MongoCursor<Document> cursor = fetchMongoDocumentsBeforeCutOffDate(documentType, mongoDatabase, deleteBefore)
 
                 String insertQuery = 'INSERT INTO ' + thisDatabase.getIseriesLibrary().trim() + '.' + DB2DELETETABLE + ' (TENID,ARCHIVE,DOCTYP,DOCID,JSON,SORDAT,STATUS) VALUES(?,?,?,?,?,?,?)'
 
@@ -766,47 +763,107 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 PreparedStatement stmt = conn.prepareStatement(insertQuery.toString())
 
                 try {
-
-                    cursor.each() {Document doc ->
+                    cursor.forEachRemaining {Document doc ->
                         copyMongoDocumentToDB2Table(stmt, doc, tenantId, thisDatabase, documentType)
-                        count = count + 1
+                        count++
+
+                        if (count % 1000 == 0) { // Execute batch every 1000 inserts
+                            log.info("Batch insert of 1000 documents")
+                            stmt.executeBatch() // Execute batch
+                            conn.commit() // Commit transaction
+                        }
                     }
 
                     if (count > 0) {
                         createDeletionLog(em, tenantId, thisDatabase, "Mark docs in MongoDb", documentType, DeletionMethodEnum.DB2TABLE, deleteBefore, count)
                     }
 
-                    if (++count % 1000 == 0) { // Execute batch every 1000 inserts
-                        log.info("Batch insert of 1000 documents")
-                        stmt.executeBatch() // Execute batch
-                        conn.commit() // Commit transaction
-                    }
+                    stmt.executeBatch() // Execute any remaining inserts in the batch
+                    conn.commit() // Commit transaction
 
                 } finally {
                     log.info("Batch insert of the final documents")
-                    stmt.executeBatch() // Execute any remaining inserts in the batch
-                    conn.commit() // Commit transaction
                     conn.setAutoCommit(true) // Turn auto-commit back on
-                    cursor.close()
+                    if (cursor != null) cursor.close()
+                    if (stmt != null) stmt.close()
                 }
-
             }
 
             tx.commit()
-            message = "Finished extracting ${count.toString()} documents for inspection in the database ${databaseName}"
-            log.info("Finished extracting ${count.toString()} documents for inspection in the database ${databaseName}")
+            message = "Finished extracting ${count} documents for inspection in the database ${databaseName}"
+            log.info("Finished extracting ${count} documents for inspection in the database ${databaseName}")
 
         } catch (Exception e) {
             log.error("An error has occurred while extracting documents for inspection", e)
             message = "An error has occurred while extracting documents for inspection: ${e.message}"
+            if (tx != null) tx.end()
         } finally {
-            tx.end()
-            conn.close()
+            if (tx != null) tx.end()
+            if (conn != null) conn.close()
         }
 
         return message
     }
 
+
+    /**
+     * This method copies a MongoDB document into an internal table for further processing.
+     *
+     * @param em EntityManager to aid in persisting the deta to the database.
+     * @param doc Document to be copied from MongoDB.
+     * @param tenant The Tenant object related to this operation.
+     * @param database The Database object where the table is present.
+     * @param documentType The type of the MongoDB Document.
+     *
+     * It extracts metadata from the document and sets properties for an instance of
+     * the DocumentsForDeletion class. If the "sortdate" in the doc is a string,
+     * it converts it to a LocalDate object using the specified pattern. If it is not a string,
+     * it is assumed to be a metadata date which is converted to a LocalDate object.
+     * The method then sets the DeletionTypeEnum to UNPROCESSED, and saves the
+     * DocumentsForDeletion object in the database.
+     *
+     * Note: The method does not return any result, the result of this operation
+     * is the persisted DocumentsForDeletion object in the database.
+     */
+    private def copyMongoDocumentToInternalTable(EntityManager em, Document doc, Tenant tenant, Database database, DocumentType documentType) {
+
+        LocalDate sortdate
+        Instant instant;
+
+        Document metaData = (Document) doc.get("metadata");
+
+        // Custom JSON writer settings to format dates
+        JsonWriterSettings jsonWriterSettings = JsonWriterSettings.builder()
+                .dateTimeConverter(new Converter<Long>() {
+                    @Override
+                    void convert(Long value, StrictJsonWriter writer) {
+                        // Convert the epoch millis to the required date format
+                        LocalDate localDate = Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault()).toLocalDate()
+                        writer.writeString(localDate.format(DateTimeFormatter.ofPattern("yyyyMMdd")))
+                    }
+                })
+                .build()
+
+        DocumentsForDeletion documentsForDeletion = metadata.create(DocumentsForDeletion.class)
+        documentsForDeletion.tenantId = tenant.tenantId
+        documentsForDeletion.database = database
+        documentsForDeletion.documentType = documentType.name
+        documentsForDeletion.documentId = doc.getObjectId("_id").toString()
+        documentsForDeletion.metaData = metaData.toJson(jsonWriterSettings)
+
+        Object tmpdate = doc.get("sortdate");
+        if (tmpdate instanceof String) {
+            sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"));
+        } else {
+            instant = metaData.getDate("sortdate").toInstant();
+            ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
+            sortdate = zonedDateTime.toLocalDate();
+        }
+
+        documentsForDeletion.sortDate = sortdate
+        documentsForDeletion.deletionType = DeletionTypeEnum.UNPROCESSED
+        em.persist(documentsForDeletion)
+    }
 
     @Override
     def MarkDocumentsUsingDB2Table(String tenantId, String databaseName) {
@@ -869,6 +926,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         return "Documents marks for deletion using DB2 table: ${countAll.toString()}"
     }
 
+
     /**
      * This method is used to create a deletion log entry for a document using the specified parameters.
      *
@@ -894,64 +952,6 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         em.persist(deletionLog)
     }
 
-    /**
-     * This method copies a MongoDB document into an internal table for further processing.
-     *
-     * @param em EntityManager to aid in persisting the deta to the database.
-     * @param doc Document to be copied from MongoDB.
-     * @param tenant The Tenant object related to this operation.
-     * @param database The Database object where the table is present.
-     * @param documentType The type of the MongoDB Document.
-     *
-     * It extracts metadata from the document and sets properties for an instance of
-     * the DocumentsForDeletion class. If the "sortdate" in the doc is a string,
-     * it converts it to a LocalDate object using the specified pattern. If it is not a string,
-     * it is assumed to be a metadata date which is converted to a LocalDate object.
-     * The method then sets the DeletionTypeEnum to UNPROCESSED, and saves the
-     * DocumentsForDeletion object in the database.
-     *
-     * Note: The method does not return any result, the result of this operation
-     * is the persisted DocumentsForDeletion object in the database.
-     */
-    private def copyMongoDocumentToInternalTable(EntityManager em, Document doc, Tenant tenant, Database database, DocumentType documentType) {
-
-        LocalDate sortdate
-        Instant instant;
-
-        Document metaData = (Document) doc.get("metadata");
-
-        // Custom JSON writer settings to format dates
-        JsonWriterSettings jsonWriterSettings = JsonWriterSettings.builder()
-                .dateTimeConverter(new Converter<Long>() {
-                    @Override
-                    void convert(Long value, StrictJsonWriter writer) {
-                        // Convert the epoch millis to the required date format
-                        LocalDate localDate = Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault()).toLocalDate()
-                        writer.writeString(localDate.format(DateTimeFormatter.ofPattern("yyyyMMdd")))
-                    }
-                })
-                .build()
-        
-        DocumentsForDeletion documentsForDeletion = metadata.create(DocumentsForDeletion.class)
-        documentsForDeletion.tenantId = tenant.tenantId
-        documentsForDeletion.database = database
-        documentsForDeletion.documentType = documentType.name
-        documentsForDeletion.documentId = doc.getObjectId("_id").toString()
-        documentsForDeletion.metaData = metaData.toJson(jsonWriterSettings)
-
-        Object tmpdate = doc.get("sortdate");
-        if (tmpdate instanceof String) {
-            sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"));
-        } else {
-            instant = metaData.getDate("sortdate").toInstant();
-            ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault());
-            sortdate = zonedDateTime.toLocalDate();
-        }
-
-        documentsForDeletion.sortDate = sortdate
-        documentsForDeletion.deletionType = DeletionTypeEnum.UNPROCESSED
-        em.persist(documentsForDeletion)
-    }
 
     /**
      * Copies given MongoDB document to a DB2 table.
@@ -983,7 +983,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
         Object tmpdate = doc.get("sortdate")
         if (tmpdate instanceof String) {
-            sortdate = LocalDate.parse(tmpdate.toString(), DateTimeFormatter.ofPattern("yyyyMMdd"))
+            sortdate = LocalDate.parse(tmpdate.toString(), formatter)
         } else {
             instant = metaData.getDate("sortdate").toInstant()
             ZonedDateTime zonedDateTime = instant.atZone(ZoneId.systemDefault())
@@ -997,7 +997,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                     void convert(Long value, StrictJsonWriter writer) {
                         // Convert the epoch millis to the required date format
                         LocalDate localDate = Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault()).toLocalDate()
-                        writer.writeString(localDate.format(DateTimeFormatter.ofPattern("yyyyMMdd")))
+                        writer.writeString(localDate.format(formatter))
                     }
                 })
                 .build()
@@ -1011,7 +1011,6 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
         statement.setInt(7, DeletionTypeEnum.UNPROCESSED.getId().toInteger())
 
         statement.addBatch()
-
     }
 
 
@@ -1027,17 +1026,17 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
      * @return a cursor to iterate over the fetched documents
      *
      */
-    private def fetchMongoDocumentsBeforeCutOffDate(DocumentType documentType, MongoDatabase mongoDatabase, LocalDate deleteBefore) {
+    private static def fetchMongoDocumentsBeforeCutOffDate(DocumentType documentType, MongoDatabase mongoDatabase, LocalDate deleteBefore) {
+        MongoCollection<Document> fsFilesCollection = mongoDatabase.getCollection("fs.files")
 
-
-        MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
-
-        Bson filter = and(eq(MongoServiceBean.DOCUMENTTYPE, documentType.name),
+        Bson filter = and(
+                eq(MongoServiceBean.DOCUMENTTYPE, documentType.name),
                 lt(MongoServiceBean.SORTDATE, deleteBefore),
-                ne(MongoServiceBean.DELETEDFIELD, true));
+                ne(MongoServiceBean.DELETEDFIELD, true)
+        )
 
-        FindIterable<Document> documents = fsFilesCollection.find(filter);
-        MongoCursor<Document> cursor = documents.iterator();
+        FindIterable<Document> documents = fsFilesCollection.find(filter)
+        MongoCursor<Document> cursor = documents.iterator()
         return cursor
     }
 
