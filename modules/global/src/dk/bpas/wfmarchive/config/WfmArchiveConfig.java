@@ -35,4 +35,8 @@ public interface WfmArchiveConfig extends Config {
     @DefaultBoolean(false)
     boolean isUseKeyCloakToLogin();
 
+    @Property("wfmarchive.isUseOrganization")
+    @DefaultBoolean(false)
+    boolean isUseOrganization();
+
 }

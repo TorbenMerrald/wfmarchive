@@ -26,6 +26,7 @@ import com.mongodb.client.gridfs.model.GridFSUploadOptions
 import com.mongodb.client.model.Filters
 import dk.bpas.wfmarchive.config.AmazonS3Config
 import dk.bpas.wfmarchive.config.ISeriesConfig
+import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.*
 import dk.bpas.wfmarchive.pojos.Field
 import groovy.json.JsonSlurper
@@ -108,6 +109,8 @@ public class ArchiveServiceBean implements ArchiveService {
     Authentication authentication
     @Inject
     Metadata metadata
+    @Inject
+    WfmArchiveConfig wfmArchiveConfig
 
     LocalDate calculatedCutOffDate(Long deleteAfterMonths) {
         def deleteBefore = LocalDate.now().minusMonths(deleteAfterMonths.toInteger() + 1).withDayOfMonth(1)
@@ -424,7 +427,14 @@ public class ArchiveServiceBean implements ArchiveService {
                 def keyValueTemp = metaData.get(archivingEventsInstance.keyfield?.name)
                 def keyValue = keyValueTemp.toString()
                 def descrValue = metaData.getString(archivingEventsInstance.descfield?.name)
-                def orgValue = metaData.getString(archivingEventsInstance.orgfield?.name)
+
+                def orgValue
+                if (wfmArchiveConfig.isUseOrganization()) {
+                    orgValue = metaData.getString(archivingEventsInstance.orgfield?.name)
+                } else {
+                    orgValue = null
+                }
+
 
                 // Do not try to archive in the folder if there is actually no keyValue for the folder
                 if (keyValue) {
@@ -463,8 +473,13 @@ public class ArchiveServiceBean implements ArchiveService {
 
         log.debug("Update of folderkeys started")
 
-        Organization organization = archiveCacheService.getOrganization(tenant, database, org)
-
+        Organization organization
+        if (org == null) {
+            organization = null
+        } else {
+            organization = archiveCacheService.getOrganization(tenant, database, org)
+        }
+        
         try {
             EntityManager em = persistence.getEntityManager()
             def connection = em.getConnection()
