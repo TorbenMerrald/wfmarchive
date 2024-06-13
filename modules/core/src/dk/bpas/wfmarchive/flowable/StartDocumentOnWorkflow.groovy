@@ -8,7 +8,6 @@ import dk.bpas.wfmarchive.entity.DocumentType
 import dk.bpas.wfmarchive.service.WorkflowStatusService
 import groovy.util.logging.Slf4j
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import org.flowable.common.engine.api.FlowableException
 import org.flowable.common.engine.api.delegate.Expression
 import org.flowable.engine.delegate.DelegateExecution
@@ -17,6 +16,7 @@ import org.flowable.engine.delegate.JavaDelegate
 @Slf4j
 public class StartDocumentOnWorkflow implements JavaDelegate {
 
+    // Expressions injected from Flowable context
     private Expression archive
     private Expression documentType
     private Expression documentId
@@ -24,52 +24,90 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
     private Expression taskDisplayName
     private Expression attachmentControlName
 
+    private OkHttpClient okHttpClient
+    private WorkflowStatusService workflowStatusService
 
-    static OkHttpClient okHttpClient
+    // Constructor for initializing dependencies
+    StartDocumentOnWorkflow() {
+        // Retrieve WorkflowStatusService from the application context
+        this.workflowStatusService = AppBeans.get(WorkflowStatusService.class)
+        // Initialize the OkHttpClient instance
+        this.okHttpClient = createOkHttpClient()
+    }
 
     @Override
     void execute(DelegateExecution execution) {
+        // Extract the archive value from the execution context
+        String archiveValue = (String) archive.getValue(execution)
+        // Login to the workflow manager and obtain connection parameters
+        ConnectionParameters conn = workflowStatusService.LoginToWorkflowManager(okHttpClient, archiveValue)
 
-        WorkflowStatusService workflowStatusService = AppBeans.get(WorkflowStatusService.class)
-
-        HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor()
-
-        // Vi logger alt, for bedre at kunne fejlfinde
-        loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
-
-        okHttpClient = new OkHttpClient.Builder()
-                .cookieJar(new SimpleOkHttpCookieJar())
-        // Sikrer at al HTTP kommunikation bliver logget - se https://github.com/square/okhttp/tree/master/okhttp-logging-interceptor
-                .addInterceptor(loggingInterceptor)
-                .build()
-
-        String archive = (String) archive.getValue(execution)
-        ConnectionParameters conn = workflowStatusService.LoginToWorkflowManager(okHttpClient, archive)
-
-        def startOnProcess = new StartDocumentOnProcess()
-        startOnProcess.client = okHttpClient
-        startOnProcess.connectionparameters = conn
-        startOnProcess.process = (String) workflow.getValue(execution)
-        startOnProcess.documentid = (String) documentId.getValue(execution)
-        startOnProcess.attachmentcontrolname = (String) attachmentControlName.getValue(execution)
-        startOnProcess.taskdisplayname = (String) taskDisplayName.getValue(execution)
-        if (documentType.getValue(execution).getClass().getSimpleName() == "DocumentType") {
-            DocumentType documentTypeInstance = (DocumentType) documentType.getValue(execution)
-            startOnProcess.documenttype = documentTypeInstance.name
+        // Check if the process needs to be retried due to a previous failure
+        if (isRetryNeeded(execution)) {
+            // Get the workflow status for the given archive and barcode
+            def wfstatus = workflowStatusService.getWorkflowStatus(archiveValue, execution.getVariable("barcode").toString())
+            if (!wfstatus) {
+                // Start the document on the process if the status is not available
+                startDocumentOnProcess(execution, conn)
+            }
         } else {
-            startOnProcess.documenttype = (String) documentType.getValue(execution)
+            // Start the document on the process if no retry is needed - This is actually the first time
+            startDocumentOnProcess(execution, conn)
         }
-
-        startOnProcess.exec()
-
-        if (startOnProcess.requeststatus == 'true') {
-            log.info("Successfully started the document on a process")
-        } else {
-            log.error(startOnProcess.errordescription)
-            throw new FlowableException(startOnProcess.errordescription)
-        }
-
     }
 
-}
+    // Create and configure OkHttpClient instance
+    private static OkHttpClient createOkHttpClient() {
+        return new OkHttpClient.Builder()
+                .cookieJar(new SimpleOkHttpCookieJar())
+                .build()
+    }
 
+    // Determine if the process needs to be retried based on the execution context
+    private static boolean isRetryNeeded(DelegateExecution execution) {
+        return execution.getVariable("startOnProcessStatus").toString() == "failure"
+    }
+
+    // Start the document on the workflow process
+    private void startDocumentOnProcess(DelegateExecution execution, ConnectionParameters conn) {
+        def startOnProcess = new StartDocumentOnProcess(
+                client: okHttpClient,
+                connectionparameters: conn,
+                process: (String) workflow.getValue(execution),
+                documentid: (String) documentId.getValue(execution),
+                attachmentcontrolname: (String) attachmentControlName.getValue(execution),
+                taskdisplayname: (String) taskDisplayName.getValue(execution),
+                documenttype: getDocumentType(execution)
+        )
+
+        try {
+            // Execute the start process command
+            startOnProcess.exec()
+            if (startOnProcess.requeststatus == 'true') {
+                log.info("Successfully started the document on a process")
+                // Store a success status in the process instance context
+                execution.setVariable("startOnProcessStatus", "success")
+            } else {
+                // Handle failure by logging and storing the error description
+                handleFailure(execution, startOnProcess.errordescription)
+            }
+        } catch (Exception e) {
+            // Handle exceptions by logging and storing the error description
+            handleFailure(execution, e.message)
+        }
+    }
+
+    // Get the document type from the execution context, handling different types
+    private String getDocumentType(DelegateExecution execution) {
+        def docTypeValue = documentType.getValue(execution)
+        return docTypeValue instanceof DocumentType ? docTypeValue.name : (String) docTypeValue
+    }
+
+    // Handle failures by logging and storing error details in the execution context
+    private void handleFailure(DelegateExecution execution, String errorDescription) {
+        log.error("Error starting document on process: ${errorDescription}")
+        execution.setVariable("startOnProcessStatus", "failure")
+        execution.setVariable("errorDescription", errorDescription)
+        throw new FlowableException("An error occurred while starting the document on a process: ${errorDescription}")
+    }
+}
