@@ -27,30 +27,14 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
     private Expression taskDisplayName
     private Expression attachmentControlName
 
-    static OkHttpClient okHttpClient
-
-    static {
-        WorkflowStatusService workflowStatusService = AppBeans.get(WorkflowStatusService.class)
-        WorkflowManagerConfig workflowManagerConfig = workflowStatusService.getWorkflowManagerConfig()
-        HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor()
-
-        loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
-        OkHttpClient.Builder builder = new OkHttpClient.Builder()
-                .cookieJar(new SimpleOkHttpCookieJar())
-                .callTimeout(workflowManagerConfig.getCallTimeoutSeconds(), TimeUnit.SECONDS)
-                .connectTimeout(workflowManagerConfig.getConnectTimeoutSeconds(), TimeUnit.SECONDS)
-
-        if (workflowManagerConfig.getOkHttpLogging()) {
-            builder.addInterceptor(loggingInterceptor)
-        }
-
-        okHttpClient = builder.build()
-    }
-
     @Override
     void execute(DelegateExecution execution) {
         try {
             WorkflowStatusService workflowStatusService = AppBeans.get(WorkflowStatusService.class)
+            WorkflowManagerConfig workflowManagerConfig = AppBeans.get(WorkflowManagerConfig)
+
+            OkHttpClient okHttpClient = createOkHttpClient(workflowManagerConfig)
+
             String archiveStr = archive.getValue(execution) as String
             ConnectionParameters conn = workflowStatusService.LoginToWorkflowManager(okHttpClient, archiveStr)
 
@@ -83,5 +67,21 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
             log.error("Unexpected error while starting document on workflow: ${e.message}", e)
             throw new FlowableException("Unexpected error while starting document on workflow", e)
         }
+    }
+
+    private OkHttpClient createOkHttpClient(WorkflowManagerConfig workflowManagerConfig) {
+        HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor()
+        loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
+
+        OkHttpClient.Builder builder = new OkHttpClient.Builder()
+                .cookieJar(new SimpleOkHttpCookieJar())
+                .callTimeout(workflowManagerConfig.getCallTimeoutSeconds(), TimeUnit.SECONDS)
+                .connectTimeout(workflowManagerConfig.getConnectTimeoutSeconds(), TimeUnit.SECONDS)
+
+        if (workflowManagerConfig.getOkHttpLogging()) {
+            builder.addInterceptor(loggingInterceptor)
+        }
+
+        return builder.build()
     }
 }
