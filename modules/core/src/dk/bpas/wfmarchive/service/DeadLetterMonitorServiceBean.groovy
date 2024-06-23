@@ -29,7 +29,7 @@ public class DeadLetterMonitorServiceBean implements DeadLetterMonitorService {
         DeadLetterJobDataQuery query = bprocManagementService.createDeadLetterJobDataQuery();
 
         Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.DATE, nYoungerThanDays.toInteger()); // subtract 4 days
+        cal.add(Calendar.DATE, -1 * nYoungerThanDays.toInteger()); // subtract 4 days
         Date fromDateTime = cal.getTime();
 
         def count = 0;
