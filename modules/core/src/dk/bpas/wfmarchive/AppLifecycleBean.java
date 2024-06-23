@@ -21,7 +21,7 @@ public class AppLifecycleBean {
 
     @Inject
     private Logger log;
-    
+
     // event type is defined by annotation parameter
     @EventListener(AppContextInitializedEvent.class)
     // run after all platform listeners
@@ -51,5 +51,6 @@ public class AppLifecycleBean {
         // Delete processed tasks
         ((ProcessEngineConfigurationImpl) processEngineConfiguration).setEnableHistoryCleaning(true);
         ((ProcessEngineConfigurationImpl) processEngineConfiguration).setCleanInstancesEndedAfterNumberOfDays(14);
+
     }
 }
