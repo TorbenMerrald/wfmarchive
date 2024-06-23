@@ -32,32 +32,40 @@ class CommonLogin {
                 .build();
 
 
-        Response response
-
+        Response response = null
 
         try {
-
             response = client.newCall(request).execute()
+            handleResponse(response)
 
-            if (!response.isSuccessful()) throw new IOException("Unexpected error:" + response.dump())
+        } catch (SocketTimeoutException e) {
+            log.error("Socket timeout while logging in: ${e.message}", e)
+            throw new RuntimeException("Socket timeout while logging in", e)
 
-            JsonSlurper jsonSlurper = new JsonSlurper()
-            this.responseJson = jsonSlurper.parseText(response.body().string())
+        } catch (ConnectException e) {
+            log.error("Connection timeout while logging in: ${e.message}", e)
+            throw new RuntimeException("Connection timeout while logging in", e)
 
+        } catch (IOException e) {
+            log.error("I/O error while logging in: ${e.message}", e)
+            throw new RuntimeException("I/O error while logging in", e)
+
+        } finally {
+            if (response != null) {
+                response.close()
+            }
         }
-
-        catch (RuntimeException e) {
-            log.error(e.getMessage())
-            throw new RuntimeException(e.getMessage())
-        }
-
-        finally {
-
-            response?.close()
-
-        }
-
     }
+
+    private void handleResponse(Response response) throws IOException {
+        if (!response.isSuccessful()) {
+            throw new IOException("Unexpected error: ${response}")
+        }
+
+        JsonSlurper jsonSlurper = new JsonSlurper()
+        this.responseJson = jsonSlurper.parseText(response.body().string())
+    }
+
 
     private def validateparms = {
 

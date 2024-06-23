@@ -46,7 +46,7 @@ class ConnectionParameters {
             throw new ParameterException("domain is not specified")
         }
 
-        Response response
+        Response response = null
 
         try {
             Request request = new Request.Builder()
@@ -66,7 +66,9 @@ class ConnectionParameters {
             throw new UnknownHostException(e.getMessage())
         }
         finally {
-            response?.close()
+            if (response != null) {
+                response.close()
+            }
         }
 
     }

@@ -40,17 +40,27 @@ public class WorkflowStatusServiceBean implements WorkflowStatusService {
         log.debug("password: ${conn.password}")
         log.info("domain: ${conn.domain}")
 
-        // Fyr denne af - hermed valideres parametre
-        conn.exec()
+        try {
+            // Fyr denne af - hermed valideres parametre
+            conn.exec()
 
-        def login = new CommonLogin()
-        // Vigtig for at bruge samme session
-        login.setConnectionparameters(conn)
-        login.client = okHttpClient
+            def login = new CommonLogin()
+            // Vigtig for at bruge samme session
+            login.setConnectionparameters(conn)
+            login.client = okHttpClient
 
-        // Log nu ind med parametre
-        login.exec()
-        return conn
+            // Log nu ind med parametre
+            login.exec()
+
+            return conn
+
+        } catch (RuntimeException e) {
+            log.error("Runtime exception during login to Workflow Manager: ${e.message}", e)
+            throw e
+        } catch (Exception e) {
+            log.error("Unexpected error during login to Workflow Manager: ${e.message}", e)
+            throw new RuntimeException("Unexpected error during login to Workflow Manager", e)
+        }
 
     }
 
