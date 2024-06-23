@@ -31,7 +31,7 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
     void execute(DelegateExecution execution) {
         try {
             WorkflowStatusService workflowStatusService = AppBeans.get(WorkflowStatusService.class)
-            WorkflowManagerConfig workflowManagerConfig = AppBeans.get(WorkflowManagerConfig)
+            WorkflowManagerConfig workflowManagerConfig = workflowStatusService.getWorkflowManagerConfig()
 
             OkHttpClient okHttpClient = createOkHttpClient(workflowManagerConfig)
 
