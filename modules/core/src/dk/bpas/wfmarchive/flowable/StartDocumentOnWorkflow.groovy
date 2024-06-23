@@ -30,7 +30,8 @@ public class StartDocumentOnWorkflow implements JavaDelegate {
     static OkHttpClient okHttpClient
 
     static {
-        WorkflowManagerConfig workflowManagerConfig = AppBeans.get(WorkflowManagerConfig.class)
+        WorkflowStatusService workflowStatusService = AppBeans.get(WorkflowStatusService.class)
+        WorkflowManagerConfig workflowManagerConfig = workflowStatusService.getWorkflowManagerConfig()
         HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor()
 
         loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)

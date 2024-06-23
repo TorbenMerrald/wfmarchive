@@ -21,6 +21,10 @@ public class WorkflowStatusServiceBean implements WorkflowStatusService {
     @Inject
     WorkflowManagerConfig workflowManagerConfig
 
+    public WorkflowManagerConfig getWorkflowManagerConfig() {
+        return workflowManagerConfig
+    }
+
     def LoginToWorkflowManager(OkHttpClient okHttpClient, String archive) {
 
         ConfigService configServiceBean = AppBeans.get(ConfigService.class)
@@ -34,11 +38,11 @@ public class WorkflowStatusServiceBean implements WorkflowStatusService {
         conn.password = workflowManagerConfig.password
         conn.domain = archive
 
-        log.info("hostname: ${conn.url}")
-        log.info("port: ${conn.port}")
-        log.info("user: ${conn.user}")
+        log.debug("hostname: ${conn.url}")
+        log.debug("port: ${conn.port}")
+        log.debug("user: ${conn.user}")
         log.debug("password: ${conn.password}")
-        log.info("domain: ${conn.domain}")
+        log.debug("domain: ${conn.domain}")
 
         try {
             // Fyr denne af - hermed valideres parametre
