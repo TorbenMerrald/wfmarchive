@@ -70,16 +70,20 @@ public class WorkflowStatusServiceBean implements WorkflowStatusService {
 
         OkHttpClient okHttpClient
 
-        HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor()
-
-        // Vi logger alt, for bedre at kunne fejlfinde
-        loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
-
-        okHttpClient = new OkHttpClient.Builder()
-                .cookieJar(new SimpleOkHttpCookieJar())
-        // Sikrer at al HTTP kommunikation bliver logget - se https://github.com/square/okhttp/tree/master/okhttp-logging-interceptor
-                .addInterceptor(loggingInterceptor)
-                .build()
+        if (workflowManagerConfig.okHttpLogging) {
+            HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor()
+            // Vi logger alt, for bedre at kunne fejlfinde
+            loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
+            okHttpClient = new OkHttpClient.Builder()
+                    .cookieJar(new SimpleOkHttpCookieJar())
+            // Sikrer at al HTTP kommunikation bliver logget - se https://github.com/square/okhttp/tree/master/okhttp-logging-interceptor
+                    .addInterceptor(loggingInterceptor)
+                    .build()
+        } else {
+            okHttpClient = new OkHttpClient.Builder()
+                    .cookieJar(new SimpleOkHttpCookieJar())
+                    .build()
+        }
 
         ConnectionParameters conn = LoginToWorkflowManager(okHttpClient, archive)
 
