@@ -348,12 +348,15 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
 
         Database thisDatabase = databaseService.getDatabase(tenant, databaseName);
 
+        if (thisDatabase == null) {
+            throw new RuntimeException("Error: The database cannot be found. Please check your inputs.");
+        }
+
         if (thisDatabase.getIsS3enabled() != null && thisDatabase.getIsS3enabled()) {
             log.info("Copy S3 objects for tenant: " + tenant + ", database: " + databaseName + ", nDocs: " + nDocs + ", nParallelUploadsLimit: " + nParallelUploadsLimit + ", nPermitsPerSecond: " + nPermitsPerSecond);
             CopyS3StorageToNewPlace(tenant, databaseName, bucketPrefix, Integer.parseInt(nDocs), Integer.parseInt(nParallelUploadsLimit));
             log.info("Finished copying S3 objects for tenant: " + tenant + ", database: " + databaseName);
             return "Copy finished.";
-
         } else {
             return "S3 is not enabled for this database - copy is not possible";
         }
