@@ -430,6 +430,7 @@ public class AmazonS3MigrationServiceBean implements AmazonS3MigrationService {
                 log.info(copyResult);
 
                 // Update the metadata in MongoDB
+                metaData.put("S3_oldkey", s3_key);
                 metaData.put("S3_key", new_s3_key);
                 metaData.put("S3_bucket", s3_bucket);
                 metaData.put("S3_enabled", "1");
