@@ -265,7 +265,7 @@ public class ArchiveServiceBean implements ArchiveService {
             }
 
 
-            log.info("A document was archived with the id: ${fileId.toString()} on documenttype: ${documentTypeInstance.name}")
+            log.info("A document was archived in ${database.name}, with the id: ${fileId.toString()} on documenttype: ${documentTypeInstance.name}")
 
             fileInputStream.close()
 
@@ -311,6 +311,8 @@ public class ArchiveServiceBean implements ArchiveService {
         } catch (RuntimeException ex) {
 
             DeleteDocument(mongoDatabase, fileId)
+
+            log.warn(ex.getMessage())
 
             throw ex
 
@@ -479,7 +481,7 @@ public class ArchiveServiceBean implements ArchiveService {
         } else {
             organization = archiveCacheService.getOrganization(tenant, database, org)
         }
-        
+
         try {
             EntityManager em = persistence.getEntityManager()
             def connection = em.getConnection()
