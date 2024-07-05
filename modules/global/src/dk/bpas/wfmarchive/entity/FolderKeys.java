@@ -11,8 +11,7 @@ import java.util.Date;
 
 @NamePattern("%s|key")
 @Table(name = "WFMARCHIVE_FOLDER_KEYS", indexes = {
-        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS_UNQ", columnList = "TENANT_ID, FOLDERTYPE_ID, ORGANIZATION_ID, KEY_", unique = true),
-        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS", columnList = "TENANT_ID, FOLDERTYPE_ID, KEY_")
+        @Index(name = "IDX_WFMARCHIVE_FOLDER_KEYS_UNQ", columnList = "TENANT_ID, FOLDERTYPE_ID, ORGANIZATION_ID, KEY_", unique = true)
 })
 @Entity(name = "wfmarchive_FolderKeys")
 public class FolderKeys extends BaseUuidEntity implements Versioned, Updatable, Creatable, TenantEntity {
