@@ -6,7 +6,7 @@ import groovy.util.logging.Slf4j
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
-
+import java.nio.file.FileStore
 import java.nio.file.Files
 import java.nio.file.attribute.BasicFileAttributes
 
@@ -25,6 +25,11 @@ public class CleanUpAgentServiceBean implements CleanUpAgentService {
         return deleteOldFiles(new File(globalConfig.getTempDir()), nDaysOld.toInteger())
     }
 
+    @Override
+    def DeleteLogFiles(String nDaysOld) {
+        return deleteOldFiles(new File(globalConfig.getLogDir()), nDaysOld.toInteger())
+    }
+
     def deleteOldFiles(File dir, int daysOld) {
         def currentTime = System.currentTimeMillis()
         def threeDaysMillis = daysOld * 24 * 60 * 60 * 1000
@@ -36,7 +41,7 @@ public class CleanUpAgentServiceBean implements CleanUpAgentService {
                 def fileTime = attrs.creationTime().toMillis()
 
                 if (currentTime - fileTime > threeDaysMillis) {
-                    println "Deleting ${file.name}"
+                    // println "Deleting ${file.name}"
                     totalSizeInBytes += file.length()
                     file.delete()
                 }
@@ -44,6 +49,11 @@ public class CleanUpAgentServiceBean implements CleanUpAgentService {
         }
 
         def totalSizeInMB = totalSizeInBytes / (1024 * 1024)  // Convert total size to megabytes
-        return "Total size of deleted files: ${totalSizeInMB} MB"
+
+        // log free disk space
+        FileStore store = Files.getFileStore(dir.toPath())
+        long freeSpace = store.getUsableSpace() / (1024 * 1024) // in MB
+
+        return "Total size of deleted files: ${totalSizeInMB} MB. Free space left on the disk: ${freeSpace} MB"
     }
 }
