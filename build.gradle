@@ -403,10 +403,11 @@ task buildWar(type: CubaWarBuilding) {
                      'cuba.dataSourceProvider'             : 'application',
                      'cuba.web.loginDialogDefaultUser'     : '<disabled>',
                      'cuba.web.loginDialogDefaultPassword' : '<disabled>',
-                     'cuba.web.productionMode'             : false,
+                     'cuba.web.productionMode'             : true,
                      'cuba.httpSessionExpirationTimeoutSec': 36000,
                      'cuba.userSessionExpirationTimeoutSec': 36000,
                      'cuba.webPort'                        : 8080,
+                     'cuba.performanceLogDisabled'         : true,
                      'cuba.connectionUrlList'              : 'http://localhost:8080/app-core']
     logbackConfigurationFile = 'etc/logback.xml'
 
