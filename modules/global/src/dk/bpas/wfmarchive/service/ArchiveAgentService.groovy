@@ -15,7 +15,7 @@ public interface ArchiveAgentService {
 
     def MarkDocumentsUsingInternalTable()
 
-    def ExtractMetadataToDB2Table(String tenantId, String databaseName)
+    def ExtractMetadataToDB2Table(String tenantId, String databaseName, String documentLimit)
 
     def MarkDocumentsUsingDB2Table(String tenantId, String databaseName)
 }

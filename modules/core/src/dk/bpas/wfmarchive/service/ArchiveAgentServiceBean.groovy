@@ -723,8 +723,10 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
  * @throws RuntimeException if the DB2 library has not been specified for the tenant's database.
  */
     @Override
-    def ExtractMetadataToDB2Table(String tenantId, String databaseName) {
+    def ExtractMetadataToDB2Table(String tenantId, String databaseName, String documentLimit = 100000) {
+        // Set a default limit
         def message = ""
+        def ndocumentLimit = documentLimit.toInteger()
         Transaction tx = null
         Connection conn = null
 
@@ -745,11 +747,14 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             sql.execute('DELETE FROM ' + thisDatabase.getIseriesLibrary().trim() + '.' + DB2DELETETABLE)
 
             def count = 0
+            def reachedLimit = false  // Flag to check if document limit is reached
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(thisDatabase.name) as MongoDatabase
             def documentTypeList = fetchDocumentTypesWithDeletionMethod(tenantId, thisDatabase, DeletionMethodEnum.DB2TABLE.getId())
 
             documentTypeList.each {DocumentType documentType ->
+                if (reachedLimit) return  // Exit the loop early if limit is reached
+
                 log.info("Starting to extract documents of type ${documentType.name} for inspection in the database ${databaseName}")
 
                 LocalDate deleteBefore = archiveService.calculatedCutOffDate(documentType.deleteaftermonths.toLong())
@@ -764,6 +769,13 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                 try {
                     cursor.forEachRemaining {Document doc ->
+                        if (count >= ndocumentLimit) {
+                            reachedLimit = true  // Set the flag to indicate the limit has been reached
+                            log.info("Document limit of ${documentLimit} reached, stopping extraction.")
+                            // Log the limit reached
+                            return  // Exit the current iteration
+                        }
+
                         copyMongoDocumentToDB2Table(stmt, doc, tenantId, thisDatabase, documentType)
                         count++
 
