@@ -30,6 +30,7 @@ import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.*
 import dk.bpas.wfmarchive.pojos.Field
 import groovy.json.JsonSlurper
+import groovy.sql.GroovyRowResult
 import groovy.sql.Sql
 import groovy.time.TimeCategory
 import groovy.util.slurpersupport.GPathResult
@@ -496,38 +497,33 @@ public class ArchiveServiceBean implements ArchiveService {
 
             log.debug(selectSql)
 
-            def result = sql.firstRow(selectSql)
+            GroovyRowResult result = sql.firstRow(selectSql)
 
             if (result) {
+
                 log.debug("Found existing key")
 
-                def currentDescription = result['DESCRIPTION']
+                // First check if the description has changed
+                def currentDescription = result.getProperty("DESCRIPTION")
                 if ((description) && description != currentDescription) {
-                    log.info("Updating description as it has changed from: ${currentDescription} to ${description}")
 
-                    String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ?"
-                    if (organization == null) {
-                        updateSql += " AND ORGANIZATION_ID IS NULL AND KEY_ = ?"
-                    } else {
-                        updateSql += " AND ORGANIZATION_ID = ? AND KEY_ = ?"
-                    }
-
-                    // Assuming you have a JDBC connection object `conn`
-                    def preparedStatement = connection.prepareStatement(updateSql)
-                    preparedStatement.setString(1, description)
-                    preparedStatement.setString(2, tenant)
-                    preparedStatement.setString(3, archivingEvents.foldertype.getId().toString())
+                    log.info("Updating description as it has changed from: '{}' to '{}'", currentDescription, description)
 
                     if (organization == null) {
-                        preparedStatement.setString(4, key)
+                        // SQL for when organization is null
+                        String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND ORGANIZATION_ID IS NULL AND KEY_ = ?"
+                        log.info(updateSql)
+                        sql.executeUpdate(updateSql, [description, tenant, archivingEvents.foldertype.getId().toString(), key])
                     } else {
-                        preparedStatement.setString(4, organization.getId().toString())
-                        preparedStatement.setString(5, key)
+                        // SQL for when organization is not null
+                        String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND ORGANIZATION_ID = ? AND KEY_ = ?"
+                        log.info(updateSql)
+                        sql.executeUpdate(updateSql, [description, tenant, archivingEvents.foldertype.getId().toString(), organization.getId().toString(), key])
                     }
 
-                    preparedStatement.executeUpdate()
                     log.info("After update")
                 }
+
             } else {
                 log.debug("Creating new key")
 
