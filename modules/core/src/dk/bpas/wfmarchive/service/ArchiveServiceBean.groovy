@@ -1093,13 +1093,19 @@ public class ArchiveServiceBean implements ArchiveService {
             Document doc = (Document) fsFilesCollection.find(eq("_id", objectId)).first()
             // Mark the document as deleted
             if (doc) {
-                fsFilesCollection.updateOne(doc, set(MongoServiceBean.DELETEDFIELD, true))
-                fsFilesCollection.updateOne(doc, set(MongoServiceBean.DELETEDDATE, LocalDateTime.now()))
-                // Get the current user, so that we only retrieve databases which this user has access to
+                // Get the current user
                 User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
-                fsFilesCollection.updateOne(doc, set(MongoServiceBean.DELETEDBY, currentUser.login))
+                fsFilesCollection.updateOne(
+                        eq("_id", objectId),
+                        combine(
+                                set(MongoServiceBean.DELETEDFIELD, true),
+                                set(MongoServiceBean.DELETEDDATE, LocalDateTime.now()),
+                                set(MongoServiceBean.DELETEDBY, currentUser.login)
+                        )
+                );
                 return true
             } else {
+
                 return false
             }
 
