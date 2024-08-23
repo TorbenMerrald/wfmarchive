@@ -24,6 +24,7 @@ import com.mongodb.client.gridfs.GridFSBucket
 import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.gridfs.model.GridFSUploadOptions
 import com.mongodb.client.model.Filters
+import com.mongodb.client.model.Updates
 import dk.bpas.wfmarchive.config.AmazonS3Config
 import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.WfmArchiveConfig
@@ -1097,10 +1098,10 @@ public class ArchiveServiceBean implements ArchiveService {
                 User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
                 fsFilesCollection.updateOne(
                         eq("_id", objectId),
-                        combine(
-                                set(MongoServiceBean.DELETEDFIELD, true),
-                                set(MongoServiceBean.DELETEDDATE, LocalDateTime.now()),
-                                set(MongoServiceBean.DELETEDBY, currentUser.login)
+                        Updates.combine(
+                                Updates.set(MongoServiceBean.DELETEDFIELD, true),
+                                Updates.set(MongoServiceBean.DELETEDDATE, LocalDateTime.now()),
+                                Updates.set(MongoServiceBean.DELETEDBY, currentUser.login)
                         )
                 );
                 return true
