@@ -1096,7 +1096,7 @@ public class ArchiveServiceBean implements ArchiveService {
             if (doc) {
                 // Get the current user
                 User currentUser = userSessionSource.getUserSession().currentOrSubstitutedUser
-                fsFilesCollection.updateOne(
+                def resultOfUpdate = fsFilesCollection.updateOne(
                         eq("_id", objectId),
                         Updates.combine(
                                 Updates.set(MongoServiceBean.DELETEDFIELD, true),
@@ -1104,6 +1104,9 @@ public class ArchiveServiceBean implements ArchiveService {
                                 Updates.set(MongoServiceBean.DELETEDBY, currentUser.login)
                         )
                 );
+
+                log.info("Matched docs: " + resultOfUpdate.getMatchedCount().toString());
+
                 return true
             } else {
                 log.info("${database.toString()} - The document _id was not found: ${objectId.toString()}")
