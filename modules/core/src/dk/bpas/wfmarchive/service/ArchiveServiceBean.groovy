@@ -1105,7 +1105,7 @@ public class ArchiveServiceBean implements ArchiveService {
                 );
                 return true
             } else {
-
+                log.info("${database.toString()} - The document _id was not found: ${objectId.toString()}")
                 return false
             }
 

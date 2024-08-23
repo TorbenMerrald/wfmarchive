@@ -920,10 +920,16 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 }
 
                 def docid = row.getString("DOCID")
-                archiveService.MarkDeleteDocument(thisDatabase.name, docid)
-                def executeUpdate = "UPDATE ${thisDatabase.getIseriesLibrary()}.${DB2DELETETABLE} SET STATUS=${DeletionTypeEnum.ISDELETED.getId()} WHERE DOCID='${docid}'"
+
+                def executeSQLUpdate = ""
+                if (archiveService.MarkDeleteDocument(thisDatabase.name, docid)) {
+                    executeSQLUpdate = "UPDATE ${thisDatabase.getIseriesLibrary()}.${DB2DELETETABLE} SET STATUS=${DeletionTypeEnum.ISDELETED.getId()} WHERE DOCID='${docid}'"
+                } else {
+                    executeSQLUpdate = "UPDATE ${thisDatabase.getIseriesLibrary()}.${DB2DELETETABLE} SET STATUS=${DeletionTypeEnum.ERROR.getId()} WHERE DOCID='${docid}'"
+                }
+
                 // log.info(executeUpdate)
-                sql.executeUpdate(executeUpdate.toString())
+                sql.executeUpdate(executeSQLUpdate.toString())
                 typeCount++
                 countAll++
             })

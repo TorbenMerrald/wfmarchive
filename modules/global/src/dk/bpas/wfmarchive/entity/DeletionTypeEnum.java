@@ -10,7 +10,8 @@ public enum DeletionTypeEnum implements EnumClass<Integer> {
     UNPROCESSED(0),
     DELETE(10),
     ISDELETED(20),
-    DONOTDELETE(30);
+    DONOTDELETE(30),
+    ERROR(90);
 
     private Integer id;
 
