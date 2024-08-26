@@ -1105,7 +1105,7 @@ public class ArchiveServiceBean implements ArchiveService {
                         )
                 );
 
-                log.info("Matched docs: " + resultOfUpdate.getMatchedCount().toString());
+                // log.info("Matched docs: " + resultOfUpdate.getMatchedCount().toString());
 
                 return true
             } else {

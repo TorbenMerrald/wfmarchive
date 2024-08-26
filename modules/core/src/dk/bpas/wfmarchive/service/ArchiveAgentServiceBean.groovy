@@ -941,6 +941,8 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
             if (tx != null) tx.end()
         }
 
+        log.info("Documents marks for deletion using DB2 table: ${countAll.toString()}")
+
         return "Documents marks for deletion using DB2 table: ${countAll.toString()}"
     }
 
