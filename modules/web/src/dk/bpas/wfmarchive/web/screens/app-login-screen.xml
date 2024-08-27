@@ -34,6 +34,14 @@
                         <capsLockIndicator id="capsLockIndicator"
                                            align="MIDDLE_CENTER" visible="false"/>
 
+                        <groupBox id="keycloakLogin" collapsable="true" caption="msg://keycloak.caption" width="375px">
+                            <vbox spacing="false">
+                                <button id="keycloakBtn"
+                                        align="TOP_CENTER"
+                                        stylename="c-login-button" caption="msg://loginKeycloakButton.caption"
+                                        visible="true"/>
+                            </vbox>
+                        </groupBox>
                         <groupBox id="localLogin" collapsable="true" caption="msg://localLoginTab.caption"
                                   width="375px">
                             <vbox id="loginForm"
@@ -70,12 +78,6 @@
                                         stylename="c-login-button"/>
                             </vbox>
                         </groupBox>
-                        <groupBox id="keycloakLogin" collapsable="true" caption="msg://keycloak.caption" width="375px">
-                            <button id="keycloakBtn"
-                                    align="MIDDLE_CENTER"
-                                    stylename="c-login-button" caption="msg://loginKeycloakButton.caption"/>
-                        </groupBox>
-
                     </vbox>
                 </vbox>
 

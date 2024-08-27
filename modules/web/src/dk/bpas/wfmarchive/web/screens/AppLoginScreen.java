@@ -97,10 +97,7 @@ public class AppLoginScreen extends LoginScreen {
             keycloakLogin.setVisible(false);
             keycloakLogin.setExpanded(false);
         }
-
-        // loginPanel.setVisible(true);
-        // keycloakLogin.setVisible(false);
-
+        
         super.onInit(event);
         this.uiAccessor = backgroundWorker.getUIAccessor();
     }
