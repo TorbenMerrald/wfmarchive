@@ -50,6 +50,9 @@
                        value="dk.bpas.wfmarchive.service.AmazonS3MigrationService"/>
                 <entry key="wfmarchive_ArchiveAgentService" value="dk.bpas.wfmarchive.service.ArchiveAgentService"/>
                 <entry key="wfmarchive_CleanUpAgentService" value="dk.bpas.wfmarchive.service.CleanUpAgentService"/>
+                <entry key="wfmarchive_KeycloakService" value="dk.bpas.wfmarchive.service.KeycloakService"/>
+                <entry key="wfmarchive_KeycloakRegistrationService"
+                       value="dk.bpas.wfmarchive.service.KeycloakRegistrationService"/>
             </map>
         </property>
 

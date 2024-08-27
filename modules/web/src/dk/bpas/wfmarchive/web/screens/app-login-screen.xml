@@ -33,52 +33,52 @@
                                value="mainMsg://loginWindow.welcomeLabel"/>
                         <capsLockIndicator id="capsLockIndicator"
                                            align="MIDDLE_CENTER" visible="false"/>
-                        <vbox id="loginForm"
-                              spacing="true">
-                            <textField id="loginField"
-                                       htmlName="loginField"
-                                       icon="USER"
-                                       inputPrompt="mainMsg://loginWindow.loginPlaceholder"
-                                       stylename="c-login-field inline-icon"/>
-                            <passwordField id="passwordField"
-                                           autocomplete="true"
-                                           capsLockIndicator="capsLockIndicator"
-                                           htmlName="passwordField"
-                                           icon="LOCK"
-                                           inputPrompt="mainMsg://loginWindow.passwordPlaceholder"
+
+                        <groupBox id="localLogin" collapsable="true" caption="msg://localLoginTab.caption"
+                                  width="375px">
+                            <vbox id="loginForm"
+                                  spacing="true">
+                                <textField id="loginField"
+                                           htmlName="loginField"
+                                           icon="USER"
+                                           inputPrompt="mainMsg://loginWindow.loginPlaceholder"
                                            stylename="c-login-field inline-icon"/>
-                            <hbox id="paramsBox"
-                                  align="MIDDLE_CENTER"
-                                  width="350px">
-                                <checkBox id="rememberMeCheckBox"
-                                          align="MIDDLE_LEFT"
-                                          stylename="c-login-remember-me-checkbox"
-                                          caption="mainMsg://loginWindow.rememberMe"/>
-                                <lookupField id="localesSelect"
-                                             align="MIDDLE_RIGHT"
-                                             nullOptionVisible="false"
-                                             stylename="c-login-locales-select borderless"
-                                             textInputAllowed="false"
-                                             width="100px"/>
-                            </hbox>
-                            <button id="loginButton"
-                                    action="submit"
+                                <passwordField id="passwordField"
+                                               autocomplete="true"
+                                               capsLockIndicator="capsLockIndicator"
+                                               htmlName="passwordField"
+                                               icon="LOCK"
+                                               inputPrompt="mainMsg://loginWindow.passwordPlaceholder"
+                                               stylename="c-login-field inline-icon"/>
+                                <hbox id="paramsBox"
+                                      align="MIDDLE_CENTER"
+                                      width="340px">
+                                    <checkBox id="rememberMeCheckBox"
+                                              align="MIDDLE_LEFT"
+                                              stylename="c-login-remember-me-checkbox"
+                                              caption="mainMsg://loginWindow.rememberMe"/>
+                                    <lookupField id="localesSelect"
+                                                 align="MIDDLE_RIGHT"
+                                                 nullOptionVisible="false"
+                                                 stylename="c-login-locales-select borderless"
+                                                 textInputAllowed="false"
+                                                 width="100px"/>
+                                </hbox>
+                                <button id="loginButton"
+                                        action="submit"
+                                        align="MIDDLE_CENTER"
+                                        stylename="c-login-button"/>
+                            </vbox>
+                        </groupBox>
+                        <groupBox id="keycloakLogin" collapsable="true" caption="msg://keycloak.caption" width="375px">
+                            <button id="keycloakBtn"
                                     align="MIDDLE_CENTER"
-                                    stylename="c-login-button"/>
-                        </vbox>
+                                    stylename="c-login-button" caption="msg://loginKeycloakButton.caption"/>
+                        </groupBox>
+
                     </vbox>
                 </vbox>
-                <hbox id="bottomPanel"
-                      align="MIDDLE_CENTER"
-                      stylename="c-login-bottom-panel"
-                      height="40px"
-                      width="100%">
-                    <label id="poweredByLink"
-                           align="MIDDLE_LEFT"
-                           htmlEnabled="true"
-                           stylename="c-login-powered-by-link"
-                           value="mainMsg://cuba.poweredBy"/>
-                </hbox>
+
             </vbox>
             <image id="backgroundImage"
                    scaleMode="COVER"
