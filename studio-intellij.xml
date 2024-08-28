@@ -2,6 +2,11 @@
 <project version="4">
   <component name="CubaPluginProjectSettings">
     <option name="pluralForms" value="false" />
+    <option name="ignoredReleases">
+      <map>
+        <entry key="BUGFIX" value="7.2.21" />
+      </map>
+    </option>
     <option name="stateVersion" value="1" />
     <option name="savedDbProperties">
       <list>

@@ -1,12 +1,12 @@
 package dk.bpas.wfmarchive.entity;
 
-import com.haulmont.cuba.security.entity.User;
+import com.haulmont.addon.sdbmt.entity.TenantUser;
 
 import javax.persistence.*;
 import java.util.List;
 
 @Entity(name = "wfmarchive_ExtUser")
-public class ExtUser extends User {
+public class ExtUser extends TenantUser {
     private static final long serialVersionUID = 4933438756446743892L;
 
     @JoinTable(name = "WFMARCHIVE_EXT_USER_DATABASE_LINK",

@@ -74,7 +74,8 @@ public class AppLoginScreen extends LoginScreen {
     public void onSubmit(Action.ActionPerformedEvent event) {
         login();
         if (connection.isAuthenticated()) {
-            close(WINDOW_CLOSE_ACTION);
+            // TODO - Hvorfor kommer der en fejl, når dette vindue lukkes
+            //  close(WINDOW_CLOSE_ACTION);
         }
     }
 
@@ -97,7 +98,7 @@ public class AppLoginScreen extends LoginScreen {
             keycloakLogin.setVisible(false);
             keycloakLogin.setExpanded(false);
         }
-        
+
         super.onInit(event);
         this.uiAccessor = backgroundWorker.getUIAccessor();
     }
@@ -142,9 +143,9 @@ public class AppLoginScreen extends LoginScreen {
                     KeycloakService.KeycloakAccessData userData = keycloakService.getAccessData(keycloakToken);
                     KeycloakService.KeycloakRefreshData refreshData = keycloakService.getRefreshData(keycloakToken);
 
-                    if (userData.getApplications().contains(APPCODE)) {
+                    if (userData.getApplications() != null && userData.getApplications().contains(APPCODE)) {
 
-                        log.info("The user: '{}' has access to the archive", userData.getSub());
+                        log.info("The user: '{}' has access to the archive application", userData.getPreferred_username());
 
                         // Long exp = refreshData.getExp();
                         // app.addCookie(KEYCLOAK_REMEMBER_ME_EXP_COOKIE, String.valueOf(exp));
@@ -154,15 +155,16 @@ public class AppLoginScreen extends LoginScreen {
                         Connection connection = app.getConnection();
 
                         Locale defaultLocale = messages.getTools().getDefaultLocale();
+
                         connection.login(new ExternalUserCredentials(user.getLogin(), defaultLocale));
 
                     } else {
 
-                        log.warn("The user: '{}' does NOT have access to the archive", userData.getSub());
+                        log.warn("The user: '{}' does NOT have access to the archive application", userData.getPreferred_username());
 
                         notifications.create()
                                 .withCaption(messages.formatMessage(AppLoginScreen.class, "UserHasNoAccessToArchiveCaption"))
-                                .withDescription(messages.formatMessage(AppLoginScreen.class, "UserHasNoAccessToArchiveDescription", userData.getSub()))
+                                .withDescription(messages.formatMessage(AppLoginScreen.class, "UserHasNoAccessToArchiveDescription", userData.getPreferred_username()))
                                 .withContentMode(ContentMode.HTML)
                                 .withHtmlSanitizer(true)
                                 .withType(Notifications.NotificationType.HUMANIZED)
@@ -176,7 +178,7 @@ public class AppLoginScreen extends LoginScreen {
                     log.error("Unable to login using Keycloak - {}", errorMsg);
                     notifications.create()
                             .withCaption(messages.formatMessage(AppLoginScreen.class, "UserWasUnableToLoginUsingKeycloak"))
-                            .withDescription(messages.formatMessage(AppLoginScreen.class, "UserWasUnableToLoginUsingKeycloakError") + e.getMessage())
+                            .withDescription(messages.formatMessage(AppLoginScreen.class, "UserWasUnableToLoginUsingKeycloakError", e.getMessage()))
                             .withContentMode(ContentMode.HTML)
                             .withHtmlSanitizer(true)
                             .withType(Notifications.NotificationType.HUMANIZED)

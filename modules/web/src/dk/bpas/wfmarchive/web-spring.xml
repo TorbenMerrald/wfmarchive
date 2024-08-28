@@ -53,6 +53,8 @@
                 <entry key="wfmarchive_KeycloakService" value="dk.bpas.wfmarchive.service.KeycloakService"/>
                 <entry key="wfmarchive_KeycloakRegistrationService"
                        value="dk.bpas.wfmarchive.service.KeycloakRegistrationService"/>
+                <entry key="wfmarchive_ApplicationRolesService"
+                       value="dk.bpas.wfmarchive.service.ApplicationRolesService"/>
             </map>
         </property>
 

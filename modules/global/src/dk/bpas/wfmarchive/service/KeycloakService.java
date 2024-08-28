@@ -107,8 +107,10 @@ public interface KeycloakService {
         private RealmAccess realm_access;
         private String applications;
         private String preferred_username;
+        private String archives;
+        private String roles;
 
-        public KeycloakAccessData(String sub, String email, String name, Long exp, RealmAccess realm_access, String tenant_Id, String applications, String preferred_username) {
+        public KeycloakAccessData(String sub, String email, String name, Long exp, RealmAccess realm_access, String tenant_Id, String applications, String preferred_username, String archives, String roles) {
             this.sub = sub;
             this.email = email;
             this.name = name;
@@ -117,6 +119,8 @@ public interface KeycloakService {
             this.realm_access = realm_access;
             this.applications = applications;
             this.preferred_username = preferred_username;
+            this.archives = archives;
+            this.roles = roles;
         }
 
         public RealmAccess getRealmAccess() {
@@ -132,6 +136,9 @@ public interface KeycloakService {
         }
 
         public String getEmail() {
+            if (email == null || email.isEmpty()) {
+                throw new IllegalArgumentException("The 'email' attribute is missing for this user");
+            }
             return email;
         }
 
@@ -158,15 +165,34 @@ public interface KeycloakService {
         }
 
         public String getTenantId() {
+            if (tenant_id == null || tenant_id.isEmpty()) {
+                throw new IllegalArgumentException("The 'tenant_id' attribute is missing for this user");
+            }
             return tenant_id;
         }
 
         public String getApplications() {
+            if (applications == null || applications.isEmpty()) {
+                throw new IllegalArgumentException("The 'applications' attribute is missing for this user");
+            }
             return applications;
         }
 
         public String getPreferred_username() {
             return preferred_username;
         }
+
+        public String getArchives() {
+            if (archives == null || archives.isEmpty()) {
+                throw new IllegalArgumentException("The 'archives' attribute is missing for this user");
+            }
+            return archives;
+        }
+
+        public String getRoles() {
+            return roles;
+        }
+
+
     }
 }
