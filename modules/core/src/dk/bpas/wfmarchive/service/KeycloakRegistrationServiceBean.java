@@ -48,7 +48,7 @@ public class KeycloakRegistrationServiceBean implements KeycloakRegistrationServ
 
         if (existingUser != null) {
             // The user already exists
-            assignRolesAndCommit(existingUser, userData);
+            assignRolesAndCommit(existingUser, userData, true);
             return existingUser;
         } else {
             // The user does not exist
@@ -61,7 +61,7 @@ public class KeycloakRegistrationServiceBean implements KeycloakRegistrationServ
         String email = userData.getEmail();
 
         ExtUser user = dataManager.create(ExtUser.class);
-        user.setLogin(keycloakId);
+        user.setLogin(userData.getName() + "-" + keycloakId);
         user.setName(userData.getName());
         user.setGroup(fetchTenantGroup(userData.getTenantId()));
         user.setSysTenantId(userData.getTenantId().toLowerCase());
@@ -69,18 +69,22 @@ public class KeycloakRegistrationServiceBean implements KeycloakRegistrationServ
         user.setEmail(email);
         user.setKeycloakId(keycloakId);
 
-        assignRolesAndCommit(user, userData);
+        assignRolesAndCommit(user, userData, false);
         return user;
     }
 
-    private void assignRolesAndCommit(ExtUser user, KeycloakService.KeycloakAccessData userData) {
+    private void assignRolesAndCommit(ExtUser user, KeycloakService.KeycloakAccessData userData, boolean isExistingUser) {
         List<UserRole> userRoleList = getKeycloakUserRoleList(user, userData);
         userRoleList.addAll(getFreshInternalArchiveRolesList(user, userData));
         userRoleList.addAll(getArchiveRoleFromAttributeList(user, userData));
 
         CommitContext context = new CommitContext();
-        
-        context.setRemoveInstances(user.getUserRoles());
+
+        if (isExistingUser) {
+            // Remove existing roles for the user
+            context.setRemoveInstances(user.getUserRoles());
+        }
+
         context.setCommitInstances(userRoleList);
         context.addInstanceToCommit(user);
 
