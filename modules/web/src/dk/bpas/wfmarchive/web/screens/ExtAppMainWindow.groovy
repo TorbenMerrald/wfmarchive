@@ -111,7 +111,8 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
                     showNotification(getMessage("lastEnvironmentNotFound"), NotificationType.TRAY)
 
-                    lastDatabase = databaseService.getFirstDatabase()
+                    List<Database> validDatabases = databaseService.getValidDatabases() as List<Database>
+                    lastDatabase = validDatabases.first()
 
                     if (lastDatabase) {
                         standardDatabase.setValue(lastDatabase)
@@ -125,7 +126,9 @@ class ExtAppMainWindow extends AbstractMainWindow {
 
                 }
             } else {
-                Database lastDatabase = databaseService.getFirstDatabase()
+
+                List<Database> validDatabases = databaseService.getValidDatabases() as List<Database>
+                Database lastDatabase = validDatabases.first()
 
                 if (lastDatabase) {
                     standardDatabase.setValue(lastDatabase)
