@@ -145,19 +145,25 @@ public class AppLoginScreen extends LoginScreen {
 
                     if (userData.getApplications() != null && userData.getApplications().contains(APPCODE)) {
 
-                        log.info("The user: '{}' has access to the archive application", userData.getPreferred_username());
+                        log.info("The keycloak user: '{}' has access to the archive application", userData.getPreferred_username());
 
                         // Long exp = refreshData.getExp();
                         // app.addCookie(KEYCLOAK_REMEMBER_ME_EXP_COOKIE, String.valueOf(exp));
-
-                        User user = keycloakRegistrationService.findOrRegisterUser(userData);
-
-                        Connection connection = app.getConnection();
-
-                        Locale defaultLocale = messages.getTools().getDefaultLocale();
-
-                        connection.login(new ExternalUserCredentials(user.getLogin(), defaultLocale));
-
+                        User user = keycloakRegistrationService.findKeycloakUser(userData);
+                        if (user == null) {
+                            log.info("The user: '{}' was not found in the archive application", userData.getPreferred_username());
+                            notifications.create()
+                                    .withCaption(messages.formatMessage(AppLoginScreen.class, "UserWasUnableToLoginUsingKeycloak"))
+                                    .withDescription(messages.formatMessage(AppLoginScreen.class, "KeycloakUserNotFound"))
+                                    .withContentMode(ContentMode.HTML)
+                                    .withHtmlSanitizer(true)
+                                    .withType(Notifications.NotificationType.HUMANIZED)
+                                    .show();
+                        } else {
+                            Connection connection = app.getConnection();
+                            Locale defaultLocale = messages.getTools().getDefaultLocale();
+                            connection.login(new ExternalUserCredentials(user.getLogin(), defaultLocale));
+                        }
                     } else {
 
                         log.warn("The user: '{}' does NOT have access to the archive application", userData.getPreferred_username());

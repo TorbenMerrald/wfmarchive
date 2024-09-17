@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Nullable;
-import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import java.io.File;
 import java.io.IOException;
@@ -70,15 +69,8 @@ class DocumentsRestController {
 
     private static long maxFileSize;
 
-    @Autowired
+    @Inject
     private WfmArchiveConfig wfmArchiveConfig;
-
-    @PostConstruct
-    public void init() {
-        // Initialize the max file size from the configuration
-        int maxFileSizeInMb = wfmArchiveConfig.restMaxFileSizeInMb(); // Assuming 30Mb is default
-        maxFileSize = (long) maxFileSizeInMb * 1024 * 1024; // Convert to bytes
-    }
 
     @ApiOperation("Add a new document")
     @PostMapping(value = "/{tenant}/{archive}")
@@ -93,6 +85,9 @@ class DocumentsRestController {
         // Verify that the upload user's rights are set correctly
         checkFileUploadPermission();
 
+        // Initialize the max file size from the configuration
+        long maxFileSizeInMb = wfmArchiveConfig.restMaxFileSizeInMb(); // Assuming 30Mb is default
+        maxFileSize = maxFileSizeInMb * 1024 * 1024; // Convert to bytes
         // Check file size
         if (file.getSize() > maxFileSize) {
             throw new CustomRestAPIException("File size exceeds limit",

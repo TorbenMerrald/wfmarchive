@@ -5,6 +5,6 @@ import com.haulmont.cuba.security.entity.User;
 public interface KeycloakRegistrationService {
     String NAME = "wfmarchive_KeycloakRegistrationService";
 
-    User findOrRegisterUser(KeycloakService.KeycloakAccessData userData);
+    User findKeycloakUser(KeycloakService.KeycloakAccessData userData);
 
 }

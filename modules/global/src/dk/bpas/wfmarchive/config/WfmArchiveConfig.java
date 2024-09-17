@@ -5,7 +5,7 @@ import com.haulmont.cuba.core.config.Property;
 import com.haulmont.cuba.core.config.Source;
 import com.haulmont.cuba.core.config.SourceType;
 import com.haulmont.cuba.core.config.defaults.DefaultBoolean;
-import com.haulmont.cuba.core.config.defaults.DefaultInteger;
+import com.haulmont.cuba.core.config.defaults.DefaultLong;
 import com.haulmont.cuba.core.config.defaults.DefaultString;
 import com.haulmont.cuba.core.config.type.Factory;
 import com.haulmont.cuba.core.config.type.StringListTypeFactory;
@@ -41,7 +41,7 @@ public interface WfmArchiveConfig extends Config {
     boolean isUseOrganization();
 
     @Property("wfmarchive.rest.maxFileSizeInMb")
-    @DefaultInteger(30)
-    int restMaxFileSizeInMb();
+    @DefaultLong(30)
+    long restMaxFileSizeInMb();
 
 }
