@@ -491,5 +491,4 @@ create table WFMARCHIVE_DOCUMENT_TYPE_ACCESS_ROLE (
 -- begin SEC_USER
 alter table SEC_USER add KEYCLOAK_HASH integer ^
 alter table SEC_USER add KEYCLOAK_ID varchar(255) ^
-alter table SEC_USER add TENANT_ID varchar(255) ^
 -- end SEC_USER
