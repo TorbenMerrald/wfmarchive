@@ -15,8 +15,19 @@ public class ExtUser extends TenantUser {
     @ManyToMany
     private List<Database> databases;
 
+    @Column(name = "KEYCLOAK_HASH")
+    private Integer keycloakHash;
+
     @Column(name = "KEYCLOAK_ID")
     private String keycloakId;
+
+    public Integer getKeycloakHash() {
+        return keycloakHash;
+    }
+
+    public void setKeycloakHash(Integer keycloakHash) {
+        this.keycloakHash = keycloakHash;
+    }
 
     public String getKeycloakId() {
         return keycloakId;

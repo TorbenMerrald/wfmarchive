@@ -42,6 +42,7 @@
                         <checkBox id="isRunMigrationAgentsField" property="isRunMigrationAgents"/>
                         <checkBox id="isRunIntegrationAgentsField" property="isRunIntegrationAgents"/>
                         <checkBox id="isRunFolderAgentsField" property="isRunFolderAgents"/>
+                        <checkBox id="isKeycloakEnabledField" property="isKeycloakEnabled"/>
                     </column>
                 </form>
             </tab>

@@ -31,4 +31,11 @@ public interface KeycloakConfig extends Config {
     @Property("keycloak.baseUrl")
     String getBaseUrl();
 
+    @Property("keycloak.adminUser")
+    String getAdminUser();
+
+    @Property("keycloak.adminPassword")
+    @Secret
+    String getAdminPassword();
+
 }

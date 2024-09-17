@@ -2,6 +2,7 @@ package dk.bpas.wfmarchive.service;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import com.haulmont.bali.util.URLEncodeUtils;
 import com.haulmont.cuba.core.global.Configuration;
 import com.haulmont.cuba.core.global.GlobalConfig;
@@ -10,6 +11,7 @@ import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpRequestBase;
 import org.apache.http.conn.HttpClientConnectionManager;
@@ -17,12 +19,15 @@ import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.conn.BasicHttpClientConnectionManager;
 import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Inject;
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -31,8 +36,12 @@ import java.util.List;
 @Service(KeycloakService.NAME)
 public class KeycloakServiceBean implements KeycloakService {
 
+    private static final Logger log = LoggerFactory.getLogger(KeycloakServiceBean.class);
+
     private static final String KEYCLOAK_AUTH_ENDPOINT = "%s/realms/%s/protocol/openid-connect/auth?%s";
     private static final String KEYCLOAK_ACCESS_TOKEN_PATH = "%s/realms/%s/protocol/openid-connect/token";
+    private static final String KEYCLOAK_USERS_PATH = "%s/admin/realms/%s/groups/%s/members?first=%d&max=%d";
+    private static final String KEYCLOAK_USER_ROLES_PATH = "%s/admin/realms/%s/users/%s/role-mappings";
 
     private static final Gson gson = new GsonBuilder()
             .setLenient()
@@ -41,8 +50,78 @@ public class KeycloakServiceBean implements KeycloakService {
     @Inject
     private Configuration configuration;
 
+    @Inject
+    private KeycloakConfig keycloakConfig;
+
     private static String encode(String s) {
         return URLEncodeUtils.encodeUtf8(s);
+    }
+
+
+    /**
+     * Fetch Keycloak users with pagination and return as a list of KeycloakUser objects.
+     *
+     * @param realm       The Keycloak realm.
+     * @param group       The group from which users will be fetched.
+     * @param accessToken The access token for authorization.
+     * @param first       The index of the first user to be fetched.
+     * @param max         The maximum number of users to fetch.
+     * @return A list of KeycloakUser objects.
+     * @throws IOException When an I/O exception occurs during the request.
+     */
+    @Override
+    public List<KeycloakUser> fetchKeycloakUsers(String realm, String group, String accessToken, int first, int max) throws IOException {
+
+        String url = String.format(KEYCLOAK_USERS_PATH, keycloakConfig.getBaseUrl(), realm, group, first, max);
+
+        log.info(url);
+
+        HttpGet request = new HttpGet(url);
+        request.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+        request.setHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
+
+        String response = performRequest(request);
+
+        // Convert the response to a List<KeycloakUser>
+        Type userListType = new TypeToken<List<KeycloakUser>>() {
+        }.getType();
+        return gson.fromJson(response, userListType);
+    }
+
+    // Fetch roles assigned to a specific user and return as a combined structure
+    @Override
+    public UserRoleMappings fetchUserRoles(String realm, String userId, String accessToken) throws IOException {
+        KeycloakConfig config = configuration.getConfig(KeycloakConfig.class);
+        String url = String.format(KEYCLOAK_USER_ROLES_PATH, keycloakConfig.getBaseUrl(), realm, userId);
+
+        HttpGet request = new HttpGet(url);
+        request.setHeader(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+        request.setHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
+
+        String response = performRequest(request);
+
+        // Parse the combined structure for realm and client mappings
+        return gson.fromJson(response, UserRoleMappings.class);
+    }
+
+    // Method to get Access Token using the password grant
+    @Override
+    public String getAccessToken(String realm, String clientId, String clientSecret) throws IOException {
+
+        String url = String.format(KEYCLOAK_ACCESS_TOKEN_PATH, keycloakConfig.getBaseUrl(), realm);
+
+        HttpPost tokenRequest = new HttpPost(url);
+
+        List<NameValuePair> urlParameters = new ArrayList<>();
+        urlParameters.add(new BasicNameValuePair("client_id", clientId));
+        urlParameters.add(new BasicNameValuePair("client_secret", clientSecret));
+        urlParameters.add(new BasicNameValuePair("grant_type", "client_credentials"));
+
+        tokenRequest.setEntity(new UrlEncodedFormEntity(urlParameters, Charset.defaultCharset()));
+        tokenRequest.setHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
+
+        String response = performRequest(tokenRequest);
+        return gson.fromJson(response, KeycloakToken.class).getAccessToken();  // Assuming KeycloakToken is a class mapping the token response
     }
 
     @Override

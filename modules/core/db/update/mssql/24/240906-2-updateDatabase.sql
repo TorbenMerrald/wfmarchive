@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_DATABASE add IS_KEYCLOAK_ENABLED tinyint ;

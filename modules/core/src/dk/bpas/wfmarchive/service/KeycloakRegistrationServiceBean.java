@@ -61,7 +61,7 @@ public class KeycloakRegistrationServiceBean implements KeycloakRegistrationServ
         String email = userData.getEmail();
 
         ExtUser user = dataManager.create(ExtUser.class);
-        user.setLogin(userData.getName() + "-" + keycloakId);
+        user.setLogin(userData.getPreferred_username() + "-" + keycloakId);
         user.setName(userData.getName());
         user.setGroup(fetchTenantGroup(userData.getTenantId()));
         user.setSysTenantId(userData.getTenantId().toLowerCase());
@@ -78,17 +78,37 @@ public class KeycloakRegistrationServiceBean implements KeycloakRegistrationServ
         userRoleList.addAll(getFreshInternalArchiveRolesList(user, userData));
         userRoleList.addAll(getArchiveRoleFromAttributeList(user, userData));
 
+        // dataManager.
+
         CommitContext context = new CommitContext();
 
-        if (isExistingUser) {
-            // Remove existing roles for the user
-            context.setRemoveInstances(user.getUserRoles());
+        // Calculate hash of current roles
+        int currentHash = calculateRolesHashCode(userRoleList);
+
+        if (user.getKeycloakHash() == null || user.getKeycloakHash() != currentHash) {
+            // Roles have changed. Store the new hash
+            user.setKeycloakHash(currentHash);
+
+            // If it's an existing user, remove the old roles.
+            if (isExistingUser) {
+                context.setRemoveInstances(user.getUserRoles());
+            }
+
+            context.setCommitInstances(userRoleList);
+            context.addInstanceToCommit(user);
+            dataManager.commit(context);
+
         }
 
-        context.setCommitInstances(userRoleList);
-        context.addInstanceToCommit(user);
 
-        dataManager.commit(context);
+    }
+
+    public int calculateRolesHashCode(List<UserRole> userRoleList) {
+        int result = 1;
+        for (UserRole role : userRoleList) {
+            result = 31 * result + (role.getRoleName() == null ? 0 : role.getRoleName().hashCode());
+        }
+        return result;
     }
 
     private List<UserRole> getKeycloakUserRoleList(User user, KeycloakService.KeycloakAccessData userData) {

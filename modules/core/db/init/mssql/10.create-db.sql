@@ -45,6 +45,7 @@ create table WFMARCHIVE_DATABASE (
     IS_S3ENABLED tinyint,
     IS_USE_SHARED_EMAIL tinyint,
     SHARED_EMAIL_ADDRESS varchar(255),
+    IS_KEYCLOAK_ENABLED tinyint,
     --
     primary key nonclustered (ID)
 )^
@@ -488,5 +489,7 @@ create table WFMARCHIVE_DOCUMENT_TYPE_ACCESS_ROLE (
 )^
 -- end WFMARCHIVE_DOCUMENT_TYPE_ACCESS_ROLE
 -- begin SEC_USER
+alter table SEC_USER add KEYCLOAK_HASH integer ^
 alter table SEC_USER add KEYCLOAK_ID varchar(255) ^
+alter table SEC_USER add TENANT_ID varchar(255) ^
 -- end SEC_USER

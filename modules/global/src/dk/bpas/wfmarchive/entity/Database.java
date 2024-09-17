@@ -117,6 +117,17 @@ public class Database extends StandardTenantEntity {
     @Column(name = "SHARED_EMAIL_ADDRESS")
     private String sharedEmailAddress;
 
+    @Column(name = "IS_KEYCLOAK_ENABLED")
+    private Boolean isKeycloakEnabled;
+
+    public Boolean getIsKeycloakEnabled() {
+        return isKeycloakEnabled;
+    }
+
+    public void setIsKeycloakEnabled(Boolean isKeycloakEnabled) {
+        this.isKeycloakEnabled = isKeycloakEnabled;
+    }
+
     public String getSharedEmailAddress() {
         return sharedEmailAddress;
     }
