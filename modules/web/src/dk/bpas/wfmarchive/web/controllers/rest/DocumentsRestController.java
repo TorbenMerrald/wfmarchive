@@ -6,7 +6,6 @@ import com.haulmont.cuba.core.entity.FileDescriptor;
 import com.haulmont.cuba.core.global.*;
 import com.haulmont.cuba.gui.upload.FileUploadingAPI;
 import com.haulmont.cuba.security.global.UserSession;
-import dk.bpas.wfmarchive.config.WfmArchiveConfig;
 import dk.bpas.wfmarchive.service.CustomRestAPIException;
 import dk.bpas.wfmarchive.service.MongoService;
 import dk.bpas.wfmarchive.service.RestCachedService;
@@ -67,11 +66,6 @@ class DocumentsRestController {
     @Autowired
     private MongoService mongoService;
 
-    private static long maxFileSize;
-
-    @Inject
-    private WfmArchiveConfig wfmArchiveConfig;
-
     @ApiOperation("Add a new document")
     @PostMapping(value = "/{tenant}/{archive}")
     public String adddocument(
@@ -84,17 +78,6 @@ class DocumentsRestController {
 
         // Verify that the upload user's rights are set correctly
         checkFileUploadPermission();
-
-        // Initialize the max file size from the configuration
-        long maxFileSizeInMb = wfmArchiveConfig.restMaxFileSizeInMb(); // Assuming 30Mb is default
-        maxFileSize = maxFileSizeInMb * 1024 * 1024; // Convert to bytes
-        // Check file size
-        if (file.getSize() > maxFileSize) {
-            throw new CustomRestAPIException("File size exceeds limit",
-                    "The provided file exceeds the maximum allowed size of " + wfmArchiveConfig.restMaxFileSizeInMb() + " Mb",
-                    HttpStatus.BAD_REQUEST);
-        }
-
 
         // Check
         File tempfile;
