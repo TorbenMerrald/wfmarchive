@@ -1,7 +1,6 @@
 package dk.bpas.wfmarchive.web.screens
 
 import com.haulmont.addon.sdbmt.core.app.multitenancy.TenantProvider
-import com.haulmont.chile.core.model.Session
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.UserSessionSource
 import com.haulmont.cuba.gui.Screens
@@ -94,7 +93,59 @@ class ExtAppMainWindow extends AbstractMainWindow {
         }
 
 
-        postLoad()
+        standardDatabase.setOptionsList(loadData() as List)
+
+        sideMenu.requestFocus()
+
+        String database_id = userSettingService.loadSetting("database_id")
+
+        try {
+            if (database_id) {
+                Database lastDatabase = databaseService.getDatabase(UUID.fromString(database_id))
+                if (lastDatabase) {
+                    standardDatabase.setValue(lastDatabase)
+                    userSessionSource.getUserSession().setAttribute("database_id", lastDatabase.id)
+
+                    userSettingService.saveSetting("database_id", lastDatabase.id.toString())
+                } else {
+
+                    showNotification(getMessage("lastEnvironmentNotFound"), NotificationType.TRAY)
+
+                    List<Database> validDatabases = databaseService.getValidDatabases() as List<Database>
+                    lastDatabase = validDatabases.first()
+
+                    if (lastDatabase) {
+                        standardDatabase.setValue(lastDatabase)
+                        userSessionSource.getUserSession().setAttribute("database_id", lastDatabase.id)
+                        userSessionSource.getUserSession().setAttribute("database_name", lastDatabase.name)
+                        userSettingService.saveSetting("database_id", lastDatabase.id.toString())
+                        userSettingService.saveSetting("database_name", lastDatabase.name)
+                    } else {
+                        showNotification(getMessage("createEnvironment"), NotificationType.TRAY)
+                    }
+
+                }
+            } else {
+
+                List<Database> validDatabases = databaseService.getValidDatabases() as List<Database>
+                Database lastDatabase = validDatabases.first()
+
+                if (lastDatabase) {
+                    standardDatabase.setValue(lastDatabase)
+                    userSessionSource.getUserSession().setAttribute("database_id", lastDatabase.id)
+                    userSessionSource.getUserSession().setAttribute("database_name", lastDatabase.name)
+                    userSettingService.saveSetting("database_id", lastDatabase.id.toString())
+                    userSettingService.saveSetting("database_name", lastDatabase.name)
+                } else {
+                    showNotification(getMessage("createEnvironment"), NotificationType.TRAY)
+                }
+            }
+
+
+        } catch (RuntimeException rex) {
+            log.warn(rex.message)
+        }
+
 
     }
 
@@ -106,96 +157,6 @@ class ExtAppMainWindow extends AbstractMainWindow {
           sideMenu.getMenuItemNN("administration").visible = true
 
           standardDatabase.visible = true*/
-    }
-
-    void postLoad() {
-        standardDatabase.setOptionsList(loadData() as List)
-        sideMenu.requestFocus()
-        handleDatabaseLoad()
-    }
-
-    void handleDatabaseLoad() {
-        UUID databaseId = loadSavedDatabaseId()
-
-        if (databaseId != null) {
-            handleExistingDatabase(databaseId)
-        } else {
-            handleDatabaseMigration()
-        }
-    }
-
-    UUID loadSavedDatabaseId() {
-        String databaseIdString = userSettingService.loadSetting("database_id")
-        try {
-            return UUID.fromString(databaseIdString)
-        } catch (IllegalArgumentException ex) {
-            log.warn("Invalid UUID ${ex.message}")
-        }
-        return null
-    }
-
-    void handleExistingDatabase(UUID databaseId) {
-        Database lastDatabase = retrieveDatabase(databaseId)
-
-        if (lastDatabase != null) {
-            setUserDatabase(lastDatabase)
-        } else {
-            showMissingDatabaseNotification()
-            handleDatabaseMigration()
-        }
-    }
-
-    Database retrieveDatabase(UUID databaseId) {
-        try {
-            return databaseService.getDatabase(databaseId)
-        } catch (RuntimeException rex) {
-            log.warn(rex.message)
-        }
-        return null
-    }
-
-    void setUserDatabase(Database db) {
-        standardDatabase.setValue(db)
-        saveUserDatabaseSettings(db)
-    }
-
-    void saveUserDatabaseSettings(Database db) {
-        Session userSession = userSessionSource.getUserSession() as Session
-        userSession.setAttribute("database_id", db.id)
-        userSettingService.saveSetting("database_id", db.id.toString())
-
-        if (db.name) {
-            userSession.setAttribute("database_name", db.name)
-            userSettingService.saveSetting("database_name", db.name)
-        }
-    }
-
-    void showMissingDatabaseNotification() {
-        showNotification(getMessage("lastEnvironmentNotFound"), NotificationType.TRAY)
-    }
-
-    void handleDatabaseMigration() {
-        Database lastDatabase = retrieveFirstValidDatabase()
-
-        if (lastDatabase != null) {
-            setUserDatabase(lastDatabase)
-        } else {
-            showDatabaseCreationNotification()
-        }
-    }
-
-    Database retrieveFirstValidDatabase() {
-        try {
-            List<Database> validDatabases = databaseService.getValidDatabases() as List<Database>
-            return !validDatabases.isEmpty() ? validDatabases.first() : null
-        } catch (RuntimeException rex) {
-            log.warn(rex.message)
-        }
-        return null
-    }
-
-    void showDatabaseCreationNotification() {
-        showNotification(getMessage("createEnvironment"), NotificationType.TRAY)
     }
 
     private void DisplaySuperAdminMenus() {
