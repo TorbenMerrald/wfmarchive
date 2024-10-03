@@ -4,7 +4,7 @@ import com.haulmont.cuba.core.global.AppBeans;
 import com.haulmont.cuba.testsupport.TestContainer;
 import dk.bpas.wfmarchive.WfmarchiveTestContainer;
 import dk.bpas.wfmarchive.service.KeycloakService;
-import dk.bpas.wfmarchive.service.KeycloakSyncService;
+import dk.bpas.wfmarchive.service.KeycloakAgentSyncService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ class KeycloakIntegrationTest {
     @RegisterExtension
     public static TestContainer container = WfmarchiveTestContainer.Common.INSTANCE;
     private static KeycloakService keycloakService;
-    private static KeycloakSyncService keycloakSyncService;
+    private static KeycloakAgentSyncService keycloakSyncService;
 
     private static String token;
 
@@ -37,7 +37,7 @@ class KeycloakIntegrationTest {
     @BeforeAll
     public static void setupEnvironment() throws Exception {
         keycloakService = AppBeans.get(KeycloakService.class);
-        keycloakSyncService = AppBeans.get(KeycloakSyncService.class);
+        keycloakSyncService = AppBeans.get(KeycloakAgentSyncService.class);
         token = keycloakService.getAccessToken("xlbyg", "test", "***REMOVED***");
     }
 

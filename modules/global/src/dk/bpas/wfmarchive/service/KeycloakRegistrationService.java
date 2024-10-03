@@ -1,10 +1,10 @@
 package dk.bpas.wfmarchive.service;
 
-import com.haulmont.cuba.security.entity.User;
+import dk.bpas.wfmarchive.entity.ExtUser;
 
 public interface KeycloakRegistrationService {
     String NAME = "wfmarchive_KeycloakRegistrationService";
 
-    User findKeycloakUser(KeycloakService.KeycloakAccessData userData);
+    ExtUser findKeycloakUser(KeycloakService.KeycloakAccessData userData);
 
 }

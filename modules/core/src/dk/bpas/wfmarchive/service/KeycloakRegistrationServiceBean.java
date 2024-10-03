@@ -2,7 +2,6 @@ package dk.bpas.wfmarchive.service;
 
 import com.haulmont.cuba.core.global.Configuration;
 import com.haulmont.cuba.core.global.DataManager;
-import com.haulmont.cuba.security.entity.User;
 import com.haulmont.cuba.security.role.RolesService;
 import dk.bpas.wfmarchive.config.KeycloakConfig;
 import dk.bpas.wfmarchive.entity.ExtUser;
@@ -30,7 +29,7 @@ public class KeycloakRegistrationServiceBean implements KeycloakRegistrationServ
     private ApplicationRolesService applicationRolesService;
 
     @Override
-    public User findKeycloakUser(KeycloakService.KeycloakAccessData userData) {
+    public ExtUser findKeycloakUser(KeycloakService.KeycloakAccessData userData) {
         String keycloakId = userData.getSub();
 
         return dataManager.load(ExtUser.class)

@@ -10,7 +10,6 @@ import com.haulmont.cuba.gui.executors.UIAccessor;
 import com.haulmont.cuba.gui.screen.Subscribe;
 import com.haulmont.cuba.gui.screen.UiController;
 import com.haulmont.cuba.gui.screen.UiDescriptor;
-import com.haulmont.cuba.security.entity.User;
 import com.haulmont.cuba.web.Connection;
 import com.haulmont.cuba.web.app.login.LoginScreen;
 import com.haulmont.cuba.web.controllers.ControllerUtils;
@@ -19,6 +18,7 @@ import com.haulmont.cuba.web.security.ExternalUserCredentials;
 import com.vaadin.server.*;
 import com.vaadin.ui.Dependency;
 import dk.bpas.wfmarchive.config.WfmArchiveConfig;
+import dk.bpas.wfmarchive.entity.ExtUser;
 import dk.bpas.wfmarchive.service.KeycloakRegistrationService;
 import dk.bpas.wfmarchive.service.KeycloakService;
 import org.slf4j.Logger;
@@ -149,7 +149,7 @@ public class AppLoginScreen extends LoginScreen {
 
                         // Long exp = refreshData.getExp();
                         // app.addCookie(KEYCLOAK_REMEMBER_ME_EXP_COOKIE, String.valueOf(exp));
-                        User user = keycloakRegistrationService.findKeycloakUser(userData);
+                        ExtUser user = keycloakRegistrationService.findKeycloakUser(userData);
                         if (user == null) {
                             log.info("The user: '{}' was not found in the archive application", userData.getPreferred_username());
                             notifications.create()
@@ -162,7 +162,7 @@ public class AppLoginScreen extends LoginScreen {
                         } else {
                             Connection connection = app.getConnection();
                             Locale defaultLocale = messages.getTools().getDefaultLocale();
-                            connection.login(new ExternalUserCredentials(user.getLogin(), defaultLocale));
+                            connection.login(new ExternalUserCredentials(user.getKeycloakId(), defaultLocale));
                         }
                     } else {
 

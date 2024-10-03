@@ -14,7 +14,6 @@ import dk.bpas.wfmarchive.entity.ExtUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.inject.Inject;
 import java.util.*;
@@ -130,7 +129,7 @@ public class KeycloakUserServiceBean implements KeycloakUserService {
     public ExtUser createNewUser(KeycloakService.KeycloakUser keycloakUser, Tenant tenant, Database database, CommitContext userCommitContext) {
         ExtUser cubaUser = dataManager.create(ExtUser.class);
         try {
-            cubaUser.setLogin(keycloakUser.getUsername());
+            cubaUser.setLogin(keycloakUser.getId());
             cubaUser.setFirstName(keycloakUser.getFirstName());
             cubaUser.setLastName(keycloakUser.getLastName());
             cubaUser.setEmail(keycloakUser.getEmail());

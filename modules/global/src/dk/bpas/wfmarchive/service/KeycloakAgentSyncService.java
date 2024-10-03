@@ -1,7 +1,9 @@
 package dk.bpas.wfmarchive.service;
 
-public interface KeycloakSyncService {
-    String NAME = "wfmarchive_KeycloakSyncService";
+import java.io.IOException;
+
+public interface KeycloakAgentSyncService {
+    String NAME = "wfmarchive_KeycloakAgentSyncService";
 
     /**
      * Synchronizes all tenants using the provided access token.
@@ -10,5 +12,7 @@ public interface KeycloakSyncService {
      * @return A status message indicating the result of the synchronization process
      */
     String syncAllTenants(String accessToken);
+
+    String syncAllTenants() throws IOException;
 
 }
