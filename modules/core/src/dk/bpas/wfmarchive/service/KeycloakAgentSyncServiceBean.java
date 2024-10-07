@@ -60,6 +60,7 @@ public class KeycloakAgentSyncServiceBean implements KeycloakAgentSyncService {
         int nTenants = 0;
         int nDatabases = 0;
         int nUsers = 0;
+
         // Loop through all tenants
         List<Tenant> tenantList = dataManager.load(Tenant.class)
                 .query("select e from cubasdbmt$Tenant e")
@@ -74,10 +75,17 @@ public class KeycloakAgentSyncServiceBean implements KeycloakAgentSyncService {
                 Boolean isKeycloakEnabled = database.getIsKeycloakEnabled();
                 if (Boolean.TRUE.equals(isKeycloakEnabled)) {
                     log.info("Syncing users for tenant: {}, database: {}", tenant.getName(), database.getName());
-                    // Sync users for the current tenant and database
-                    int userCount = syncKeycloakUsers(tenant, database, accessToken);
-                    nUsers += userCount;
-                    nDatabases++;
+                    try {
+                        // Sync users for the current tenant and database
+                        int userCount = syncKeycloakUsers(tenant, database, accessToken);
+                        nUsers += userCount;
+                        nDatabases++;
+                    } catch (Exception e) {
+                        String errorMessage = String.format("Error syncing users for tenant: %s, database: %s. Error: %s",
+                                tenant.getName(), database.getName(), e.getMessage());
+                        log.error(errorMessage, e);
+                        throw new RuntimeException(errorMessage, e);
+                    }
                 } else if (Boolean.FALSE.equals(isKeycloakEnabled)) {
                     log.info("Keycloak is not enabled for tenant: {}, database: {}", tenant.getName(), database.getName());
                 } else {
@@ -86,6 +94,7 @@ public class KeycloakAgentSyncServiceBean implements KeycloakAgentSyncService {
             }
             nTenants++;
         }
+
         return String.format("Synced Keycloak users for %d tenants with %d databases and %d users", nTenants, nDatabases, nUsers);
     }
 
@@ -96,58 +105,48 @@ public class KeycloakAgentSyncServiceBean implements KeycloakAgentSyncService {
      * @param database    the database associated with the tenant.
      * @param accessToken the access token used for authentication in Keycloak.
      * @return the number of users processed.
+     * @throws Exception if an error occurs during synchronization.
      */
-    private int syncKeycloakUsers(Tenant tenant, Database database, String accessToken) {
+    private int syncKeycloakUsers(Tenant tenant, Database database, String accessToken) throws Exception {
         int first = 0;
-        // TODO - Vi er pt nødt til at hente alle brugere, da max ikke fungerer korrekt.
         int max = 1000;  // Adjust the batch size as needed
         boolean moreUsers = true;
         int userCount = 0;
 
-        try {
-            while (moreUsers) {
-                // Fetch a batch of users from Keycloak
-                log.info("Fetching batch of users. Start index: {}, Batch size: {}", first, max);
-                List<KeycloakService.KeycloakUser> keycloakUsers = keycloakService.fetchKeycloakUsers(
-                        keycloakConfig.getKeycloakRealm(),
-                        database.getName(),
-                        accessToken,
-                        first,
-                        max
-                );
-
-                // If no users are returned, stop the loop
-                if (keycloakUsers.isEmpty()) {
-                    log.info("No more users found.");
-                    moreUsers = false;
-                } else {
-                    // Sync each user in the batch
-                    for (KeycloakService.KeycloakUser keycloakUser : keycloakUsers) {
-                        // Check if the user's attributes contain "ARC" in the "applications" list
-                        Map<String, List<String>> attributes = keycloakUser.getAttributes();
-                        if (attributes != null) {
-                            List<String> applications = attributes.get("applications");
-                            //   if (applications != null && applications.get(0).contains("ARC")) {
-                            userService.syncUserToCuba(keycloakUser, tenant, database);
-                            userCount++;
-                            //   }
-                        }
+        while (moreUsers) {
+            // Fetch a batch of users from Keycloak
+            log.info("Fetching batch of users. Start index: {}, Batch size: {}", first, max);
+            List<KeycloakService.KeycloakUser> keycloakUsers = keycloakService.fetchKeycloakUsers(
+                    keycloakConfig.getKeycloakRealm(),
+                    database.getName(),
+                    accessToken,
+                    first,
+                    max
+            );
+            // If no users are returned, stop the loop
+            if (keycloakUsers.isEmpty()) {
+                log.info("No more users found.");
+                moreUsers = false;
+            } else {
+                // Sync each user in the batch
+                for (KeycloakService.KeycloakUser keycloakUser : keycloakUsers) {
+                    // Check if the user's attributes contain "ARC" in the "applications" list
+                    Map<String, List<String>> attributes = keycloakUser.getAttributes();
+                    if (attributes != null) {
+                        List<String> applications = attributes.get("applications");
+                        userService.syncUserToCuba(keycloakUser, tenant, database);
+                        userCount++;
                     }
-
-                    // Move to the next batch
-                    first += max;
-                    // Log the completion of the current batch
-                    log.info("Processed batch. Next start index: {}", first);
                 }
+                // Move to the next batch
+                first += max;
+                // Log the completion of the current batch
+                log.info("Processed batch. Next start index: {}", first);
             }
-            log.info("Completed syncing users for tenant: {}, database: {}", tenant.getName(), database.getName());
-        } catch (Exception e) {
-            log.error("Error syncing users for tenant: {}, database: {}", tenant.getName(), database.getName(), e);
         }
-
+        log.info("Completed syncing users for tenant: {}, database: {}", tenant.getName(), database.getName());
         return userCount;
     }
-
 
 }
 
