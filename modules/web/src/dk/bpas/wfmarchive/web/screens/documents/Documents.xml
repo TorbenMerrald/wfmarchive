@@ -36,7 +36,8 @@
                         <textField id="searchParam" inputPrompt="msg://SearchInput"/>
                     </hbox>
 
-                    <dataGrid id="documentsDataGrid" height="100%" width="100%" dataContainer="documentsDc">
+                    <dataGrid id="documentsDataGrid" height="100%" width="100%" dataContainer="documentsDc"
+                              textSelectionEnabled="true">
                         <actions>
                             <action id="refresh" visible="true" icon="REFRESH" description="msg://refresh.description"/>
                             <action id="startonflow" caption="msg://startdoconflow" visible="false" enable="false"/>
