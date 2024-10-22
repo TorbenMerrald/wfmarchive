@@ -31,6 +31,10 @@ public interface KeycloakConfig extends Config {
     @Property("keycloak.baseUrl")
     String getBaseUrl();
 
+    @Default("http://localhost:8080/app")
+    @Property("keycloak.redirectUri")
+    String getRedirectUri();
+
     @Property("keycloak.adminUser")
     String getAdminUser();
 

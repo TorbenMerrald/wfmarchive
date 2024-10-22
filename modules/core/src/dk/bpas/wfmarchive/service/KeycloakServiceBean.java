@@ -5,7 +5,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.haulmont.bali.util.URLEncodeUtils;
 import com.haulmont.cuba.core.global.Configuration;
-import com.haulmont.cuba.core.global.GlobalConfig;
 import dk.bpas.wfmarchive.config.KeycloakConfig;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
@@ -108,28 +107,39 @@ public class KeycloakServiceBean implements KeycloakService {
     @Override
     public String getAccessToken(String realm, String clientId, String clientSecret) throws IOException {
 
-        String url = String.format(KEYCLOAK_ACCESS_TOKEN_PATH, keycloakConfig.getBaseUrl(), realm);
+        try {
+            String url = String.format(KEYCLOAK_ACCESS_TOKEN_PATH, keycloakConfig.getBaseUrl(), realm);
 
-        HttpPost tokenRequest = new HttpPost(url);
+            // Log the url
+            log.info("Request URL: {}", url);
 
-        List<NameValuePair> urlParameters = new ArrayList<>();
-        urlParameters.add(new BasicNameValuePair("client_id", clientId));
-        urlParameters.add(new BasicNameValuePair("client_secret", clientSecret));
-        urlParameters.add(new BasicNameValuePair("grant_type", "client_credentials"));
+            HttpPost tokenRequest = new HttpPost(url);
 
-        tokenRequest.setEntity(new UrlEncodedFormEntity(urlParameters, Charset.defaultCharset()));
-        tokenRequest.setHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
+            List<NameValuePair> urlParameters = new ArrayList<>();
+            urlParameters.add(new BasicNameValuePair("client_id", clientId));
+            urlParameters.add(new BasicNameValuePair("client_secret", clientSecret));
+            urlParameters.add(new BasicNameValuePair("grant_type", "client_credentials"));
 
-        String response = performRequest(tokenRequest);
-        return gson.fromJson(response, KeycloakToken.class).getAccessToken();  // Assuming KeycloakToken is a class mapping the token response
+            // Log the parameters
+            for (NameValuePair param : urlParameters) {
+                log.info("Parameter: {}={}", param.getName(), param.getValue());
+            }
+
+            tokenRequest.setEntity(new UrlEncodedFormEntity(urlParameters, Charset.defaultCharset()));
+            tokenRequest.setHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
+
+            String response = performRequest(tokenRequest);
+            return gson.fromJson(response, KeycloakToken.class).getAccessToken();  // Assuming KeycloakToken is a class mapping the token response
+        } catch (Exception e) {
+            log.error("Error occurred while getting access token - inspect the log to get more information");
+            throw new RuntimeException("Error occurred while getting access token - inspect the ", e);
+        }
     }
 
     @Override
     public String getLoginUrl(String appUrl, OAuth2ResponseType responseType) {
         KeycloakConfig config = configuration.getConfig(KeycloakConfig.class);
-        String webAppUrl = configuration.getConfig(GlobalConfig.class).getWebAppUrl();
-
-        String params = getAuthParams(config.getKeycloakClientId(), webAppUrl);
+        String params = getAuthParams(config.getKeycloakClientId(), config.getRedirectUri());
         String baseUrl = config.getBaseUrl();
         String keycloakRealm = config.getKeycloakRealm();
 
@@ -170,7 +180,7 @@ public class KeycloakServiceBean implements KeycloakService {
         String clientId = keycloakConfig.getKeycloakClientId();
         String clientSecret = keycloakConfig.getKeycloakClientSecret();
         String baseUrl = keycloakConfig.getBaseUrl();
-        String redirectUri = configuration.getConfig(GlobalConfig.class).getWebAppUrl();
+        String redirectUri = keycloakConfig.getRedirectUri();
 
         HttpPost tokenRequest = new HttpPost(String.format(KEYCLOAK_ACCESS_TOKEN_PATH, baseUrl, realm));
 

@@ -38,7 +38,7 @@ class KeycloakIntegrationTest {
     public static void setupEnvironment() throws Exception {
         keycloakService = AppBeans.get(KeycloakService.class);
         keycloakSyncService = AppBeans.get(KeycloakAgentSyncService.class);
-        token = keycloakService.getAccessToken("xlbyg", "test", "***REMOVED***");
+        token = keycloakService.getAccessToken("xlbyg", "wfm-archive-test", "***REMOVED***");
     }
 
 
@@ -113,7 +113,7 @@ class KeycloakIntegrationTest {
      */
     @Test
     void getSyncUsers() throws IOException {
-        keycloakSyncService.syncAllTenants(token);
+        keycloakSyncService.syncAllTenants();
         // Assert the size of the list
         Assertions.assertNotEquals(token.isEmpty(), "A token was not returned");
     }
