@@ -49,6 +49,12 @@ class ExtAppMainWindow extends AbstractMainWindow {
     void init(Map<String, Object> params) {
         super.init(params)
 
+        userIndicator.setUserNameFormatter({value ->
+            def name = value.getLogin()
+            def lastColonIndex = name.lastIndexOf(":")
+            def extractedValue = lastColonIndex != -1 ? name.substring(lastColonIndex + 1) : name
+            return extractedValue
+        })
 
         standardDatabase.addValueChangeListener {event ->
 
