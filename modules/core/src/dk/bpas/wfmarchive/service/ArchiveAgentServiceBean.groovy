@@ -678,8 +678,8 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                             if (currentType != '') {
 
                                 // Fetch the document type
-                                DocumentType docType = fetchDocumentType(tenant.tenantId, database, currentType)
-                                createDeletionLog(em, doc.tenantId, doc.database, "Mark docs in Mongo", docType, DeletionMethodEnum.INTERNALTABLE, null, typeCount)
+                                //  DocumentType docType = fetchDocumentType(tenant.tenantId, database, currentType)
+                                //  createDeletionLog(em, doc.tenantId, doc.database, "Mark docs in Mongo", docType, DeletionMethodEnum.INTERNALTABLE, null, typeCount)
                             }
 
                             currentType = doc.documentType
@@ -929,9 +929,9 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 def doctyp = row.getString("DOCTYP")
                 if (doctyp != currentType) {
                     if (currentType != '') {
-                        DocumentType docType = fetchDocumentType(tenantId, thisDatabase, currentType)
-                        createDeletionLog(em, tenantId, thisDatabase, "Mark docs in MongoDb", docType, DeletionMethodEnum.DB2TABLE, null, typeCount)
-                        tx.commit()
+                        // DocumentType docType = fetchDocumentType(tenantId, thisDatabase, currentType)
+                        // createDeletionLog(em, tenantId, thisDatabase, "Mark docs in MongoDb", docType, DeletionMethodEnum.DB2TABLE, null, typeCount)
+                        // tx.commit()
                     }
                     currentType = doctyp
                     typeCount = 0
