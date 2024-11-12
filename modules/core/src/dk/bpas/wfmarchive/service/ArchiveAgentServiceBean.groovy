@@ -929,6 +929,7 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
                 def doctyp = row.getString("DOCTYP")
                 if (doctyp != currentType) {
                     if (currentType != '') {
+                        // TODO - Fjernet dette, da det ofte fejler og er ret meget nice to have
                         // DocumentType docType = fetchDocumentType(tenantId, thisDatabase, currentType)
                         // createDeletionLog(em, tenantId, thisDatabase, "Mark docs in MongoDb", docType, DeletionMethodEnum.DB2TABLE, null, typeCount)
                         // tx.commit()
