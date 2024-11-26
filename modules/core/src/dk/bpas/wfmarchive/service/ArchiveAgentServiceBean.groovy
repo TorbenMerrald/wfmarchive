@@ -16,6 +16,7 @@ import com.mongodb.client.model.Updates
 import com.mongodb.client.result.UpdateResult
 import dk.bpas.wfmarchive.entity.*
 import groovy.sql.Sql
+import groovy.time.TimeCategory
 import groovy.util.logging.Slf4j
 import org.bson.Document
 import org.bson.conversions.Bson
@@ -362,39 +363,35 @@ public class ArchiveAgentServiceBean implements ArchiveAgentService {
 
                     count = 0
 
+
                     if (mongoDatabase) {
-
                         MongoCollection fsFilesCollection = mongoDatabase.getCollection("fs.files")
-
                         Integer parsedNBatch = nMaxDeletesPerDatabase.toInteger()
-
                         MongoCursor<Document> iterator = fsFilesCollection.find(eq(MongoServiceBean.DELETEDFIELD, true)).limit(parsedNBatch).iterator()
-
                         while (iterator.hasNext()) {
-
                             Document doc = iterator.next()
-
                             try {
-                                LocalDateTime deletedDate = doc.getDate(MongoServiceBean.DELETEDDATE) as LocalDateTime
-
+                                Date deletedDate = doc.getDate(MongoServiceBean.DELETEDDATE)
                                 if (nOlderThanDays.toInteger() == 0) {
                                     archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
                                     count = count + 1
                                     countAll = countAll + 1
-                                } else if (deletedDate && deletedDate.isBefore(LocalDateTime.now().minusDays(nOlderThanDays.toInteger()))) {
-                                    archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
-                                    count = count + 1
-                                    countAll = countAll + 1
-                                } else {
-                                    log.info("Document ${doc.getObjectId("_id")} marked for deletion, is not older than ${nOlderThanDays} days")
+                                } else if (deletedDate) {
+                                    use(TimeCategory) {
+                                        Date thresholdDate = new Date() - nOlderThanDays.toInteger().days
+                                        if (deletedDate.before(thresholdDate)) {
+                                            archiveService.DeleteDocument(mongoDatabase, doc.getObjectId("_id"))
+                                            count = count + 1
+                                            countAll = countAll + 1
+                                        } else {
+                                            log.info("Document ${doc.getObjectId("_id")} marked for deletion, is not older than ${nOlderThanDays} days")
+                                        }
+                                    }
                                 }
                             } catch (Exception e) {
                                 log.error("An error occurred while processing the document ${doc.getObjectId("_id")}", e)
                             }
-
                         }
-
-
                     }
 
                 } catch (Exception e) {
