@@ -166,7 +166,7 @@ public class AppLoginScreen extends LoginScreen {
                         }
                     } else {
 
-                        log.warn("The user: '{}' does NOT have access to the archive application", userData.getPreferred_username());
+                        log.warn("The user: '{}' does NOT have access to the archive application: 'Applications' property '{}'", userData.getPreferred_username(), userData.getApplications());
 
                         notifications.create()
                                 .withCaption(messages.formatMessage(AppLoginScreen.class, "UserHasNoAccessToArchiveCaption"))
