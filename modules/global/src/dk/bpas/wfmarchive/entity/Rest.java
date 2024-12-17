@@ -38,10 +38,21 @@ public class Rest extends StandardTenantEntity {
     @Column(name = "DATE_FORMAT", nullable = false)
     private String dateFormat;
 
+    @Column(name = "ARRAY_FORMAT")
+    private String arrayFormat;
+
     @Composition
     @OnDelete(DeletePolicy.CASCADE)
     @OneToMany(mappedBy = "rest")
     private List<RestFields> restfields;
+
+    public FieldArrayType getArrayFormat() {
+        return arrayFormat == null ? null : FieldArrayType.fromId(arrayFormat);
+    }
+
+    public void setArrayFormat(FieldArrayType arrayFormat) {
+        this.arrayFormat = arrayFormat == null ? null : arrayFormat.getId();
+    }
 
     public List<RestFields> getRestfields() {
         return restfields;

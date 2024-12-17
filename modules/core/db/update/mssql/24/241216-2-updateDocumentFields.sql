@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_DOCUMENT_FIELDS add ISARRAY tinyint ;

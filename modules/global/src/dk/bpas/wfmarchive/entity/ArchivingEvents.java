@@ -30,6 +30,9 @@ public class ArchivingEvents extends StandardTenantEntity {
     @JoinColumn(name = "KEYFIELD_ID")
     protected DocumentFields keyfield;
 
+    @Column(name = "ISARRAY")
+    private Boolean isarray;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "DESCFIELD_ID")
     protected DocumentFields descfield;
@@ -37,6 +40,14 @@ public class ArchivingEvents extends StandardTenantEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ORGFIELD_ID")
     protected DocumentFields orgfield;
+
+    public Boolean getIsarray() {
+        return isarray;
+    }
+
+    public void setIsarray(Boolean isarray) {
+        this.isarray = isarray;
+    }
 
     public DocumentFields getOrgfield() {
         return orgfield;

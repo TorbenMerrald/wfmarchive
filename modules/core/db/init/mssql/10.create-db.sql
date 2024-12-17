@@ -89,6 +89,7 @@ create table WFMARCHIVE_DOCUMENT_FIELDS (
     REQUIRED tinyint,
     MANUAL tinyint,
     MANUALSORT integer,
+    ISARRAY tinyint,
     --
     primary key nonclustered (ID)
 )^
@@ -128,6 +129,7 @@ create table WFMARCHIVE_ARCHIVING_EVENTS (
     DOCUMENTTYPE_ID uniqueidentifier not null,
     FOLDERTYPE_ID uniqueidentifier not null,
     KEYFIELD_ID uniqueidentifier,
+    ISARRAY tinyint,
     DESCFIELD_ID uniqueidentifier,
     ORGFIELD_ID uniqueidentifier,
     --
@@ -363,6 +365,7 @@ create table WFMARCHIVE_REST (
     DESCRIPTION varchar(255),
     DECIMAL_FORMAT varchar(50) not null,
     DATE_FORMAT varchar(50) not null,
+    ARRAY_FORMAT varchar(50),
     --
     primary key nonclustered (ID)
 )^

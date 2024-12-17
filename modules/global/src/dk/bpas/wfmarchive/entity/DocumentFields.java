@@ -43,6 +43,9 @@ public class DocumentFields extends StandardTenantEntity {
     @Column(name = "MANUALSORT")
     private Integer manualsort;
 
+    @Column(name = "ISARRAY")
+    private Boolean isarray;
+
     @Composition
     @OnDelete(DeletePolicy.DENY)
     @OneToMany(mappedBy = "documentfield")
@@ -52,6 +55,14 @@ public class DocumentFields extends StandardTenantEntity {
     @OnDelete(DeletePolicy.DENY)
     @OneToMany(mappedBy = "documentfield")
     private List<MappingFields> mappingfields;
+
+    public Boolean getIsarray() {
+        return isarray;
+    }
+
+    public void setIsarray(Boolean isarray) {
+        this.isarray = isarray;
+    }
 
     public List<MappingFields> getMappingfields() {
         return mappingfields;

@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_ARCHIVING_EVENTS add ISARRAY tinyint ;
