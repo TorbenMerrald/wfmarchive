@@ -432,6 +432,9 @@ public class ArchiveServiceBean implements ArchiveService {
                 def keyValue = keyValueTemp.toString()
                 def descrValue = metaData.getString(archivingEventsInstance.descfield?.name)
 
+                // See if the folder is a multivalue folder, in which case we want to store an array value
+                def isArray = archivingEventsInstance.isarray ?: false
+
                 def orgValue
                 if (wfmArchiveConfig.isUseOrganization()) {
                     orgValue = metaData.getString(archivingEventsInstance.orgfield?.name)
@@ -443,7 +446,15 @@ public class ArchiveServiceBean implements ArchiveService {
                 // Do not try to archive in the folder if there is actually no keyValue for the folder
                 if (keyValue) {
 
-                    def folderMap = [name: folderName, org: orgValue.toString(), key: keyValue.toString()]
+                    // Convert the keyValue into an array if isArray is true
+                    def keyValueArray = isArray ? keyValue.toString().split(";") : keyValue.toString()
+
+                    // Create folderMap with the appropriate key format
+                    def folderMap = [
+                            name: folderName,
+                            org : orgValue?.toString(),
+                            key : keyValueArray
+                    ]
 
                     docFolder = new Document()
                     docFolder.append(getFOLDERSFIELD(), folderMap)
