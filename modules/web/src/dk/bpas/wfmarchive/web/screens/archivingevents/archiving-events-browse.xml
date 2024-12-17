@@ -38,6 +38,7 @@
                 <column id="keyfield"/>
                 <column id="descfield"/>
                 <column id="orgfield"/>
+                <column id="isarray"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

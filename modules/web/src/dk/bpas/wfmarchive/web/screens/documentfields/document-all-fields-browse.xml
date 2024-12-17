@@ -48,6 +48,7 @@
                 <column id="description"/>
                 <column id="manual"/>
                 <column id="manualsort"/>
+                <column id="isarray"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

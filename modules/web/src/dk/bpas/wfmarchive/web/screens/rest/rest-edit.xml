@@ -26,6 +26,7 @@
                 <textField id="descriptionField" property="description"/>
                 <lookupField id="decimalFormatField" property="decimalFormat"/>
                 <lookupField id="dateFormatField" property="dateFormat"/>
+                <lookupField id="arrayFormatField" property="arrayFormat"/>
             </column>
         </form>
         <groupBox id="restfieldsBox" caption="msg://dk.bpas.wfmarchive.entity/Rest.restfields" height="AUTO"
