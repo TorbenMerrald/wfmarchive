@@ -11,7 +11,7 @@
               name="jdbc/CubaDS"
               password="***REMOVED***"
               type="javax.sql.DataSource"
-              url="jdbc:sqlserver://***REMOVED_HOST***;databaseName=wfmarchive"
+              url="jdbc:sqlserver://***REMOVED_HOST***;databaseName=wfmarchive_arrayfields"
               username="root"/>
 
 </Context>
