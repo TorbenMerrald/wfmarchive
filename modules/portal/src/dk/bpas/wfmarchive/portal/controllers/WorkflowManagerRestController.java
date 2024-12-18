@@ -50,33 +50,19 @@ class WorkflowManagerRestController {
      * with a POJO serialized into string XML.
      */
     @PostMapping(value = "/updateFolderOnDocument")
-    @ApiImplicitParams({
-            @ApiImplicitParam(
-                    name = "document",
-                    value = "The document metadata provided as WSDocument object encoded in JSON/XML format",
-                    required = true,
-                    dataType = "WSDocument",
-                    paramType = "form",
-                    examples = @Example(value = {@ExampleProperty(value = "{ \"fileName\":\"Help.pdf\",\"folderId\": 4, \"language\":\"en\" }")})),
-            @ApiImplicitParam(name = "content", value = "File data", required = true, dataType = "file", paramType = "form")
-    })
-    @ApiResponses(value = {
-            @ApiResponse(code = 401, message = "Authentication failed"),
-            @ApiResponse(code = 500, message = "Generic error, see the response message")
-    })
     public @ResponseBody ResponseEntity<String> updateFolderOnDocument(@ApiParam("{controller.mycustomcontroller}") @RequestBody String updateFolderOnDocumentStr) {
         XmlMapper xmlMapper = new XmlMapper();
         UpdateFolderOnDocument updateFolderOnDocument;
         try {
             updateFolderOnDocument = xmlMapper.readValue(updateFolderOnDocumentStr, UpdateFolderOnDocument.class);
         } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
+            throw new RuntimeException("Failed to deserialize input XML into UpdateFolderOnDocument object: " + e.getMessage());
         }
 
         try {
             return new ResponseEntity<String>(xmlMapper.writeValueAsString(customControllerService.UpdateFolderOnDocument(updateFolderOnDocument)), HttpStatus.OK);
         } catch (Exception e) {
-            throw new RuntimeException("Cannot serialize UpdateFolderOnDocumentReply", e);
+            throw new RuntimeException("Failed to serialize the response into XML: " + e.getMessage(), e);
         }
     }
 
@@ -92,13 +78,13 @@ class WorkflowManagerRestController {
         try {
             updateFieldsOnDocument = xmlMapper.readValue(updateFieldsOnDocumentStr, UpdateFieldsOnDocument.class);
         } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
+            throw new RuntimeException("Failed to deserialize input XML into UpdateFieldsOnDocument object: " + e.getMessage());
         }
 
         try {
             return new ResponseEntity<String>(xmlMapper.writeValueAsString(customControllerService.UpdateFieldsOnDocument(updateFieldsOnDocument)), HttpStatus.OK);
         } catch (Exception e) {
-            throw new RuntimeException(e.getMessage(), e);
+            throw new RuntimeException("Failed to serialize the response into XML: " + e.getMessage(), e);
         }
     }
 
