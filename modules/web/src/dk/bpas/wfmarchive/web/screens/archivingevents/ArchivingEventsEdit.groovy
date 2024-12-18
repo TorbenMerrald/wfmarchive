@@ -2,6 +2,7 @@ package dk.bpas.wfmarchive.web.screens.archivingevents
 
 import com.haulmont.cuba.gui.ScreenBuilders
 import com.haulmont.cuba.gui.components.Action
+import com.haulmont.cuba.gui.components.HasValue
 import com.haulmont.cuba.gui.components.LookupPickerField
 import com.haulmont.cuba.gui.model.CollectionLoader
 import com.haulmont.cuba.gui.screen.*
@@ -54,6 +55,24 @@ class ArchivingEventsEdit extends StandardEditor<ArchivingEvents> {
 
     }
 
+
+    @Subscribe("keyfieldField")
+    void onKeyfieldFieldValueChange(HasValue.ValueChangeEvent<DocumentFields> event) {
+        DocumentFields documentFields = event.getValue();
+        if (documentFields != null) {
+            if (documentFields.isarray) {
+                getEditedEntity().isarray = true
+            } else {
+                getEditedEntity().isarray = false
+            }
+        }
+    }
+
+    @Subscribe("keyfieldField.clear")
+    void onKeyfieldFieldClear(Action.ActionPerformedEvent event) {
+        getEditedEntity().keyfield = null
+        getEditedEntity().isarray = false
+    }
 
     @Subscribe("keyfieldField.lookup")
     void onKeyfieldFieldLookup(Action.ActionPerformedEvent event) {
