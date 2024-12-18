@@ -447,13 +447,13 @@ public class ArchiveServiceBean implements ArchiveService {
                 if (keyValue) {
 
                     // Convert the keyValue into an array if isArray is true
-                    def keyValueArray = isArray ? keyValue.toString().split(";") : keyValue.toString()
+                    def keyValueList = isArray ? keyValue.toString().split(";").toList() : keyValue.toString()
 
                     // Create folderMap with the appropriate key format
                     def folderMap = [
                             name: folderName,
-                            org : orgValue?.toString(),
-                            key : keyValueArray
+                            org : orgValue.toString(),
+                            key : keyValueList
                     ]
 
                     docFolder = new Document()
@@ -462,7 +462,16 @@ public class ArchiveServiceBean implements ArchiveService {
                     fsFilesCollection.updateOne(eq("_id", fileId), new Document('$push', docFolder))
                     fsFilesCollection.updateOne(eq("_id", fileId), combine(set("foldersLastCalculated", new Date()), set("metadata.documentTypeDesc", documentType.description)))
 
-                    UpdateFolderKeys(tenant, database, archivingEventsInstance, orgValue, keyValue, descrValue)
+                    // Call UpdateFolderKeys based on isArray value
+                    if (isArray) {
+                        // Iterate through each key in the array, and call UpdateFolderKeys with each item
+                        keyValueList.each {String key ->
+                            UpdateFolderKeys(tenant, database, archivingEventsInstance, orgValue, key, descrValue)
+                        }
+                    } else {
+                        // Single call if not an array
+                        UpdateFolderKeys(tenant, database, archivingEventsInstance, orgValue, keyValue, descrValue)
+                    }
 
                 } else {
                     log.warn("Foldername: ${folderName} - No key value for field ${archivingEventsInstance.keyfield.name} in document: ${fileId.toString()}")
