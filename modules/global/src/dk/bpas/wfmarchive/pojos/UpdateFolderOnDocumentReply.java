@@ -10,6 +10,7 @@ import java.util.ArrayList;
 @JacksonXmlRootElement(localName = "updatefolderondocumentreply")
 public class UpdateFolderOnDocumentReply implements Serializable {
 
+    private String tenant;
     private String database;
     private String requeststatus;
     private String documentid;
@@ -35,6 +36,13 @@ public class UpdateFolderOnDocumentReply implements Serializable {
         this.fields = fields;
     }
 
+    public String getTenant() {
+        return tenant;
+    }
+
+    public void setTenant(String tenant) {
+        this.tenant = tenant;
+    }
 
     public String getDatabase() {
         return database;
@@ -59,8 +67,6 @@ public class UpdateFolderOnDocumentReply implements Serializable {
     public void setDocumentid(String documentid) {
         this.documentid = documentid;
     }
-
-
 
 
 }

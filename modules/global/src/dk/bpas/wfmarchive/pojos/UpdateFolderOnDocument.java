@@ -7,6 +7,15 @@ import java.io.Serializable;
  */
 public class UpdateFolderOnDocument implements Serializable {
 
+
+    public String getTenant() {
+        return tenant;
+    }
+
+    public void setTenant(String tenant) {
+        this.tenant = tenant;
+    }
+
     public String getDatabase() {
         return database;
     }
@@ -23,6 +32,7 @@ public class UpdateFolderOnDocument implements Serializable {
         this.documentid = documentid;
     }
 
+    private String tenant;
     private String database;
     private String documentid;
 
