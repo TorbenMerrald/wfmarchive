@@ -116,10 +116,22 @@ public class CustomControllerServiceBean implements CustomControllerService {
 
         try {
 
+            // Check for null or empty values in tenant, database, and documentid
+            if (!updateFolderOnDocument.tenant) {
+                throw new IllegalArgumentException("<tenant> cannot be null or empty.")
+            }
+            if (!updateFolderOnDocument.database) {
+                throw new IllegalArgumentException("<database> cannot be null or empty.")
+            }
+            if (!updateFolderOnDocument.documentid) {
+                throw new IllegalArgumentException("<documentid> cannot be null or empty.")
+            }
+
+            updateFolderOnDocumentReply.tenant = updateFolderOnDocument.tenant
             updateFolderOnDocumentReply.database = updateFolderOnDocument.database
             updateFolderOnDocumentReply.documentid = updateFolderOnDocument.documentid
 
-            archiveService.UpdateFolder(updateFolderOnDocument.database, updateFolderOnDocument.documentid)
+            archiveService.UpdateFolder(updateFolderOnDocument.tenant, updateFolderOnDocument.database, updateFolderOnDocument.documentid)
 
             Field errorField = new Field()
             errorField.type = "string"
