@@ -134,8 +134,14 @@ public class KeycloakAgentSyncServiceBean implements KeycloakAgentSyncService {
                     Map<String, List<String>> attributes = keycloakUser.getAttributes();
                     if (attributes != null) {
                         List<String> applications = attributes.get("applications");
-                        userService.syncUserToCuba(keycloakUser, tenant, database);
-                        userCount++;
+                        if (applications != null && applications.get(0).contains("ARC")) {
+                            userService.syncUserToCuba(keycloakUser, tenant, database);
+                            userCount++;
+                        } else {
+                            // TO-DO
+                            // Test om brugeren findes. Hvis ja så skal brugeren fjernes
+                        }
+
                     }
                 }
                 // Move to the next batch
