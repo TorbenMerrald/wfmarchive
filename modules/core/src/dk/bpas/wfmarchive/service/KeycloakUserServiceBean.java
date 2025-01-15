@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import javax.inject.Inject;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * A service bean to synchronize user information from Keycloak to the Cuba platform.
@@ -87,6 +88,48 @@ public class KeycloakUserServiceBean implements KeycloakUserService {
                 .parameter("keycloakId", keycloakId)
                 .optional();
     }
+
+    /**
+     * Deletes a Cuba user based on the provided Keycloak ID.
+     *
+     * @param keycloakId The Keycloak ID of the user to delete.
+     */
+    public void deleteCubaUser(String keycloakId) {
+        try {
+            // Find the user using the existing method
+            Optional<ExtUser> optionalCubaUser = findUserByKeycloakId(keycloakId);
+
+            if (optionalCubaUser.isPresent()) {
+                ExtUser cubaUser = optionalCubaUser.get();
+
+                // Prepare the commit context for deletion
+                CommitContext commitContext = new CommitContext();
+
+                // Remove associated UserRoles
+                List<UserRole> userRoles = dataManager.load(UserRole.class)
+                        .query("select ur from sec$UserRole ur where ur.user.id = :userId")
+                        .parameter("userId", cubaUser.getId())
+                        .list();
+                for (UserRole userRole : userRoles) {
+                    commitContext.addInstanceToRemove(userRole);
+                }
+
+                // Add the user to the commit context for removal
+                commitContext.addInstanceToRemove(cubaUser);
+
+                // Commit the changes
+                dataManager.commit(commitContext);
+
+                log.info("Deleted user with Keycloak ID: {}", keycloakId);
+            } else {
+                log.warn("No user found with Keycloak ID: {}", keycloakId);
+            }
+        } catch (Exception e) {
+            log.error("Error occurred while deleting user with Keycloak ID {}: {}", keycloakId, e.getMessage(), e);
+            throw e; // rethrow the exception to trigger transaction rollback
+        }
+    }
+
 
     /**
      * Updates an existing user in the Cuba platform with information from Keycloak.
@@ -164,6 +207,11 @@ public class KeycloakUserServiceBean implements KeycloakUserService {
             if (keycloakRoles == null) {
                 keycloakRoles = new ArrayList<>();
             }
+
+            // Filter roles to only include those prefixed with "ARC.ROLE" immediately after reading
+            keycloakRoles = keycloakRoles.stream()
+                    .filter(role -> role.startsWith("ARC.ROLE"))
+                    .collect(Collectors.toList());
 
             // Retrieve and parse roles from the 'archives' attribute, and prepend with needed values
             List<String> archiveRolesList = keycloakUser.getArchives();
