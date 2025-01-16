@@ -122,8 +122,6 @@ public class KeycloakUserServiceBean implements KeycloakUserService {
                 dataManager.commit(commitContext);
 
                 log.info("Deleted user with Keycloak ID: {}", keycloakId);
-            } else {
-                log.warn("No user found with Keycloak ID: {}", keycloakId);
             }
         } catch (Exception e) {
             log.error("Error occurred while deleting user with Keycloak ID {}: {}", keycloakId, e.getMessage(), e);
@@ -186,6 +184,7 @@ public class KeycloakUserServiceBean implements KeycloakUserService {
             userCommitContext.addInstanceToCommit(cubaUser);
             // Sync roles for the new user
             syncUserRoles(cubaUser, keycloakUser, tenant, database, userCommitContext);
+            log.info("Added user: {}", cubaUser.getLogin());
         } catch (Exception e) {
             log.error("Error occurred while creating new user: {}", e.getMessage(), e);
             throw e; // rethrow the exception to trigger transaction rollback
