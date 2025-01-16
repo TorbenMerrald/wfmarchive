@@ -8,4 +8,5 @@ public interface KeycloakUserService {
 
     public void syncUserToCuba(KeycloakService.KeycloakUser keycloakUser, Tenant tenant, Database database);
 
+    public void deleteCubaUser(String keycloakId);
 }

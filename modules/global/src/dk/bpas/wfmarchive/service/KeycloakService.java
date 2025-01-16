@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 public interface KeycloakService {
     String NAME = "wfmarchive_KeycloakService";
+    String APPLICATION_ROLE_PREFIX = "ARC.ROLE.";
 
     String getLoginUrl(String appUrl, OAuth2ResponseType responseType);
 
@@ -129,8 +130,8 @@ public interface KeycloakService {
             if (attributes != null && attributes.containsKey("groups")) {
                 String groupsStr = attributes.get("groups").get(0);
                 return Arrays.stream(groupsStr.split(";"))
-                        .filter(group -> group.startsWith("ARC.ROLE."))
-                        .map(group -> group.substring("ARC.ROLE.".length()))
+                        .filter(group -> group.startsWith(APPLICATION_ROLE_PREFIX))
+                        .map(group -> group.substring(APPLICATION_ROLE_PREFIX.length()))
                         .distinct()  // "distinct" to ensure no duplicates
                         .collect(Collectors.toList());
             }

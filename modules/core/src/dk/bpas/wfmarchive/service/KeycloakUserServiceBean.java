@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 @Service(KeycloakUserService.NAME)
 public class KeycloakUserServiceBean implements KeycloakUserService {
 
+    public static final String APPLICATION_ROLE_PREFIX = "ARC.ROLE.";
     @Inject
     private RolesService rolesService;
     @Inject
@@ -210,25 +211,32 @@ public class KeycloakUserServiceBean implements KeycloakUserService {
 
             // Filter roles to only include those prefixed with "ARC.ROLE" immediately after reading
             keycloakRoles = keycloakRoles.stream()
-                    .filter(role -> role.startsWith("ARC.ROLE"))
+                    .filter(role -> role.startsWith(APPLICATION_ROLE_PREFIX))
                     .collect(Collectors.toList());
 
-            // Retrieve and parse roles from the 'archives' attribute, and prepend with needed values
-            List<String> archiveRolesList = keycloakUser.getArchives();
-            for (String role : archiveRolesList) {
-                keycloakRoles.add(keycloakUser.getPrefix() + "_" + role + "_" + "access");
+            // Log the user name and each filtered role on a separate line
+            for (String role : keycloakRoles) {
+                log.info("Keycloak User: {}, Role attribute: {}", keycloakUser.getUsername(), role);
+            }
+
+            // If no roles exist after filtering, you may log additional information (if needed)
+            if (keycloakRoles.isEmpty()) {
+                log.info("Keycloak User: {}, No role attributes found with prefix '{}'", keycloakUser.getUsername(), APPLICATION_ROLE_PREFIX);
             }
 
             // Retrieve and parse roles from the 'archives' attribute, and prepend with needed values
             List<String> groupsRolesList = keycloakUser.getGroups();
-            keycloakRoles.addAll(groupsRolesList);
-
-            for (String role : keycloakRoles) {
-                log.info("Found keycloak role: {}", role);
+            for (String group : keycloakRoles) {
+                log.info("Keycloak User: {}, Group attribute: {}", keycloakUser.getUsername(), group);
+            }
+            if (groupsRolesList.isEmpty()) {
+                log.info("Keycloak User: {}, No group attributes found with prefix '{}'", keycloakUser.getUsername(), APPLICATION_ROLE_PREFIX);
             }
 
+            keycloakRoles.addAll(groupsRolesList);
+
             // Calculate the composite hash code for Keycloak roles
-            int keycloakRolesHash = calculateRolesHash(keycloakRoles);
+            // int keycloakRolesHash = calculateRolesHash(keycloakRoles);
             // If the user's current keycloakHash matches the new one, no update is needed
             //if (Objects.equals(cubaUser.getKeycloakHash(), keycloakRolesHash)) {
             //    log.info("Hash for roles to user {} has not changed - no update needed", cubaUser.getLogin());
@@ -262,7 +270,7 @@ public class KeycloakUserServiceBean implements KeycloakUserService {
                     roleName = userRole.getRole().getName();
                 }
 
-                if (!rolesToAdd.contains(roleName) && !defaultRoleNames.contains(roleName)) {
+                if (!rolesToAdd.contains(normalizeRoleName(roleName)) && !defaultRoleNames.contains(normalizeRoleName(roleName))) {
                     rolesToRemove.add(userRole);
                 } else {
                     rolesToAdd.remove(roleName); // Already present role, no need to reassign
@@ -295,7 +303,7 @@ public class KeycloakUserServiceBean implements KeycloakUserService {
             }
 
             // Update user's keycloakHash and add to commit context
-            cubaUser.setKeycloakHash(keycloakRolesHash);
+            // cubaUser.setKeycloakHash(keycloakRolesHash);
             userCommitContext.addInstanceToCommit(cubaUser);
 
             log.info("Updated keycloakHash for user {}", cubaUser.getLogin());
@@ -363,5 +371,13 @@ public class KeycloakUserServiceBean implements KeycloakUserService {
             throw new RuntimeException("Tenant group could not be found for tenant id: " + tenantId);
         }
         return tenantGroup.get(0);
+    }
+
+    // Normalize the roleName
+    public static String normalizeRoleName(String roleName) {
+        if (roleName.startsWith(APPLICATION_ROLE_PREFIX)) {
+            return roleName.substring(APPLICATION_ROLE_PREFIX.length());
+        }
+        return roleName;
     }
 }

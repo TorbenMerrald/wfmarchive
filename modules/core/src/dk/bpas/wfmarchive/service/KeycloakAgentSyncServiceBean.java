@@ -138,8 +138,8 @@ public class KeycloakAgentSyncServiceBean implements KeycloakAgentSyncService {
                             userService.syncUserToCuba(keycloakUser, tenant, database);
                             userCount++;
                         } else {
-                            // TO-DO
-                            // Test om brugeren findes. Hvis ja så skal brugeren fjernes
+                            // Delete the user, as the user has no longer access to the application
+                            userService.deleteCubaUser(keycloakUser.getId());
                         }
 
                     }
