@@ -9,10 +9,7 @@ import com.haulmont.cuba.security.app.role.annotation.Role;
 import com.haulmont.cuba.security.app.role.annotation.*;
 import com.haulmont.cuba.security.entity.*;
 import com.haulmont.cuba.security.role.*;
-import de.diedavids.cuba.dataimport.entity.ImportConfiguration;
-import de.diedavids.cuba.dataimport.entity.ImportExecution;
-import de.diedavids.cuba.dataimport.entity.ImportExecutionDetail;
-import de.diedavids.cuba.dataimport.entity.Importer;
+import de.diedavids.cuba.dataimport.entity.*;
 import de.diedavids.cuba.dataimport.entity.attributemapper.ImportAttributeMapper;
 import dk.bpas.wfmarchive.entity.*;
 
@@ -26,6 +23,8 @@ public class TenantAdministratorRole extends AnnotatedRoleDefinition {
         return super.screenPermissions();
     }
 
+    @EntityAccess(entityClass = UniqueConfigurationAttribute.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
+    @EntityAccess(entityClass = UniqueConfiguration.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = Importer.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = ImportExecutionDetail.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
     @EntityAccess(entityClass = ImportExecution.class, operations = {EntityOp.CREATE, EntityOp.UPDATE, EntityOp.READ, EntityOp.DELETE})
@@ -144,6 +143,8 @@ public class TenantAdministratorRole extends AnnotatedRoleDefinition {
         return super.entityPermissions();
     }
 
+    @EntityAttributeAccess(entityClass = UniqueConfigurationAttribute.class, modify = "*")
+    @EntityAttributeAccess(entityClass = UniqueConfiguration.class, modify = "*")
     @EntityAttributeAccess(entityClass = Importer.class, modify = "*")
     @EntityAttributeAccess(entityClass = ImportExecutionDetail.class, modify = "*")
     @EntityAttributeAccess(entityClass = ImportExecution.class, modify = "*")
