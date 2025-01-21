@@ -52,6 +52,8 @@
                 <button id="createBtn" action="restMappingTable.create"/>
                 <button id="editBtn" action="restMappingTable.edit"/>
                 <button id="removeBtn" action="restMappingTable.remove"/>
+                <button id="exportBtn" caption="msg://exportBtn.caption"/>
+                <button id="importBtn" caption="msg://importBtn.caption"/>
             </buttonsPanel>
         </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">

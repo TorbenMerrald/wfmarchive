@@ -28,7 +28,7 @@
         </filter>
         <groupTable id="restTable"
                     width="100%"
-                    dataContainer="restCollectionDc">
+                    dataContainer="restCollectionDc" multiselect="true">
             <actions>
                 <action id="create" type="create"/>
                 <action id="edit" type="edit"/>
@@ -45,6 +45,8 @@
                 <button id="createBtn" action="restTable.create"/>
                 <button id="editBtn" action="restTable.edit"/>
                 <button id="removeBtn" action="restTable.remove"/>
+                <button id="exportBtn" caption="msg://exportBtn.caption"/>
+                <button id="importBtn" caption="msg://importBtn.caption"/>
             </buttonsPanel>
         </groupTable>
         <hbox id="lookupActions" spacing="true" visible="false">

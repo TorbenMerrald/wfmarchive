@@ -103,7 +103,7 @@ pipelines:
       - step:
           name: Upload of EXE to download area
           script:
-            - pipe: atlassian/bitbucket-upload-file:0.7.0
+            - pipe: atlassian/bitbucket-upload-file:0.7.4
               variables:
                 BITBUCKET_USERNAME: $BITBUCKET_USERNAME
                 BITBUCKET_APP_PASSWORD: $BITBUCKET_APP_PASSWORD
