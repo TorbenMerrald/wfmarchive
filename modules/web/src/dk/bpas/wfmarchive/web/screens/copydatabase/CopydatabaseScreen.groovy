@@ -5,19 +5,11 @@ import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.gui.Dialogs
 import com.haulmont.cuba.gui.Notifications
 import com.haulmont.cuba.gui.Screens
-import com.haulmont.cuba.gui.components.Button
-import com.haulmont.cuba.gui.components.HasValue
-import com.haulmont.cuba.gui.components.Label
-import com.haulmont.cuba.gui.components.LookupField
-import com.haulmont.cuba.gui.components.TextField
+import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.model.CollectionLoader
-import com.haulmont.cuba.gui.screen.Screen
-import com.haulmont.cuba.gui.screen.ScreenValidation
-import com.haulmont.cuba.gui.screen.Subscribe
-import com.haulmont.cuba.gui.screen.UiController
-import com.haulmont.cuba.gui.screen.UiDescriptor
+import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.Database
-import dk.bpas.wfmarchive.service.CopyDatabaseService
+import dk.bpas.wfmarchive.service.Copy2DatabaseService
 
 import javax.inject.Inject
 
@@ -44,7 +36,7 @@ class CopydatabaseScreen extends Screen {
     @Inject
     Screens screens
     @Inject
-    CopyDatabaseService copyDatabaseService
+    Copy2DatabaseService copyDatabaseService
     @Inject
     Notifications notifications
     @Inject
