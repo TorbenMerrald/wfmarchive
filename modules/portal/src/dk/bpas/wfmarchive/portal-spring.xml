@@ -71,6 +71,7 @@
                 <entry key="wfmarchive_AmazonS3MigrationService"
                        value="dk.bpas.wfmarchive.service.AmazonS3MigrationService"/>
                 <entry key="wfmarchive_CleanUpAgentService" value="dk.bpas.wfmarchive.service.CleanUpAgentService"/>
+                <entry key="wfmarchive_Copy2DatabaseService" value="dk.bpas.wfmarchive.service.Copy2DatabaseService"/>
             </map>
         </property>
     </bean>

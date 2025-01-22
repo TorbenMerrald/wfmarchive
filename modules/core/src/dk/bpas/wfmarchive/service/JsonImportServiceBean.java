@@ -16,6 +16,13 @@ import javax.inject.Inject;
 import java.io.File;
 import java.util.UUID;
 
+/**
+ * Service bean for importing entities from JSON files into the application's database.
+ * Provides methods for processing various entity types such as Rest, RestMapping, Database, and FolderType.
+ * Handles entity creation or updates based on the content of the JSON files.
+ * Ensures that related entities are fetched or created as needed.
+ * Logs the processing activities and handles potential errors during the import process.
+ */
 @Slf4j
 @Service(JsonImportService.NAME)
 public class JsonImportServiceBean implements JsonImportService {
@@ -39,6 +46,11 @@ public class JsonImportServiceBean implements JsonImportService {
     @Override
     public void importRestFromJson(String jsonFilePath, String tenantId, String databaseName) {
         processJsonFile(jsonFilePath, "wfmarchive_Rest", tenantId, databaseName);
+    }
+
+    @Override
+    public void importRestMappingFromJson(String jsonFilePath, String tenantId, String databaseName) {
+        processJsonFile(jsonFilePath, "wfmarchive_RestMapping", tenantId, databaseName);
     }
 
     @Override
@@ -79,6 +91,9 @@ public class JsonImportServiceBean implements JsonImportService {
         switch (entityName) {
             case "wfmarchive_Rest":
                 importRest(entityNode, tenantId, databaseName);
+                break;
+            case "wfmarchive_RestMapping":
+                importRestMapping(entityNode, tenantId, databaseName);
                 break;
             case "wfmarchive_Database":
                 importDatabase(entityNode, tenantId, databaseName);
@@ -170,6 +185,65 @@ public class JsonImportServiceBean implements JsonImportService {
         em.persist(newField);
     }
 
+    public void importRestMapping(JsonNode entityNode, String tenantId, String databaseName) {
+        String restMappingName = entityNode.path("name").asText();
+
+        Database database = findDatabase(tenantId, databaseName);
+        Rest rest = findRest(tenantId, database, entityNode.path("rest").path("name").asText());
+        DocumentType documentType = findDocumentTypeByName(tenantId, database, entityNode.path("documenttype").path("name").asText());
+
+        if (rest == null || documentType == null) {
+            throw new RuntimeException("Required related entities (Rest, DocumentType) not found by name for RestMapping: " + restMappingName);
+        }
+
+        RestMapping existingMapping = findRestMappingByName(tenantId, database, restMappingName);
+
+        if (existingMapping != null) {
+            log.info("Updating existing RestMapping entity: " + restMappingName);
+            // updateRestMappingFields(entityNode, existingMapping);
+            // em.merge(existingMapping);
+        } else {
+            log.info("Creating new RestMapping entity: " + restMappingName);
+            RestMapping newMapping = metadata.create(RestMapping.class);
+            newMapping.setId(UUID.randomUUID());
+            newMapping.setTenantId(tenantId);
+            newMapping.setName(restMappingName);
+            newMapping.setDatabase(database);
+            newMapping.setRest(rest);
+            newMapping.setDocumenttype(documentType);
+            newMapping.setDescription(entityNode.path("description").asText());
+            em.persist(newMapping);
+
+            if (entityNode.has("restmappingfields")) {
+                for (JsonNode fieldNode : entityNode.get("restmappingfields")) {
+                    importRestMappingField(fieldNode, newMapping);
+                }
+            }
+        }
+    }
+
+    private void importRestMappingField(JsonNode fieldNode, RestMapping restMapping) {
+        String fixedValue = fieldNode.path("fixed").asText();
+        String documentFieldName = fieldNode.path("documentfield").path("name").asText();
+        String restFieldName = fieldNode.path("restFields").path("field").asText();
+
+        DocumentFields documentField = findDocumentFieldByName(restMapping, documentFieldName);
+        RestFields restField = findRestFieldByName(restMapping, restFieldName);
+
+        if (documentField == null) {
+            throw new RuntimeException("DocumentField not found: " + documentFieldName);
+        }
+
+        RestMappingFields mappingField = metadata.create(RestMappingFields.class);
+        mappingField.setId(UUID.randomUUID());
+        mappingField.setRestMapping(restMapping);
+        mappingField.setDocumentfield(documentField);
+        mappingField.setRestFields(restField);
+        mappingField.setFixed(fixedValue);
+
+        em.persist(mappingField);
+    }
+
     public void importDatabase(JsonNode entityNode, String tenantId, String databaseName) {
         log.info("Importing Database not yet implemented");
     }
@@ -183,6 +257,37 @@ public class JsonImportServiceBean implements JsonImportService {
                 .setParameter("tenant", tenantId)
                 .setParameter("database", database)
                 .setParameter("name", restName)
+                .getFirstResult();
+    }
+
+    private RestMapping findRestMappingByName(String tenantId, Database database, String mappingName) {
+        return em.createQuery("SELECT e FROM wfmarchive_RestMapping e WHERE e.tenantId = :tenant AND e.database = :database AND e.name = :name", RestMapping.class)
+                .setParameter("tenant", tenantId)
+                .setParameter("database", database)
+                .setParameter("name", mappingName)
+                .getFirstResult();
+    }
+
+    private DocumentType findDocumentTypeByName(String tenantId, Database database, String docTypeName) {
+        return em.createQuery("SELECT e FROM wfmarchive_DocumentType e WHERE e.tenantId = :tenant AND e.database = :database AND e.name = :name", DocumentType.class)
+                .setParameter("tenant", tenantId)
+                .setParameter("database", database)
+                .setParameter("name", docTypeName)
+                .getFirstResult();
+    }
+
+    private DocumentFields findDocumentFieldByName(RestMapping restMapping, String name) {
+        return em.createQuery("SELECT e FROM wfmarchive_DocumentFields e WHERE e.documenttype = :documenttype AND e.name = :name", DocumentFields.class)
+                .setParameter("documenttype", restMapping.getDocumenttype())
+                .setParameter("name", name)
+                .getFirstResult();
+    }
+
+
+    private RestFields findRestFieldByName(RestMapping restMapping, String name) {
+        return em.createQuery("SELECT e FROM wfmarchive_RestFields e WHERE e.rest = :rest AND e.field = :name", RestFields.class)
+                .setParameter("rest", restMapping.getRest())
+                .setParameter("name", name)
                 .getFirstResult();
     }
 

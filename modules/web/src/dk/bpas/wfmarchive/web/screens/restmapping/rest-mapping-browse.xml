@@ -34,7 +34,7 @@
         </filter>
         <groupTable id="restMappingTable"
                     width="100%"
-                    dataContainer="restMappingCollectionDc">
+                    dataContainer="restMappingCollectionDc" multiselect="true">
             <actions>
                 <action id="create" type="create"/>
                 <action id="edit" type="edit"/>

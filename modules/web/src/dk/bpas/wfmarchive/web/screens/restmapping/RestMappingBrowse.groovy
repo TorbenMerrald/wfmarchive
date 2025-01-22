@@ -74,14 +74,14 @@ class RestMappingBrowse extends StandardLookup<RestMapping> {
 
         if (restSelected) {
             try {
-                View view = viewRepository.getView(RestMapping.class, "restMapping-view")
+                View view = viewRepository.getView(RestMapping.class, "restMappingJson-view")
                 def json = entityImportExportService.exportEntitiesToJSON(restSelected, view)
 
                 // Convert JSON to bytes
                 byte[] jsonBytes = json.getBytes("UTF-8")
 
                 exportDisplay.show(new ByteArrayDataProvider(jsonBytes),
-                        "rest_export_${restSelected.name}.json",
+                        "rest_mapping_export_${restSelected.name}.json",
                         ExportFormat.JSON)
 
 
@@ -89,7 +89,7 @@ class RestMappingBrowse extends StandardLookup<RestMapping> {
                 throw new RuntimeException("Error exporting Rest entity to JSON", e)
             }
         } else {
-            notifications.create().withCaption("Information").withDescription(messages.formatMessage(RestMappingBrowse.class, "selectRestMapping")).withType(Notifications.NotificationType.HUMANIZED).show()
+            notifications.create().withCaption(messages.formatMessage(RestMappingBrowse.class, "notificationInformation")).withDescription(messages.formatMessage(RestMappingBrowse.class, "selectRestMapping")).withType(Notifications.NotificationType.HUMANIZED).show()
         }
     }
 
@@ -102,10 +102,24 @@ class RestMappingBrowse extends StandardLookup<RestMapping> {
         dialog.addCloseWithCommitListener {
             UUID fileId = dialog.getFileId()
             File file = fileUploadingAPI.getFile(fileId) // Retrieve the uploaded file
-            // Import rest settings from the json file
-            jsonImportService.importRestFromJson(file.absolutePath, multiTenancyTools.currentUserTenantId, databaseService.getCurrentDatabase().name)
-            // Refresh the screen after import
-            restMappingCollectionDl.load()
+            try {
+                // Import rest settings from the json file
+                jsonImportService.importRestMappingFromJson(file.absolutePath, multiTenancyTools.currentUserTenantId, databaseService.getCurrentDatabase().name)
+                // Refresh the screen after import
+                restMappingCollectionDl.load()
+                notifications.create()
+                        .withCaption(messages.formatMessage(RestMappingBrowse.class, "notificationInformation"))
+                        .withDescription(messages.formatMessage(RestMappingBrowse.class, "notificationJsonImported"))
+                        .withType(Notifications.NotificationType.TRAY)
+                        .show();
+            } catch (Exception e) {
+                // Display error message on the screen
+                notifications.create()
+                        .withCaption(messages.formatMessage(RestMappingBrowse.class, "notificationInformation"))
+                        .withDescription(e.getMessage())
+                        .withType(Notifications.NotificationType.HUMANIZED)
+                        .show();
+            }
         }
 
         screens.show(dialog)
