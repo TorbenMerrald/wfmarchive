@@ -60,7 +60,7 @@
                         <action id="clear" type="picker_clear"/>
                     </actions>
                 </pickerField>
-                <lookupPickerField id="keyfieldField" property="keyfield" optionsContainer="documentFieldsRequiredDc"
+                <lookupPickerField id="keyfieldField" property="keyfield" optionsContainer="documentFieldsDc"
                                    contextHelpTextHtmlEnabled="true"
                                    contextHelpText="msg://keyfieldField.contextHelpText" required="true">
                     <actions>
