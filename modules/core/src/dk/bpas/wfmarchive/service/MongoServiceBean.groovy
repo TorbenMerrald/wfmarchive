@@ -452,13 +452,30 @@ public class MongoServiceBean implements MongoService {
             // Only find documents that have not been deleted. Test deleted field for null or false
             foldersRoot.append(DELETEDFIELD, new Document().append('$ne', true))
 
-            // Hvis søgefilteret har en værdi, så tilføj til filteret
-            searchFilter.each {entry ->
-                // Alle andre parametre opfattes som søgekriterier
-                Pattern regex = Pattern.compile(entry.value as String, Pattern.CASE_INSENSITIVE);
-                foldersRoot.append(entry.key.toString(), regex)
-            }
+            searchFilter.each {key, value ->
 
+                def keyString = key.toString()
+
+                // 1) If key is "$and" or "$or", value should be a List of conditions.
+                //    Just append them directly so they become top-level logical operators.
+                if (keyString == '$and' || key == '$or') {
+                    // value is presumably a List of sub-condition maps
+                    foldersRoot.append(key.toString(), value)
+
+                    // 2) If value is a Map, treat it as a set of operators, e.g. { "$gte": 2023-01-01 } or { "$exists": false }
+                } else if (value instanceof Map) {
+                    foldersRoot.append(keyString, new Document(value))
+
+                    // 3) If value is a List, we assume an "$in" condition (since inFilter yields lists).
+                } else if (value instanceof List) {
+                    foldersRoot.append(keyString, new Document('$in', value))
+
+                    // 4) Otherwise, treat it as a single-string "pattern" → case-insensitive regex
+                } else if (value instanceof String) {
+                    Pattern regex = Pattern.compile(value, Pattern.CASE_INSENSITIVE)
+                    foldersRoot.append(keyString, regex)
+                }
+            }
 
             if (mapsFilter) {
 
@@ -587,6 +604,12 @@ public class MongoServiceBean implements MongoService {
                     addField(mongoDocument, (Double) object, field, fieldtype)
                     break
                 case 'integer':
+                    addField(mongoDocument, (Integer) object, field, fieldtype)
+                    break
+                case 'Long':
+                    addField(mongoDocument, (Long) object, field, fieldtype)
+                    break
+                case 'Integer':
                     addField(mongoDocument, (Integer) object, field, fieldtype)
                     break
                 case 'Date':
