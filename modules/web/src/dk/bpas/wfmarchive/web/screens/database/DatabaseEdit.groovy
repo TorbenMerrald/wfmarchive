@@ -18,7 +18,6 @@ import javax.inject.Inject
 @LoadDataBeforeShow
 class DatabaseEdit extends StandardEditor<Database> {
 
-
     @Inject
     ISeriesConfig iSeriesConfig
     @Inject
@@ -39,7 +38,7 @@ class DatabaseEdit extends StandardEditor<Database> {
     DatabaseService databaseService
 
     @Subscribe
-    void onBeforeCommitChanges(BeforeCommitChangesEvent event) {
+    void onAfterCommitChanges(AfterCommitChangesEvent event) {
         Database current = getEditedEntity()
         databaseService.createDatabaseRoles(current.tenantId, current.name)
     }
