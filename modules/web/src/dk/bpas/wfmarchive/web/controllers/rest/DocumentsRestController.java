@@ -6,6 +6,7 @@ import com.haulmont.cuba.core.entity.FileDescriptor;
 import com.haulmont.cuba.core.global.*;
 import com.haulmont.cuba.gui.upload.FileUploadingAPI;
 import com.haulmont.cuba.security.global.UserSession;
+import dk.bpas.wfmarchive.entity.SortOrderEnum;
 import dk.bpas.wfmarchive.service.CustomRestAPIException;
 import dk.bpas.wfmarchive.service.MongoService;
 import dk.bpas.wfmarchive.service.RestCachedService;
@@ -18,6 +19,7 @@ import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +31,8 @@ import javax.inject.Inject;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -171,23 +175,43 @@ class DocumentsRestController {
 
     }
 
-    /*
-    @GetMapping(value = "/documents/{tenant}/{archive}")
+
+    @GetMapping(value = "/{tenant}/{archive}")
     @ResponseBody
-    @ApiOperation("Retrieve a list of documents from a specific folder - all metadata for each document is returned")
-    public boolean getdocuments(
+    @ApiOperation("Retrieve a list of documents from a specific folder - all metadata for each document is returned.")
+    public String getdocuments(
             @ApiParam(value = "Tenant", name = "tenant", type = "String", required = true, example = "default") @PathVariable("tenant") String tenant,
-            @ApiParam(value = "Archive from where to retrieve the document", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
-            @ApiParam(value = "Retrieves all documents in the folder name", name = "name", type = "String", required = true, example = "VENDOR") @RequestParam("name") String name,
-            @ApiParam(value = "Retrieves all documents in the folder key", name = "key", type = "String", required = true, example = "4711") @RequestParam("key") String key,
-            @ApiParam(value = "You can filter on one or more documenttypes - Separate documenttypes with ,", name = "documenttypes", example = "Invoice,EDIInvoice") @RequestParam("documenttypes") List<String> documenttypes,
-            @ApiParam(value = "From date in the format yyyyMMdd", name = "fromdate", example = "20200201") @RequestParam("fromdate") @DateTimeFormat(pattern = "yyyyMMdd") LocalDate fromdate,
-            @ApiParam(value = "To date in the format yyyyMMdd", name = "todate", example = "20220430") @RequestParam("todate") @DateTimeFormat(pattern = "yyyyMMdd") LocalDate todate
+            @ApiParam(value = "Archive from where to retrieve the documents", name = "archive", required = true, type = "String", example = "A10") @PathVariable("archive") String archive,
+            @ApiParam(value = "Retrieves all documents in the folder name", name = "maps_name", type = "String", required = true, example = "VENDOR")
+            @RequestParam(name = "maps_name", required = true) String maps_name,
+            @ApiParam(value = "Retrieves all documents in the organization - set to null if not being used", name = "maps_org", type = "String", required = true, example = "null")
+            @RequestParam(name = "maps_org", required = true) String maps_org,
+            @ApiParam(value = "Retrieves all documents in the maps key", name = "maps_key", type = "String", required = true, example = "4711")
+            @RequestParam(name = "maps_key", required = true) String maps_key,
+            @ApiParam(value = "You can filter on one and more metadata fields (optional) - add multiple andFilter parms if needed", name = "andFilter", required = false, example = "metadata.kundenr=4711")
+            @RequestParam(name = "andFilter", required = false) List<String> andFilter,
+            @ApiParam(value = "You can filter on one or more metadata fields (optional) - add multiple orFilter parms if needed", name = "orFilter", required = false, example = "metadata.documentType=Invoice")
+            @RequestParam(name = "orFilter", required = false) List<String> orFilter,
+            @ApiParam(value = "You can filter on IN more metadata fields (optional) - add multiple inFilter parms if needed", name = "inFilter", required = false, example = "metadata.documentType=Invoice")
+            @RequestParam(name = "inFilter", required = false) List<String> inFilter,
+            @ApiParam(value = "From sortDate in the format yyyyMMdd (optional)", name = "fromSortDate", required = false, example = "20200201")
+            @DateTimeFormat(pattern = "yyyyMMdd")
+            @RequestParam(name = "fromSortDate", required = false) LocalDate fromSortDate,
+            @ApiParam(value = "To sortDate in the format yyyyMMdd (optional)", name = "toSortdate", required = false, example = "20220430")
+            @DateTimeFormat(pattern = "yyyyMMdd")
+            @RequestParam(name = "toSortDate", required = false) LocalDate toSortDate,
+            @ApiParam(value = "Number of records to offset (optional, default value is 0)", name = "offset", required = false, example = "0")
+            @RequestParam(name = "offset", defaultValue = "0") int offset,
+            @ApiParam(value = "Maximum number of records to return (optional, default value is 25)", name = "limit", required = false, example = "25")
+            @RequestParam(name = "limit", defaultValue = "25") int limit,
+            @ApiParam(value = "Sort order for the returned documents (optional, ASCENDING or DESCENDING)", name = "sortorder", required = false, example = "ASCENDING")
+            @RequestParam(name = "sortorder", defaultValue = "ASCENDING") SortOrderEnum sortorder
     ) {
 
-        return true;
+        return restMappingService.getdocuments(tenant, archive, maps_name, maps_org, maps_key, andFilter, orFilter, inFilter, fromSortDate, toSortDate, offset, limit, sortorder);
     }
 
+    /*
     @DeleteMapping(value = "/documents/{tenant}/{archive}/{guid}")
     @ResponseBody
     @ApiOperation("Permanently delete a document")
@@ -213,4 +237,3 @@ class DocumentsRestController {
 
 
 }
-
