@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
+        caption="msg://picklist.caption"
+        messagesPack="dk.bpas.wfmarchive.web.screens">
+    <data readOnly="true">
+        <keyValueCollection id="picklistDc">
+            <loader id="picklistDl" maxResults="25"/>
+            <properties/>
+        </keyValueCollection>
+    </data>
+    <layout expand="documentGroupBox">
+        <groupBox id="documentGroupBox" orientation="horizontal" spacing="true">
+            <hbox spacing="true" visible="false">
+                <textField id="filterParam"/>
+                <textField id="keyParam"/>
+                <textField id="databaseParam"/>
+                <textField id="tenantParam"/>
+            </hbox>
+
+            <vbox expand="picklistDataGrid"
+                  height="100%"
+                  margin="true"
+                  spacing="true">
+                <hbox spacing="true">
+                    <textField id="searchParam" inputPrompt="msg://SearchInput"/>
+                    <textField id="searchValue" inputPrompt="msg://SearchInput" visible="false"/>
+                </hbox>
+
+                <dataGrid id="picklistDataGrid" width="100%" dataContainer="picklistDc"
+                          textSelectionEnabled="true">
+                    <actions>
+                        <action id="refresh" visible="true" icon="REFRESH" description="msg://refresh.description"/>
+                    </actions>
+                    <columns>
+
+                    </columns>
+                    <rowsCount/>
+
+                </dataGrid>
+            </vbox>
+
+
+        </groupBox>
+    </layout>
+</window>

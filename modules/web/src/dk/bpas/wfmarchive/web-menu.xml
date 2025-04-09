@@ -6,12 +6,18 @@
         <item screen="wfmarchive_Foldertypedisplay.browse" icon="font-icon:FOLDER_OPEN_O"/>
         <item screen="wfmarchive_FileuploadScreen" caption="mainMsg://menu_config.wfmarchive_FileuploadScreen"
               openType="NEW_TAB" icon="font-icon:UPLOAD"/>
+
     </menu>
     <menu id="configuration" insertBefore="administration">
         <item screen="wfmarchive_Database.browse" caption="mainMsg://menu_config.wfmarchive_Database.browse"
               icon="DATABASE"/>
         <item screen="wfmarchive_Organization.browse" icon="BUILDING_O"/>
         <item screen="wfmarchive_DocumentType.browse" icon="FILE_TEXT_O"/>
+        <item screen="wfmarchive_FieldValidationScript.browse"
+              caption="mainMsg://menu_config.wfmarchive_FieldValidationScript.browse"
+              icon="font-icon:CODE"/>
+        <item screen="wfmarchive_SqlLookupDefinition.browse"
+              caption="mainMsg://menu_config.wfmarchive_SqlLookupDefinition.browse" icon="font-icon:CIRCLE"/>
         <item screen="wfmarchive_Foldertype.browse" icon="FILES_O"/>
         <separator/>
         <item screen="wfmarchive_Xml.browse" icon="FILE_CODE_O"/>

@@ -58,6 +58,7 @@ class DatabaseEdit extends StandardEditor<Database> {
 
         try {
 
+
             Sql.withInstance(iSeriesConfig.jdbcUrl, iSeriesConfig.userName, iSeriesConfig.password, iSeriesConfig.jdbcDriverClassName) {Sql sql ->
 
                 String table = iseriesTenantLibraryField.getValue() + "." + iSeriesConfig.documentWorkflowTable

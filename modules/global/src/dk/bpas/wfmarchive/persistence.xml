@@ -28,5 +28,7 @@
         <class>dk.bpas.wfmarchive.entity.DeletionLog</class>
         <class>dk.bpas.wfmarchive.entity.DocumentsForDeletion</class>
         <class>dk.bpas.wfmarchive.entity.DocumentTypeAccessRole</class>
+        <class>dk.bpas.wfmarchive.entity.FieldValidationScript</class>
+        <class>dk.bpas.wfmarchive.entity.SqlLookupDefinition</class>
     </persistence-unit>
 </persistence>

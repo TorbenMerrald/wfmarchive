@@ -56,6 +56,30 @@ public class DocumentFields extends StandardTenantEntity {
     @OneToMany(mappedBy = "documentfield")
     private List<MappingFields> mappingfields;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "FIELDVALIDATIONSCRIPT_ID")
+    private FieldValidationScript fieldvalidationscript;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "SQL_LOOKUP_DEFINITION_ID")
+    private SqlLookupDefinition sqlLookupDefinition;
+
+    public SqlLookupDefinition getSqlLookupDefinition() {
+        return sqlLookupDefinition;
+    }
+
+    public void setSqlLookupDefinition(SqlLookupDefinition sqlLookupDefinition) {
+        this.sqlLookupDefinition = sqlLookupDefinition;
+    }
+
+    public FieldValidationScript getFieldvalidationscript() {
+        return fieldvalidationscript;
+    }
+
+    public void setFieldvalidationscript(FieldValidationScript fieldvalidationscript) {
+        this.fieldvalidationscript = fieldvalidationscript;
+    }
+
     public Boolean getIsarray() {
         return isarray;
     }

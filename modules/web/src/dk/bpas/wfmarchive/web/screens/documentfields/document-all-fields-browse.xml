@@ -49,6 +49,9 @@
                 <column id="manual"/>
                 <column id="manualsort"/>
                 <column id="isarray"/>
+                <column id="fieldvalidationscript"/>
+                <column id="fieldvalidationscript"/>
+                <column id="fieldvalidationscript"/>
             </columns>
             <rowsCount/>
             <buttonsPanel id="buttonsPanel"

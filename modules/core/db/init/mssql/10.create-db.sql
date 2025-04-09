@@ -90,6 +90,8 @@ create table WFMARCHIVE_DOCUMENT_FIELDS (
     MANUAL tinyint,
     MANUALSORT integer,
     ISARRAY tinyint,
+    FIELDVALIDATIONSCRIPT_ID uniqueidentifier,
+    SQL_LOOKUP_DEFINITION_ID uniqueidentifier,
     --
     primary key nonclustered (ID)
 )^
@@ -495,3 +497,46 @@ create table WFMARCHIVE_DOCUMENT_TYPE_ACCESS_ROLE (
 alter table SEC_USER add KEYCLOAK_HASH integer ^
 alter table SEC_USER add KEYCLOAK_ID varchar(255) ^
 -- end SEC_USER
+-- begin WFMARCHIVE_FIELD_VALIDATION_SCRIPT
+create table WFMARCHIVE_FIELD_VALIDATION_SCRIPT (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
+    --
+    DATABASE_ID uniqueidentifier not null,
+    NAME varchar(255) not null,
+    DESCRIPTION varchar(255),
+    SCRIPT varchar(max),
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_FIELD_VALIDATION_SCRIPT
+-- begin WFMARCHIVE_SQL_LOOKUP_DEFINITION
+create table WFMARCHIVE_SQL_LOOKUP_DEFINITION (
+    ID uniqueidentifier,
+    VERSION integer not null,
+    CREATE_TS datetime2,
+    CREATED_BY varchar(50),
+    UPDATE_TS datetime2,
+    UPDATED_BY varchar(50),
+    DELETE_TS datetime2,
+    DELETED_BY varchar(50),
+    TENANT_ID varchar(255),
+    --
+    NAME varchar(255) not null,
+    DATABASE_ID uniqueidentifier not null,
+    DESCRIPTION varchar(255),
+    SQL_QUERY varchar(255) not null,
+    DISPLAY_COLUMN varchar(255) not null,
+    RETURN_COLUMN varchar(255) not null,
+    COLUMN_HEADER varchar(255),
+    --
+    primary key nonclustered (ID)
+)^
+-- end WFMARCHIVE_SQL_LOOKUP_DEFINITION

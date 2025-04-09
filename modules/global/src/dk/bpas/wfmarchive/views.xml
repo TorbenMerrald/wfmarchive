@@ -43,6 +43,10 @@
     </view>
     <view entity="wfmarchive_DocumentFields" name="documentFields-view" extends="_local">
         <property name="documenttype" view="_minimal"/>
+        <property name="fieldvalidationscript" view="_minimal">
+            <property name="script"/>
+        </property>
+        <property name="sqlLookupDefinition" view="_minimal"/>
     </view>
     <view entity="wfmarchive_Xml" name="xml-view" extends="_local">
         <property name="database" view="_minimal"/>
@@ -194,6 +198,23 @@
                 <property name="documenttype" view="_minimal"/>
             </property>
             <property name="tenantId"/>
+        </property>
+    </view>
+    <view entity="wfmarchive_FieldValidationScript" name="fieldValidationScript-view" extends="_local">
+        <property name="database" view="_minimal">
+            <property name="iseriesLibrary"/>
+            <property name="iseriesTenantLibrary"/>
+        </property>
+    </view>
+    <view entity="wfmarchive_DocumentFields" name="documentFieldsValidation-view" extends="_local">
+        <property name="fieldvalidationscript" view="_minimal">
+            <property name="script"/>
+        </property>
+        <property name="sqlLookupDefinition" view="_minimal">
+            <property name="sqlQuery"/>
+            <property name="displayColumn"/>
+            <property name="returnColumn"/>
+            <property name="columnHeader"/>
         </property>
     </view>
 </views>
