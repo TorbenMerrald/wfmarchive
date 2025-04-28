@@ -8,8 +8,15 @@
                   class="dk.bpas.wfmarchive.entity.SqlLookupDefinition">
             <view extends="_local">
                 <property name="database" view="_minimal"/>
+                <property name="sqlLookupFields" view="_minimal">
+                    <property name="sqlLookupDefinition" view="_minimal"/>
+                    <property name="fieldtype"/>
+                    <property name="caption"/>
+                    <property name="tenantId"/>
+                </property>
             </view>
             <loader/>
+            <collection id="sqlLookupFieldsDc" property="sqlLookupFields"/>
         </instance>
     </data>
     <dialogMode height="600"
@@ -27,6 +34,26 @@
                 <textField id="returnColumnField" property="returnColumn" dataContainer="sqlLookupDefinitionDc"
                            caption="msg://returnColumnField.caption"/>
             </vbox>
+            <groupBox id="sqlLookupFieldsBox"
+                      caption="msg://dk.bpas.wfmarchive.entity/SqlLookupDefinition.sqlLookupFields">
+                <table id="sqlLookupFieldsTable" dataContainer="sqlLookupFieldsDc" width="100%" height="200px">
+                    <actions>
+                        <action id="create" type="create"/>
+                        <action id="edit" type="edit"/>
+                        <action id="remove" type="remove"/>
+                    </actions>
+                    <columns>
+                        <column id="name"/>
+                        <column id="fieldtype"/>
+                        <column id="caption"/>
+                    </columns>
+                    <buttonsPanel>
+                        <button action="sqlLookupFieldsTable.create"/>
+                        <button action="sqlLookupFieldsTable.edit"/>
+                        <button action="sqlLookupFieldsTable.remove"/>
+                    </buttonsPanel>
+                </table>
+            </groupBox>
             <hbox id="editActions" spacing="true">
                 <button id="commitAndCloseBtn" action="windowCommitAndClose"/>
                 <button id="closeBtn" action="windowClose"/>

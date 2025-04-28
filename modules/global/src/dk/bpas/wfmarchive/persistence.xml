@@ -30,5 +30,6 @@
         <class>dk.bpas.wfmarchive.entity.DocumentTypeAccessRole</class>
         <class>dk.bpas.wfmarchive.entity.FieldValidationScript</class>
         <class>dk.bpas.wfmarchive.entity.SqlLookupDefinition</class>
+        <class>dk.bpas.wfmarchive.entity.SqlLookupColumnFields</class>
     </persistence-unit>
 </persistence>

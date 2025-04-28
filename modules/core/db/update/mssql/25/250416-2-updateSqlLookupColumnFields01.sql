@@ -1,0 +1,3 @@
+alter table WFMARCHIVE_SQL_LOOKUP_COLUMN_FIELDS add FIELDTYPE varchar(50) ^
+update WFMARCHIVE_SQL_LOOKUP_COLUMN_FIELDS set FIELDTYPE = 'String' where FIELDTYPE is null ;
+alter table WFMARCHIVE_SQL_LOOKUP_COLUMN_FIELDS alter column FIELDTYPE varchar(50) not null ;

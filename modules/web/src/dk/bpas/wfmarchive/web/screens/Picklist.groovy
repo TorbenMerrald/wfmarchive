@@ -19,6 +19,7 @@ import java.sql.SQLException
 
 @UiController("wfmarchive_Picklist")
 @UiDescriptor("picklist.xml")
+@DialogMode(forceDialog = true)
 @Slf4j
 class Picklist extends Screen {
 
@@ -37,7 +38,7 @@ class Picklist extends Screen {
     KeyValueCollectionLoader picklistDl
 
     // The current SQL lookup definition (injected or set by the calling code)
-    private SqlLookupDefinition sqlLookupDefinition
+    SqlLookupDefinition sqlLookupDefinition
 
     // We'll hold the resultset in a local field to inspect later
     private List<KeyValueEntity> rowsFromSql = []
@@ -57,8 +58,10 @@ class Picklist extends Screen {
     @Inject
     TextField<String> searchValue
 
+
     @Subscribe
-    void onInit(InitEvent event) {
+    void onBeforeShow(BeforeShowEvent event) {
+
         // If we don’t already have a SqlLookupDefinition injected/passed in,
         // find the first one in the database just for testing:
         if (sqlLookupDefinition == null) {
@@ -70,14 +73,20 @@ class Picklist extends Screen {
 
             sqlLookupDefinition = definitions
 
+        } else {
+
+            // Load any single SqlLookupDefinition you can find (the "first" or any)
+            def columnFieldsList = dataManager.load(SqlLookupDefinition)
+                    .query("select e from wfmarchive_SqlLookupColumnFields e where e.sqlLookupDefinition = :definition order by e.id") // Adjust entity name if needed
+                    .parameter("definition", sqlLookupDefinition)
+                    .list()
+
+
         }
 
         searchParam.value = ""
-    }
 
 
-    @Subscribe
-    void onBeforeShow(BeforeShowEvent event) {
         // 1) Trigger the loader
         picklistDl.load()
 

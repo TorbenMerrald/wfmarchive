@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_SQL_LOOKUP_COLUMN_FIELDS drop column TYPE___U50489 ;

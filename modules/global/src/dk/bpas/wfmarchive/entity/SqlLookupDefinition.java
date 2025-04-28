@@ -1,10 +1,14 @@
 package dk.bpas.wfmarchive.entity;
 
 import com.haulmont.addon.sdbmt.entity.StandardTenantEntity;
+import com.haulmont.chile.core.annotations.Composition;
 import com.haulmont.chile.core.annotations.NamePattern;
+import com.haulmont.cuba.core.entity.annotation.OnDelete;
+import com.haulmont.cuba.core.global.DeletePolicy;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 @Table(name = "WFMARCHIVE_SQL_LOOKUP_DEFINITION")
 @Entity(name = "wfmarchive_SqlLookupDefinition")
@@ -15,6 +19,11 @@ public class SqlLookupDefinition extends StandardTenantEntity {
     @NotNull
     @Column(name = "NAME", nullable = false)
     private String name;
+
+    @Composition
+    @OnDelete(DeletePolicy.CASCADE)
+    @OneToMany(mappedBy = "sqlLookupDefinition")
+    private List<SqlLookupColumnFields> sqlLookupFields;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -38,6 +47,14 @@ public class SqlLookupDefinition extends StandardTenantEntity {
 
     @Column(name = "COLUMN_HEADER")
     private String columnHeader;
+
+    public List<SqlLookupColumnFields> getSqlLookupFields() {
+        return sqlLookupFields;
+    }
+
+    public void setSqlLookupFields(List<SqlLookupColumnFields> sqlLookupFields) {
+        this.sqlLookupFields = sqlLookupFields;
+    }
 
     public Database getDatabase() {
         return database;
