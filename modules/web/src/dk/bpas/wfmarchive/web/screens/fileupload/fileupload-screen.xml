@@ -46,7 +46,6 @@
 
         <buttonsPanel>
             <button id="saveButton" caption="msg://button.caption" icon="SAVE" primary="true"/>
-            <button id="validateButton" caption="Validate" icon="SAVE" primary="true"/>
             <button id="cancelButton" caption="mainMsg://actions.Cancel"/>
         </buttonsPanel>
 
