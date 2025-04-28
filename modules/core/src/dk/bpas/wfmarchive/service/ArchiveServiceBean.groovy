@@ -275,10 +275,6 @@ public class ArchiveServiceBean implements ArchiveService {
             fsFilesCollection.updateOne(eq("_id", fileId), set("contentType", contentType))
 
 
-            // Now see if there are any archiving events to fire
-            log.info("Updating the folder")
-            UpdateFolder(tenant, mongoDatabase.name, documentTypeInstance, fsFilesCollection, fileId)
-            log.info("Finished update folder")
             // See if there is any Post Processing involved
             if (startOnProcess && documentTypeInstance.postprocessing) {
 
@@ -307,6 +303,12 @@ public class ArchiveServiceBean implements ArchiveService {
             } else {
                 log.info("No postprocessing on this document")
             }
+
+            // Moved to after the descision engine
+            // Now see if there are any archiving events to fire
+            log.info("Updating the folder")
+            UpdateFolder(tenant, mongoDatabase.name, documentTypeInstance, fsFilesCollection, fileId)
+            log.info("Finished update folder")
 
             return fileId
 
