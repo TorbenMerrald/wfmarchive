@@ -45,10 +45,10 @@ public class UpdateFieldsInDocumentDatabase implements JavaDelegate {
             MongoService mongoService = AppBeans.get(MongoService.class)
             ArchiveService archiveService = AppBeans.get(ArchiveService.class)
 
-            String tenant = tenant.getValue(execution)
-            String database = database.getValue(execution)
-            String documentid = documentId.getValue(execution)
-            String documentType = documentType.getValue(execution)
+            String tenant = (String) tenant.getValue(execution)
+            String database = (String) database.getValue(execution)
+            String documentid = (String) documentId.getValue(execution)
+            String documentType = (String) documentType.getValue(execution)
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
             MongoCollection mongoCollection = mongoDatabase.getCollection("fs.files")
