@@ -277,7 +277,7 @@ class FileuploadScreen extends Screen {
 
     private List<DocumentFields> getDocumentFields(DocumentType type) {
         return dataManager.load(DocumentFields.class)
-                .query("select e from wfmarchive_DocumentFields e where e.documenttype=:documenttype and (e.manual=true or e.required=true) order by e.manualsort")
+                .query("select e from wfmarchive_DocumentFields e where e.documenttype=:documenttype and (e.manual=true) order by e.manualsort")
                 .parameter("documenttype", type)
                 .view("documentFields-view")
                 .list();
