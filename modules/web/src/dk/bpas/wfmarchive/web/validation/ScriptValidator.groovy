@@ -54,18 +54,23 @@ public class ScriptValidator implements Field.Validator {
         params.put("sqlDataService", sqlDataService);
         params.put("value", value);
 
-        def result
         try {
-            result = scripting.evaluateGroovy(inlineScript, params);
+            def result = scripting.evaluateGroovy(inlineScript, params)
+
+            // If result is null, do nothing (no exception is thrown)
+            if (result == null) {
+                return // Exit the block without throwing an exception
+            }
+
+            // If result is a String, display the string content in the exception
+            if (result instanceof String) {
+                throw new ValidationException(result)
+            }
+
         } catch (Exception e) {
-            throw new ValidationException(e.getMessage());
+            // Catch any exception during script evaluation and rethrow as ValidationException
+            throw new ValidationException("${e.getMessage()}", e)
         }
-
-        // If the script returns anything non-null, we treat that as an error message
-        if (result != null) {
-            throw new ValidationException(result.toString());
-        }
-
 
     }
 }
