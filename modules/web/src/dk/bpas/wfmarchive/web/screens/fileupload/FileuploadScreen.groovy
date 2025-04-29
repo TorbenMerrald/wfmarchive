@@ -131,15 +131,7 @@ class FileuploadScreen extends Screen {
 
         checkAllFieldsValid();
     }
-
-
-    @Subscribe("validateButton")
-    void onValidateButtonClick(Button.ClickEvent event) {
-        ValidationErrors errors = screenValidation.validateUiComponents(uploadForm);
-        if (!errors.isEmpty()) {
-            screenValidation.showValidationErrors(this, errors); ;
-        }
-    }
+    
 
     private Label<String> createCaptionLabel(String caption) {
         Label<String> captionLabel = uiComponents.create(Label.TYPE_STRING);
