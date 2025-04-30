@@ -5,6 +5,7 @@ import com.haulmont.cuba.core.global.Scripting
 import com.haulmont.cuba.gui.components.Field
 import com.haulmont.cuba.gui.components.ValidationException
 import dk.bpas.wfmarchive.service.SqlDataService
+import groovy.util.logging.Slf4j
 
 /**
  * A validator that executes a Groovy script to validate a field's value.
@@ -14,6 +15,7 @@ import dk.bpas.wfmarchive.service.SqlDataService
  * - a non-null String as an error message if invalid.
  */
 
+@Slf4j
 public class ScriptValidator implements Field.Validator {
 
     private final Scripting scripting;
@@ -46,6 +48,7 @@ public class ScriptValidator implements Field.Validator {
     public void validate(Object value) throws ValidationException {
         if (inlineScript == null || inlineScript.trim().isEmpty()) {
             // If no script is defined, skip any checks
+            log.info("No validation script is defined for this field")
             return;
         }
 
@@ -59,16 +62,22 @@ public class ScriptValidator implements Field.Validator {
 
             // If result is null, do nothing (no exception is thrown)
             if (result == null) {
+                log.info("result is null, so the validation is ok")
                 return // Exit the block without throwing an exception
             }
 
+
             // If result is a String, display the string content in the exception
             if (result instanceof String) {
+                log.info("result is: ${result.toString()}")
                 throw new ValidationException(result)
+            } else {
+                log.info("result is not a string but: ${result.dump()}")
             }
 
         } catch (Exception e) {
             // Catch any exception during script evaluation and rethrow as ValidationException
+            log.info("throwing the validation message back to the screen: ${e.getMessage()}")
             throw new ValidationException("${e.getMessage()}", e)
         }
 
