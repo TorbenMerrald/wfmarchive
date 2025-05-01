@@ -91,7 +91,8 @@ public class ExtRoleDatasource extends RolesDatasource {
         for (String roleName : roleNames) {
             if (role.getName().equals(roleName) || role.getName().equals("LocalAdministrator")
                     || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder")
-                    || role.getName().equals("HiddenFolder"))
+                    || role.getName().equals("HiddenFolder") || role.getName().equals("AddDocuments")
+                    || role.getName().equals("DeleteDocuments"))
                 return true;
         }
         // giv mulighed for at vise alle databaser i den tenant vi arbejder i
@@ -116,6 +117,8 @@ public class ExtRoleDatasource extends RolesDatasource {
             roleList.add("system-minimal");
             roleList.add("DisplayFolder");
             roleList.add("HiddenFolder");
+            roleList.add("AddDocuments");
+            roleList.add("DeleteDocuments");
             return isRoleValid(role, currentTenantId.trim().toLowerCase(), roleList);
         } else if (superAdminUser) {
             // En super administrant skulle kunne se alle roller.

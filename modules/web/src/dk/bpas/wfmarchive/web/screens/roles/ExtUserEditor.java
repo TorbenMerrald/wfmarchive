@@ -64,7 +64,8 @@ public class ExtUserEditor extends UserEditor {
         for (String roleName : roleNames) {
             if (role.getName().equals(roleName) || role.getName().equals("LocalAdministrator")
                     || role.getName().equals("system-minimal") || role.getName().equals("DisplayFolder")
-                    || role.getName().equals("HiddenFolder"))
+                    || role.getName().equals("HiddenFolder") || role.getName().equals("AddDocuments")
+                    || role.getName().equals("DeleteDocuments"))
                 return true;
         }
         String databaseName = userSettingService.loadSetting("database_name");
@@ -90,6 +91,8 @@ public class ExtUserEditor extends UserEditor {
             roleList.add("system-minimal");
             roleList.add("DisplayFolder");
             roleList.add("HiddenFolder");
+            roleList.add("AddDocuments");
+            roleList.add("DeleteDocuments");
             return isRoleValid(role, currentTenantId.trim().toLowerCase(), roleList);
         } else if (superAdminUser) {
             // En super administrant skulle kunne se alle roller.
