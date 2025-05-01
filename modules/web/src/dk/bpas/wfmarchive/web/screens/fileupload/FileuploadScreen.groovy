@@ -114,6 +114,8 @@ class FileuploadScreen extends Screen {
 
         List<DocumentFields> documentFields = getDocumentFields(event.getValue());
 
+        def focusField
+
         int n = 0;
         for (DocumentFields field : documentFields) {
             HBoxLayout hbox = uiComponents.create(HBoxLayout.NAME);
@@ -125,13 +127,22 @@ class FileuploadScreen extends Screen {
 
             hbox.add(inputComponent);
 
+            // Prepare to focus on the first field
+            if (n == 0) {
+                focusField = inputComponent
+            }
+
             documentTypeFieldsBox.add(hbox);
             n++;
         }
 
+        if (focusField) {
+            focusField.requestFocus()
+        }
+
         checkAllFieldsValid();
     }
-    
+
 
     private Label<String> createCaptionLabel(String caption) {
         Label<String> captionLabel = uiComponents.create(Label.TYPE_STRING);
@@ -287,9 +298,14 @@ class FileuploadScreen extends Screen {
             // Merge custom error logic or display validation errors
             screenValidation.showValidationErrors(this, errors)
             saveButton.setEnabled(false)
+            if (errors.getFirstComponent()) {
+                errors.getFirstComponent().requestFocus()
+            }
+
         } else {
             // Validation passed; proceed with desired operation
             saveButton.setEnabled(true)
+            saveButton.requestFocus()
         }
     }
 
@@ -338,8 +354,32 @@ class FileuploadScreen extends Screen {
 
         FileUtils.deleteQuietly(file)
 
-        close(WINDOW_CLOSE_ACTION)
+        // close(WINDOW_CLOSE_ACTION)
+
+        // Preparation for a new file after submission
+        prepareForNewFile()
     }
 
+    private void prepareForNewFile() {
+        // Clear any previous file reference
+        file = null
+        uploadField.clear()
 
+        // Clear form fields
+        documentTypeFieldsBox.removeAll()
+        def prevType = documentTypeField.getValue()
+        documentTypeField.setValue(null)
+        documentTypeField.setValue(prevType)
+        uploadField.setValue(null)
+
+        // Handle save button state
+        saveButton.setEnabled(false)
+
+        // Optionally reset validations or states
+        //notifications.create()
+        //        .withCaption("Ready for a new file upload.")
+        //        .show()
+
+        documentTypeField.requestFocus()
+    }
 }
