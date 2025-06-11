@@ -31,6 +31,7 @@ import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.*
 import dk.bpas.wfmarchive.pojos.Field
 import groovy.json.JsonSlurper
+import groovy.sql.GroovyRowResult
 import groovy.sql.Sql
 import groovy.time.TimeCategory
 import groovy.util.slurpersupport.GPathResult
@@ -42,7 +43,6 @@ import org.slf4j.Logger
 import org.springframework.stereotype.Service
 
 import javax.inject.Inject
-import javax.persistence.PersistenceException
 import java.nio.charset.StandardCharsets
 import java.sql.Connection
 import java.text.DecimalFormat
@@ -492,87 +492,83 @@ public class ArchiveServiceBean implements ArchiveService {
 
     }
 
-    /**
-     * Up-dates or inserts a row in WFMARCHIVE_FOLDER_KEYS.
-     *
-     *  ▸ Does a single parameterised UPDATE first (no read-then-write).
-     *  ▸ If nothing was updated it INSERTs a new row.
-     *  ▸ Works for both “global” keys (org == null → ORGANIZATION_ID IS NULL) and
-     *    organisation-specific keys (ORG_ID match).
-     *  ▸ Retries once on SQL-Server deadlock error 1205.
-     */
-    private void UpdateFolderKeys(String tenant,
-                                  String database,
-                                  ArchivingEvents archivingEvents,
-                                  String org,
-                                  String key,
-                                  String description) {
+    private def UpdateFolderKeys(String tenant, String database, ArchivingEvents archivingEvents, String org, String key, String description) {
 
-        /* ---------------------------------------------------------- */
-        /* small helper that performs UPDATE-then-INSERT inside one tx */
-        Closure<Void> doWork = {EntityManager em, Organization organization ->
+        authentication.begin()
+        Transaction tx = persistence.createTransaction()
 
-            /* ---------- 1️⃣  UPDATE (row-version or data change only) -------- */
-            int updated = em.createNativeQuery("""
-            UPDATE WFMARCHIVE_FOLDER_KEYS
-               SET DESCRIPTION = :desc
-             WHERE TENANT_ID     = :tenant
-               AND FOLDERTYPE_ID = :ftId
-               AND KEY_          = :key
-               AND (
-                     (ORGANIZATION_ID IS NULL  AND :orgId IS NULL)
-                  OR  ORGANIZATION_ID = :orgId
-                   )
-               AND DESCRIPTION <> :desc
-            OPTION (MAXDOP 1)
-        """)
-                    .setParameter("desc", description)
-                    .setParameter("tenant", tenant)
-                    .setParameter("ftId", archivingEvents.foldertype.id)
-                    .setParameter("key", key)
-                    .setParameter("orgId", organization?.id)     // null propagates
-                    .executeUpdate()
+        log.debug("Update of folderkeys started")
 
-            /* ---------- 2️⃣  INSERT if UPDATE touched nothing --------------- */
-            if (updated == 0) {
-                FolderKeys fk = metadata.create(FolderKeys)
-                fk.tenantId = tenant
-                fk.foldertype = archivingEvents.foldertype
-                fk.organization = organization        // null allowed
-                fk.key = key
-                fk.description = description
-                em.persist(fk)
-            }
+        Organization organization
+        if (org == null) {
+            organization = null
+        } else {
+            organization = archiveCacheService.getOrganization(tenant, database, org)
         }
-        /* ---------------------------------------------------------- */
 
-        authentication.begin()            // enter security context
-        int attempt = 0
-        while (true) {
-            attempt++
-            try {
-                /* each iteration runs in its own *short* transaction */
-                persistence.callInTransaction {EntityManager em ->
+        try {
+            EntityManager em = persistence.getEntityManager()
+            def connection = em.getConnection()
+            def sql = Sql.newInstance(connection)
 
-                    Organization organization = org == null
-                            ? null
-                            : archiveCacheService.getOrganization(tenant, database, org)
-
-                    doWork(em, organization)          // ⚙️
-                }
-                break                                 // ✅ success → leave loop
-            } catch (PersistenceException ex) {
-                /* unwrap “deadlock victim” (SQL-Server error 1205) */
-                if (ex.cause?.message?.contains('deadlock') && attempt < 3) {
-                    log.warn("Deadlock detected – retrying (attempt #{})", attempt)
-                    sleep(150 * attempt)              // simple back-off
-                } else {
-                    log.error("UpdateFolderKeys failed", ex)
-                    throw ex                          // bubble up anything else
-                }
+            String selectSql = "SELECT TOP 1 TENANT_ID, FOLDERTYPE_ID, KEY_, ORGANIZATION_ID, DESCRIPTION FROM WFMARCHIVE_FOLDER_KEYS WHERE TENANT_ID = '${tenant}' AND FOLDERTYPE_ID = '${archivingEvents.foldertype.getId().toString()}'"
+            if (org == null) {
+                selectSql += " AND ORGANIZATION_ID IS NULL AND KEY_ = '${key}'"
+            } else {
+                selectSql += " AND ORGANIZATION_ID = '${organization.getId().toString()}' AND KEY_ = '${key}'"
             }
+
+            log.debug(selectSql)
+
+            GroovyRowResult result = sql.firstRow(selectSql)
+
+            if (result) {
+
+                log.debug("Found existing key")
+
+                // First check if the description has changed
+                def currentDescription = result.getProperty("DESCRIPTION")
+                if ((description) && description != currentDescription) {
+
+                    log.info("Updating description as it has changed from: '{}' to '{}'", currentDescription, description)
+
+                    if (organization == null) {
+                        // SQL for when organization is null
+                        String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND ORGANIZATION_ID IS NULL AND KEY_ = ?"
+                        log.info(updateSql)
+                        sql.executeUpdate(updateSql, [description, tenant, archivingEvents.foldertype.getId().toString(), key])
+                    } else {
+                        // SQL for when organization is not null
+                        String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND ORGANIZATION_ID = ? AND KEY_ = ?"
+                        log.info(updateSql)
+                        sql.executeUpdate(updateSql, [description, tenant, archivingEvents.foldertype.getId().toString(), organization.getId().toString(), key])
+                    }
+
+                    log.info("After update")
+                }
+
+            } else {
+                log.debug("Creating new key")
+
+                FolderKeys folderKeysInstance = metadata.create(FolderKeys.class)
+                folderKeysInstance.setTenantId(tenant)
+                folderKeysInstance.setFoldertype(archivingEvents.foldertype)
+                folderKeysInstance.setOrganization(archiveCacheService.getOrganization(tenant, database, org))
+                folderKeysInstance.setKey(key)
+                folderKeysInstance.setDescription(description)
+                dataManager.commit(folderKeysInstance)
+            }
+
+            tx.commit()
+        } catch (RuntimeException ex) {
+            log.warn("Error updating folder keys in SQL: ${ex.getMessage()}")
+        } finally {
+            tx.end()
+            authentication.end()
+            log.debug("Update of folderkeys ended")
         }
-        authentication.end()                          // always clean up
+
+
     }
 
     @Override
