@@ -511,16 +511,19 @@ public class ArchiveServiceBean implements ArchiveService {
             def connection = em.getConnection()
             def sql = Sql.newInstance(connection)
 
-            String selectSql = "SELECT TOP 1 TENANT_ID, FOLDERTYPE_ID, KEY_, ORGANIZATION_ID, DESCRIPTION FROM WFMARCHIVE_FOLDER_KEYS WHERE TENANT_ID = '${tenant}' AND FOLDERTYPE_ID = '${archivingEvents.foldertype.getId().toString()}'"
+            List selParams
+            String selectSql = "SELECT TOP 1 TENANT_ID, FOLDERTYPE_ID, KEY_, ORGANIZATION_ID, DESCRIPTION FROM WFMARCHIVE_FOLDER_KEYS WITH(UPDLOCK, ROWLOCK) WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ?"
             if (org == null) {
-                selectSql += " AND ORGANIZATION_ID IS NULL AND KEY_ = '${key}'"
+                selectSql += " AND ORGANIZATION_ID IS NULL AND KEY_ = ?"
+                selParams = [tenant, archivingEvents.foldertype.id, key]
             } else {
-                selectSql += " AND ORGANIZATION_ID = '${organization.getId().toString()}' AND KEY_ = '${key}'"
+                selectSql += " AND ORGANIZATION_ID = ? AND KEY_ = ?"
+                selParams = [tenant, archivingEvents.foldertype.id, organization.getId(), key]
             }
 
             log.debug(selectSql)
 
-            GroovyRowResult result = sql.firstRow(selectSql)
+            GroovyRowResult result = sql.firstRow(selectSql, selParams)
 
             if (result) {
 
@@ -560,12 +563,15 @@ public class ArchiveServiceBean implements ArchiveService {
             }
 
             tx.commit()
-        } catch (RuntimeException ex) {
+        } catch (Exception ex) {
             log.warn("Error updating folder keys in SQL: ${ex.getMessage()}")
         } finally {
-            tx.end()
+            try {
+                tx.end()
+            } catch (Exception e) {
+                log.error("tx.end failed", e.getMessage())
+            }
             authentication.end()
-            log.debug("Update of folderkeys ended")
         }
 
 
