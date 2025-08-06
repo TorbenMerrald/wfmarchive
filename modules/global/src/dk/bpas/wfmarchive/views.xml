@@ -217,4 +217,7 @@
             <property name="columnHeader"/>
         </property>
     </view>
+    <view entity="wfmarchive_SqlLookupColumnFields" name="sqlLookupColumnFields-view" extends="_local">
+        <property name="sqlLookupDefinition" view="_minimal"/>
+    </view>
 </views>

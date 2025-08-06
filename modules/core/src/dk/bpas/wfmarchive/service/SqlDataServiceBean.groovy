@@ -7,80 +7,137 @@ import dk.bpas.wfmarchive.config.ISeriesConfig
 import groovy.sql.GroovyRowResult
 import groovy.sql.Sql
 import groovy.util.logging.Slf4j
+import org.springframework.beans.factory.DisposableBean
+import org.springframework.beans.factory.InitializingBean
 import org.springframework.stereotype.Service
 
+import javax.annotation.PreDestroy
 import javax.inject.Inject
 import java.sql.Connection
-import java.sql.SQLException;
+import java.sql.SQLException
 
 @Slf4j
 @Service(SqlDataService.NAME)
-public class SqlDataServiceBean implements SqlDataService {
+class SqlDataServiceBean implements SqlDataService, InitializingBean, DisposableBean {
 
-    private static HikariConfig config = new HikariConfig()
-    private static HikariDataSource ds
+    private HikariDataSource dataSource
+    private final Object initLock = new Object()
+    private volatile boolean initialized = false
+
+    private List<Map<String, Class>> fieldDetails
+
+    @Inject
+    ISeriesConfig iSeriesConfig
 
     List<Map<String, Class>> getFieldDetails() {
         return fieldDetails
     }
-    private List<Map<String, Class>> fieldDetails
 
-    @Inject
-    ISeriesConfig ISeriesConfig
+    @Override
+    void afterPropertiesSet() throws Exception {
+        initializeDataSource()
+    }
+
+    @PreDestroy
+    @Override
+    void destroy() throws Exception {
+        if (dataSource && !dataSource.isClosed()) {
+            log.info("Shutting down HikariCP connection pool")
+            dataSource.close()
+        }
+    }
+
+    private void initializeDataSource() {
+        if (!initialized) {
+            synchronized (initLock) {
+                if (!initialized) {
+                    try {
+                        log.info("Initializing HikariCP connection pool for iSeries")
+                        
+                        HikariConfig config = new HikariConfig()
+                        config.setDriverClassName(iSeriesConfig.getJdbcDriverClassName())
+                        config.setJdbcUrl(iSeriesConfig.getJdbcUrl())
+                        config.setUsername(iSeriesConfig.getUserName())
+                        config.setPassword(iSeriesConfig.getPassword())
+                        config.setConnectionTestQuery("select 1 from sysibm.sysdummy1")
+                        config.setMaximumPoolSize(20)  // More reasonable default
+                        config.setMinimumIdle(5)
+                        config.setConnectionTimeout(30000) // 30 seconds
+                        config.setIdleTimeout(600000) // 10 minutes
+                        config.setMaxLifetime(1800000) // 30 minutes
+                        config.setLeakDetectionThreshold(60000) // 1 minute
+                        config.setInitializationFailTimeout(-1) // Disable fail-fast for graceful degradation
+                        
+                        dataSource = new HikariDataSource(config)
+                        initialized = true
+                        
+                        log.info("HikariCP connection pool initialized successfully")
+                    } catch (Exception e) {
+                        log.warn("Failed to initialize HikariCP connection pool - iSeries may be unavailable. Service will operate in degraded mode.", e)
+                        initialized = false
+                        dataSource = null
+                    }
+                }
+            }
+        }
+    }
 
     @Override
     Connection getConnection() throws SQLException {
-
-        if (!ds) {
-
-            config.setDriverClassName(ISeriesConfig.getJdbcDriverClassName())
-            config.setJdbcUrl(ISeriesConfig.getJdbcUrl())
-            config.setUsername(ISeriesConfig.getUserName())
-            config.setPassword(ISeriesConfig.getPassword())
-            config.setConnectionTestQuery("select 1 from sysibm.sysdummy1")
-            config.setMaximumPoolSize(100)
-
-            ds = new HikariDataSource(config)
-
+        if (!initialized) {
+            throw new SQLException("Data source not initialized")
         }
-
-        return ds.getConnection()
+        return dataSource.getConnection()
     }
 
     @Override
     List<KeyValueEntity> getKeyValueEntities(String sqlQuery) {
-        Sql sql = new Sql(getConnection())
+        if (!sqlQuery?.trim()) {
+            log.warn("Empty SQL query provided")
+            return Collections.emptyList()
+        }
+        
+        if (!initialized || dataSource == null) {
+            log.warn("iSeries connection not available - returning empty result for query: {}", sqlQuery)
+            return Collections.emptyList()
+        }
+        
+        Connection connection = null
+        Sql sql = null
+        
         try {
+            connection = getConnection()
+            sql = new Sql(connection)
 
-            log.info(sqlQuery)
+            log.debug("Executing SQL query: {}", sqlQuery)
 
             List<GroovyRowResult> resultList = sql.rows(sqlQuery)
 
-            log.info("Found ${resultList.size()} rows")
+            log.debug("Found {} rows", resultList.size())
 
-            // Extract the field names and field types from the first row (if available)
-            if (!resultList.isEmpty()) {
-                GroovyRowResult firstRow = resultList.first()
-                fieldDetails = [] // Initialize as a list
-                firstRow.each {colName, colValue ->
-                    // Add a map of field details to the list
-                    fieldDetails.add([fieldName: colName, fieldType: colValue?.getClass()] as Map<String, Class>)
-                }
-            }
-
-            return resultList.collect {row ->
-                new KeyValueEntity().tap {entity ->
-                    row.each {colName, colValue ->
-                        entity.setValue(colName as String, colValue)
+            return resultList.collect { row ->
+                new KeyValueEntity().tap { entity ->
+                    row.each { colName, colValue ->
+                        String columnName = colName.toString().toUpperCase()
+                        String value = colValue?.toString() ?: ""
+                        entity.setValue(columnName, value)
+                        log.trace("Set column {} = {}", columnName, value)
                     }
                 }
-            }
+            } as List<KeyValueEntity>
 
+        } catch (SQLException e) {
+            log.error("SQL execution failed for query: {}", sqlQuery, e)
+            throw new RuntimeException("Database query failed: " + e.getMessage(), e)
         } catch (Exception e) {
-            throw e
-        }
-        finally {
-            sql.close()
+            log.error("Unexpected error executing query: {}", sqlQuery, e)
+            throw new RuntimeException("Query execution failed: " + e.getMessage(), e)
+        } finally {
+            try {
+                sql?.close()
+            } catch (SQLException e) {
+                log.warn("Failed to close SQL connection", e)
+            }
         }
     }
 

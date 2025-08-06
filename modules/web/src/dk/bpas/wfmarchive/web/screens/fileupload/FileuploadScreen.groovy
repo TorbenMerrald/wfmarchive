@@ -4,35 +4,31 @@ import com.haulmont.addon.sdbmt.MultiTenancyTools
 import com.haulmont.chile.core.datatypes.Datatypes
 import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.DataManager
-import com.haulmont.cuba.core.global.Scripting
+import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.gui.Notifications
-import com.haulmont.cuba.gui.Screens
 import com.haulmont.cuba.gui.UiComponents
 import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.model.CollectionContainer
 import com.haulmont.cuba.gui.model.CollectionLoader
 import com.haulmont.cuba.gui.screen.*
 import com.haulmont.cuba.gui.upload.FileUploadingAPI
-import dk.bpas.wfmarchive.config.ISeriesConfig
 import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.DocumentFields
 import dk.bpas.wfmarchive.entity.DocumentType
-import dk.bpas.wfmarchive.entity.FieldType
-import dk.bpas.wfmarchive.entity.SqlLookupDefinition
-import dk.bpas.wfmarchive.service.ArchiveService
 import dk.bpas.wfmarchive.service.DatabaseService
-import dk.bpas.wfmarchive.web.validation.ScriptValidator
-import groovy.sql.Sql
-import org.apache.commons.io.FileUtils
-import org.apache.tika.Tika
-import org.bson.Document
+import dk.bpas.wfmarchive.service.FileUploadService
+import dk.bpas.wfmarchive.web.components.FileUploadFormFactory
+import dk.bpas.wfmarchive.web.components.FileUploadFormValidator
+import groovy.util.logging.Slf4j
 
 import javax.inject.Inject
-import java.time.LocalDate
 
+@Slf4j
 @UiController("wfmarchive_FileuploadScreen")
 @UiDescriptor("fileupload-screen.xml")
 class FileuploadScreen extends Screen {
+
+    // UI constants moved to FileUploadFormFactory
 
 
     @Inject
@@ -46,8 +42,6 @@ class FileuploadScreen extends Screen {
     @Inject
     DatabaseService databaseService
     @Inject
-    UiComponents uiComponents
-    @Inject
     FileUploadField uploadField
     @Inject
     VBoxLayout documentTypeFieldsBox
@@ -56,25 +50,29 @@ class FileuploadScreen extends Screen {
     @Inject
     Button saveButton
     @Inject
-    Screens screens
-    @Inject
     LookupField<DocumentType> documentTypeField
     @Inject
     GroupBoxLayout uploadForm
     @Inject
+    MultiTenancyTools multiTenancyTools
+    @Inject
+    Messages messages
+    
+    // New service dependencies
+    @Inject
+    FileUploadService fileUploadService
+    @Inject
+    FileUploadFormFactory fileUploadFormFactory
+    @Inject
+    FileUploadFormValidator fileUploadFormValidator
+    @Inject
     WfmArchiveConfig wfmArchiveConfig
     @Inject
-    ArchiveService archiveService
-    @Inject
-    MultiTenancyTools multiTenancyTools
+    UiComponents uiComponents
 
     File file
-    @Inject
-    Scripting scripting
-    @Inject
-    ScreenValidation screenValidation
-    @Inject
-    ISeriesConfig iSeriesConfig
+    // Collection to track dynamically created fields for validation
+    private List<Field> dynamicFields = []
 
     @Subscribe
     void onInit(InitEvent event) {
@@ -97,7 +95,7 @@ class FileuploadScreen extends Screen {
     @Subscribe("uploadField")
     void onUploadFieldFileUploadError(UploadField.FileUploadErrorEvent event) {
         notifications.create()
-                .withCaption("File upload error")
+                .withCaption(messages.formatMessage(FileuploadScreen.class, "FileUploadError"))
                 .show();
     }
 
@@ -110,173 +108,55 @@ class FileuploadScreen extends Screen {
 
     @Subscribe("documentTypeField")
     void onDocumentTypeFieldValueChange(HasValue.ValueChangeEvent<DocumentType> event) {
-        documentTypeFieldsBox.removeAll();
+        documentTypeFieldsBox.removeAll()
+        dynamicFields.clear()
 
-        List<DocumentFields> documentFields = getDocumentFields(event.getValue());
+        List<DocumentFields> documentFields = getDocumentFields(event.getValue())
 
         def focusField
 
-        int n = 0;
+        int n = 0
         for (DocumentFields field : documentFields) {
-            HBoxLayout hbox = uiComponents.create(HBoxLayout.NAME);
-            hbox.setSpacing(true);
+            HBoxLayout hbox = uiComponents.create(HBoxLayout.NAME)
+            hbox.setSpacing(true)
 
-            hbox.add(createCaptionLabel(field.description));
+            hbox.add(fileUploadFormFactory.createCaptionLabel(field.description))
 
-            Component inputComponent = createInputComponent(field, n == 0);
+            Component inputComponent = fileUploadFormFactory.createInputComponent(field, n == 0, this)
 
-            hbox.add(inputComponent);
+            // Track field for validation if it's a Field component
+            if (inputComponent instanceof Field) {
+                dynamicFields.add((Field) inputComponent)
+            } else if (inputComponent instanceof HBoxLayout) {
+                // For SQL lookup fields that return HBoxLayout, find the actual field
+                inputComponent.getComponents().each { comp ->
+                    if (comp instanceof Field) {
+                        dynamicFields.add((Field) comp)
+                    }
+                }
+            }
+
+            hbox.add(inputComponent)
 
             // Prepare to focus on the first field
             if (n == 0) {
                 focusField = inputComponent
             }
 
-            documentTypeFieldsBox.add(hbox);
-            n++;
+            documentTypeFieldsBox.add(hbox)
+            n++
         }
 
         if (focusField) {
             focusField.requestFocus()
         }
 
-        checkAllFieldsValid();
+        checkAllFieldsValid()
     }
 
 
-    private Label<String> createCaptionLabel(String caption) {
-        Label<String> captionLabel = uiComponents.create(Label.TYPE_STRING);
-        captionLabel.setValue(caption);
-        captionLabel.setWidth("200px");
-        return captionLabel;
-    }
+    // Field creation methods have been moved to FileUploadFormFactory
 
-    private Component createInputComponent(DocumentFields field, boolean isFirst) {
-
-        def docField = dataManager.reload(field, "documentFieldsValidation-view")
-
-        // 1) If we have a sqlLookupDefinition, use a SuggestionPickerField
-        if (docField.sqlLookupDefinition) {
-
-            def defn = docField.sqlLookupDefinition
-
-            // (B) Create the SuggestionPickerField for KeyValueEntity
-            SuggestionField<KeyValueEntity> suggestionField =
-                    uiComponents.create(SuggestionField.of(KeyValueEntity))
-            suggestionField.setId(docField.name)
-            suggestionField.setRequired(docField.required)
-            suggestionField.setWidth("300px")
-            // suggestionField.addLookupAction()
-            // suggestionField.addClearAction()
-
-
-            // (C) Set the SearchExecutor to do partial matching
-            suggestionField.setSearchExecutor({String searchString, Map<String, Object> searchParams ->
-                return loadMatchesFromSql(defn, searchString)
-            })
-
-
-            // (D) Format how the user sees it in the input box (the displayColumn)
-            if (defn.displayColumn) {
-                //   suggestionField.setFormatter({KeyValueEntity kv ->
-                //       return kv.getValue(defn.displayColumn)
-                //   })
-            }
-
-            // (E) If script-based validation is also needed
-            if (field.fieldvalidationscript) {
-                def defaultParams = [
-                        "tenantId": field.tenantId
-                ]
-                suggestionField.addValidator(new ScriptValidator(scripting, field.fieldvalidationscript.script, defaultParams))
-            }
-
-            if (isFirst && suggestionField instanceof Component.Focusable) {
-                ((Component.Focusable) suggestionField).focus()
-            }
-
-            return suggestionField
-        } else {
-            // 2) Otherwise, fallback to the existing TEXT / DOUBLE / DATE logic
-            if (field.fieldtype == FieldType.TEXT) {
-                TextField<String> textField = uiComponents.create(TextField.TYPE_STRING)
-                textField.setId(field.name)
-                textField.setRequired(field.required)
-
-                if (field.fieldvalidationscript) {
-                    def defaultParams = [
-                            "tenantId": field.tenantId
-                    ]
-                    textField.addValidator(new ScriptValidator(scripting, field.fieldvalidationscript.script, defaultParams))
-                }
-
-                textField.addValueChangeListener {
-                    checkAllFieldsValid()
-                }
-
-                if (isFirst) {
-                    textField.setCursorPosition(0)
-                }
-
-                return textField
-            } else if (field.fieldtype == FieldType.DOUBLE) {
-                TextField<Double> doubleField = uiComponents.create(TextField.TYPE_DOUBLE)
-                doubleField.setId(field.name)
-                doubleField.setRequired(field.required)
-                doubleField.setDatatype(Datatypes.get(Double.class))
-
-                if (field.fieldvalidationscript) {
-                    def defaultParams = [
-                            "tenantId": field.tenantId
-                    ]
-                    doubleField.addValidator(new ScriptValidator(scripting, field.fieldvalidationscript.script, defaultParams))
-                }
-
-                if (isFirst) {
-                    doubleField.setCursorPosition(0)
-                }
-
-                return doubleField
-            } else if (field.fieldtype == FieldType.DATE) {
-                DateField<LocalDate> dateField = uiComponents.create(DateField.TYPE_LOCALDATE)
-                dateField.setId(field.name)
-                dateField.setResolution(DateField.Resolution.DAY)
-                dateField.setRequired(field.required)
-
-                if (field.fieldvalidationscript) {
-                    def defaultParams = [
-                            "tenantId": field.tenantId
-                    ]
-                    dateField.addValidator(new ScriptValidator(scripting, field.fieldvalidationscript.script, defaultParams))
-                }
-
-                return dateField
-            }
-            throw new IllegalArgumentException("Unsupported field type: " + field.fieldtype)
-        }
-    }
-
-    private ArrayList<KeyValueEntity> loadMatchesFromSql(SqlLookupDefinition defn, String partial) {
-
-        ArrayList<KeyValueEntity> result = []
-
-        Sql.withInstance(iSeriesConfig.jdbcUrl, iSeriesConfig.userName, iSeriesConfig.password, iSeriesConfig.jdbcDriverClassName) {Sql sql ->
-
-            def rows = sql.rows(defn.sqlQuery)
-
-            rows.each {rowMap ->
-                KeyValueEntity kve = new KeyValueEntity()
-
-                // For each column in the row, store it in the KVE
-                rowMap.each {key, val ->
-                    kve.setValue(key.toString(), val.toString())
-                }
-
-                result.add(kve)
-            }
-        }
-        return result
-    }
 
     private List<DocumentFields> getDocumentFields(DocumentType type) {
         return dataManager.load(DocumentFields.class)
@@ -287,77 +167,138 @@ class FileuploadScreen extends Screen {
     }
 
     private void checkAllFieldsValid() {
-        // Check all individual field conditions
-        boolean allFieldsValid = isDocumentTypeSelected() && isUploadFieldValid()
-
-        // Perform screen validation for UI components
-        ValidationErrors errors = screenValidation.validateUiComponents(uploadForm)
-
-        // Handle cases where all validations fail or succeed
-        if (!errors.isEmpty() || !allFieldsValid) {
-            // Merge custom error logic or display validation errors
-            screenValidation.showValidationErrors(this, errors)
-            saveButton.setEnabled(false)
-            if (errors.getFirstComponent()) {
-                errors.getFirstComponent().requestFocus()
-            }
-
-        } else {
-            // Validation passed; proceed with desired operation
+        log.debug("Validating file upload form")
+        
+        FileUploadFormValidator.FormValidationResult result = 
+            fileUploadFormValidator.validateForm(documentTypeField, uploadField, dynamicFields)
+        
+        if (result.isValid()) {
             saveButton.setEnabled(true)
             saveButton.requestFocus()
+            log.debug("Form validation passed")
+        } else {
+            saveButton.setEnabled(false)
+            log.debug("Form validation failed: {}", result.getAllErrorsAsString())
+            
+            // Don't show notifications here - only enable/disable save button
+            // User will see validation errors when they try to save
         }
     }
 
 
-    private boolean isDocumentTypeSelected() {
-        return documentTypeField.getValue() != null;
-    }
-
-    private boolean isUploadFieldValid() {
-        return uploadField.getFileName() != null; // You might have other validation criteria.
-    }
+    // Validation methods moved to FileUploadFormValidator
 
 
     @Subscribe("cancelButton")
     void onCancelButtonClick(Button.ClickEvent event) {
+        cleanupUploadedFile()
         close(WINDOW_CLOSE_ACTION)
+    }
+
+    @Subscribe
+    void onBeforeClose(BeforeCloseEvent event) {
+        if (event.getCloseAction() != WINDOW_COMMIT_AND_CLOSE_ACTION) {
+            cleanupUploadedFile()
+        }
+    }
+
+    private void cleanupUploadedFile() {
+        if (file) {
+            boolean cleaned = fileUploadService.cleanupUploadedFile(file)
+            if (cleaned) {
+                file = null
+                log.debug("File cleanup successful")
+            } else {
+                log.warn("File cleanup failed for: {}", file?.absolutePath)
+            }
+        }
     }
 
     @Subscribe("saveButton")
     void onSaveButtonClick(Button.ClickEvent event) {
-
-        def tenantId = multiTenancyTools.getCurrentUserTenantId()
-        def archive = databaseService.getCurrentDatabase().getName()
-        def documenttype = documentTypeField.getValue()
-        def filename = uploadField.getFileName()
-        Tika tika = new Tika()
-        def contenttype = tika.detect(filename)
-
-        Document metaData = new Document()
-
-        uploadForm.getComponents().stream()
-                .filter({component -> component instanceof Field
-                })
-                .forEach({component ->
-                    Field<?> field = (Field<?>) component;
-                    if (field.getValue() instanceof KeyValueEntity) {
-                        KeyValueEntity kve = (KeyValueEntity) field.getValue()
-                        metaData.put(field.getId(), kve.getValue(field.sqlLookupDefinition.returnColumn))
-                    } else {
-                        metaData.put(field.getId(), field.getValue())
-                    }
-                });
-
-        // Archive using the temporary file which was uploaded, as an input stream can not be in the frontend
-        archiveService.AddDocument(tenantId, archive, documenttype, file, filename, contenttype, metaData)
-
-        FileUtils.deleteQuietly(file)
-
-        // close(WINDOW_CLOSE_ACTION)
-
-        // Preparation for a new file after submission
-        prepareForNewFile()
+        log.info("Processing file upload for: {}", uploadField.getFileName())
+        
+        // Perform final validation and show errors if needed
+        FileUploadFormValidator.FormValidationResult validationResult = 
+            fileUploadFormValidator.validateForm(documentTypeField, uploadField, dynamicFields)
+        
+        if (!validationResult.isValid()) {
+            // Show validation errors
+            notifications.create()
+                .withCaption("Validation Error")
+                .withDescription(validationResult.getAllErrorsAsString())
+                .withType(Notifications.NotificationType.WARNING)
+                .show()
+            
+            // Focus on first error field
+            if (validationResult.getFirstErrorField()) {
+                validationResult.getFirstErrorField().requestFocus()
+            }
+            
+            log.debug("Save blocked due to validation errors: {}", validationResult.getAllErrorsAsString())
+            return
+        }
+        
+        try {
+            def tenantId = multiTenancyTools.getCurrentUserTenantId()
+            def archive = databaseService.getCurrentDatabase().getName()
+            def documenttype = documentTypeField.getValue()
+            def filename = uploadField.getFileName()
+            
+            // Collect field values from dynamic fields
+            Map<String, Object> fieldValues = [:]
+            dynamicFields.each { field ->
+                if (field.getValue() != null) {
+                    fieldValues.put(field.getId(), field.getValue())
+                }
+            }
+            
+            // Process file upload using the service
+            FileUploadService.FileUploadResult result = fileUploadService.processFileUpload(
+                tenantId, archive, documenttype, file, filename, fieldValues
+            )
+            
+            if (result.success) {
+                log.info("File upload successful, document ID: {}", result.documentId)
+                
+                // Show success notification
+                notifications.create()
+                    .withCaption("Success")
+                    .withDescription("File uploaded successfully")
+                    .withType(Notifications.NotificationType.TRAY)
+                    .show()
+                    
+                // Show any warnings
+                if (!result.warningMessages.isEmpty()) {
+                    notifications.create()
+                        .withCaption("Warnings")
+                        .withDescription(result.warningMessages.join("; "))
+                        .withType(Notifications.NotificationType.WARNING)
+                        .show()
+                }
+                
+                // Prepare for next upload
+                prepareForNewFile()
+                
+            } else {
+                log.error("File upload failed: {}", result.errorMessage)
+                
+                notifications.create()
+                    .withCaption("Upload Failed")
+                    .withDescription(result.errorMessage)
+                    .withType(Notifications.NotificationType.ERROR)
+                    .show()
+            }
+            
+        } catch (Exception e) {
+            log.error("Unexpected error during file upload: {}", e.getMessage(), e)
+            
+            notifications.create()
+                .withCaption("Error")
+                .withDescription("Unexpected error occurred: " + e.getMessage())
+                .withType(Notifications.NotificationType.ERROR)
+                .show()
+        }
     }
 
     private void prepareForNewFile() {
@@ -365,8 +306,10 @@ class FileuploadScreen extends Screen {
         file = null
         uploadField.clear()
 
-        // Clear form fields
+        // Clear form fields and dynamic field tracking
         documentTypeFieldsBox.removeAll()
+        dynamicFields.clear()
+        
         def prevType = documentTypeField.getValue()
         documentTypeField.setValue(null)
         documentTypeField.setValue(prevType)
@@ -375,11 +318,8 @@ class FileuploadScreen extends Screen {
         // Handle save button state
         saveButton.setEnabled(false)
 
-        // Optionally reset validations or states
-        //notifications.create()
-        //        .withCaption("Ready for a new file upload.")
-        //        .show()
-
         documentTypeField.requestFocus()
+        
+        log.debug("Form prepared for new file upload")
     }
 }

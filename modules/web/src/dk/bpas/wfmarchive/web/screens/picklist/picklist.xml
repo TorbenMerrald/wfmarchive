@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <window xmlns="http://schemas.haulmont.com/cuba/screen/window.xsd"
         caption="msg://picklist.caption"
-        messagesPack="dk.bpas.wfmarchive.web.screens">
+        messagesPack="dk.bpas.wfmarchive.web.screens.picklist">
     <data readOnly="true">
         <keyValueCollection id="picklistDc">
             <loader id="picklistDl" maxResults="25"/>
             <properties/>
         </keyValueCollection>
     </data>
+    <dialogMode height="600"
+                width="800"/>
     <layout expand="documentGroupBox">
         <groupBox id="documentGroupBox" orientation="horizontal" spacing="true">
             <hbox spacing="true" visible="false">
@@ -15,31 +17,35 @@
                 <textField id="keyParam"/>
                 <textField id="databaseParam"/>
                 <textField id="tenantParam"/>
+                <textField id="returnValue"/>
             </hbox>
 
             <vbox expand="picklistDataGrid"
                   height="100%"
                   margin="true"
                   spacing="true">
-                <hbox spacing="true">
-                    <textField id="searchParam" inputPrompt="msg://SearchInput"/>
-                    <textField id="searchValue" inputPrompt="msg://SearchInput" visible="false"/>
+                <hbox spacing="true" width="100%">
+                    <textField id="searchParam" inputPrompt="msg://searchParam.caption" width="100%"
+                               caseConversion="UPPER"/>
+                    <textField id="searchValue" visible="false"/>
                 </hbox>
 
                 <dataGrid id="picklistDataGrid" width="100%" dataContainer="picklistDc"
                           textSelectionEnabled="true">
                     <actions>
-                        <action id="refresh" visible="true" icon="REFRESH" description="msg://refresh.description"/>
+                        <action id="selectRow" caption="mainMsg://pickListSelectCaption" primary="true"/>
+                        <action id="cancel" caption="mainMsg://pickListCancelCaption"/>
                     </actions>
                     <columns>
-
                     </columns>
                     <rowsCount/>
-
                 </dataGrid>
             </vbox>
 
-
         </groupBox>
+        <hbox id="buttonActions" spacing="true" margin="true">
+            <button id="selectBtn" action="picklistDataGrid.selectRow"/>
+            <button id="closeBtn" action="picklistDataGrid.cancel"/>
+        </hbox>
     </layout>
 </window>

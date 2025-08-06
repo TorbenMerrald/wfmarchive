@@ -60,6 +60,8 @@
                 <entry key="wfmarchive_UserService" value="dk.bpas.wfmarchive.service.KeycloakUserService"/>
                 <entry key="wfmarchive_Copy2DatabaseService" value="dk.bpas.wfmarchive.service.Copy2DatabaseService"/>
                 <entry key="wfmarchive_JsonImportService" value="dk.bpas.wfmarchive.service.JsonImportService"/>
+                <entry key="wfmarchive_FieldComponentService" value="dk.bpas.wfmarchive.service.FieldComponentService"/>
+                <entry key="wfmarchive_FileUploadService" value="dk.bpas.wfmarchive.service.FileUploadService"/>
             </map>
         </property>
 

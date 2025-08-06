@@ -9,7 +9,8 @@ import com.haulmont.cuba.gui.screen.*
 import dk.bpas.wfmarchive.entity.FieldValidationScript
 import dk.bpas.wfmarchive.entity.SqlLookupDefinition
 import dk.bpas.wfmarchive.service.DatabaseService
-import dk.bpas.wfmarchive.web.screens.Picklist
+import dk.bpas.wfmarchive.web.screens.picklist.Picklist
+import dk.bpas.wfmarchive.web.screens.picklist.PicklistOptions
 import org.slf4j.Logger
 
 import javax.inject.Inject
@@ -42,10 +43,21 @@ class SqlLookupDefinitionEdit extends StandardEditor<SqlLookupDefinition> {
     @Subscribe("testBtn")
     void onTestBtnClick(Button.ClickEvent event) {
 
-
-        Picklist screen = screens.create(Picklist.class)
-        screen.sqlLookupDefinition = sqlLookupDefinitionDc.getItem()
-        screens.show(screen)
+        screenBuilders.screen(this)
+                .withScreenClass(Picklist.class)
+                .withOptions(new PicklistOptions(getEditedEntity()))
+                .withAfterCloseListener {aftercloseEvent ->
+                    Picklist screen = aftercloseEvent.getScreen()
+                    if (aftercloseEvent.closedWith(StandardOutcome.COMMIT)) {
+                        notifications.create()
+                                .withCaption("Information")
+                                .withDescription("Returned value is: " + screen.getReturnValue().trim())
+                                .withType(Notifications.NotificationType.HUMANIZED)
+                                .show()
+                    }
+                }
+                .build()
+                .show()
 
 
     }

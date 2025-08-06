@@ -7,6 +7,7 @@ import dk.bpas.wfmarchive.service.KeycloakService;
 import dk.bpas.wfmarchive.service.KeycloakAgentSyncService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 // See https://doc.cuba-platform.com/manual-7.2/integration_tests_mw.html
 
+@Disabled("Keycloak integration tests disabled - requires external service")
 class KeycloakIntegrationTest {
 
     @RegisterExtension
