@@ -78,7 +78,7 @@ class FileuploadScreen extends Screen {
     @Subscribe
     void onInit(InitEvent event) {
 
-        saveButton.setEnabled(false);
+        saveButton.setEnabled(false)
         uploadField.setPermittedExtensions(wfmArchiveConfig.getPermittedExtensions() as Set<String>)
         uploadField.addValueChangeListener {fieldevent -> checkAllFieldsValid()
         }
@@ -89,7 +89,7 @@ class FileuploadScreen extends Screen {
     @Subscribe("uploadField")
     void onUploadFieldFileUploadSucceed(FileUploadField.FileUploadSucceedEvent event) {
 
-        file = fileUploadingAPI.getFile(uploadField.getFileId());
+        file = fileUploadingAPI.getFile(uploadField.getFileId())
 
     }
 
@@ -97,7 +97,7 @@ class FileuploadScreen extends Screen {
     void onUploadFieldFileUploadError(UploadField.FileUploadErrorEvent event) {
         notifications.create()
                 .withCaption(messages.formatMessage(FileuploadScreen.class, "FileUploadError"))
-                .show();
+                .show()
     }
 
 
@@ -127,12 +127,22 @@ class FileuploadScreen extends Screen {
 
             // Track field for validation if it's a Field component
             if (inputComponent instanceof Field) {
-                dynamicFields.add((Field) inputComponent)
+                Field inputField = (Field) inputComponent
+                dynamicFields.add(inputField)
+                // Add value change listener to trigger validation on field change
+                inputField.addValueChangeListener { fieldEvent ->
+                    checkAllFieldsValid()
+                }
             } else if (inputComponent instanceof HBoxLayout) {
                 // For SQL lookup fields that return HBoxLayout, find the actual field
                 inputComponent.getComponents().each {comp ->
                     if (comp instanceof Field) {
-                        dynamicFields.add((Field) comp)
+                        Field inputField = (Field) comp
+                        dynamicFields.add(inputField)
+                        // Add value change listener to trigger validation on field change
+                        inputField.addValueChangeListener { fieldEvent ->
+                            checkAllFieldsValid()
+                        }
                     }
                 }
             }
@@ -164,7 +174,7 @@ class FileuploadScreen extends Screen {
                 .query("select e from wfmarchive_DocumentFields e where e.documenttype=:documenttype and (e.manual=true) order by e.manualsort")
                 .parameter("documenttype", type)
                 .view("documentFields-view")
-                .list();
+                .list()
     }
 
     private void checkAllFieldsValid() {
