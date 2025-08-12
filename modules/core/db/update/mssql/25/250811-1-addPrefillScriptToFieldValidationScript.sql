@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_FIELD_VALIDATION_SCRIPT add PREFILL_SCRIPT varchar(max);

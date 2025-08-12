@@ -65,7 +65,9 @@ interface FileUploadService {
     /**
      * Result object for file upload operations
      */
-    static class FileUploadResult {
+    static class FileUploadResult implements Serializable {
+        private static final long serialVersionUID = 1L
+        
         boolean success
         String documentId
         String errorMessage
@@ -89,7 +91,9 @@ interface FileUploadService {
     /**
      * Result object for validation operations
      */
-    static class ValidationResult {
+    static class ValidationResult implements Serializable {
+        private static final long serialVersionUID = 1L
+        
         boolean valid = true
         List<String> errorMessages = []
         List<String> warningMessages = []
@@ -115,7 +119,9 @@ interface FileUploadService {
     /**
      * File metadata extracted from uploaded files
      */
-    static class FileMetadata {
+    static class FileMetadata implements Serializable {
+        private static final long serialVersionUID = 1L
+        
         String contentType
         String detectedFilename
         long fileSize

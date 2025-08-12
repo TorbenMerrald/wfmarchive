@@ -30,6 +30,10 @@ public class FieldValidationScript extends StandardTenantEntity {
     @Column(name = "SCRIPT")
     private String script;
 
+    @Lob
+    @Column(name = "PREFILL_SCRIPT")
+    private String prefillScript;
+
     public Database getDatabase() {
         return database;
     }
@@ -60,5 +64,13 @@ public class FieldValidationScript extends StandardTenantEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getPrefillScript() {
+        return prefillScript;
+    }
+
+    public void setPrefillScript(String prefillScript) {
+        this.prefillScript = prefillScript;
     }
 }

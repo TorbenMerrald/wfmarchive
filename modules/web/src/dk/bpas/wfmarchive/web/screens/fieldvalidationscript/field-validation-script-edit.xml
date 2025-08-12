@@ -12,10 +12,11 @@
     </data>
     <actions>
         <action id="testScript"/>
+        <action id="testPrefillScript"/>
     </actions>
     <layout spacing="true" expand="form">
         <flowBox id="form" spacing="true" width="100%">
-            <vbox>
+            <vbox spacing="true">
 
                 <textField id="nameField" property="name" caption="msg://fieldValidationScriptEdit.name"
                            dataContainer="fieldValidationScriptDc"/>
@@ -23,14 +24,29 @@
                            caption="msg://fieldValidationScriptEdit.description"
                            dataContainer="fieldValidationScriptDc"/>
 
-                <sourceCodeEditor id="scriptHelpField" caption="msg://fieldValidationScriptEdit.scriptHelp"
-                                  mode="Groovy"
-                                  width="100%" editable="false"/>
+                <groupBox id="validationGroup" orientation="vertical" collapsable="true" showAsPanel="true"
+                          caption="msg://validationGroup.caption">
+                    <sourceCodeEditor id="scriptHelpField" caption="msg://fieldValidationScriptEdit.scriptHelp"
+                                      mode="Groovy"
+                                      width="100%" editable="false"/>
+                    <sourceCodeEditor id="scriptField" caption="msg://fieldValidationScriptEdit.script" mode="Groovy"
+                                      property="script" width="100%"
+                                      dataContainer="fieldValidationScriptDc"/>
+                </groupBox>
 
-                <sourceCodeEditor id="scriptField" caption="msg://fieldValidationScriptEdit.script" mode="Groovy"
-                                  property="script" width="100%"
-                                  dataContainer="fieldValidationScriptDc"/>
-                <suggestionField id="picker" caption="test"/>
+                <groupBox id="prefillGroup" orientation="vertical" collapsable="true" collapsed="true"
+                          caption="msg://prefillGroup.caption" showAsPanel="true">
+                    <sourceCodeEditor id="prefillScriptHelpField"
+                                      caption="msg://fieldValidationScriptEdit.prefillScriptHelp"
+                                      mode="Groovy"
+                                      width="100%" editable="false"/>
+                    <sourceCodeEditor id="prefillScriptField" caption="msg://fieldValidationScriptEdit.prefillScript"
+                                      mode="Groovy"
+                                      property="prefillScript" width="100%"
+                                      dataContainer="fieldValidationScriptDc"/>
+                </groupBox>
+
+                <suggestionField id="picker" caption="test" visible="false"/>
             </vbox>
             <hbox id="editActions" spacing="true">
                 <button id="commitAndCloseBtn" action="windowCommitAndClose"/>

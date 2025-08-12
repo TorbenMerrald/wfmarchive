@@ -6,13 +6,14 @@ import com.haulmont.cuba.gui.components.LookupField
 import com.haulmont.cuba.gui.screen.ScreenValidation
 import dk.bpas.wfmarchive.entity.DocumentType
 import groovy.util.logging.Slf4j
-import org.springframework.stereotype.Component as SpringComponent
 
 import javax.inject.Inject
 
 @Slf4j
-@SpringComponent("wfmarchive_FileUploadFormValidator")
+@org.springframework.stereotype.Component(FileUploadFormValidator.NAME)
 class FileUploadFormValidator {
+    
+    public static final String NAME = "wfmarchive_FileUploadFormValidator"
     
     @Inject
     ScreenValidation screenValidation

@@ -1,8 +1,6 @@
 package dk.bpas.wfmarchive.web.screens.fileupload
 
 import com.haulmont.addon.sdbmt.MultiTenancyTools
-import com.haulmont.chile.core.datatypes.Datatypes
-import com.haulmont.cuba.core.entity.KeyValueEntity
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Messages
 import com.haulmont.cuba.gui.Notifications
@@ -10,7 +8,10 @@ import com.haulmont.cuba.gui.UiComponents
 import com.haulmont.cuba.gui.components.*
 import com.haulmont.cuba.gui.model.CollectionContainer
 import com.haulmont.cuba.gui.model.CollectionLoader
-import com.haulmont.cuba.gui.screen.*
+import com.haulmont.cuba.gui.screen.Screen
+import com.haulmont.cuba.gui.screen.Subscribe
+import com.haulmont.cuba.gui.screen.UiController
+import com.haulmont.cuba.gui.screen.UiDescriptor
 import com.haulmont.cuba.gui.upload.FileUploadingAPI
 import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.DocumentFields
@@ -57,7 +58,7 @@ class FileuploadScreen extends Screen {
     MultiTenancyTools multiTenancyTools
     @Inject
     Messages messages
-    
+
     // New service dependencies
     @Inject
     FileUploadService fileUploadService
@@ -129,7 +130,7 @@ class FileuploadScreen extends Screen {
                 dynamicFields.add((Field) inputComponent)
             } else if (inputComponent instanceof HBoxLayout) {
                 // For SQL lookup fields that return HBoxLayout, find the actual field
-                inputComponent.getComponents().each { comp ->
+                inputComponent.getComponents().each {comp ->
                     if (comp instanceof Field) {
                         dynamicFields.add((Field) comp)
                     }
@@ -168,10 +169,10 @@ class FileuploadScreen extends Screen {
 
     private void checkAllFieldsValid() {
         log.debug("Validating file upload form")
-        
-        FileUploadFormValidator.FormValidationResult result = 
-            fileUploadFormValidator.validateForm(documentTypeField, uploadField, dynamicFields)
-        
+
+        FileUploadFormValidator.FormValidationResult result =
+                fileUploadFormValidator.validateForm(documentTypeField, uploadField, dynamicFields)
+
         if (result.isValid()) {
             saveButton.setEnabled(true)
             saveButton.requestFocus()
@@ -179,7 +180,7 @@ class FileuploadScreen extends Screen {
         } else {
             saveButton.setEnabled(false)
             log.debug("Form validation failed: {}", result.getAllErrorsAsString())
-            
+
             // Don't show notifications here - only enable/disable save button
             // User will see validation errors when they try to save
         }
@@ -217,87 +218,87 @@ class FileuploadScreen extends Screen {
     @Subscribe("saveButton")
     void onSaveButtonClick(Button.ClickEvent event) {
         log.info("Processing file upload for: {}", uploadField.getFileName())
-        
+
         // Perform final validation and show errors if needed
-        FileUploadFormValidator.FormValidationResult validationResult = 
-            fileUploadFormValidator.validateForm(documentTypeField, uploadField, dynamicFields)
-        
+        FileUploadFormValidator.FormValidationResult validationResult =
+                fileUploadFormValidator.validateForm(documentTypeField, uploadField, dynamicFields)
+
         if (!validationResult.isValid()) {
             // Show validation errors
             notifications.create()
-                .withCaption("Validation Error")
-                .withDescription(validationResult.getAllErrorsAsString())
-                .withType(Notifications.NotificationType.WARNING)
-                .show()
-            
+                    .withCaption("Validation Error")
+                    .withDescription(validationResult.getAllErrorsAsString())
+                    .withType(Notifications.NotificationType.WARNING)
+                    .show()
+
             // Focus on first error field
             if (validationResult.getFirstErrorField()) {
                 validationResult.getFirstErrorField().requestFocus()
             }
-            
+
             log.debug("Save blocked due to validation errors: {}", validationResult.getAllErrorsAsString())
             return
         }
-        
+
         try {
             def tenantId = multiTenancyTools.getCurrentUserTenantId()
             def archive = databaseService.getCurrentDatabase().getName()
             def documenttype = documentTypeField.getValue()
             def filename = uploadField.getFileName()
-            
+
             // Collect field values from dynamic fields
             Map<String, Object> fieldValues = [:]
-            dynamicFields.each { field ->
+            dynamicFields.each {field ->
                 if (field.getValue() != null) {
                     fieldValues.put(field.getId(), field.getValue())
                 }
             }
-            
+
             // Process file upload using the service
             FileUploadService.FileUploadResult result = fileUploadService.processFileUpload(
-                tenantId, archive, documenttype, file, filename, fieldValues
+                    tenantId, archive, documenttype, file, filename, fieldValues
             )
-            
+
             if (result.success) {
                 log.info("File upload successful, document ID: {}", result.documentId)
-                
+
                 // Show success notification
                 notifications.create()
-                    .withCaption("Success")
-                    .withDescription("File uploaded successfully")
-                    .withType(Notifications.NotificationType.TRAY)
-                    .show()
-                    
+                        .withCaption("Success")
+                        .withDescription("File uploaded successfully")
+                        .withType(Notifications.NotificationType.TRAY)
+                        .show()
+
                 // Show any warnings
                 if (!result.warningMessages.isEmpty()) {
                     notifications.create()
-                        .withCaption("Warnings")
-                        .withDescription(result.warningMessages.join("; "))
-                        .withType(Notifications.NotificationType.WARNING)
-                        .show()
+                            .withCaption("Warnings")
+                            .withDescription(result.warningMessages.join("; "))
+                            .withType(Notifications.NotificationType.WARNING)
+                            .show()
                 }
-                
+
                 // Prepare for next upload
                 prepareForNewFile()
-                
+
             } else {
                 log.error("File upload failed: {}", result.errorMessage)
-                
+
                 notifications.create()
-                    .withCaption("Upload Failed")
-                    .withDescription(result.errorMessage)
-                    .withType(Notifications.NotificationType.ERROR)
-                    .show()
+                        .withCaption("Upload Failed")
+                        .withDescription(result.errorMessage)
+                        .withType(Notifications.NotificationType.ERROR)
+                        .show()
             }
-            
+
         } catch (Exception e) {
             log.error("Unexpected error during file upload: {}", e.getMessage(), e)
-            
+
             notifications.create()
-                .withCaption("Error")
-                .withDescription("Unexpected error occurred: " + e.getMessage())
-                .withType(Notifications.NotificationType.ERROR)
-                .show()
+                    .withCaption("Error")
+                    .withDescription("Unexpected error occurred: " + e.getMessage())
+                    .withType(Notifications.NotificationType.ERROR)
+                    .show()
         }
     }
 
@@ -309,7 +310,7 @@ class FileuploadScreen extends Screen {
         // Clear form fields and dynamic field tracking
         documentTypeFieldsBox.removeAll()
         dynamicFields.clear()
-        
+
         def prevType = documentTypeField.getValue()
         documentTypeField.setValue(null)
         documentTypeField.setValue(prevType)
@@ -319,7 +320,7 @@ class FileuploadScreen extends Screen {
         saveButton.setEnabled(false)
 
         documentTypeField.requestFocus()
-        
+
         log.debug("Form prepared for new file upload")
     }
 }

@@ -37,6 +37,10 @@ class FieldValidationScriptEdit extends StandardEditor<FieldValidationScript> {
     @Inject
     SourceCodeEditor scriptHelpField
     @Inject
+    SourceCodeEditor prefillScriptHelpField
+    @Inject
+    SourceCodeEditor prefillScriptField
+    @Inject
     SuggestionField picker
     @Inject
     Metadata metadata
@@ -48,6 +52,13 @@ class FieldValidationScriptEdit extends StandardEditor<FieldValidationScript> {
 // 'value' - The current field value. The variable is of type String, Date or Double")
 // 'sql' - The sql variable, can be used to validate the value via a 'SELECT' statement
 // 'tenant_Id' - String variable holding the current tenant_Id
+""")
+
+        prefillScriptHelpField.setValue("""
+// Prefill script - executed when user focuses on the field
+// 'sql' - The sql variable, can be used to get prefill values via a 'SELECT' statement
+// 'tenant_Id' - String variable holding the current tenant_Id
+// Return value: The script should return a String, Date, or Double to prefill the field
 """)
 
     }
@@ -72,6 +83,34 @@ class FieldValidationScriptEdit extends StandardEditor<FieldValidationScript> {
         } catch (Exception ex) {
 
             log.error("Error: {}", ex.getMessage())
+        }
+
+
+    }
+
+    @Subscribe("testPrefillScript")
+    void onTestPrefillScript(Action.ActionPerformedEvent event) {
+
+        try {
+
+            Binding binding = new Binding()
+            Sql sql = new Sql(sqlDataService.getConnection())
+            binding.setVariable("sql", sql)
+            def result = scripting.evaluateGroovy(prefillScriptField.getValue(), binding)
+            log.info("Prefill script result: {}", result?.toString())
+            notifications.create()
+                .withCaption("Prefill Script Test")
+                .withDescription("Result: " + (result?.toString() ?: "null"))
+                .show()
+
+        } catch (Exception ex) {
+
+            log.error("Prefill script error: {}", ex.getMessage())
+            notifications.create()
+                .withCaption("Prefill Script Error")
+                .withDescription(ex.getMessage())
+                .withType(Notifications.NotificationType.ERROR)
+                .show()
         }
 
 

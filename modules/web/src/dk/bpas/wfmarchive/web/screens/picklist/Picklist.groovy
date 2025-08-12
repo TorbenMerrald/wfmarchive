@@ -12,17 +12,14 @@ import com.haulmont.cuba.gui.components.actions.BaseAction
 import com.haulmont.cuba.gui.model.KeyValueCollectionContainer
 import com.haulmont.cuba.gui.model.KeyValueCollectionLoader
 import com.haulmont.cuba.gui.screen.*
-import dk.bpas.wfmarchive.entity.FieldType
 import dk.bpas.wfmarchive.entity.SqlLookupColumnFields
 import dk.bpas.wfmarchive.entity.SqlLookupDefinition
-import dk.bpas.wfmarchive.service.SqlDataService
 import dk.bpas.wfmarchive.service.FieldComponentService
+import dk.bpas.wfmarchive.service.SqlDataService
 import groovy.util.logging.Slf4j
 
 import javax.inject.Inject
 import java.sql.SQLException
-import java.util.Timer
-import java.util.TimerTask
 
 @UiController("wfmarchive_Picklist")
 @UiDescriptor("picklist.xml")
@@ -110,29 +107,29 @@ class Picklist extends Screen {
                     .parameter("definition", sqlLookupDefinition)
                     .list()
 
-            columnFieldsList.each { SqlLookupColumnFields columnField ->
+            columnFieldsList.each {SqlLookupColumnFields columnField ->
                 log.debug("Configuring column: {} ({})", columnField.name, columnField.fieldtype)
-                
+
                 // Use FieldComponentService to create column configuration
-                FieldComponentService.DataGridColumnConfig config = 
-                    fieldComponentService.createDataGridColumnConfig(columnField)
-                
+                FieldComponentService.DataGridColumnConfig config =
+                        fieldComponentService.createDataGridColumnConfig(columnField)
+
                 // Add property to data container using the service-provided data type
                 picklistDc.addProperty(config.columnId, config.dataType)
-                
+
                 // Add column to DataGrid
                 picklistDataGrid.addColumn(config.columnId,
                         picklistDc.getEntityMetaClass().getPropertyPath(config.columnId))
-                        
+
                 def column = picklistDataGrid.getColumn(config.columnId)
                 column.setCaption(config.caption)
-                
+
                 // Apply formatting if specified
                 if (config.format) {
                     // Note: Column formatting would need to be implemented based on CUBA's column formatting API
                     log.debug("Column {} should use format: {}", config.columnId, config.format)
                 }
-                
+
                 log.debug("Configured column: {} with data type: {}", config.columnId, config.dataType.simpleName)
             }
 
@@ -142,40 +139,19 @@ class Picklist extends Screen {
         picklistDl.load()
 
     }
-
-    private Timer searchTimer
-
+    
     @Subscribe("searchParam")
     void onSearchParamTextChange(TextInputField.TextChangeEvent event) {
         String searchText = event.getText()
         searchValue.value = searchText
-        
-        // Cancel any pending search
-        if (searchTimer) {
-            searchTimer.cancel()
-        }
-        
-        // Debounce search - wait 300ms after user stops typing
-        searchTimer = new Timer()
-        searchTimer.schedule(new TimerTask() {
-            @Override
-            void run() {
-                // Execute on UI thread
-                getScreenContext().getUiEventPublisher().publishEvent(new Runnable() {
-                    @Override
-                    void run() {
-                        performSearch()
-                    }
-                })
-            }
-        }, 300)
+        performSearch()
     }
-    
+
     private void performSearch() {
         try {
             picklistDl.setFirstResult(0)
             picklistDl.load()
-            
+
             // Auto-select first row and focus grid for keyboard navigation
             if (!picklistDc.getItems().isEmpty()) {
                 KeyValueEntity firstItem = picklistDc.getItems().iterator().next()
@@ -276,15 +252,6 @@ class Picklist extends Screen {
                     .withDescription("You need to select a row")
                     .withType(Notifications.NotificationType.HUMANIZED)
                     .show()
-        }
-    }
-
-    @Subscribe
-    void onBeforeClose(BeforeCloseEvent event) {
-        // Clean up timer resources
-        if (searchTimer) {
-            searchTimer.cancel()
-            searchTimer = null
         }
     }
 

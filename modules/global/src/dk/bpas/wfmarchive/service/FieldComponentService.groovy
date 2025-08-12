@@ -51,6 +51,7 @@ interface FieldComponentService {
         boolean isFirst
         Object defaultValue
         String validationScript
+        String prefillScript
         Map<String, Object> additionalProperties = [:]
         
         // For SQL lookup fields

@@ -45,6 +45,7 @@
         <property name="documenttype" view="_minimal"/>
         <property name="fieldvalidationscript" view="_minimal">
             <property name="script"/>
+            <property name="prefillScript"/>
         </property>
         <property name="sqlLookupDefinition" view="_minimal"/>
     </view>
@@ -205,10 +206,12 @@
             <property name="iseriesLibrary"/>
             <property name="iseriesTenantLibrary"/>
         </property>
+        <property name="prefillScript"/>
     </view>
     <view entity="wfmarchive_DocumentFields" name="documentFieldsValidation-view" extends="_local">
         <property name="fieldvalidationscript" view="_minimal">
             <property name="script"/>
+            <property name="prefillScript"/>
         </property>
         <property name="sqlLookupDefinition" view="_minimal">
             <property name="sqlQuery"/>

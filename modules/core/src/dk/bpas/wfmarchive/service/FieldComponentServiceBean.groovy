@@ -43,6 +43,7 @@ class FieldComponentServiceBean implements FieldComponentService {
         // Set validation script if present
         if (docField.fieldvalidationscript) {
             config.validationScript = docField.fieldvalidationscript.script
+            config.prefillScript = docField.fieldvalidationscript.prefillScript
             config.additionalProperties.put("tenantId", docField.tenantId)
         }
         
