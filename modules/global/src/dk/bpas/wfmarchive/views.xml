@@ -215,7 +215,6 @@
         </property>
         <property name="sqlLookupDefinition" view="_minimal">
             <property name="sqlQuery"/>
-            <property name="displayColumn"/>
             <property name="returnColumn"/>
             <property name="columnHeader"/>
         </property>

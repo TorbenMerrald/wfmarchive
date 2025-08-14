@@ -533,7 +533,6 @@ create table WFMARCHIVE_SQL_LOOKUP_DEFINITION (
     DATABASE_ID uniqueidentifier not null,
     DESCRIPTION varchar(255),
     SQL_QUERY varchar(255) not null,
-    DISPLAY_COLUMN varchar(255) not null,
     RETURN_COLUMN varchar(255) not null,
     COLUMN_HEADER varchar(255),
     --

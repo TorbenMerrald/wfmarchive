@@ -38,10 +38,6 @@ public class SqlLookupDefinition extends StandardTenantEntity {
     private String sqlQuery;
 
     @NotNull
-    @Column(name = "DISPLAY_COLUMN", nullable = false)
-    private String displayColumn;
-
-    @NotNull
     @Column(name = "RETURN_COLUMN", nullable = false)
     private String returnColumn;
 
@@ -78,14 +74,6 @@ public class SqlLookupDefinition extends StandardTenantEntity {
 
     public void setReturnColumn(String returnColumn) {
         this.returnColumn = returnColumn;
-    }
-
-    public String getDisplayColumn() {
-        return displayColumn;
-    }
-
-    public void setDisplayColumn(String displayColumn) {
-        this.displayColumn = displayColumn;
     }
 
     public String getSqlQuery() {
