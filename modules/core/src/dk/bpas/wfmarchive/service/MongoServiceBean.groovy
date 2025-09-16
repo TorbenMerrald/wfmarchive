@@ -194,20 +194,36 @@ public class MongoServiceBean implements MongoService {
             // Query the MongoDB collection to find the document with the specified ID.
             Document doc = (Document) mongoCollection.find(eq("_id", new ObjectId(id))).first()
 
+            // Check if document exists
+            if (doc == null) {
+                throw new IllegalArgumentException("Document with ID ${id} not found in database ${database}")
+            }
+
             // Extract metadata from the MongoDB document.
             Document metadata = (Document) doc.get("metadata")
+            if (metadata == null) {
+                throw new IllegalArgumentException("Document with ID ${id} has no metadata in database ${database}")
+            }
+            
+            // Check if file is stored in S3 (S3_enabled field may not exist for older documents)
             def s3_enabled = metadata.getString("S3_enabled")
+            def s3_bucket = metadata.getString("S3_bucket")
+            def s3_key = metadata.getString("S3_key")
 
             // Extract file extension from the MongoDB document.
-            String extension = FilenameUtils.getExtension(doc.getString("filename"))
+            String filename = doc.getString("filename")
+            if (filename == null) {
+                filename = "file"  // Default filename if none exists
+            }
+            String extension = FilenameUtils.getExtension(filename)
 
             // Create a temporary file to store the retrieved file.
             File tempFile = File.createTempFile("file-", "." + extension, new File(globalConfig.tempDir))
 
             // Check if file is stored in S3
-            if (s3_enabled == "1") {
+            if (s3_enabled == "1" && s3_bucket != null && s3_key != null) {
                 // Get the input stream from S3 and write it to the file output stream.
-                amazonS3Service.openStream(metadata.getString("S3_bucket"), metadata.getString("S3_key")).withCloseable {is ->
+                amazonS3Service.openStream(s3_bucket, s3_key).withCloseable {is ->
                     new FileOutputStream(tempFile).withCloseable {fos -> IOUtils.copy(is, fos)
                     }
                 }
