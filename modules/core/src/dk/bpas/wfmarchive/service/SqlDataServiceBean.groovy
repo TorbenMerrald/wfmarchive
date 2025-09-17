@@ -65,7 +65,8 @@ class SqlDataServiceBean implements SqlDataService, InitializingBean, Disposable
                         config.setConnectionTimeout(30000) // 30 seconds
                         config.setIdleTimeout(600000) // 10 minutes
                         config.setMaxLifetime(1800000) // 30 minutes
-                        config.setLeakDetectionThreshold(60000) // 1 minute
+                        config.setLeakDetectionThreshold(300000) // 5 minutes - increased for long-running document migrations
+                        config.setValidationTimeout(5000) // 5 seconds for connection validation
                         config.setInitializationFailTimeout(-1) // Disable fail-fast for graceful degradation
                         
                         dataSource = new HikariDataSource(config)
