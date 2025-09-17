@@ -261,88 +261,107 @@ public class DocumentMigrationServiceBean implements DocumentMigrationService {
                             def selectBlob = "SELECT ID, DOCBLOB FROM ${tableBlob} WHERE ID = ?"
                             log.info(selectBlob)
 
-                            def preparedSelect = sql.getConnection().prepareStatement(selectBlob)
-                            preparedSelect.setLong(1, row.ID)
-                            def resultSet = preparedSelect.executeQuery()
-                            log.info("After select")
-                            // def selectBlob = "SELECT ID, DOCBLOB FROM " + tableBlob + " WHERE ID = " + row.ID
+                            def preparedSelect = null
+                            def resultSet = null
+                            try {
+                                preparedSelect = sql.getConnection().prepareStatement(selectBlob)
+                                preparedSelect.setLong(1, row.ID)
+                                resultSet = preparedSelect.executeQuery()
+                                log.info("After select")
+                                // def selectBlob = "SELECT ID, DOCBLOB FROM " + tableBlob + " WHERE ID = " + row.ID
 
 
-                            //   sql.query(selectBlob) {resultSet ->
+                                //   sql.query(selectBlob) {resultSet ->
 
-                            if (resultSet.next()) {
+                                if (resultSet.next()) {
 
-                                log.info("After return of row with BLOB - Now ready to retrieve BLOB")
+                                    log.info("After return of row with BLOB - Now ready to retrieve BLOB")
 
-                                Blob blobData = resultSet.getBlob("DOCBLOB")
-                                is = blobData.getBinaryStream()
+                                    Blob blobData = resultSet.getBlob("DOCBLOB")
+                                    is = blobData.getBinaryStream()
 
-                                log.info("Finished retrieving BLOB")
+                                    log.info("Finished retrieving BLOB")
 
-                                String filename
-                                String contentType
+                                    String filename
+                                    String contentType
 
-                                // Converting TIF to PDF, if this is configured - Default it IS
-                                if (row.FILETYPE.toString().trim().toUpperCase() == "TIF" && thisDatabase.iseriesIsConvertAllTifToPdf) {
+                                    // Converting TIF to PDF, if this is configured - Default it IS
+                                    if (row.FILETYPE.toString().trim().toUpperCase() == "TIF" && thisDatabase.iseriesIsConvertAllTifToPdf) {
 
-                                    // Will then be TIF
-                                    log.info("Converting TIF file to PDF for ID ${row.ID}")
-                                    // The TIF conversion only works on local files, so we need to prepare these
-                                    String tempDir = configuration.getConfig(GlobalConfig.class).getTempDir()
-                                    String tempFileTif = File.createTempFile("prefix", ".tif", new File(tempDir))
-                                    String tempFilePdf = tempFileTif.replace(".tif", ".pdf")
-                                    FileUtils.copyInputStreamToFile(is, new File(tempFileTif))
+                                        // Will then be TIF
+                                        log.info("Converting TIF file to PDF for ID ${row.ID}")
+                                        // The TIF conversion only works on local files, so we need to prepare these
+                                        String tempDir = configuration.getConfig(GlobalConfig.class).getTempDir()
+                                        String tempFileTif = File.createTempFile("prefix", ".tif", new File(tempDir))
+                                        String tempFilePdf = tempFileTif.replace(".tif", ".pdf")
+                                        FileUtils.copyInputStreamToFile(is, new File(tempFileTif))
+                                        is.close()
+
+                                        // And now for the conversion on local files
+                                        pdfService.Convert(tempFileTif, tempFilePdf)
+
+                                        // Then open the PDF as an InputStream
+                                        is = FileUtils.openInputStream(new File(tempFilePdf))
+                                        filename = row.ITMREF + ".pdf"
+
+                                    } else {
+                                        def extension = row.FILETYPE.toString().trim().toUpperCase()
+                                        filename = row.ITMREF + "." + extension
+                                    }
+
+                                    Tika tika = new Tika()
+                                    // Just detect mimetype from filename
+                                    log.info("Before detect of contenttype with TIKA")
+                                    contentType = tika.detect(filename)
+                                    log.info("After detect of contenttype")
+
+                                    if (isDemo.toUpperCase() == "TRUE") {
+                                        if (documentTypeInstance.getDemofile()) {
+                                            is = fileStorageAPI.openStream(documentTypeInstance.getDemofile())
+                                        }
+                                    }
+
+                                    archiveService.AddDocument(tenant, mongoDatabase, documentTypeInstance, is, filename,
+                                            contentType, archiveService.getMetadataFromJson(row.WFMVALUES), startOnProcess)
+
+                                    // Remember to close the inputstream
                                     is.close()
+                                    blobData.free()
 
-                                    // And now for the conversion on local files
-                                    pdfService.Convert(tempFileTif, tempFilePdf)
-
-                                    // Then open the PDF as an InputStream
-                                    is = FileUtils.openInputStream(new File(tempFilePdf))
-                                    filename = row.ITMREF + ".pdf"
+                                    // Now update the status, so that we know that the file has been migrated
+                                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
+                                    log.info("Ready to call SQL")
+                                    log.info(updateSql)
+                                    sql.execute(updateSql)
+                                    log.info("Finished SQL")
 
                                 } else {
-                                    def extension = row.FILETYPE.toString().trim().toUpperCase()
-                                    filename = row.ITMREF + "." + extension
+
+                                    def message = "Unable to find blob record for ID: ${row.ID}"
+                                    log.warn(message)
+
+                                    // Now update the status, so that we know that the file has been migrated
+                                    String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE='${message}' WHERE ID = ${row.ID}"
+                                    log.info(updateSql)
+                                    sql.execute(updateSql)
+
                                 }
-
-                                Tika tika = new Tika()
-                                // Just detect mimetype from filename
-                                log.info("Before detect of contenttype with TIKA")
-                                contentType = tika.detect(filename)
-                                log.info("After detect of contenttype")
-
-                                if (isDemo.toUpperCase() == "TRUE") {
-                                    if (documentTypeInstance.getDemofile()) {
-                                        is = fileStorageAPI.openStream(documentTypeInstance.getDemofile())
+                            } finally {
+                                // Ensure JDBC resources are properly closed
+                                if (resultSet != null) {
+                                    try {
+                                        resultSet.close()
+                                    } catch (Exception e) {
+                                        log.warn("Error closing ResultSet", e)
                                     }
                                 }
-
-                                archiveService.AddDocument(tenant, mongoDatabase, documentTypeInstance, is, filename,
-                                        contentType, archiveService.getMetadataFromJson(row.WFMVALUES), startOnProcess)
-
-                                // Remember to close the inputstream
-                                is.close()
-                                blobData.free()
-                                resultSet.close()
-
-                                // Now update the status, so that we know that the file has been migrated
-                                String updateSql = "UPDATE ${table} SET WFMSTATUS = 20 WHERE ID = ${row.ID}"
-                                log.info("Ready to call SQL")
-                                log.info(updateSql)
-                                sql.execute(updateSql)
-                                log.info("Finished SQL")
-
-                            } else {
-
-                                def message = "Unable to find blob record for ID: ${row.ID}"
-                                log.warn(message)
-
-                                // Now update the status, so that we know that the file has been migrated
-                                String updateSql = "UPDATE ${table} SET WFMSTATUS = 29, MESSAGE='${message}' WHERE ID = ${row.ID}"
-                                log.info(updateSql)
-                                sql.execute(updateSql)
-
+                                if (preparedSelect != null) {
+                                    try {
+                                        preparedSelect.close()
+                                    } catch (Exception e) {
+                                        log.warn("Error closing PreparedStatement", e)
+                                    }
+                                }
                             }
 
                             counter = counter + 1
