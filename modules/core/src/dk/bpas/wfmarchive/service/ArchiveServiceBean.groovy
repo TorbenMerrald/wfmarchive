@@ -113,6 +113,8 @@ public class ArchiveServiceBean implements ArchiveService {
     Metadata metadata
     @Inject
     WfmArchiveConfig wfmArchiveConfig
+    @Inject
+    FolderKeysService folderKeysService
 
     LocalDate calculatedCutOffDate(Long deleteAfterMonths) {
         def deleteBefore = LocalDate.now().minusMonths(deleteAfterMonths.toInteger() + 1).withDayOfMonth(1)
@@ -494,9 +496,6 @@ public class ArchiveServiceBean implements ArchiveService {
 
     private def UpdateFolderKeys(String tenant, String database, ArchivingEvents archivingEvents, String org, String key, String description) {
 
-        authentication.begin()
-        Transaction tx = persistence.createTransaction()
-
         log.debug("Update of folderkeys started")
 
         Organization organization
@@ -507,42 +506,59 @@ public class ArchiveServiceBean implements ArchiveService {
         }
 
         try {
-            EntityManager em = persistence.getEntityManager()
-            def connection = em.getConnection()
-            def sql = Sql.newInstance(connection)
-
-            String selectSql = "SELECT TOP 1 TENANT_ID, FOLDERTYPE_ID, KEY_, ORGANIZATION_ID, DESCRIPTION FROM WFMARCHIVE_FOLDER_KEYS WHERE TENANT_ID = '${tenant}' AND FOLDERTYPE_ID = '${archivingEvents.foldertype.getId().toString()}'"
-            if (org == null) {
-                selectSql += " AND ORGANIZATION_ID IS NULL AND KEY_ = '${key}'"
+            // Build query based on whether organization is null
+            String jpqlQuery
+            if (organization == null) {
+                jpqlQuery = 'select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.foldertype = :foldertype and e.organization is null and e.key = :key'
             } else {
-                selectSql += " AND ORGANIZATION_ID = '${organization.getId().toString()}' AND KEY_ = '${key}'"
+                jpqlQuery = 'select e from wfmarchive_FolderKeys e where e.tenantId = :tenant and e.foldertype = :foldertype and e.organization = :organization and e.key = :key'
             }
 
-            log.debug(selectSql)
+            // Build View to eager-load relationships needed for MongoDB transformation
+            def folderKeysView = new com.haulmont.cuba.core.global.View(FolderKeys.class)
+                    .addProperty("id")
+                    .addProperty("tenantId")
+                    .addProperty("key")
+                    .addProperty("description")
+                    .addProperty("foldertype", new com.haulmont.cuba.core.global.View(Foldertype.class)
+                            .addProperty("id")
+                            .addProperty("name")
+                            .addProperty("database", new com.haulmont.cuba.core.global.View(dk.bpas.wfmarchive.entity.Database.class)
+                                    .addProperty("name")
+                                    .addProperty("tenantId")))
+                    .addProperty("organization", new com.haulmont.cuba.core.global.View(Organization.class)
+                            .addProperty("id")
+                            .addProperty("name")
+                            .addProperty("externalkey"))
 
-            GroovyRowResult result = sql.firstRow(selectSql)
+            // Query for existing FolderKeys using DataManager (JPQL)
+            def queryBuilder = dataManager.load(FolderKeys.class)
+                    .query(jpqlQuery)
+                    .parameter('tenant', tenant)
+                    .parameter('foldertype', archivingEvents.foldertype)
+                    .parameter('key', key)
+                    .view(folderKeysView)
 
-            if (result) {
+            // Add organization parameter if not null
+            if (organization != null) {
+                queryBuilder.parameter('organization', organization)
+            }
 
+            // Try to load existing FolderKeys
+            FolderKeys existingFolderKey = queryBuilder.optional().orElse(null)
+
+            if (existingFolderKey) {
                 log.debug("Found existing key")
 
-                // First check if the description has changed
-                def currentDescription = result.getProperty("DESCRIPTION")
-                if ((description) && description != currentDescription) {
+                // Check if the description has changed
+                if (description && description != existingFolderKey.getDescription()) {
+                    log.info("Updating description as it has changed from: '{}' to '{}'", existingFolderKey.getDescription(), description)
 
-                    log.info("Updating description as it has changed from: '{}' to '{}'", currentDescription, description)
+                    // Update the description
+                    existingFolderKey.setDescription(description)
 
-                    if (organization == null) {
-                        // SQL for when organization is null
-                        String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND ORGANIZATION_ID IS NULL AND KEY_ = ?"
-                        log.info(updateSql)
-                        sql.executeUpdate(updateSql, [description, tenant, archivingEvents.foldertype.getId().toString(), key])
-                    } else {
-                        // SQL for when organization is not null
-                        String updateSql = "UPDATE WFMARCHIVE_FOLDER_KEYS SET DESCRIPTION = ? WHERE TENANT_ID = ? AND FOLDERTYPE_ID = ? AND ORGANIZATION_ID = ? AND KEY_ = ?"
-                        log.info(updateSql)
-                        sql.executeUpdate(updateSql, [description, tenant, archivingEvents.foldertype.getId().toString(), organization.getId().toString(), key])
-                    }
+                    // Use FolderKeysService to save (enables dual-write to MongoDB)
+                    folderKeysService.saveFolderKey(existingFolderKey)
 
                     log.info("After update")
                 }
@@ -550,21 +566,22 @@ public class ArchiveServiceBean implements ArchiveService {
             } else {
                 log.debug("Creating new key")
 
+                // Create new FolderKeys entity
                 FolderKeys folderKeysInstance = metadata.create(FolderKeys.class)
                 folderKeysInstance.setTenantId(tenant)
                 folderKeysInstance.setFoldertype(archivingEvents.foldertype)
-                folderKeysInstance.setOrganization(archiveCacheService.getOrganization(tenant, database, org))
+                folderKeysInstance.setOrganization(organization)
                 folderKeysInstance.setKey(key)
                 folderKeysInstance.setDescription(description)
-                dataManager.commit(folderKeysInstance)
+
+                // Use FolderKeysService to save (enables dual-write to MongoDB)
+                folderKeysService.saveFolderKey(folderKeysInstance)
             }
 
-            tx.commit()
         } catch (RuntimeException ex) {
-            log.warn("Error updating folder keys in SQL: ${ex.getMessage()}")
+            log.warn("Error updating folder keys: ${ex.getMessage()}", ex)
+            throw ex
         } finally {
-            tx.end()
-            authentication.end()
             log.debug("Update of folderkeys ended")
         }
 
@@ -691,14 +708,8 @@ public class ArchiveServiceBean implements ArchiveService {
 
             log.info("Starting to recalculate all folders for the database ${database.name}")
 
-            Transaction tx = persistence.createTransaction()
-            EntityManager em = persistence.getEntityManager()
-
-            Query query = em.createQuery("delete from wfmarchive_FolderKeys e where e.tenantId=:tenant and e.database = :db")
-            query.setParameter("db", database)
-            query.executeUpdate()
-
-            tx.commit()
+            // Delete all FolderKeys using service method (respects WriteMode configuration)
+            folderKeysService.deleteAllFolderKeys(tenant, database.name)
 
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database.name)
 

@@ -1,0 +1,600 @@
+package dk.bpas.wfmarchive.service
+
+import com.haulmont.cuba.core.global.DataManager
+import com.haulmont.cuba.core.global.Metadata
+import com.haulmont.cuba.core.global.View
+import com.mongodb.client.MongoCollection
+import com.mongodb.client.MongoDatabase
+import com.mongodb.client.model.IndexOptions
+import com.mongodb.client.model.ReplaceOptions
+import com.mongodb.client.model.Filters
+import dk.bpas.wfmarchive.entity.*
+import org.bson.Document
+import org.slf4j.Logger
+import org.springframework.stereotype.Service
+
+import javax.inject.Inject
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Service bean for migrating FolderKeys data from SQL Server to MongoDB.
+ *
+ * Implementation follows patterns from DocumentMigrationServiceBean:
+ * - Batch processing with configurable batch size
+ * - Uses CUBA DataManager to query FolderKeys JPA entities
+ * - Progress tracking with MigrationStatusService
+ * - Resume capability based on last migrated ID
+ * - Integration with MongoService for MongoDB operations
+ *
+ * Migration Process:
+ * 1. Create or resume migration status record
+ * 2. Query CUBA database for batch of FolderKeys entities (ordered by ID)
+ * 3. Transform each entity to MongoDB document with denormalization
+ * 4. Insert batch into MongoDB
+ * 5. Update migration progress
+ * 6. Repeat until all records migrated
+ */
+@Service(FolderKeysMigrationService.NAME)
+class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
+
+    // Cache to track which databases have unique index created (performance optimization)
+    private static final ConcurrentHashMap<String, Boolean> indexCreatedCache = new ConcurrentHashMap<>()
+
+    @Inject
+    DataManager dataManager
+    @Inject
+    Metadata metadata
+    @Inject
+    MongoService mongoService
+    @Inject
+    MigrationStatusService migrationStatusService
+    @Inject
+    Logger log
+
+    private static final String ENTITY_NAME = "FolderKeys"
+    private static final String COLLECTION_NAME = "folderkeys"
+
+    @Override
+    String migrateByDatabase(String database, Integer batchSize, Boolean isResume) {
+        if (!database) {
+            throw new IllegalArgumentException("Database name is required")
+        }
+
+        if (!batchSize || batchSize <= 0) {
+            throw new IllegalArgumentException("Batch size must be greater than 0")
+        }
+
+        log.info("Starting FolderKeys migration for database: ${database}, batchSize: ${batchSize}, isResume: ${isResume}")
+
+        MigrationStatus migrationStatus = null
+        Long totalRecords = 0L
+        Long migratedRecords = 0L
+        Long failedRecords = 0L
+        UUID lastMigratedId = null
+
+        try {
+            // Get or create migration status
+            migrationStatus = migrationStatusService.getStatusByDatabaseAndEntity(database, ENTITY_NAME)
+
+            if (isResume && migrationStatus) {
+                log.info("Resuming migration from last migrated ID: ${migrationStatus.lastMigratedId}")
+                migrationStatusService.resumeMigration(migrationStatus.id)
+                lastMigratedId = migrationStatus.lastMigratedId
+                migratedRecords = migrationStatus.migratedRecords ?: 0L
+                failedRecords = migrationStatus.failedRecords ?: 0L
+            } else if (!migrationStatus) {
+                // Get total record count for this database using DataManager
+                totalRecords = getTotalRecordCount(database)
+                log.info("Total records to migrate: ${totalRecords}")
+
+                migrationStatus = migrationStatusService.createStatus(database, ENTITY_NAME, totalRecords)
+                log.info("Created new migration status with ID: ${migrationStatus.id}")
+            } else {
+                log.warn("Migration status already exists but isResume is false. Starting fresh migration.")
+                totalRecords = getTotalRecordCount(database)
+                migrationStatus = migrationStatusService.createStatus(database, ENTITY_NAME, totalRecords)
+            }
+
+            // Get MongoDB database and collection
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+            MongoCollection<Document> mongoCollection = mongoDatabase.getCollection(COLLECTION_NAME)
+
+            // Ensure unique index exists (cached per database for performance)
+            ensureUniqueIndex(database, mongoCollection)
+
+            // Process records in batches
+            boolean hasMoreRecords = true
+            int batchCount = 0
+
+            while (hasMoreRecords) {
+                batchCount++
+                log.info("Processing batch ${batchCount} for database: ${database}")
+
+                def batchResult = processBatch(mongoCollection, database, batchSize, lastMigratedId)
+
+                migratedRecords += batchResult.migrated
+                failedRecords += batchResult.failed
+                lastMigratedId = batchResult.lastId
+
+                // Update migration progress
+                migrationStatusService.updateProgress(
+                        migrationStatus.id,
+                        migratedRecords,
+                        failedRecords,
+                        lastMigratedId
+                )
+
+                log.info("Batch ${batchCount} completed. Migrated: ${batchResult.migrated}, Failed: ${batchResult.failed}")
+
+                // Check if we have more records to process
+                hasMoreRecords = batchResult.migrated > 0
+            }
+
+            // Mark migration as complete
+            migrationStatusService.completeMigration(migrationStatus.id)
+
+            def message = "Migration completed for database: ${database}. " +
+                    "Total migrated: ${migratedRecords}, Failed: ${failedRecords}"
+            log.info(message)
+            return message
+
+        } catch (Exception ex) {
+            log.error("Migration failed for database: ${database}", ex)
+            if (migrationStatus) {
+                migrationStatusService.failMigration(migrationStatus.id, ex.message)
+            }
+            throw new RuntimeException("Migration failed: ${ex.message}", ex)
+        }
+    }
+
+    @Override
+    String migrateAllDatabases(Integer batchSize) {
+        if (!batchSize || batchSize <= 0) {
+            throw new IllegalArgumentException("Batch size must be greater than 0")
+        }
+
+        log.info("Starting migration for all databases with batch size: ${batchSize}")
+
+        def databases = dataManager.load(Database.class)
+                .query('select e from wfmarchive_Database e')
+                .list()
+
+        int successCount = 0
+        int failureCount = 0
+        List<String> failedDatabases = []
+
+        databases.each { Database db ->
+            try {
+                log.info("Migrating database: ${db.name}")
+                migrateByDatabase(db.name, batchSize, false)
+                successCount++
+            } catch (Exception ex) {
+                log.error("Failed to migrate database: ${db.name}", ex)
+                failureCount++
+                failedDatabases.add(db.name)
+            }
+        }
+
+        def message = "Migration completed for all databases. " +
+                "Success: ${successCount}, Failed: ${failureCount}"
+        if (failedDatabases) {
+            message += ". Failed databases: ${failedDatabases.join(', ')}"
+        }
+
+        log.info(message)
+        return message
+    }
+
+    @Override
+    Map<String, Object> getMigrationStatus(String database) {
+        if (!database) {
+            throw new IllegalArgumentException("Database name is required")
+        }
+
+        MigrationStatus status = migrationStatusService.getStatusByDatabaseAndEntity(database, ENTITY_NAME)
+
+        if (!status) {
+            return null
+        }
+
+        return [
+                database         : status.databaseName,
+                entity           : status.entityName,
+                totalRecords     : status.totalRecords,
+                migratedRecords  : status.migratedRecords,
+                failedRecords    : status.failedRecords,
+                lastMigratedId   : status.lastMigratedId?.toString(),
+                status           : status.status.toString(),
+                progressPercentage: status.getProgressPercentage(),
+                startTime        : status.startTime,
+                endTime          : status.endTime,
+                errorMessage     : status.errorMessage
+        ]
+    }
+
+    @Override
+    String pauseMigration(String database) {
+        if (!database) {
+            throw new IllegalArgumentException("Database name is required")
+        }
+
+        MigrationStatus status = migrationStatusService.getStatusByDatabaseAndEntity(database, ENTITY_NAME)
+
+        if (!status) {
+            throw new IllegalArgumentException("No migration found for database: ${database}")
+        }
+
+        if (status.status != MigrationStatusEnum.RUNNING) {
+            throw new IllegalStateException("Migration is not running. Current status: ${status.status}")
+        }
+
+        migrationStatusService.pauseMigration(status.id)
+
+        def message = "Migration paused for database: ${database}"
+        log.info(message)
+        return message
+    }
+
+    @Override
+    Map<String, Object> verifyMigration(String database) {
+        if (!database) {
+            throw new IllegalArgumentException("Database name is required")
+        }
+
+        log.info("Verifying migration for database: ${database}")
+
+        Long sqlCount = 0L
+        Long mongoCount = 0L
+        List<Map<String, String>> discrepancies = []
+
+        try {
+            // Get CUBA database count using DataManager
+            sqlCount = getTotalRecordCount(database)
+
+            // Get MongoDB count
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+            MongoCollection<Document> mongoCollection = mongoDatabase.getCollection(COLLECTION_NAME)
+            mongoCount = mongoCollection.countDocuments()
+
+            log.info("SQL count: ${sqlCount}, MongoDB count: ${mongoCount}")
+
+            // Check if counts match
+            boolean countsMatch = sqlCount == mongoCount
+
+            // Sample random records for detailed comparison
+            if (countsMatch && sqlCount > 0) {
+                discrepancies = verifyRandomSample(mongoCollection, database, 100)
+            }
+
+            return [
+                    database      : database,
+                    sqlCount      : sqlCount,
+                    mongoCount    : mongoCount,
+                    countsMatch   : countsMatch,
+                    missingCount  : sqlCount - mongoCount,
+                    discrepancies : discrepancies,
+                    verificationDate: new Date()
+            ]
+
+        } catch (Exception ex) {
+            log.error("Verification failed for database: ${database}", ex)
+            throw new RuntimeException("Verification failed: ${ex.message}", ex)
+        }
+    }
+
+    @Override
+    String rollbackMigration(String database) {
+        if (!database) {
+            throw new IllegalArgumentException("Database name is required")
+        }
+
+        log.warn("Rolling back migration for database: ${database}")
+
+        try {
+            // Delete all migrated records from MongoDB
+            MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
+            MongoCollection<Document> mongoCollection = mongoDatabase.getCollection(COLLECTION_NAME)
+
+            Document filter = new Document("migrated_from_sql", true)
+            def deleteResult = mongoCollection.deleteMany(filter)
+
+            log.info("Deleted ${deleteResult.deletedCount} records from MongoDB")
+
+            // Update migration status
+            MigrationStatus status = migrationStatusService.getStatusByDatabaseAndEntity(database, ENTITY_NAME)
+            if (status) {
+                migrationStatusService.updateStatus(
+                        status.id,
+                        MigrationStatusEnum.FAILED,
+                        "Migration rolled back by user"
+                )
+            }
+
+            def message = "Migration rolled back for database: ${database}. " +
+                    "Deleted ${deleteResult.deletedCount} records from MongoDB."
+            log.info(message)
+            return message
+
+        } catch (Exception ex) {
+            log.error("Rollback failed for database: ${database}", ex)
+            throw new RuntimeException("Rollback failed: ${ex.message}", ex)
+        }
+    }
+
+    // Private helper methods
+
+    /**
+     * Get total record count for a database from CUBA database using DataManager.
+     * Uses the relationship chain: FolderKeys -> Foldertype -> Database
+     */
+    private Long getTotalRecordCount(String databaseName) {
+        Long count = dataManager.loadValue(
+                'select count(e) from wfmarchive_FolderKeys e where e.foldertype.database.name = :databaseName', Long.class)
+                .parameter('databaseName', databaseName)
+                .one()
+
+        return count ?: 0L
+    }
+
+    /**
+     * Process a batch of FolderKeys entities and insert into MongoDB.
+     * Uses the relationship chain: FolderKeys -> Foldertype -> Database
+     */
+    private Map<String, Object> processBatch(MongoCollection<Document> mongoCollection,
+                                              String databaseName, Integer batchSize, UUID lastMigratedId) {
+        Long migratedCount = 0L
+        Long failedCount = 0L
+        UUID lastId = lastMigratedId
+
+        // Build view to fetch related entities
+        View folderKeysView = new View(FolderKeys.class)
+                .addProperty("id")
+                .addProperty("tenantId")
+                .addProperty("key")
+                .addProperty("description")
+                .addProperty("version")
+                .addProperty("createTs")
+                .addProperty("createdBy")
+                .addProperty("updateTs")
+                .addProperty("updatedBy")
+                .addProperty("foldertype", new View(Foldertype.class)
+                        .addProperty("id")
+                        .addProperty("name")
+                        .addProperty("database", new View(Database.class)
+                                .addProperty("name")
+                                .addProperty("tenantId")))
+                .addProperty("organization", new View(Organization.class)
+                        .addProperty("id")
+                        .addProperty("name")
+                        .addProperty("externalkey"))
+
+        // Query FolderKeys entities using DataManager with database join
+        def queryBuilder = dataManager.load(FolderKeys.class)
+                .query('select e from wfmarchive_FolderKeys e ' +
+                        'where e.foldertype.database.name = :databaseName ' +
+                        (lastMigratedId ? 'and e.id > :lastId ' : '') +
+                        'order by e.id')
+                .parameter('databaseName', databaseName)
+                .view(folderKeysView)
+                .maxResults(batchSize)
+
+        if (lastMigratedId) {
+            queryBuilder.parameter('lastId', lastMigratedId)
+        }
+
+        List<FolderKeys> folderKeysList = queryBuilder.list()
+
+        List<Document> batch = []
+        UUID batchLastId = lastMigratedId  // Track the last successfully processed ID
+        UUID currentBatchLastId = null  // Track the last ID in this batch
+
+        folderKeysList.each { FolderKeys folderKey ->
+            try {
+                // Transform entity to MongoDB document
+                Document mongoDoc = transformEntityToMongoDocument(folderKey)
+                batch.add(mongoDoc)
+
+                // Track the last ID we're processing in this batch
+                currentBatchLastId = folderKey.id
+
+            } catch (Exception ex) {
+                log.error("Failed to process FolderKeys with ID: ${folderKey?.id}", ex)
+                failedCount++
+            }
+        }
+
+        // Upsert batch into MongoDB (one by one to handle duplicates)
+        if (batch.size() > 0) {
+            ReplaceOptions upsertOptions = new ReplaceOptions().upsert(true)
+
+            batch.each { Document doc ->
+                try {
+                    // Build filter for unique constraint: (tenant_id, foldertype_id, organization_id, key)
+                    Document filter = new Document()
+                        .append("tenant_id", doc.getString("tenant_id"))
+                        .append("foldertype_id", doc.getString("foldertype_id"))
+                        .append("key", doc.getString("key"))
+
+                    // Handle nullable organization_id
+                    String orgId = doc.getString("organization_id")
+                    if (orgId != null) {
+                        filter.append("organization_id", orgId)
+                    } else {
+                        filter.append("organization_id", new Document('$exists', false))
+                    }
+
+                    // Upsert: insert if not exists, replace if exists
+                    mongoCollection.replaceOne(filter, doc, upsertOptions)
+                    migratedCount++
+
+                } catch (Exception ex) {
+                    log.error("Failed to upsert document with cuba_id: ${doc.getString('cuba_id')}", ex)
+                    failedCount++
+                }
+            }
+
+            log.info("Upserted ${migratedCount} records into MongoDB")
+            batchLastId = currentBatchLastId  // Use the last ID from this batch
+        }
+
+        return [
+                migrated: migratedCount,
+                failed  : failedCount,
+                lastId  : batchLastId
+        ]
+    }
+
+    /**
+     * Transform FolderKeys entity to MongoDB document.
+     * Includes denormalization of foldertype and organization data.
+     */
+    private Document transformEntityToMongoDocument(FolderKeys folderKey) {
+        Document doc = new Document()
+
+        // Core fields
+        doc.append("cuba_id", folderKey.id.toString())
+
+        // Get tenantId from Database entity (through foldertype relationship)
+        // This ensures we get the correct tenantId even if FolderKeys.tenantId is null
+        String tenantId = folderKey.foldertype?.database?.tenantId ?: folderKey.tenantId
+        doc.append("tenant_id", tenantId)
+
+        doc.append("key", folderKey.key)
+        doc.append("description", folderKey.description)
+        doc.append("version", folderKey.version)
+
+        // Denormalized foldertype fields
+        if (folderKey.foldertype) {
+            doc.append("foldertype_id", folderKey.foldertype.id.toString())
+            doc.append("foldertype_name", folderKey.foldertype.name)
+        }
+
+        // Denormalized organization fields (nullable)
+        if (folderKey.organization) {
+            doc.append("organization_id", folderKey.organization.id.toString())
+            doc.append("organization_name", folderKey.organization.name)
+            doc.append("organization_externalkey", folderKey.organization.externalkey)
+        }
+
+        // Audit fields
+        doc.append("create_ts", folderKey.createTs)
+        doc.append("created_by", folderKey.createdBy)
+        doc.append("update_ts", folderKey.updateTs)
+        doc.append("updated_by", folderKey.updatedBy)
+
+        // Migration metadata
+        doc.append("migrated_from_sql", true)
+        doc.append("migration_date", new Date())
+
+        return doc
+    }
+
+    /**
+     * Verify a random sample of records for field-by-field equality.
+     * Uses the relationship chain: FolderKeys -> Foldertype -> Database
+     */
+    private List<Map<String, String>> verifyRandomSample(MongoCollection<Document> mongoCollection,
+                                                          String databaseName, Integer sampleSize) {
+        List<Map<String, String>> discrepancies = []
+
+        // Get random sample from CUBA database
+        View folderKeysView = new View(FolderKeys.class)
+                .addProperty("id")
+                .addProperty("key")
+                .addProperty("foldertype", new View(Foldertype.class)
+                        .addProperty("id")
+                        .addProperty("database", new View(Database.class).addProperty("name")))
+                .addProperty("organization", new View(Organization.class).addProperty("id"))
+                .addProperty("description")
+
+        List<FolderKeys> sampleRecords = dataManager.load(FolderKeys.class)
+                .query('select e from wfmarchive_FolderKeys e where e.foldertype.database.name = :databaseName order by function(\'NEWID\')')
+                .parameter('databaseName', databaseName)
+                .view(folderKeysView)
+                .maxResults(sampleSize)
+                .list()
+
+        sampleRecords.each { FolderKeys folderKey ->
+            String cubaId = folderKey.id.toString()
+
+            // Find corresponding MongoDB document
+            Document filter = new Document("cuba_id", cubaId)
+            Document mongoDoc = mongoCollection.find(filter).first()
+
+            if (!mongoDoc) {
+                discrepancies.add([
+                        cubaId : cubaId,
+                        field  : "document",
+                        issue  : "Document not found in MongoDB"
+                ])
+                return
+            }
+
+            // Compare key fields
+            if (folderKey.key != mongoDoc.getString("key")) {
+                discrepancies.add([
+                        cubaId   : cubaId,
+                        field    : "key",
+                        sqlValue : folderKey.key,
+                        mongoValue: mongoDoc.getString("key")
+                ])
+            }
+
+            if (folderKey.foldertype?.id?.toString() != mongoDoc.getString("foldertype_id")) {
+                discrepancies.add([
+                        cubaId   : cubaId,
+                        field    : "foldertype_id",
+                        sqlValue : folderKey.foldertype?.id?.toString(),
+                        mongoValue: mongoDoc.getString("foldertype_id")
+                ])
+            }
+        }
+
+        return discrepancies
+    }
+
+    /**
+     * Ensure unique index exists on MongoDB collection to match SQL constraint.
+     * Index fields: (tenant_id, foldertype_id, organization_id, key)
+     *
+     * This prevents duplicate documents and matches the SQL unique constraint:
+     * IDX_WFMARCHIVE_FOLDER_KEYS_UNQ on (TENANT_ID, FOLDERTYPE_ID, ORGANIZATION_ID, KEY_)
+     *
+     * Uses a cache to avoid calling createIndex on every migration batch (performance optimization).
+     * The cache is thread-safe and persists for the lifetime of the application.
+     *
+     * @param databaseName The MongoDB database name (used as cache key)
+     * @param mongoCollection The MongoDB collection to create index on
+     */
+    private void ensureUniqueIndex(String databaseName, MongoCollection<Document> mongoCollection) {
+        // Check cache first - avoid MongoDB call if index already created for this database
+        if (indexCreatedCache.containsKey(databaseName)) {
+            return
+        }
+
+        // Use computeIfAbsent for thread-safe, single-execution guarantee
+        indexCreatedCache.computeIfAbsent(databaseName, { dbName ->
+            try {
+                Document indexKeys = new Document()
+                        .append("tenant_id", 1)
+                        .append("foldertype_id", 1)
+                        .append("organization_id", 1)
+                        .append("key", 1)
+
+                IndexOptions indexOptions = new IndexOptions()
+                        .unique(true)
+                        .name("idx_folderkeys_unique")
+
+                mongoCollection.createIndex(indexKeys, indexOptions)
+                log.info("Unique index 'idx_folderkeys_unique' created on folderkeys collection for database: ${dbName}")
+
+                return true
+
+            } catch (Exception ex) {
+                // Index might already exist, log and continue
+                log.debug("Unique index creation skipped for database ${dbName} (may already exist): ${ex.message}")
+                return true
+            }
+        })
+    }
+}

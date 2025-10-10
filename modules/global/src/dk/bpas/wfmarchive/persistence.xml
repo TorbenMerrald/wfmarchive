@@ -31,5 +31,6 @@
         <class>dk.bpas.wfmarchive.entity.FieldValidationScript</class>
         <class>dk.bpas.wfmarchive.entity.SqlLookupDefinition</class>
         <class>dk.bpas.wfmarchive.entity.SqlLookupColumnFields</class>
+        <class>dk.bpas.wfmarchive.entity.MigrationStatus</class>
     </persistence-unit>
 </persistence>

@@ -1,7 +1,20 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(mkdir:*)",
+      "Bash(for file in mission.md roadmap.md tech-stack.md)",
+      "Bash(do if [ ! -f \"/Users/torbenmerrald/IdeaProjects/wfmarchive/agent-os/product/$file\" ])",
+      "Bash(then echo \"Error: Missing $file\" else echo \"✓ Created /Users/torbenmerrald/IdeaProjects/wfmarchive/agent-os/product/$file\" wc -l \"/Users/torbenmerrald/IdeaProjects/wfmarchive/agent-os/product/$file\")",
+      "Bash(awk '{print \"\"\"\"  Lines: \"\"\"\" $1}' fi done)",
+      "SlashCommand(/agent-os:new-spec)",
+      "Bash(cat:*)",
+      "Bash(./gradlew:*)",
+      "mcp__ide__getDiagnostics",
+      "Bash(find:*)",
+      "Read(//Users/torbenmerrald/.gradle/caches/**)",
+      "Bash(xargs:*)",
+      "Bash(javap:*)"
     ],
     "deny": [],
     "ask": []
