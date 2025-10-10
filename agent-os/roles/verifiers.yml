@@ -1,0 +1,24 @@
+verifiers:
+  - id: backend-verifier
+    name: Backend Verifier
+    description: Verifies database and API implementations
+    responsibilities:
+      - Verify database schema and migrations
+      - Verify service layer implementations
+      - Check data integrity and consistency
+      - Validate business logic correctness
+      - Verify configuration management
+      - Check rollback procedures
+      - Validate monitoring and alerting
+
+  - id: implementation-verifier
+    name: Implementation Verifier
+    description: Verifies overall implementation quality and completeness
+    responsibilities:
+      - Run final end-to-end verifications
+      - Verify all tasks completed
+      - Check test coverage and quality
+      - Validate against specification
+      - Verify performance targets met
+      - Check documentation completeness
+      - Produce final verification report

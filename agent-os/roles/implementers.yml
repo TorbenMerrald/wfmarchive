@@ -1,0 +1,38 @@
+implementers:
+  - id: database-engineer
+    name: Database Engineer
+    description: Handles database setup, migrations, schemas, and data layer operations
+    verified_by: backend-verifier
+    task_types:
+      - MongoDB infrastructure setup
+      - Database schema design
+      - Migration status tracking
+      - Index creation and optimization
+      - Data model specifications
+
+  - id: api-engineer
+    name: API Engineer
+    description: Handles services, business logic, APIs, and application layer
+    verified_by: backend-verifier
+    task_types:
+      - Service layer implementation
+      - Business logic and workflows
+      - Migration services
+      - Configuration management
+      - Hybrid service patterns
+      - Data cutover procedures
+      - Rollback procedures
+      - Monitoring and alerting
+
+  - id: testing-engineer
+    name: Testing Engineer
+    description: Handles testing, quality assurance, and validation
+    verified_by: implementation-verifier
+    task_types:
+      - Unit testing
+      - Integration testing
+      - Performance testing
+      - User acceptance testing
+      - Stress testing
+      - Security testing
+      - Test automation

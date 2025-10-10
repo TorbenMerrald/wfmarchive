@@ -1,0 +1,48 @@
+task_assignments:
+  - task_group: "Task Group 1: MongoDB Infrastructure Setup"
+    assigned_subagent: "database-engineer"
+    rationale: "Database infrastructure, schema, and index creation"
+
+  - task_group: "Task Group 2: Configuration & Migration Control"
+    assigned_subagent: "api-engineer"
+    rationale: "Application configuration and JMX management"
+
+  - task_group: "Task Group 3: Migration Status Tracking"
+    assigned_subagent: "database-engineer"
+    rationale: "Database entity and migration status persistence"
+
+  - task_group: "Task Group 4: Migration Service Implementation"
+    assigned_subagent: "api-engineer"
+    rationale: "Service layer implementation with business logic"
+
+  - task_group: "Task Group 5: Hybrid Service Layer with Dual-Write"
+    assigned_subagent: "api-engineer"
+    rationale: "Service layer modifications for dual-write pattern"
+
+  - task_group: "Task Group 6: Migration Execution & Monitoring"
+    assigned_subagent: "api-engineer"
+    rationale: "Scheduled tasks, JMX operations, and deployment"
+
+  - task_group: "Task Group 7: MongoDB Read Cutover & Validation"
+    assigned_subagent: "api-engineer"
+    rationale: "Configuration changes and deployment procedures"
+
+  - task_group: "Task Group 8: MongoDB-Only Write Cutover"
+    assigned_subagent: "api-engineer"
+    rationale: "Configuration changes and deployment procedures"
+
+  - task_group: "Task Group 9: SQL Server Cleanup & Documentation"
+    assigned_subagent: "api-engineer"
+    rationale: "Code cleanup, documentation, and reporting"
+
+  - task_group: "Task Group 10: Rollback Procedures & Testing"
+    assigned_subagent: "api-engineer"
+    rationale: "Rollback services and operational procedures"
+
+  - task_group: "Task Group 11: Testing & Quality Assurance"
+    assigned_subagent: "testing-engineer"
+    rationale: "Comprehensive testing across all levels"
+
+  - task_group: "Task Group 12: Monitoring, Logging & Alerting"
+    assigned_subagent: "api-engineer"
+    rationale: "Application monitoring and operational infrastructure"
