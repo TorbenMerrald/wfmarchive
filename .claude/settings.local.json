@@ -14,7 +14,8 @@
       "Bash(find:*)",
       "Read(//Users/torbenmerrald/.gradle/caches/**)",
       "Bash(xargs:*)",
-      "Bash(javap:*)"
+      "Bash(javap:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []
