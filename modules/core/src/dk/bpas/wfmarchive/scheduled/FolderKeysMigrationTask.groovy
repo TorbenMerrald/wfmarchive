@@ -139,27 +139,36 @@ class FolderKeysMigrationTask {
 
     /**
      * Resume paused migrations.
+     * Actually executes the migration service to continue from where it left off.
      *
      * @param pausedMigrations List of paused migration status records
      */
     private void resumePausedMigrations(List<MigrationStatus> pausedMigrations) {
+        int batchSize = config.getBatchSize()
+
         pausedMigrations.each { migrationStatus ->
             try {
-                log.info("Resuming migration for database: {}", migrationStatus.databaseName)
-                migrationStatusService.resumeMigration(migrationStatus.id)
+                log.info("Resuming migration for database: {} from last migrated ID: {}",
+                        migrationStatus.databaseName,
+                        migrationStatus.lastMigratedId)
 
-                // Calculate progress
+                // Calculate progress before resuming
                 long totalRecords = migrationStatus.totalRecords ?: 0L
                 long migratedRecords = migrationStatus.migratedRecords ?: 0L
                 long failedRecords = migrationStatus.failedRecords ?: 0L
                 double progress = totalRecords > 0 ? (migratedRecords * 100.0 / totalRecords) : 0.0
 
-                log.info("Migration progress for {}: {}/{} records ({:.2f}%), {} failed",
+                log.info("Current progress for {}: {}/{} records ({:.2f}%), {} failed",
                         migrationStatus.databaseName,
                         migratedRecords,
                         totalRecords,
                         progress,
                         failedRecords)
+
+                // Actually execute the migration with resume=true
+                migrationService.migrateByDatabase(migrationStatus.databaseName, batchSize, true)
+
+                log.info("Resumed migration successfully for database: {}", migrationStatus.databaseName)
 
             } catch (Exception ex) {
                 log.error("Failed to resume migration for database: {}", migrationStatus.databaseName, ex)
