@@ -68,6 +68,17 @@ public class FolderKeysMigrationConfig implements FolderKeysMigrationConfigMBean
     }
 
     @Override
+    public int getMaxRecordsPerRun() {
+        return config.getMaxRecordsPerRun();
+    }
+
+    @Override
+    public void setMaxRecordsPerRun(int maxRecords) {
+        log.info("Setting max records per run to: {} (0 = unlimited)", maxRecords);
+        config.setMaxRecordsPerRun(maxRecords);
+    }
+
+    @Override
     public int getStartHour() {
         return config.getStartHour();
     }
@@ -122,6 +133,8 @@ public class FolderKeysMigrationConfig implements FolderKeysMigrationConfigMBean
         sb.append("Read Source: ").append(getReadSource()).append("\n");
         sb.append("Write Mode: ").append(getWriteMode()).append("\n");
         sb.append("Batch Size: ").append(getBatchSize()).append("\n");
+        int maxRecords = getMaxRecordsPerRun();
+        sb.append("Max Records Per Run: ").append(maxRecords > 0 ? maxRecords : "Unlimited").append("\n");
         sb.append("Execution Window: ").append(getStartHour()).append(":00 - ").append(getEndHour()).append(":00\n");
         sb.append("Pause On Error: ").append(getPauseOnError()).append("\n");
         sb.append("Verify After Batch: ").append(getVerifyAfterBatch()).append("\n");

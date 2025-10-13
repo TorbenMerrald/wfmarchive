@@ -49,6 +49,8 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
     @Inject
     MigrationStatusService migrationStatusService
     @Inject
+    FolderKeysMigrationConfig migrationConfig
+    @Inject
     Logger log
 
     private static final String ENTITY_NAME = "FolderKeys"
@@ -102,11 +104,18 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             // Ensure unique index exists (cached per database for performance)
             ensureUniqueIndex(database, mongoCollection)
 
+            // Get max records limit from configuration
+            Integer maxRecordsPerRun = migrationConfig.getMaxRecordsPerRun()
+            Long recordsProcessedInThisRun = 0L
+            boolean limitReached = false
+
+            log.info("Max records per run: ${maxRecordsPerRun} (0 or negative = unlimited)")
+
             // Process records in batches
             boolean hasMoreRecords = true
             int batchCount = 0
 
-            while (hasMoreRecords) {
+            while (hasMoreRecords && !limitReached) {
                 batchCount++
                 log.info("Processing batch ${batchCount} for database: ${database}")
 
@@ -115,6 +124,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 migratedRecords += batchResult.migrated
                 failedRecords += batchResult.failed
                 lastMigratedId = batchResult.lastId
+                recordsProcessedInThisRun += batchResult.migrated
 
                 // Update migration progress
                 migrationStatusService.updateProgress(
@@ -124,18 +134,39 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                         lastMigratedId
                 )
 
-                log.info("Batch ${batchCount} completed. Migrated: ${batchResult.migrated}, Failed: ${batchResult.failed}")
+                log.info("Batch ${batchCount} completed. Migrated: ${batchResult.migrated}, Failed: ${batchResult.failed}. Total this run: ${recordsProcessedInThisRun}")
 
                 // Check if we have more records to process
                 hasMoreRecords = batchResult.migrated > 0
+
+                // Check if we've reached the max records limit
+                if (maxRecordsPerRun > 0 && recordsProcessedInThisRun >= maxRecordsPerRun) {
+                    limitReached = true
+                    log.info("Max records limit reached (${maxRecordsPerRun}). Pausing migration.")
+                }
             }
 
-            // Mark migration as complete
-            migrationStatusService.completeMigration(migrationStatus.id)
+            // Determine if migration is complete or paused
+            if (limitReached) {
+                // Migration paused due to maxRecords limit - can be resumed later
+                migrationStatusService.pauseMigration(migrationStatus.id)
+                def message = "Migration paused for database: ${database} after processing ${recordsProcessedInThisRun} records (max: ${maxRecordsPerRun}). " +
+                        "Total migrated: ${migratedRecords}, Failed: ${failedRecords}. Resume to continue."
+                log.info(message)
+                return message
+            } else if (!hasMoreRecords) {
+                // All records processed - migration complete
+                migrationStatusService.completeMigration(migrationStatus.id)
+                def message = "Migration completed for database: ${database}. " +
+                        "Total migrated: ${migratedRecords}, Failed: ${failedRecords}"
+                log.info(message)
+                return message
+            }
 
-            def message = "Migration completed for database: ${database}. " +
+            // Should never reach here, but handle gracefully
+            def message = "Migration ended for database: ${database}. " +
                     "Total migrated: ${migratedRecords}, Failed: ${failedRecords}"
-            log.info(message)
+            log.warn(message)
             return message
 
         } catch (Exception ex) {

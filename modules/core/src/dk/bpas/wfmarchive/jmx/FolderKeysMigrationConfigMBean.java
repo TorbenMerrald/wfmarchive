@@ -70,6 +70,20 @@ public interface FolderKeysMigrationConfigMBean {
     void setBatchSize(int batchSize);
 
     /**
+     * Get maximum records per run.
+     * @return the maximum records per run (0 or negative = unlimited)
+     */
+    @ManagedAttribute(description = "Maximum records to migrate in a single run (0 = unlimited)")
+    int getMaxRecordsPerRun();
+
+    /**
+     * Set maximum records per run.
+     * @param maxRecords the maximum records (0 or negative for unlimited)
+     */
+    @ManagedAttribute(description = "Maximum records to migrate in a single run (0 = unlimited)")
+    void setMaxRecordsPerRun(int maxRecords);
+
+    /**
      * Get migration start hour.
      * @return the start hour (0-23)
      */

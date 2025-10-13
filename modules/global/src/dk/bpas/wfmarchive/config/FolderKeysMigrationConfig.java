@@ -65,6 +65,18 @@ public interface FolderKeysMigrationConfig extends Config {
     void setBatchSize(Integer batchSize);
 
     /**
+     * Maximum number of records to migrate in a single migration run.
+     * Migration will stop after processing this many records and can be resumed later.
+     * Set to 0 or negative for unlimited (migrate all records).
+     *
+     * @return the maximum records per run (default: 50000)
+     */
+    @Property("wfmarchive.migration.folderkeys.maxRecordsPerRun")
+    @DefaultInt(50000)
+    Integer getMaxRecordsPerRun();
+    void setMaxRecordsPerRun(Integer maxRecords);
+
+    /**
      * Hour of day (0-23) when migration execution window starts.
      * Migration only runs during nighttime hours to avoid impacting production.
      *
