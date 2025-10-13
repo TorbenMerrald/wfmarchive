@@ -134,10 +134,11 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                         lastMigratedId
                 )
 
-                log.info("Batch ${batchCount} completed. Migrated: ${batchResult.migrated}, Failed: ${batchResult.failed}. Total this run: ${recordsProcessedInThisRun}")
+                log.info("Batch ${batchCount} completed. Fetched: ${batchResult.fetched}, Migrated: ${batchResult.migrated}, Failed: ${batchResult.failed}. Total this run: ${recordsProcessedInThisRun}")
 
-                // Check if we have more records to process
-                hasMoreRecords = batchResult.migrated > 0
+                // Check if we have more records to process (based on fetched, not migrated)
+                // This ensures we continue even if all fetched records already exist in MongoDB
+                hasMoreRecords = batchResult.fetched > 0
 
                 // Check if we've reached the max records limit
                 if (maxRecordsPerRun > 0 && recordsProcessedInThisRun >= maxRecordsPerRun) {
@@ -415,6 +416,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         }
 
         List<FolderKeys> folderKeysList = queryBuilder.list()
+        Long fetchedCount = folderKeysList.size()
 
         List<Document> batch = []
         UUID batchLastId = lastMigratedId  // Track the last successfully processed ID
@@ -478,6 +480,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         return [
                 migrated: migratedCount,
                 failed  : failedCount,
+                fetched : fetchedCount,
                 lastId  : batchLastId
         ]
     }
