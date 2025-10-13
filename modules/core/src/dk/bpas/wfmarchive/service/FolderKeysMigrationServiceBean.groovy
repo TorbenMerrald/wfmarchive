@@ -400,11 +400,12 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                         .addProperty("externalkey"))
 
         // Query FolderKeys entities using DataManager with database join
+        // Use createTs for ordering instead of UUID to ensure proper sequential pagination
         def queryBuilder = dataManager.load(FolderKeys.class)
                 .query('select e from wfmarchive_FolderKeys e ' +
                         'where e.foldertype.database.name = :databaseName ' +
-                        (lastMigratedId ? 'and e.id > :lastId ' : '') +
-                        'order by e.id')
+                        (lastMigratedId ? 'and e.createTs > (select f.createTs from wfmarchive_FolderKeys f where f.id = :lastId) ' : '') +
+                        'order by e.createTs, e.id')
                 .parameter('databaseName', databaseName)
                 .view(folderKeysView)
                 .maxResults(batchSize)
@@ -455,8 +456,14 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                     }
 
                     // Upsert: insert if not exists, replace if exists
-                    mongoCollection.replaceOne(filter, doc, upsertOptions)
-                    migratedCount++
+                    def result = mongoCollection.replaceOne(filter, doc, upsertOptions)
+
+                    // Only count as migrated if this was an INSERT (not an update of existing record)
+                    if (result.upsertedId != null) {
+                        migratedCount++
+                    } else {
+                        log.debug("Record already exists in MongoDB, skipped counting: cuba_id=${doc.getString('cuba_id')}")
+                    }
 
                 } catch (Exception ex) {
                     log.error("Failed to upsert document with cuba_id: ${doc.getString('cuba_id')}", ex)
