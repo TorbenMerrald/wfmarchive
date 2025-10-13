@@ -197,8 +197,17 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
 
         databases.each {Database db ->
             try {
-                log.info("Migrating database: ${db.name}")
-                migrateByDatabase(db.name, batchSize, false)
+                // Check if migration already exists for this database
+                MigrationStatus existingStatus = migrationStatusService.getStatusByDatabaseAndEntity(db.name, ENTITY_NAME)
+                boolean isResume = (existingStatus != null && !existingStatus.isComplete())
+
+                if (isResume) {
+                    log.info("Resuming existing migration for database: ${db.name}")
+                } else {
+                    log.info("Starting new migration for database: ${db.name}")
+                }
+
+                migrateByDatabase(db.name, batchSize, isResume)
                 successCount++
             } catch (Exception ex) {
                 log.error("Failed to migrate database: ${db.name}", ex)
