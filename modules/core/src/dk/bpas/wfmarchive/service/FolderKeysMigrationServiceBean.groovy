@@ -7,7 +7,7 @@ import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoDatabase
 import com.mongodb.client.model.IndexOptions
 import com.mongodb.client.model.ReplaceOptions
-import com.mongodb.client.model.Filters
+import dk.bpas.wfmarchive.config.FolderKeysMigrationConfig
 import dk.bpas.wfmarchive.entity.*
 import org.bson.Document
 import org.slf4j.Logger
@@ -194,7 +194,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         int failureCount = 0
         List<String> failedDatabases = []
 
-        databases.each { Database db ->
+        databases.each {Database db ->
             try {
                 log.info("Migrating database: ${db.name}")
                 migrateByDatabase(db.name, batchSize, false)
@@ -229,17 +229,17 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         }
 
         return [
-                database         : status.databaseName,
-                entity           : status.entityName,
-                totalRecords     : status.totalRecords,
-                migratedRecords  : status.migratedRecords,
-                failedRecords    : status.failedRecords,
-                lastMigratedId   : status.lastMigratedId?.toString(),
-                status           : status.status.toString(),
+                database          : status.databaseName,
+                entity            : status.entityName,
+                totalRecords      : status.totalRecords,
+                migratedRecords   : status.migratedRecords,
+                failedRecords     : status.failedRecords,
+                lastMigratedId    : status.lastMigratedId?.toString(),
+                status            : status.status.toString(),
                 progressPercentage: status.getProgressPercentage(),
-                startTime        : status.startTime,
-                endTime          : status.endTime,
-                errorMessage     : status.errorMessage
+                startTime         : status.startTime,
+                endTime           : status.endTime,
+                errorMessage      : status.errorMessage
         ]
     }
 
@@ -298,12 +298,12 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             }
 
             return [
-                    database      : database,
-                    sqlCount      : sqlCount,
-                    mongoCount    : mongoCount,
-                    countsMatch   : countsMatch,
-                    missingCount  : sqlCount - mongoCount,
-                    discrepancies : discrepancies,
+                    database        : database,
+                    sqlCount        : sqlCount,
+                    mongoCount      : mongoCount,
+                    countsMatch     : countsMatch,
+                    missingCount    : sqlCount - mongoCount,
+                    discrepancies   : discrepancies,
                     verificationDate: new Date()
             ]
 
@@ -372,7 +372,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
      * Uses the relationship chain: FolderKeys -> Foldertype -> Database
      */
     private Map<String, Object> processBatch(MongoCollection<Document> mongoCollection,
-                                              String databaseName, Integer batchSize, UUID lastMigratedId) {
+                                             String databaseName, Integer batchSize, UUID lastMigratedId) {
         Long migratedCount = 0L
         Long failedCount = 0L
         UUID lastId = lastMigratedId
@@ -419,7 +419,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         UUID batchLastId = lastMigratedId  // Track the last successfully processed ID
         UUID currentBatchLastId = null  // Track the last ID in this batch
 
-        folderKeysList.each { FolderKeys folderKey ->
+        folderKeysList.each {FolderKeys folderKey ->
             try {
                 // Transform entity to MongoDB document
                 Document mongoDoc = transformEntityToMongoDocument(folderKey)
@@ -438,13 +438,13 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         if (batch.size() > 0) {
             ReplaceOptions upsertOptions = new ReplaceOptions().upsert(true)
 
-            batch.each { Document doc ->
+            batch.each {Document doc ->
                 try {
                     // Build filter for unique constraint: (tenant_id, foldertype_id, organization_id, key)
                     Document filter = new Document()
-                        .append("tenant_id", doc.getString("tenant_id"))
-                        .append("foldertype_id", doc.getString("foldertype_id"))
-                        .append("key", doc.getString("key"))
+                            .append("tenant_id", doc.getString("tenant_id"))
+                            .append("foldertype_id", doc.getString("foldertype_id"))
+                            .append("key", doc.getString("key"))
 
                     // Handle nullable organization_id
                     String orgId = doc.getString("organization_id")
@@ -525,7 +525,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
      * Uses the relationship chain: FolderKeys -> Foldertype -> Database
      */
     private List<Map<String, String>> verifyRandomSample(MongoCollection<Document> mongoCollection,
-                                                          String databaseName, Integer sampleSize) {
+                                                         String databaseName, Integer sampleSize) {
         List<Map<String, String>> discrepancies = []
 
         // Get random sample from CUBA database
@@ -545,7 +545,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 .maxResults(sampleSize)
                 .list()
 
-        sampleRecords.each { FolderKeys folderKey ->
+        sampleRecords.each {FolderKeys folderKey ->
             String cubaId = folderKey.id.toString()
 
             // Find corresponding MongoDB document
@@ -554,9 +554,9 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
 
             if (!mongoDoc) {
                 discrepancies.add([
-                        cubaId : cubaId,
-                        field  : "document",
-                        issue  : "Document not found in MongoDB"
+                        cubaId: cubaId,
+                        field : "document",
+                        issue : "Document not found in MongoDB"
                 ])
                 return
             }
@@ -564,18 +564,18 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             // Compare key fields
             if (folderKey.key != mongoDoc.getString("key")) {
                 discrepancies.add([
-                        cubaId   : cubaId,
-                        field    : "key",
-                        sqlValue : folderKey.key,
+                        cubaId    : cubaId,
+                        field     : "key",
+                        sqlValue  : folderKey.key,
                         mongoValue: mongoDoc.getString("key")
                 ])
             }
 
             if (folderKey.foldertype?.id?.toString() != mongoDoc.getString("foldertype_id")) {
                 discrepancies.add([
-                        cubaId   : cubaId,
-                        field    : "foldertype_id",
-                        sqlValue : folderKey.foldertype?.id?.toString(),
+                        cubaId    : cubaId,
+                        field     : "foldertype_id",
+                        sqlValue  : folderKey.foldertype?.id?.toString(),
                         mongoValue: mongoDoc.getString("foldertype_id")
                 ])
             }
@@ -604,7 +604,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         }
 
         // Use computeIfAbsent for thread-safe, single-execution guarantee
-        indexCreatedCache.computeIfAbsent(databaseName, { dbName ->
+        indexCreatedCache.computeIfAbsent(databaseName, {dbName ->
             try {
                 Document indexKeys = new Document()
                         .append("tenant_id", 1)
