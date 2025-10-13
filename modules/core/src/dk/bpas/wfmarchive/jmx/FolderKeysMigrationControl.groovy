@@ -57,8 +57,18 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
                 return "ERROR: Migration for database '${database}' is already running"
             }
 
-            // Start migration
-            migrationService.migrateByDatabase(database, batchSize, false)
+            // Determine if we should resume an existing migration or start fresh
+            boolean isResume = (existing != null && !existing.isComplete())
+
+            if (isResume) {
+                log.info("Resuming existing migration for database: {} from last migrated ID: {}",
+                        database, existing.lastMigratedId)
+            } else {
+                log.info("Starting new migration for database: {}", database)
+            }
+
+            // Start or resume migration
+            migrationService.migrateByDatabase(database, batchSize, isResume)
 
             log.info("Migration started successfully for database: {}", database)
             return "SUCCESS: Migration started for database '${database}' with batch size ${batchSize}"
