@@ -8,7 +8,6 @@ import dk.bpas.wfmarchive.service.FolderKeysMigrationService
 import dk.bpas.wfmarchive.service.MigrationStatusService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 
 import javax.inject.Inject
@@ -22,9 +21,13 @@ import java.util.function.Supplier
  * Execution is controlled by:
  * - wfmarchive.migration.folderkeys.enabled (must be true)
  * - wfmarchive.migration.folderkeys.startHour and endHour (execution time window)
+ * - CUBA Scheduler configuration in scheduled-tasks.xml (runs every 30 minutes)
  *
  * The task checks for active migrations and resumes paused migrations if within the time window.
  * If no active migrations exist, it starts a new migration for all databases.
+ *
+ * Note: This task is invoked by CUBA's scheduler, not Spring's @Scheduled.
+ * See modules/core/src/dk/bpas/wfmarchive/scheduled-tasks.xml for schedule configuration.
  */
 @Component("wfmarchive_FolderKeysMigrationTask")
 class FolderKeysMigrationTask {
@@ -50,15 +53,9 @@ class FolderKeysMigrationTask {
      * Scheduled migration execution.
      * Runs every 30 minutes to check if migration should execute.
      *
-     * Cron expression: "0 0/30 * * * ?" means:
-     * - 0 seconds
-     * - Every 30 minutes (0, 30)
-     * - Every hour
-     * - Every day
-     * - Every month
-     * - Any day of week
+     * Invoked by CUBA Scheduler (configured in scheduled-tasks.xml).
+     * Schedule: Every 1800 seconds (30 minutes)
      */
-    @Scheduled(cron = "0 0/30 * * * ?")
     void executeMigration() {
         authentication.begin()
         try {
