@@ -83,23 +83,34 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             // Get or create migration status
             migrationStatus = migrationStatusService.getStatusByDatabaseAndEntity(database, ENTITY_NAME)
 
-            if (isResume && migrationStatus) {
-                log.info("Resuming migration from last migrated timestamp: ${migrationStatus.lastMigratedTimestamp}")
-                migrationStatusService.resumeMigration(migrationStatus.id)
+            if (migrationStatus) {
+                // Migration exists - always resume from where it left off
+                log.info("Existing migration found for database: ${database}. Resuming from last position.")
+
+                if (migrationStatus.status == MigrationStatusEnum.RUNNING) {
+                    log.warn("Migration already running for database: ${database}")
+                } else if (migrationStatus.status == MigrationStatusEnum.PAUSED) {
+                    migrationStatusService.resumeMigration(migrationStatus.id)
+                } else if (migrationStatus.status == MigrationStatusEnum.COMPLETED) {
+                    // Will be handled by timestamp check below - allows incremental migrations
+                    log.info("Migration previously completed. Will check for new records.")
+                } else if (migrationStatus.status == MigrationStatusEnum.FAILED) {
+                    log.info("Resuming failed migration for database: ${database}")
+                    migrationStatusService.resumeMigration(migrationStatus.id)
+                }
+
                 lastMigratedTimestamp = migrationStatus.lastMigratedTimestamp
                 migratedRecords = migrationStatus.migratedRecords ?: 0L
                 failedRecords = migrationStatus.failedRecords ?: 0L
-            } else if (!migrationStatus) {
-                // Get total record count for this database using DataManager
+
+            } else {
+                // No migration exists - create new one
+                log.info("No existing migration found. Creating new migration for database: ${database}")
                 totalRecords = getTotalRecordCount(database)
                 log.info("Total records to migrate: ${totalRecords}")
 
                 migrationStatus = migrationStatusService.createStatus(database, ENTITY_NAME, totalRecords)
                 log.info("Created new migration status with ID: ${migrationStatus.id}")
-            } else {
-                log.warn("Migration status already exists but isResume is false. Starting fresh migration.")
-                totalRecords = getTotalRecordCount(database)
-                migrationStatus = migrationStatusService.createStatus(database, ENTITY_NAME, totalRecords)
             }
 
             // Check if migration is already complete by comparing timestamps
