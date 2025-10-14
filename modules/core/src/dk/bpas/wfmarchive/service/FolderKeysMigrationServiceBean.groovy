@@ -131,13 +131,16 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 lastMigratedTimestamp = batchResult.lastTimestamp
                 recordsProcessedInThisRun += batchResult.migrated
 
-                // Update migration progress
-                migrationStatusService.updateProgress(
-                        migrationStatus.id,
-                        migratedRecords,
-                        failedRecords,
-                        lastMigratedTimestamp
-                )
+                // Update migration progress every 10 batches instead of every batch (reduces DB overhead)
+                if (batchCount % 10 == 0) {
+                    migrationStatusService.updateProgress(
+                            migrationStatus.id,
+                            migratedRecords,
+                            failedRecords,
+                            lastMigratedTimestamp
+                    )
+                    log.debug("Progress updated after batch ${batchCount}")
+                }
 
                 log.info("Batch ${batchCount} completed. Fetched: ${batchResult.fetched}, Migrated: ${batchResult.migrated}, Failed: ${batchResult.failed}. Total this run: ${recordsProcessedInThisRun}")
 
@@ -149,7 +152,26 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 if (maxRecordsPerRun > 0 && recordsProcessedInThisRun >= maxRecordsPerRun) {
                     limitReached = true
                     log.info("Max records limit reached (${maxRecordsPerRun}). Pausing migration.")
+
+                    // Always update progress before pausing
+                    migrationStatusService.updateProgress(
+                            migrationStatus.id,
+                            migratedRecords,
+                            failedRecords,
+                            lastMigratedTimestamp
+                    )
                 }
+            }
+
+            // Always update progress at the end if we didn't just update (i.e., not on a multiple of 10)
+            if (batchCount % 10 != 0) {
+                migrationStatusService.updateProgress(
+                        migrationStatus.id,
+                        migratedRecords,
+                        failedRecords,
+                        lastMigratedTimestamp
+                )
+                log.debug("Final progress updated after batch ${batchCount}")
             }
 
             // Determine if migration is complete or paused
