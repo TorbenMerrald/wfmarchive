@@ -41,6 +41,9 @@ public class MigrationStatus extends StandardEntity {
     @Column(name = "LAST_MIGRATED_TIMESTAMP")
     private Date lastMigratedTimestamp;
 
+    @Column(name = "LAST_MIGRATED_ID", length = 36)
+    private String lastMigratedId;
+
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "START_TIME")
     private Date startTime;
@@ -95,6 +98,14 @@ public class MigrationStatus extends StandardEntity {
 
     public void setLastMigratedTimestamp(Date lastMigratedTimestamp) {
         this.lastMigratedTimestamp = lastMigratedTimestamp;
+    }
+
+    public String getLastMigratedId() {
+        return lastMigratedId;
+    }
+
+    public void setLastMigratedId(String lastMigratedId) {
+        this.lastMigratedId = lastMigratedId;
     }
 
     public Long getFailedRecords() {

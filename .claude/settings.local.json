@@ -15,7 +15,8 @@
       "Read(//Users/torbenmerrald/.gradle/caches/**)",
       "Bash(xargs:*)",
       "Bash(javap:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
     ],
     "deny": [],
     "ask": []

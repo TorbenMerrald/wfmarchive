@@ -1,0 +1,1 @@
+alter table WFMARCHIVE_MIGRATION_STATUS add LAST_MIGRATED_ID varchar(36) ;

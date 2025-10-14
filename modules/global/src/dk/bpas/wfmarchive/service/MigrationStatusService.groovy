@@ -27,9 +27,10 @@ public interface MigrationStatusService {
      * @param migratedRecords Number of successfully migrated records
      * @param failedRecords Number of failed records
      * @param lastMigratedTimestamp Timestamp of the last successfully migrated record (for timestamp-based pagination)
+     * @param lastMigratedId ID of the last successfully migrated record (for compound pagination with timestamp)
      * @return The updated MigrationStatus entity
      */
-    MigrationStatus updateProgress(UUID statusId, Long migratedRecords, Long failedRecords, Date lastMigratedTimestamp)
+    MigrationStatus updateProgress(UUID statusId, Long migratedRecords, Long failedRecords, Date lastMigratedTimestamp, String lastMigratedId)
 
     /**
      * Update migration status.
