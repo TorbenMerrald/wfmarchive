@@ -83,14 +83,6 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             // Get or create migration status
             migrationStatus = migrationStatusService.getStatusByDatabaseAndEntity(database, ENTITY_NAME)
 
-            // If migration already exists and is complete, return immediately
-            if (migrationStatus != null && migrationStatus.isComplete()) {
-                def message = "Migration already complete for database: ${database}. " +
-                        "Total migrated: ${migrationStatus.migratedRecords}, Failed: ${migrationStatus.failedRecords}"
-                log.info(message)
-                return message
-            }
-
             if (isResume && migrationStatus) {
                 log.info("Resuming migration from last migrated timestamp: ${migrationStatus.lastMigratedTimestamp}")
                 migrationStatusService.resumeMigration(migrationStatus.id)
