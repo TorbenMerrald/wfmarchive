@@ -102,6 +102,20 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 migrationStatus = migrationStatusService.createStatus(database, ENTITY_NAME, totalRecords)
             }
 
+            // Check if migration is already complete by comparing timestamps
+            if (lastMigratedTimestamp != null) {
+                Date maxTimestamp = getMaxCreateTimestamp(database)
+
+                if (maxTimestamp == null || lastMigratedTimestamp >= maxTimestamp) {
+                    // Already processed all records
+                    migrationStatusService.completeMigration(migrationStatus.id)
+                    def message = "Migration already complete for database: ${database}. " +
+                            "Last migrated timestamp (${lastMigratedTimestamp}) >= max timestamp (${maxTimestamp})"
+                    log.info(message)
+                    return message
+                }
+            }
+
             // Get MongoDB database and collection
             MongoDatabase mongoDatabase = mongoService.getMongoDatabase(database)
             MongoCollection<Document> mongoCollection = mongoDatabase.getCollection(COLLECTION_NAME)
@@ -402,6 +416,20 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 .one()
 
         return count ?: 0L
+    }
+
+    /**
+     * Get maximum createTs timestamp for a database from CUBA database using DataManager.
+     * Used to detect early completion when all records have been migrated.
+     * Uses the relationship chain: FolderKeys -> Foldertype -> Database
+     */
+    private Date getMaxCreateTimestamp(String databaseName) {
+        Date maxTimestamp = dataManager.loadValue(
+                'select max(e.createTs) from wfmarchive_FolderKeys e where e.foldertype.database.name = :databaseName', Date.class)
+                .parameter('databaseName', databaseName)
+                .one()
+
+        return maxTimestamp
     }
 
     /**
