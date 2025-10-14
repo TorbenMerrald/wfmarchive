@@ -69,10 +69,10 @@ public interface FolderKeysMigrationConfig extends Config {
      * Migration will stop after processing this many records and can be resumed later.
      * Set to 0 or negative for unlimited (migrate all records).
      *
-     * @return the maximum records per run (default: 50000)
+     * @return the maximum records per run (default: 500000)
      */
     @Property("wfmarchive.migration.folderkeys.maxRecordsPerRun")
-    @DefaultInt(50000)
+    @DefaultInt(500000)
     Integer getMaxRecordsPerRun();
     void setMaxRecordsPerRun(Integer maxRecords);
 
