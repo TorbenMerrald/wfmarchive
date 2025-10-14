@@ -57,10 +57,10 @@ public interface FolderKeysMigrationConfig extends Config {
      * Number of records to process in each batch during migration.
      * Larger batches are more efficient but require more memory.
      *
-     * @return the batch size (default: 50000)
+     * @return the batch size (default: 10000)
      */
     @Property("wfmarchive.migration.folderkeys.batchSize")
-    @DefaultInt(50000)
+    @DefaultInt(10000)
     Integer getBatchSize();
     void setBatchSize(Integer batchSize);
 
