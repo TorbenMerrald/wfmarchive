@@ -3,10 +3,15 @@ package dk.bpas.wfmarchive.service
 import com.haulmont.cuba.core.global.DataManager
 import com.haulmont.cuba.core.global.Metadata
 import com.haulmont.cuba.core.global.View
+import com.mongodb.MongoBulkWriteException
+import com.mongodb.bulk.BulkWriteResult
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.MongoDatabase
+import com.mongodb.client.model.BulkWriteOptions
 import com.mongodb.client.model.IndexOptions
+import com.mongodb.client.model.ReplaceOneModel
 import com.mongodb.client.model.ReplaceOptions
+import com.mongodb.client.model.WriteModel
 import dk.bpas.wfmarchive.config.FolderKeysMigrationConfig
 import dk.bpas.wfmarchive.entity.*
 import org.bson.Document
@@ -446,12 +451,14 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             }
         }
 
-        // Upsert batch into MongoDB (one by one to handle duplicates)
+        // Upsert batch into MongoDB using bulk write for performance
         if (batch.size() > 0) {
-            ReplaceOptions upsertOptions = new ReplaceOptions().upsert(true)
+            try {
+                // Build list of bulk write operations
+                List<WriteModel<Document>> bulkOperations = []
+                ReplaceOptions upsertOptions = new ReplaceOptions().upsert(true)
 
-            batch.each {Document doc ->
-                try {
+                batch.each {Document doc ->
                     // Build filter for unique constraint: (tenant_id, foldertype_id, organization_id, key)
                     Document filter = new Document()
                             .append("tenant_id", doc.getString("tenant_id"))
@@ -466,23 +473,35 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                         filter.append("organization_id", new Document('$exists', false))
                     }
 
-                    // Upsert: insert if not exists, replace if exists
-                    def result = mongoCollection.replaceOne(filter, doc, upsertOptions)
-
-                    // Only count as migrated if this was an INSERT (not an update of existing record)
-                    if (result.upsertedId != null) {
-                        migratedCount++
-                    } else {
-                        log.debug("Record already exists in MongoDB, skipped counting: cuba_id=${doc.getString('cuba_id')}")
-                    }
-
-                } catch (Exception ex) {
-                    log.error("Failed to upsert document with cuba_id: ${doc.getString('cuba_id')}", ex)
-                    failedCount++
+                    // Add to bulk operations list (not executed yet)
+                    bulkOperations.add(new ReplaceOneModel<>(filter, doc, upsertOptions))
                 }
-            }
 
-            log.info("Upserted ${migratedCount} records into MongoDB")
+                // Execute all operations in ONE network call (unordered = parallel execution)
+                BulkWriteOptions options = new BulkWriteOptions().ordered(false)
+                BulkWriteResult result = mongoCollection.bulkWrite(bulkOperations, options)
+
+                // Count only inserts (not updates of existing records)
+                migratedCount = result.getUpserts().size()
+
+                log.info("Bulk upserted ${migratedCount} new records into MongoDB (${result.getModifiedCount()} updated)")
+
+            } catch (MongoBulkWriteException e) {
+                // Some operations failed, but others may have succeeded
+                BulkWriteResult partialResult = e.getWriteResult()
+                migratedCount = partialResult.getUpserts().size()
+                failedCount = e.getWriteErrors().size()
+
+                // Log first few errors for debugging
+                log.error("Bulk write completed with ${failedCount} errors. Successful inserts: ${migratedCount}")
+                e.getWriteErrors().take(5).each { error ->
+                    log.error("  Error at index ${error.index}: ${error.message}")
+                }
+
+            } catch (Exception ex) {
+                log.error("Bulk write failed completely for batch", ex)
+                failedCount = batch.size()
+            }
         }
 
         return [
