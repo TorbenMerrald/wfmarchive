@@ -8,7 +8,7 @@ package dk.bpas.wfmarchive.service
  *
  * Migration Strategy:
  * - Batch processing: 10,000 records per batch (configurable)
- * - Resume capability: Uses MigrationStatus.lastMigratedId to resume interrupted migrations
+ * - Resume capability: Uses MigrationStatus.lastMigratedTimestamp to resume interrupted migrations
  * - Data transformation: SQL entity to MongoDB document with denormalization
  * - Transaction per batch: Enables resume without re-processing completed batches
  */
@@ -20,7 +20,7 @@ public interface FolderKeysMigrationService {
      *
      * @param database The database name (archive context) to migrate
      * @param batchSize Number of records to process in each batch
-     * @param isResume If true, resume from last migrated ID; if false, start from beginning
+     * @param isResume If true, resume from last migrated timestamp; if false, start from beginning
      * @return Migration status summary message
      */
     String migrateByDatabase(String database, Integer batchSize, Boolean isResume)
