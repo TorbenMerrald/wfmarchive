@@ -50,7 +50,7 @@ class MigrationStatusServiceBean implements MigrationStatusService {
     }
 
     @Override
-    MigrationStatus updateProgress(UUID statusId, Long migratedRecords, Long failedRecords, UUID lastMigratedId, Date lastMigratedTimestamp) {
+    MigrationStatus updateProgress(UUID statusId, Long migratedRecords, Long failedRecords, Date lastMigratedTimestamp) {
         log.debug("Updating migration progress for status ID: ${statusId}, migrated: ${migratedRecords}, failed: ${failedRecords}")
 
         def status = getStatus(statusId)
@@ -61,7 +61,6 @@ class MigrationStatusServiceBean implements MigrationStatusService {
 
         status.migratedRecords = migratedRecords
         status.failedRecords = failedRecords
-        status.lastMigratedId = lastMigratedId
         status.lastMigratedTimestamp = lastMigratedTimestamp
 
         def savedStatus = dataManager.commit(status)

@@ -6,7 +6,6 @@ import com.haulmont.cuba.core.entity.StandardEntity;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
-import java.util.UUID;
 
 /**
  * Entity for tracking migration status during FolderKeys MongoDB migration.
@@ -37,9 +36,6 @@ public class MigrationStatus extends StandardEntity {
 
     @Column(name = "FAILED_RECORDS")
     private Long failedRecords;
-
-    @Column(name = "LAST_MIGRATED_ID")
-    private UUID lastMigratedId;
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "LAST_MIGRATED_TIMESTAMP")
@@ -91,14 +87,6 @@ public class MigrationStatus extends StandardEntity {
 
     public void setStartTime(Date startTime) {
         this.startTime = startTime;
-    }
-
-    public UUID getLastMigratedId() {
-        return lastMigratedId;
-    }
-
-    public void setLastMigratedId(UUID lastMigratedId) {
-        this.lastMigratedId = lastMigratedId;
     }
 
     public Date getLastMigratedTimestamp() {

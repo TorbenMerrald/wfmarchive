@@ -61,8 +61,8 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
             boolean isResume = (existing != null && !existing.isComplete())
 
             if (isResume) {
-                log.info("Resuming existing migration for database: {} from last migrated ID: {}",
-                        database, existing.lastMigratedId)
+                log.info("Resuming existing migration for database: {} from last migrated timestamp: {}",
+                        database, existing.lastMigratedTimestamp)
             } else {
                 log.info("Starting new migration for database: {}", database)
             }
@@ -423,8 +423,8 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
             }
         }
 
-        if (status.lastMigratedId != null) {
-            sb.append("  Last Migrated ID: ${status.lastMigratedId}\n")
+        if (status.lastMigratedTimestamp != null) {
+            sb.append("  Last Migrated Timestamp: ${status.lastMigratedTimestamp}\n")
         }
 
         if (status.errorMessage != null && !status.errorMessage.trim().isEmpty()) {

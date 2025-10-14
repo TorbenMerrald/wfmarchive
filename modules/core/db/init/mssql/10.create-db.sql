@@ -575,7 +575,6 @@ create table WFMARCHIVE_MIGRATION_STATUS (
     TOTAL_RECORDS bigint,
     MIGRATED_RECORDS bigint,
     FAILED_RECORDS bigint,
-    LAST_MIGRATED_ID uniqueidentifier,
     LAST_MIGRATED_TIMESTAMP datetime2,
     START_TIME datetime2,
     END_TIME datetime2,

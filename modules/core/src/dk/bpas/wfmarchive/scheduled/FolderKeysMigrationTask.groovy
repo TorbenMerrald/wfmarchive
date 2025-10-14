@@ -148,9 +148,9 @@ class FolderKeysMigrationTask {
 
         pausedMigrations.each { migrationStatus ->
             try {
-                log.info("Resuming migration for database: {} from last migrated ID: {}",
+                log.info("Resuming migration for database: {} from last migrated timestamp: {}",
                         migrationStatus.databaseName,
-                        migrationStatus.lastMigratedId)
+                        migrationStatus.lastMigratedTimestamp)
 
                 // Calculate progress before resuming
                 long totalRecords = migrationStatus.totalRecords ?: 0L

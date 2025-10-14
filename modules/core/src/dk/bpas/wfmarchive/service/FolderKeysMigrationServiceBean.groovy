@@ -72,7 +72,6 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         Long totalRecords = 0L
         Long migratedRecords = 0L
         Long failedRecords = 0L
-        UUID lastMigratedId = null
         Date lastMigratedTimestamp = null
 
         try {
@@ -80,9 +79,8 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             migrationStatus = migrationStatusService.getStatusByDatabaseAndEntity(database, ENTITY_NAME)
 
             if (isResume && migrationStatus) {
-                log.info("Resuming migration from last migrated timestamp: ${migrationStatus.lastMigratedTimestamp}, ID: ${migrationStatus.lastMigratedId}")
+                log.info("Resuming migration from last migrated timestamp: ${migrationStatus.lastMigratedTimestamp}")
                 migrationStatusService.resumeMigration(migrationStatus.id)
-                lastMigratedId = migrationStatus.lastMigratedId
                 lastMigratedTimestamp = migrationStatus.lastMigratedTimestamp
                 migratedRecords = migrationStatus.migratedRecords ?: 0L
                 failedRecords = migrationStatus.failedRecords ?: 0L
@@ -125,7 +123,6 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
 
                 migratedRecords += batchResult.migrated
                 failedRecords += batchResult.failed
-                lastMigratedId = batchResult.lastId
                 lastMigratedTimestamp = batchResult.lastTimestamp
                 recordsProcessedInThisRun += batchResult.migrated
 
@@ -134,7 +131,6 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                         migrationStatus.id,
                         migratedRecords,
                         failedRecords,
-                        lastMigratedId,
                         lastMigratedTimestamp
                 )
 
@@ -243,17 +239,17 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         }
 
         return [
-                database          : status.databaseName,
-                entity            : status.entityName,
-                totalRecords      : status.totalRecords,
-                migratedRecords   : status.migratedRecords,
-                failedRecords     : status.failedRecords,
-                lastMigratedId    : status.lastMigratedId?.toString(),
-                status            : status.status.toString(),
-                progressPercentage: status.getProgressPercentage(),
-                startTime         : status.startTime,
-                endTime           : status.endTime,
-                errorMessage      : status.errorMessage
+                database           : status.databaseName,
+                entity             : status.entityName,
+                totalRecords       : status.totalRecords,
+                migratedRecords    : status.migratedRecords,
+                failedRecords      : status.failedRecords,
+                lastMigratedTimestamp: status.lastMigratedTimestamp,
+                status             : status.status.toString(),
+                progressPercentage : status.getProgressPercentage(),
+                startTime          : status.startTime,
+                endTime            : status.endTime,
+                errorMessage       : status.errorMessage
         ]
     }
 
@@ -433,8 +429,6 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         Long fetchedCount = folderKeysList.size()
 
         List<Document> batch = []
-        UUID batchLastId = null  // Track the last successfully processed ID
-        UUID currentBatchLastId = null  // Track the last ID in this batch
         Date currentBatchLastTimestamp = null  // Track the last timestamp in this batch
 
         folderKeysList.each {FolderKeys folderKey ->
@@ -443,8 +437,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 Document mongoDoc = transformEntityToMongoDocument(folderKey)
                 batch.add(mongoDoc)
 
-                // Track the last ID and timestamp we're processing in this batch
-                currentBatchLastId = folderKey.id
+                // Track the last timestamp we're processing in this batch
                 currentBatchLastTimestamp = folderKey.createTs
 
             } catch (Exception ex) {
@@ -490,15 +483,13 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             }
 
             log.info("Upserted ${migratedCount} records into MongoDB")
-            batchLastId = currentBatchLastId  // Use the last ID from this batch
         }
 
         return [
-                migrated       : migratedCount,
-                failed         : failedCount,
-                fetched        : fetchedCount,
-                lastId         : batchLastId,
-                lastTimestamp  : currentBatchLastTimestamp
+                migrated      : migratedCount,
+                failed        : failedCount,
+                fetched       : fetchedCount,
+                lastTimestamp : currentBatchLastTimestamp
         ]
     }
 
