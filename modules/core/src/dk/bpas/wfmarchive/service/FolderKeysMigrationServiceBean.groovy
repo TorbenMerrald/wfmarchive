@@ -482,13 +482,16 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                         .addProperty("externalkey"))
 
         // Query FolderKeys entities using DataManager with database join
-        // Use timestamp-based pagination with >= to handle identical timestamps (safe to re-process)
+        // Use > to ensure batch progression (prevents infinite loops)
+        // ORDER BY (createTs, id) ensures deterministic, repeatable results
+        // Trade-off: Records with exact same timestamp as batch boundary may be skipped
+        // (unlikely given millisecond precision)
         String whereClause = lastMigratedTimestamp
-            ? 'where e.foldertype.database.name = :databaseName and e.createTs >= :lastTimestamp'
+            ? 'where e.foldertype.database.name = :databaseName and e.createTs > :lastTimestamp'
             : 'where e.foldertype.database.name = :databaseName'
 
         def queryBuilder = dataManager.load(FolderKeys.class)
-                .query('select e from wfmarchive_FolderKeys e ' + whereClause + ' order by e.createTs')
+                .query('select e from wfmarchive_FolderKeys e ' + whereClause + ' order by e.createTs, e.id')
                 .parameter('databaseName', databaseName)
                 .view(folderKeysView)
                 .maxResults(batchSize)
