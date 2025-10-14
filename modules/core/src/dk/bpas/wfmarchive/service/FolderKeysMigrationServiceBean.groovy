@@ -73,15 +73,17 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         Long migratedRecords = 0L
         Long failedRecords = 0L
         UUID lastMigratedId = null
+        Date lastMigratedTimestamp = null
 
         try {
             // Get or create migration status
             migrationStatus = migrationStatusService.getStatusByDatabaseAndEntity(database, ENTITY_NAME)
 
             if (isResume && migrationStatus) {
-                log.info("Resuming migration from last migrated ID: ${migrationStatus.lastMigratedId}")
+                log.info("Resuming migration from last migrated timestamp: ${migrationStatus.lastMigratedTimestamp}, ID: ${migrationStatus.lastMigratedId}")
                 migrationStatusService.resumeMigration(migrationStatus.id)
                 lastMigratedId = migrationStatus.lastMigratedId
+                lastMigratedTimestamp = migrationStatus.lastMigratedTimestamp
                 migratedRecords = migrationStatus.migratedRecords ?: 0L
                 failedRecords = migrationStatus.failedRecords ?: 0L
             } else if (!migrationStatus) {
@@ -119,12 +121,12 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 batchCount++
                 log.info("Processing batch ${batchCount} for database: ${database}")
 
-                def batchResult = processBatch(mongoCollection, database, batchSize, lastMigratedId)
+                def batchResult = processBatch(mongoCollection, database, batchSize, lastMigratedTimestamp)
 
                 migratedRecords += batchResult.migrated
                 failedRecords += batchResult.failed
                 lastMigratedId = batchResult.lastId
-                Date lastMigratedTimestamp = batchResult.lastTimestamp
+                lastMigratedTimestamp = batchResult.lastTimestamp
                 recordsProcessedInThisRun += batchResult.migrated
 
                 // Update migration progress
@@ -382,12 +384,13 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
     /**
      * Process a batch of FolderKeys entities and insert into MongoDB.
      * Uses the relationship chain: FolderKeys -> Foldertype -> Database
+     *
+     * @param lastMigratedTimestamp The timestamp of the last migrated record (for efficient pagination)
      */
     private Map<String, Object> processBatch(MongoCollection<Document> mongoCollection,
-                                             String databaseName, Integer batchSize, UUID lastMigratedId) {
+                                             String databaseName, Integer batchSize, Date lastMigratedTimestamp) {
         Long migratedCount = 0L
         Long failedCount = 0L
-        UUID lastId = lastMigratedId
 
         // Build view to fetch related entities
         View folderKeysView = new View(FolderKeys.class)
@@ -412,25 +415,25 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                         .addProperty("externalkey"))
 
         // Query FolderKeys entities using DataManager with database join
-        // Use createTs for ordering instead of UUID to ensure proper sequential pagination
+        // Use timestamp directly for efficient pagination (no subquery needed)
         def queryBuilder = dataManager.load(FolderKeys.class)
                 .query('select e from wfmarchive_FolderKeys e ' +
                         'where e.foldertype.database.name = :databaseName ' +
-                        (lastMigratedId ? 'and e.createTs > (select f.createTs from wfmarchive_FolderKeys f where f.id = :lastId) ' : '') +
+                        (lastMigratedTimestamp ? 'and e.createTs > :lastTimestamp ' : '') +
                         'order by e.createTs, e.id')
                 .parameter('databaseName', databaseName)
                 .view(folderKeysView)
                 .maxResults(batchSize)
 
-        if (lastMigratedId) {
-            queryBuilder.parameter('lastId', lastMigratedId)
+        if (lastMigratedTimestamp) {
+            queryBuilder.parameter('lastTimestamp', lastMigratedTimestamp)
         }
 
         List<FolderKeys> folderKeysList = queryBuilder.list()
         Long fetchedCount = folderKeysList.size()
 
         List<Document> batch = []
-        UUID batchLastId = lastMigratedId  // Track the last successfully processed ID
+        UUID batchLastId = null  // Track the last successfully processed ID
         UUID currentBatchLastId = null  // Track the last ID in this batch
         Date currentBatchLastTimestamp = null  // Track the last timestamp in this batch
 
