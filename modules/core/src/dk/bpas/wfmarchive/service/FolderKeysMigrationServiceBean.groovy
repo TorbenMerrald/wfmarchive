@@ -129,7 +129,7 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 migratedRecords += batchResult.migrated
                 failedRecords += batchResult.failed
                 lastMigratedTimestamp = batchResult.lastTimestamp
-                recordsProcessedInThisRun += batchResult.migrated
+                recordsProcessedInThisRun += batchResult.fetched
 
                 // Update migration progress every 10 batches instead of every batch (reduces DB overhead)
                 if (batchCount % 10 == 0) {
