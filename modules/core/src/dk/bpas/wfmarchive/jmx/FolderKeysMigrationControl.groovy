@@ -23,7 +23,6 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
 
     private static final Logger log = LoggerFactory.getLogger(FolderKeysMigrationControl.class)
     private static final String ENTITY_NAME = "FolderKeys"
-    private static final int DEFAULT_BATCH_SIZE = 10000
 
     @Inject
     private FolderKeysMigrationService migrationService
@@ -83,7 +82,7 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
 
     @Override
     String startMigration(String database) {
-        return startMigration(database, config.getBatchSize() ?: DEFAULT_BATCH_SIZE)
+        return startMigration(database, config.getBatchSize())
     }
 
     @Override
@@ -172,7 +171,7 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
 
             // Resume migration
             migrationStatusService.resumeMigration(status.id)
-            migrationService.migrateByDatabase(database, config.getBatchSize() ?: DEFAULT_BATCH_SIZE, true)
+            migrationService.migrateByDatabase(database, config.getBatchSize(), true)
 
             log.info("Migration resumed for database: {}", database)
             return "SUCCESS: Migration resumed for database '${database}'"
@@ -321,7 +320,7 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
         try {
             log.info("Starting migration for all databases")
 
-            int batchSize = config.getBatchSize() ?: DEFAULT_BATCH_SIZE
+            int batchSize = config.getBatchSize()
             migrationService.migrateAllDatabases(batchSize)
 
             log.info("Migration started for all databases")
