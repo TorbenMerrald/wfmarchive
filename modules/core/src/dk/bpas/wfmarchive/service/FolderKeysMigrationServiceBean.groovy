@@ -252,6 +252,14 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             try {
                 // Check if migration already exists for this database
                 MigrationStatus existingStatus = migrationStatusService.getStatusByDatabaseAndEntity(db.name, ENTITY_NAME)
+
+                // Skip if already completed (optimization - avoids expensive MAX queries)
+                if (existingStatus != null && existingStatus.status == MigrationStatusEnum.COMPLETED) {
+                    log.info("Skipping database: ${db.name} (already completed)")
+                    successCount++
+                    return  // Skip to next database
+                }
+
                 boolean isResume = (existingStatus != null && !existingStatus.isComplete())
 
                 if (isResume) {
