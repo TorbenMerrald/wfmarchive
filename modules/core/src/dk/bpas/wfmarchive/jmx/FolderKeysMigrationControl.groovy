@@ -67,10 +67,10 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
             }
 
             // Start or resume migration
-            migrationService.migrateByDatabase(database, batchSize, isResume)
+            String result = migrationService.migrateByDatabase(database, batchSize, isResume)
 
-            log.info("Migration started successfully for database: {}", database)
-            return "SUCCESS: Migration started for database '${database}' with batch size ${batchSize}"
+            log.info("Migration completed successfully for database: {}", database)
+            return "SUCCESS: ${result}"
 
         } catch (Exception ex) {
             log.error("Failed to start migration for database: {}", database, ex)
@@ -171,10 +171,10 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
 
             // Resume migration
             migrationStatusService.resumeMigration(status.id)
-            migrationService.migrateByDatabase(database, config.getBatchSize(), true)
+            String result = migrationService.migrateByDatabase(database, config.getBatchSize(), true)
 
-            log.info("Migration resumed for database: {}", database)
-            return "SUCCESS: Migration resumed for database '${database}'"
+            log.info("Migration resumed and completed for database: {}", database)
+            return "SUCCESS: ${result}"
 
         } catch (Exception ex) {
             log.error("Failed to resume migration for database: {}", database, ex)
@@ -321,10 +321,10 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
             log.info("Starting migration for all databases")
 
             int batchSize = config.getBatchSize()
-            migrationService.migrateAllDatabases(batchSize)
+            String result = migrationService.migrateAllDatabases(batchSize)
 
-            log.info("Migration started for all databases")
-            return "SUCCESS: Migration started for all databases with batch size ${batchSize}"
+            log.info("Migration completed for all databases")
+            return "SUCCESS: ${result}"
 
         } catch (Exception ex) {
             log.error("Failed to start migration for all databases", ex)
