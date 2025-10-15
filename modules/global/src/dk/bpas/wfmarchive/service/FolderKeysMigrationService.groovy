@@ -66,4 +66,23 @@ public interface FolderKeysMigrationService {
      * @return Confirmation message
      */
     String rollbackMigration(String database)
+
+    /**
+     * Calculate and update total record count for a specific database.
+     * This is an expensive operation (COUNT with JOINs) and should be run manually via JMX.
+     * Updates the MigrationStatus.totalRecords field.
+     *
+     * @param database The database name to calculate total for
+     * @return Confirmation message with count
+     */
+    String calculateTotalRecords(String database)
+
+    /**
+     * Calculate and update total record counts for all databases.
+     * This is an expensive operation and should be run manually via JMX during off-peak hours.
+     * Updates MigrationStatus.totalRecords field for each database that has a migration.
+     *
+     * @return Summary message with counts
+     */
+    String calculateTotalRecordsAllDatabases()
 }

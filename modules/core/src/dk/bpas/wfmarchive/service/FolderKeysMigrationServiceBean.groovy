@@ -107,8 +107,8 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             } else {
                 // No migration exists - create new one
                 log.info("No existing migration found. Creating new migration for database: ${database}")
-                totalRecords = getTotalRecordCount(database)
-                log.info("Total records to migrate: ${totalRecords}")
+                totalRecords = 0L  // Don't calculate count here - use JMX calculateTotalRecords method if needed
+                log.info("Migration starting immediately without counting total records")
 
                 migrationStatus = migrationStatusService.createStatus(database, ENTITY_NAME, totalRecords)
                 log.info("Created new migration status with ID: ${migrationStatus.id}")
@@ -421,6 +421,90 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
             log.error("Rollback failed for database: ${database}", ex)
             throw new RuntimeException("Rollback failed: ${ex.message}", ex)
         }
+    }
+
+    @Override
+    String calculateTotalRecords(String database) {
+        if (!database) {
+            throw new IllegalArgumentException("Database name is required")
+        }
+
+        log.info("Calculating total records for database: ${database}")
+
+        try {
+            // Get existing migration status
+            MigrationStatus status = migrationStatusService.getStatusByDatabaseAndEntity(database, ENTITY_NAME)
+
+            if (!status) {
+                return "ERROR: No migration found for database '${database}'. Start a migration first."
+            }
+
+            // Calculate total count (expensive operation)
+            Long totalCount = getTotalRecordCount(database)
+            log.info("Total records calculated for database ${database}: ${totalCount}")
+
+            // Update migration status with total count
+            status.totalRecords = totalCount
+            dataManager.commit(status)
+
+            def message = "Total records calculated and updated for database '${database}': ${totalCount} records"
+            log.info(message)
+            return message
+
+        } catch (Exception ex) {
+            log.error("Failed to calculate total records for database: ${database}", ex)
+            return "FAILED: Failed to calculate total records for database '${database}': ${ex.message}"
+        }
+    }
+
+    @Override
+    String calculateTotalRecordsAllDatabases() {
+        log.info("Calculating total records for all databases")
+
+        def databases = dataManager.load(Database.class)
+                .query('select e from wfmarchive_Database e')
+                .list()
+
+        int successCount = 0
+        int failureCount = 0
+        List<String> failedDatabases = []
+        List<String> noDatabaseMigration = []
+
+        databases.each {Database db ->
+            try {
+                // Check if migration exists for this database
+                MigrationStatus status = migrationStatusService.getStatusByDatabaseAndEntity(db.name, ENTITY_NAME)
+
+                if (!status) {
+                    log.debug("Skipping database: ${db.name} (no migration exists)")
+                    noDatabaseMigration.add(db.name)
+                    return  // Skip to next database
+                }
+
+                // Calculate total count (expensive operation)
+                Long totalCount = getTotalRecordCount(db.name)
+                log.info("Total records calculated for database ${db.name}: ${totalCount}")
+
+                // Update migration status with total count
+                status.totalRecords = totalCount
+                dataManager.commit(status)
+
+                successCount++
+            } catch (Exception ex) {
+                log.error("Failed to calculate total for database: ${db.name}", ex)
+                failureCount++
+                failedDatabases.add(db.name)
+            }
+        }
+
+        def message = "Total records calculation completed. " +
+                "Updated: ${successCount}, Failed: ${failureCount}, No migration: ${noDatabaseMigration.size()}"
+        if (failedDatabases) {
+            message += ". Failed databases: ${failedDatabases.join(', ')}"
+        }
+
+        log.info(message)
+        return message
     }
 
     // Private helper methods

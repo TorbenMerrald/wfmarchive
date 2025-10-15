@@ -384,6 +384,48 @@ class FolderKeysMigrationControl implements FolderKeysMigrationControlMBean {
         }
     }
 
+    @Override
+    String calculateTotalRecords(String database) {
+        authentication.begin()
+        try {
+            if (database == null || database.trim().isEmpty()) {
+                return "ERROR: Database name cannot be null or empty"
+            }
+
+            log.info("Calculating total records for database: {}", database)
+
+            String result = migrationService.calculateTotalRecords(database)
+
+            log.info("Total records calculation completed for database: {}", database)
+            return "SUCCESS: ${result}"
+
+        } catch (Exception ex) {
+            log.error("Failed to calculate total records for database: {}", database, ex)
+            return "FAILED: Failed to calculate total records for database '${database}': ${ex.message}"
+        } finally {
+            authentication.end()
+        }
+    }
+
+    @Override
+    String calculateTotalRecordsAllDatabases() {
+        authentication.begin()
+        try {
+            log.info("Calculating total records for all databases")
+
+            String result = migrationService.calculateTotalRecordsAllDatabases()
+
+            log.info("Total records calculation completed for all databases")
+            return "SUCCESS: ${result}"
+
+        } catch (Exception ex) {
+            log.error("Failed to calculate total records for all databases", ex)
+            return "FAILED: Failed to calculate total records for all databases: ${ex.message}"
+        } finally {
+            authentication.end()
+        }
+    }
+
     // Private helper methods
 
     /**

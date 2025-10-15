@@ -152,4 +152,28 @@ interface FolderKeysMigrationControlMBean {
      */
     @ManagedOperation(description = "Get estimated time remaining for all migrations")
     String getEstimatedTimeRemaining()
+
+    /**
+     * Calculate and update total record count for a specific database.
+     * This is an expensive operation (COUNT with JOINs) - run manually during off-peak hours.
+     * Updates the MigrationStatus.totalRecords field.
+     *
+     * @param database The name of the database
+     * @return Status message with calculated count
+     */
+    @ManagedOperation(description = "Calculate and update total records count for a database (expensive operation)")
+    @ManagedOperationParameters([
+            @ManagedOperationParameter(name = "database", description = "Database name")
+    ])
+    String calculateTotalRecords(String database)
+
+    /**
+     * Calculate and update total record counts for all databases.
+     * This is an expensive operation - run manually during off-peak hours.
+     * Updates MigrationStatus.totalRecords for each database that has a migration.
+     *
+     * @return Summary message with counts
+     */
+    @ManagedOperation(description = "Calculate and update total records for all databases (expensive operation)")
+    String calculateTotalRecordsAllDatabases()
 }
