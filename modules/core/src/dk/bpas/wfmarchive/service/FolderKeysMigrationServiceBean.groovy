@@ -108,10 +108,11 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 // No migration exists - create new one
                 log.info("No existing migration found. Creating new migration for database: ${database}")
                 totalRecords = 0L  // Don't calculate count here - use JMX calculateTotalRecords method if needed
-                log.info("Migration starting immediately without counting total records")
+                log.info("Migration starting immediately without counting total records [v2024-optimized]")
+                log.info("Creating migration status with totalRecords=${totalRecords} for database: ${database}")
 
                 migrationStatus = migrationStatusService.createStatus(database, ENTITY_NAME, totalRecords)
-                log.info("Created new migration status with ID: ${migrationStatus.id}")
+                log.info("Created new migration status with ID: ${migrationStatus.id}, totalRecords=${migrationStatus.totalRecords}")
             }
 
             // Check if migration is already complete by comparing timestamps
