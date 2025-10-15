@@ -249,6 +249,10 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         int failureCount = 0
         List<String> failedDatabases = []
 
+        // Track records migrated/failed in THIS run only
+        long totalMigratedThisRun = 0L
+        long totalFailedThisRun = 0L
+
         databases.each {Database db ->
             try {
                 // Check if migration already exists for this database
@@ -261,6 +265,10 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                     return  // Skip to next database
                 }
 
+                // Capture "before" state to calculate delta for this run
+                long migratedBefore = existingStatus?.migratedRecords ?: 0L
+                long failedBefore = existingStatus?.failedRecords ?: 0L
+
                 boolean isResume = (existingStatus != null && !existingStatus.isComplete())
 
                 if (isResume) {
@@ -270,6 +278,20 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 }
 
                 migrateByDatabase(db.name, batchSize, isResume)
+
+                // Capture "after" state and calculate delta
+                MigrationStatus updatedStatus = migrationStatusService.getStatusByDatabaseAndEntity(db.name, ENTITY_NAME)
+                long migratedAfter = updatedStatus?.migratedRecords ?: 0L
+                long failedAfter = updatedStatus?.failedRecords ?: 0L
+
+                long migratedDelta = migratedAfter - migratedBefore
+                long failedDelta = failedAfter - failedBefore
+
+                totalMigratedThisRun += migratedDelta
+                totalFailedThisRun += failedDelta
+
+                log.info("Database ${db.name} migrated ${migratedDelta} records this run (${failedDelta} failed)")
+
                 successCount++
             } catch (Exception ex) {
                 log.error("Failed to migrate database: ${db.name}", ex)
@@ -279,7 +301,8 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
         }
 
         def message = "Migration completed for all databases. " +
-                "Success: ${successCount}, Failed: ${failureCount}"
+                "Databases: ${successCount} successful, ${failureCount} failed. " +
+                "Records migrated this run: ${totalMigratedThisRun}, failed: ${totalFailedThisRun}"
         if (failedDatabases) {
             message += ". Failed databases: ${failedDatabases.join(', ')}"
         }
