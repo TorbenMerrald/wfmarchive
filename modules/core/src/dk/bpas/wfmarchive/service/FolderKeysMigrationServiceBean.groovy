@@ -551,19 +551,19 @@ class FolderKeysMigrationServiceBean implements FolderKeysMigrationService {
                 BulkWriteOptions options = new BulkWriteOptions().ordered(false)
                 BulkWriteResult result = mongoCollection.bulkWrite(bulkOperations, options)
 
-                // Count only inserts (not updates of existing records)
-                migratedCount = result.getUpserts().size()
+                // Count both new inserts and updates to existing records
+                migratedCount = result.getUpserts().size() + result.getModifiedCount()
 
-                log.info("Bulk upserted ${migratedCount} new records into MongoDB (${result.getModifiedCount()} updated)")
+                log.info("Bulk processed ${migratedCount} records (${result.getUpserts().size()} inserted, ${result.getModifiedCount()} updated)")
 
             } catch (MongoBulkWriteException e) {
                 // Some operations failed, but others may have succeeded
                 BulkWriteResult partialResult = e.getWriteResult()
-                migratedCount = partialResult.getUpserts().size()
+                migratedCount = partialResult.getUpserts().size() + partialResult.getModifiedCount()
                 failedCount = e.getWriteErrors().size()
 
                 // Log first few errors for debugging
-                log.error("Bulk write completed with ${failedCount} errors. Successful inserts: ${migratedCount}")
+                log.error("Bulk write completed with ${failedCount} errors. Successfully processed: ${migratedCount} (${partialResult.getUpserts().size()} inserted, ${partialResult.getModifiedCount()} updated)")
                 e.getWriteErrors().take(5).each {error ->
                     log.error("  Error at index ${error.index}: ${error.message}")
                 }
