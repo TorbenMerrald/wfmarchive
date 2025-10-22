@@ -424,10 +424,10 @@ create table WFMARCHIVE_REST_MAPPING (
     TENANT_ID varchar(255),
     --
     NAME varchar(255) not null,
-    DESCRIPTION varchar(255),
     DATABASE_ID uniqueidentifier not null,
     REST_ID uniqueidentifier not null,
     DOCUMENTTYPE_ID uniqueidentifier not null,
+    DESCRIPTION varchar(255),
     --
     primary key nonclustered (ID)
 )^
