@@ -10,7 +10,9 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
-@Table(name = "WFMARCHIVE_SQL_LOOKUP_DEFINITION")
+@Table(name = "WFMARCHIVE_SQL_LOOKUP_DEFINITION", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_SQL_LOOKUP_DEFINITION", columnList = "TENANT_ID, DATABASE_ID, NAME")
+})
 @Entity(name = "wfmarchive_SqlLookupDefinition")
 @NamePattern("%s|name")
 public class SqlLookupDefinition extends StandardTenantEntity {

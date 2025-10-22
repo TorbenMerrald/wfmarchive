@@ -1,5 +1,5 @@
-version: 2.0.0
-last_compiled: 2025-10-10 09:42:07
+version: 2.0.4
+last_compiled: 2025-10-15 16:24:28
 profile: default
 multi_agent_mode: true
 multi_agent_tool: claude-code

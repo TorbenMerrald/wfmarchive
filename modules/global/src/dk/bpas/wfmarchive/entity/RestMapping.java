@@ -10,7 +10,9 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
-@Table(name = "WFMARCHIVE_REST_MAPPING")
+@Table(name = "WFMARCHIVE_REST_MAPPING", indexes = {
+        @Index(name = "IDX_WFMARCHIVE_REST_MAPPING", columnList = "TENANT_ID, DATABASE_ID, NAME")
+})
 @Entity(name = "wfmarchive_RestMapping")
 @NamePattern("%s|name")
 public class RestMapping extends StandardTenantEntity {
