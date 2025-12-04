@@ -4,8 +4,11 @@
 - [x] 1.1 Create SQL migration script for new covering index on WFMARCHIVE_FOLDER_KEYS
   - MSSQL: `modules/core/db/update/mssql/25/251202-1-updateFolderKeysIndex.sql`
   - PostgreSQL: `modules/core/db/update/postgres/25/10/251202-1-updateFolderKeysIndex.sql`
-- [ ] 1.2 Test migration script on development database
-- [ ] 1.3 Verify index creation with `sys.indexes` query
+- [x] 1.2 Update FolderKeys.java entity with @Index annotation
+  - Entity: `modules/global/src/dk/bpas/wfmarchive/entity/FolderKeys.java`
+  - Note: JPA @Index doesn't support INCLUDE columns; full index defined in migration script
+- [ ] 1.3 Test migration script on development database
+- [ ] 1.4 Verify index creation with `sys.indexes` query
 
 ### Idempotent Script (Safe for Manual Pre-Deployment)
 
