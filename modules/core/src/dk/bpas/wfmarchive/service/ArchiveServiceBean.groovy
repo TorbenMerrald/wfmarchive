@@ -4,10 +4,7 @@ import com.haulmont.addon.bproc.service.BprocRepositoryService
 import com.haulmont.addon.bproc.service.BprocTaskService
 import com.haulmont.addon.bproc.util.EngineEntitiesConverter
 import com.haulmont.addon.sdbmt.core.global.TenantEntityOperation
-import com.haulmont.cuba.core.EntityManager
 import com.haulmont.cuba.core.Persistence
-import com.haulmont.cuba.core.Query
-import com.haulmont.cuba.core.Transaction
 import com.haulmont.cuba.core.app.FileStorageAPI
 import com.haulmont.cuba.core.app.UniqueNumbersAPI
 import com.haulmont.cuba.core.global.DataManager
@@ -31,7 +28,6 @@ import dk.bpas.wfmarchive.config.WfmArchiveConfig
 import dk.bpas.wfmarchive.entity.*
 import dk.bpas.wfmarchive.pojos.Field
 import groovy.json.JsonSlurper
-import groovy.sql.GroovyRowResult
 import groovy.sql.Sql
 import groovy.time.TimeCategory
 import groovy.util.slurpersupport.GPathResult
@@ -1171,7 +1167,7 @@ public class ArchiveServiceBean implements ArchiveService {
         // Test if the document is stored in S3 - else delete from MongoDb
         if (metaData.containsKey("S3_enabled") && metaData.getString("S3_enabled") == "1") {
             // The document is stored in S3
-            String s3_bucket = metaData.getString("S3_bucket")
+            String s3_bucket = amazonS3Config.getS3Bucketname()
             String s3_key = metaData.getString("S3_key")
             log.info("The document is stored in S3 - bucket: ${s3_bucket} key: ${s3_key}")
             amazonS3Service.removeFile(s3_bucket, s3_key)

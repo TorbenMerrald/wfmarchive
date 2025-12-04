@@ -20,6 +20,7 @@ import com.mongodb.client.gridfs.GridFSBuckets
 import com.mongodb.client.model.IndexOptions
 import com.mongodb.client.model.Indexes
 import com.mongodb.client.model.Updates
+import dk.bpas.wfmarchive.config.AmazonS3Config
 import dk.bpas.wfmarchive.core.MongoDBClientBean
 import dk.bpas.wfmarchive.entity.Database
 import dk.bpas.wfmarchive.entity.FolderTypeFields
@@ -82,6 +83,8 @@ public class MongoServiceBean implements MongoService {
     MongoDBClientBean mongoDBClientBean
     @Inject
     DocumentTypeService documentTypeService
+    @Inject
+    AmazonS3Config amazonS3Config
 
     @Override
     @Cacheable(value = "getFieldsFromKey")
@@ -204,10 +207,10 @@ public class MongoServiceBean implements MongoService {
             if (metadata == null) {
                 throw new IllegalArgumentException("Document with ID ${id} has no metadata in database ${database}")
             }
-            
+
             // Check if file is stored in S3 (S3_enabled field may not exist for older documents)
             def s3_enabled = metadata.getString("S3_enabled")
-            def s3_bucket = metadata.getString("S3_bucket")
+            def s3_bucket = amazonS3Config.getS3Bucketname()
             def s3_key = metadata.getString("S3_key")
 
             // Extract file extension from the MongoDB document.

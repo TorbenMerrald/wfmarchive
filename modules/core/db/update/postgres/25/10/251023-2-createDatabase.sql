@@ -1,0 +1,1 @@
+create unique index IDX_WFMARCHIVE_DATABASE_UNQ on WFMARCHIVE_DATABASE (TENANT_ID, NAME) where DELETE_TS is null ;

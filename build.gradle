@@ -201,18 +201,18 @@ configure(coreModule) {
         host = '***REMOVED_HOST***'
         dbName = 'wfmarchive_arrayfields'
         dbms = 'mssql'
-        dbmsVersion = '2012'
         dbUser = 'root'
         dbPassword = '***REMOVED***'
+        dbmsVersion = '2012'
     }
 
     task updateDb(dependsOn: assembleDbScripts, description: 'Updates local database', type: CubaDbUpdate) {
         host = '***REMOVED_HOST***'
         dbName = 'wfmarchive_arrayfields'
         dbms = 'mssql'
-        dbmsVersion = '2012'
         dbUser = 'root'
         dbPassword = '***REMOVED***'
+        dbmsVersion = '2012'
     }
 
     task updateBitbucketDatabase(dependsOn: assembleDbScripts, description: 'Updates docker sql database', type: CubaDbUpdate) {

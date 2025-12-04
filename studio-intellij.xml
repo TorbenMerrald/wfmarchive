@@ -7,6 +7,7 @@
         <entry key="BUGFIX" value="7.2.21" />
       </map>
     </option>
+    <option name="groupUpdateScriptsBy" value="MONTH" />
     <option name="stateVersion" value="1" />
     <option name="savedDbProperties">
       <list>
@@ -19,6 +20,46 @@
           <option name="systemUser" value="" />
           <option name="url" value="jdbc:hsqldb:hsql://localhost/wfmarchive" />
           <option name="user" value="sa" />
+        </SavedDbProperties>
+        <SavedDbProperties>
+          <option name="databaseName" value="wfmarchive_arrayfields" />
+          <option name="dbType" value="mssql" />
+          <option name="dbmsVersion" value="2012" />
+          <option name="host" value="***REMOVED_HOST***" />
+          <option name="pass" value="***REMOVED***" />
+          <option name="systemPassword" value="" />
+          <option name="systemUser" value="" />
+          <option name="url" value="jdbc:sqlserver://***REMOVED_HOST***;databaseName=wfmarchive_arrayfields" />
+          <option name="user" value="root" />
+          <option name="additionalProperties">
+            <map>
+              <entry key="driverClassName" value="com.microsoft.sqlserver.jdbc.SQLServerDriver" />
+              <entry key="maxIdle" value="2" />
+              <entry key="maxTotal" value="20" />
+              <entry key="maxWaitMillis" value="5000" />
+              <entry key="type" value="javax.sql.DataSource" />
+            </map>
+          </option>
+        </SavedDbProperties>
+        <SavedDbProperties>
+          <option name="databaseName" value="wfmarchive_arrayfields" />
+          <option name="dbType" value="postgres" />
+          <option name="dbmsVersion" />
+          <option name="host" value="***REMOVED_IP***" />
+          <option name="pass" value="Z12bq31x!" />
+          <option name="systemPassword" value="" />
+          <option name="systemUser" value="" />
+          <option name="url" value="jdbc:postgresql://***REMOVED_IP***/wfmarchive_arrayfields" />
+          <option name="user" value="postgres" />
+          <option name="additionalProperties">
+            <map>
+              <entry key="driverClassName" value="org.postgresql.Driver" />
+              <entry key="maxIdle" value="2" />
+              <entry key="maxTotal" value="20" />
+              <entry key="maxWaitMillis" value="5000" />
+              <entry key="type" value="javax.sql.DataSource" />
+            </map>
+          </option>
         </SavedDbProperties>
       </list>
     </option>
