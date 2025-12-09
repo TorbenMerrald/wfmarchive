@@ -1,29 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tasks xmlns="http://schemas.haulmont.com/cuba/tasks.xsd">
     <!--
-    FolderKeys MongoDB Migration Scheduled Task
+    FolderKeys MongoDB Migration Scheduled Task (DISABLED)
 
-    This task runs every 30 minutes (1800 seconds) to execute the FolderKeys migration
-    from SQL Server to MongoDB. The task includes built-in time window checking and
-    will only execute during configured hours (default: 22:00 - 06:00).
+    This task has been disabled. To re-enable, uncomment the task element below.
 
-    Configuration:
+    Original configuration:
     - Bean: wfmarchive_FolderKeysMigrationTask
     - Method: executeMigration
     - Period: 1800 seconds (30 minutes)
     - User: admin (required for CUBA security context)
     - Timeout: 3600 seconds (1 hour max execution time per run)
-    - Log Start: true (logs when task begins)
-    - Log Finish: true (logs when task completes)
 
-    The task can be managed via:
-    - Administration → Scheduled Tasks (CUBA UI)
-    - wfmarchive.migration.folderkeys.enabled config property
+    The task can still be triggered manually via:
     - JMX console (start/stop/pause operations)
-
-    Note: If the task is disabled in CUBA UI, it will not execute even if the
-    configuration property is enabled. Both must be active for execution.
     -->
+
+    <!--
     <task class="dk.bpas.wfmarchive.scheduled.FolderKeysMigrationTask"
           methodName="executeMigration"
           description="FolderKeys MongoDB Migration - Runs every 30 minutes during nighttime window"
@@ -36,4 +29,5 @@
           logStart="true"
           logFinish="true">
     </task>
+    -->
 </tasks>
