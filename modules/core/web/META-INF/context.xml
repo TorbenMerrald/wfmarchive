@@ -2,16 +2,16 @@
 
     <!-- Switch off session serialization -->
     <Manager pathname=""/>
-    <!-- Database connection-->
-    <!-- Database connection-->
+    <!-- Database connection - Configure via environment variables -->
+    <!-- Set DB_HOST, DB_NAME, DB_USER, DB_PASSWORD environment variables -->
     <Resource driverClassName="com.microsoft.sqlserver.jdbc.SQLServerDriver"
               maxIdle="2"
               maxTotal="20"
               maxWaitMillis="5000"
               name="jdbc/CubaDS"
-              password="***REMOVED***"
+              password="${DB_PASSWORD}"
               type="javax.sql.DataSource"
-              url="jdbc:sqlserver://***REMOVED_HOST***;databaseName=wfmarchive_arrayfields"
-              username="root"/>
+              url="jdbc:sqlserver://${DB_HOST};databaseName=${DB_NAME}"
+              username="${DB_USER}"/>
 
 </Context>

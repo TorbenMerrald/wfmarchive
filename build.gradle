@@ -198,39 +198,39 @@ configure(coreModule) {
     }
 
     task createDb(dependsOn: assembleDbScripts, description: 'Creates local database', type: CubaDbCreation) {
-        host = '***REMOVED_HOST***'
-        dbName = 'wfmarchive_arrayfields'
+        host = System.getenv('DEV_DB_HOST') ?: 'localhost'
+        dbName = System.getenv('DEV_DB_NAME') ?: 'wfmarchive_dev'
         dbms = 'mssql'
-        dbUser = 'root'
-        dbPassword = '***REMOVED***'
+        dbUser = System.getenv('DEV_DB_USER') ?: 'sa'
+        dbPassword = System.getenv('DEV_DB_PASSWORD') ?: 'changeme'
         dbmsVersion = '2012'
     }
 
     task updateDb(dependsOn: assembleDbScripts, description: 'Updates local database', type: CubaDbUpdate) {
-        host = '***REMOVED_HOST***'
-        dbName = 'wfmarchive_arrayfields'
+        host = System.getenv('DEV_DB_HOST') ?: 'localhost'
+        dbName = System.getenv('DEV_DB_NAME') ?: 'wfmarchive_dev'
         dbms = 'mssql'
-        dbUser = 'root'
-        dbPassword = '***REMOVED***'
+        dbUser = System.getenv('DEV_DB_USER') ?: 'sa'
+        dbPassword = System.getenv('DEV_DB_PASSWORD') ?: 'changeme'
         dbmsVersion = '2012'
     }
 
     task updateBitbucketDatabase(dependsOn: assembleDbScripts, description: 'Updates docker sql database', type: CubaDbUpdate) {
         dbms = 'mssql'
         dbmsVersion = '2012'
-        dbName = 'wfmarchive'
-        dbUser = 'sa'
-        dbPassword = '***REMOVED***'
-        host = '127.0.0.1'
+        dbName = System.getenv('DB_NAME') ?: 'wfmarchive'
+        dbUser = System.getenv('DB_USER') ?: 'sa'
+        dbPassword = System.getenv('DOCKER_DB_PASSWORD') ?: 'changeme'
+        host = System.getenv('DB_HOST') ?: '127.0.0.1'
     }
 
     task createBitbucketDatabase(dependsOn: assembleDbScripts, description: 'Creates docker sql database', type: CubaDbCreation) {
         dbms = 'mssql'
         dbmsVersion = '2012'
-        dbName = 'newdatabase'
-        dbUser = 'sa'
-        dbPassword = '***REMOVED***'
-        host = '127.0.0.1'
+        dbName = System.getenv('DB_NAME') ?: 'newdatabase'
+        dbUser = System.getenv('DB_USER') ?: 'sa'
+        dbPassword = System.getenv('DOCKER_DB_PASSWORD') ?: 'changeme'
+        host = System.getenv('DB_HOST') ?: '127.0.0.1'
     }
 
 }

@@ -9,3 +9,10 @@ modules/*/build/*
 .idea/*
 out
 test-run
+
+# Sensitive files - DO NOT COMMIT
+docker-image/.env
+etc/local.app.properties
+*.local.properties
+.env
+.env.local

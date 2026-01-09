@@ -186,19 +186,11 @@ Services are defined as interfaces in `app-global/service/` and implemented as b
 - **Docker Config**: `modules/core/src/dk/bpas/wfmarchive/docker-app.properties`
 - **Web Config**: `modules/web/src/dk/bpas/wfmarchive/web-app.properties`
 
-### Database Credentials
+### Database Configuration
 
-**Development Database:**
-- Host: `***REMOVED_HOST***`
-- Database: `wfmarchive_arrayfields`
-- User: `root`
-- Password: `***REMOVED***`
-
-**Docker Database:**
-- Host: `127.0.0.1:1433`
-- Database: `wfmarchive`
-- User: `sa`
-- Password: `***REMOVED***`
+Database credentials should be configured via environment variables. See `.env.example` for required variables:
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` - Production/Docker database
+- `DEV_DB_HOST`, `DEV_DB_NAME`, `DEV_DB_USER`, `DEV_DB_PASSWORD` - Development database
 
 ### Internationalization
 

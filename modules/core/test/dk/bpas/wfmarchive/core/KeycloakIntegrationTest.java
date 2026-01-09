@@ -40,7 +40,14 @@ class KeycloakIntegrationTest {
     public static void setupEnvironment() throws Exception {
         keycloakService = AppBeans.get(KeycloakService.class);
         keycloakSyncService = AppBeans.get(KeycloakAgentSyncService.class);
-        token = keycloakService.getAccessToken("xlbyg", "wfm-archive-test", "***REMOVED***");
+        // Keycloak credentials must be provided via environment variables
+        String realm = System.getenv("KEYCLOAK_TEST_REALM") != null ? System.getenv("KEYCLOAK_TEST_REALM") : "test-realm";
+        String clientId = System.getenv("KEYCLOAK_TEST_CLIENT_ID") != null ? System.getenv("KEYCLOAK_TEST_CLIENT_ID") : "test-client";
+        String clientSecret = System.getenv("KEYCLOAK_TEST_CLIENT_SECRET");
+        if (clientSecret == null || clientSecret.isEmpty()) {
+            throw new IllegalStateException("KEYCLOAK_TEST_CLIENT_SECRET environment variable must be set for integration tests");
+        }
+        token = keycloakService.getAccessToken(realm, clientId, clientSecret);
     }
 
 
