@@ -25,11 +25,11 @@
           <option name="databaseName" value="wfmarchive_arrayfields" />
           <option name="dbType" value="mssql" />
           <option name="dbmsVersion" value="2012" />
-          <option name="host" value="***REMOVED_HOST***" />
-          <option name="pass" value="***REMOVED***" />
+          <option name="host" value="devsql2017.bpas.local" />
+          <option name="pass" value="z12bq31x" />
           <option name="systemPassword" value="" />
           <option name="systemUser" value="" />
-          <option name="url" value="jdbc:sqlserver://***REMOVED_HOST***;databaseName=wfmarchive_arrayfields" />
+          <option name="url" value="jdbc:sqlserver://devsql2017.bpas.local;databaseName=wfmarchive_arrayfields" />
           <option name="user" value="root" />
           <option name="additionalProperties">
             <map>
@@ -45,11 +45,11 @@
           <option name="databaseName" value="wfmarchive_arrayfields" />
           <option name="dbType" value="postgres" />
           <option name="dbmsVersion" />
-          <option name="host" value="***REMOVED_IP***" />
+          <option name="host" value="172.21.6.6" />
           <option name="pass" value="Z12bq31x!" />
           <option name="systemPassword" value="" />
           <option name="systemUser" value="" />
-          <option name="url" value="jdbc:postgresql://***REMOVED_IP***/wfmarchive_arrayfields" />
+          <option name="url" value="jdbc:postgresql://172.21.6.6/wfmarchive_arrayfields" />
           <option name="user" value="postgres" />
           <option name="additionalProperties">
             <map>

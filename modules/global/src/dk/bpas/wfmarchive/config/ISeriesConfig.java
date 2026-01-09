@@ -26,7 +26,7 @@ public interface ISeriesConfig extends Config {
     String getPassword();
 
     @Property("iseries.jdbc.jdbcurl")
-    @Default("jdbc:as400://***REMOVED_IP***;prompt=false")
+    @Default("jdbc:as400://10.1.14.151;prompt=false")
     String getJdbcUrl();
 
     @Property("iseries.jdbc.driverclassname")

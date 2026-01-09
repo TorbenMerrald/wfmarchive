@@ -25,7 +25,7 @@ WFM Archive uses different configuration files for each module and environment:
 # modules/core/src/dk/bpas/wfmarchive/app.properties
 
 # Main database connection
-cuba.dataSource.host = ***REMOVED_HOST***
+cuba.dataSource.host = devsql2017.bpas.local
 cuba.dataSource.port = 1433
 cuba.dataSource.dbName = wfmarchive_arrayfields
 cuba.dataSource.username = root
@@ -62,7 +62,7 @@ cuba.dataSource.host = ${DB_HOST:127.0.0.1}
 cuba.dataSource.port = ${DB_PORT:1433}
 cuba.dataSource.dbName = ${DB_NAME:wfmarchive}
 cuba.dataSource.username = ${DB_USER:sa}
-cuba.dataSource.password = ${DB_PASSWORD:***REMOVED***}
+cuba.dataSource.password = ${DB_PASSWORD:abcDEF123#}
 ```
 
 ## MongoDB Configuration

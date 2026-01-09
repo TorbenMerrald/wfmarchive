@@ -5,9 +5,9 @@ services:
   application:
     image: wfmarchive
     environment:
-      - SQL_HOSTNAME=***REMOVED_HOST***
+      - SQL_HOSTNAME=devsql2017.bpas.local
       - SQL_USERNAME=root
-      - SQL_PASSWORD=***REMOVED***
+      - SQL_PASSWORD=z12bq31x
       - SQL_DBNAME=wfmarchive
       - SQL_PORT=1433
     ports:
